@@ -161,6 +161,8 @@ def render_markdown(text: str, rewrite_url) -> Rendered:
     out = re.sub(r"<table>", '<div class="tbl"><table>', out).replace("</table>", "</table></div>")
     # Key Terms tables get colour-coded rows, like the tags on the home page.
     out = re.sub(r'<div class="tbl">(<table>\s*<thead>\s*<tr>\s*<th>Term</th>)', r'<div class="tbl terms">\1', out)
+    # Common Errors tables: wrong code red, the error orange, the fix green.
+    out = re.sub(r'<div class="tbl">(<table>\s*<thead>\s*<tr>\s*<th>Code</th>\s*<th>Error</th>)', r'<div class="tbl errs">\1', out)
     # Task lists ("- [ ] ...") become tick boxes, like Notion to-dos.
     def _box(mark: str) -> str:
         return f'<input type="checkbox" class="todo-box" aria-label="Mark as done"{" checked" if mark.strip() else ""}>'

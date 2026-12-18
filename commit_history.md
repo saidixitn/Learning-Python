@@ -1,5 +1,11 @@
 # Commit History
 
+## 2026-12-18 — Colours for Common Errors tables and code in text
+- What changed: In Common Errors tables, the wrong code is red, the error message is orange, the cause is purple and the fix is green. The column titles use the same colours. Code words in normal text and in other tables use the soft blue from the home page.
+- Why: You asked for these to use the home page colours instead of plain grey.
+- Files: site_builder/render.py, site_builder/assets/style.css
+- Checked: 28 Common Errors tables changed. Checked on the Day 3 page in light and dark themes.
+
 ## 2026-12-18 — Colour-coded Key Terms tables
 - What changed: In every Key Terms table, each row has its own colour from the home page tags (blue, green, purple, orange, pink, yellow). The code examples in the row use that colour, and a small dot of the same colour sits before each term.
 - Why: The tables were all one grey and hard to scan.

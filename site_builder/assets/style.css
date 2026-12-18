@@ -238,6 +238,12 @@ kbd{font:500 .75rem var(--mono);padding:1px 6px;border-radius:4px;background:var
 .tbl.terms tbody tr:nth-child(6n+4){--chip:var(--t-orange);--chip-i:var(--t-orange-i)}
 .tbl.terms tbody tr:nth-child(6n+5){--chip:var(--t-pink);--chip-i:var(--t-pink-i)}
 .tbl.terms tbody tr:nth-child(6n+6){--chip:var(--t-yellow);--chip-i:var(--t-yellow-i)}
+.prose :not(pre)>code{background:var(--t-blue);color:var(--t-blue-i)}
+.tbl.errs tbody td:nth-child(1) code{background:var(--t-red);color:var(--t-red-i)}
+.tbl.errs tbody td:nth-child(2) code{background:var(--t-orange);color:var(--t-orange-i)}
+.tbl.errs tbody td:nth-child(3) code{background:var(--t-purple);color:var(--t-purple-i)}
+.tbl.errs tbody td:nth-child(4) code{background:var(--t-green);color:var(--t-green-i)}
+.tbl.errs thead th:nth-child(1){color:var(--t-red-i)}.tbl.errs thead th:nth-child(2){color:var(--t-orange-i)}.tbl.errs thead th:nth-child(4){color:var(--t-green-i)}
 .tbl.terms tbody code{background:var(--chip);color:var(--chip-i);font-weight:500}
 .tbl.terms tbody td:first-child{position:relative;padding-left:16px}
 .tbl.terms tbody td:first-child::before{content:"";position:absolute;left:0;top:.95em;width:7px;height:7px;border-radius:50%;background:var(--chip-i)}
