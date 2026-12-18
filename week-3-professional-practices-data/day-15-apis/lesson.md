@@ -146,6 +146,8 @@ You will rarely encode anything by hand. Section 8 shows how `requests` builds a
 
 Every request has an **HTTP method**: a verb that states what the client wants to do with the resource.
 
+![Five HTTP methods: GET reads data, POST creates something such as a new order, PUT replaces a resource, PATCH changes part of it, and DELETE removes it.](images/http-methods.svg)
+
 | Method | Purpose | Real-world example |
 |---|---|---|
 | `GET` | read data; changes nothing on the server | view your past orders |

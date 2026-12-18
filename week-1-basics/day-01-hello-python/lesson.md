@@ -94,6 +94,8 @@ A **string** is a sequence of characters. You can write a string with double quo
 
 `print()` accepts any number of arguments, separated by commas. By default, it places a single space between them and a newline at the end.
 
+![print("2026", "12", "18", sep="-") puts the sep text "-" between the three values and the end text, a new line, after the last one, giving 2026-12-18.](images/print-sep-end.svg)
+
 ```python
 print("Virat", "Kohli")
 print("2026", "12", "18", sep="-")
@@ -125,6 +127,8 @@ Before running it, predict the output of `print("A", "B", "C", sep="")`. Then ru
 ## 3. Comments
 
 A **comment** begins with `#`. Python ignores everything from `#` to the end of the line. Comments are written for people who read the code, including you in the future.
+
+![Python skips a full comment line and the comment after print("Welcome"). Only print("Welcome") runs, so the output is Welcome.](images/comments.svg)
 
 ```python
 # Calculates the delivery fee for an order
@@ -233,6 +237,8 @@ Output:
 ## 5. Naming Rules and Conventions
 
 The name of a variable is called an **identifier**. Python enforces these rules:
+
+![Valid and invalid variable names: user_name is fine but user-name is not, price2 is fine but 2price is not, city is fine but class is not, because class is a keyword.](images/naming-rules.svg)
 
 | Rule | Valid | Invalid |
 |---|---|---|

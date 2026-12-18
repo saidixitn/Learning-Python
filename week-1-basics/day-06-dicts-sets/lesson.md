@@ -175,6 +175,8 @@ Real data from forms, files and APIs often has missing fields. `get()` with a se
 
 A dictionary is mutable: you can change it after it is created.
 
+![The contact dictionary after the changes: email is a new key that was added, city was updated from Pune to Mumbai, and the phone and age pairs were deleted with pop() and del.](images/dict-changes.svg)
+
 ```python
 contact = {
     "name": "Riya Sharma",
@@ -664,6 +666,8 @@ Job platforms use this exact logic to show messages such as "You have 4 of 8 req
 ---
 
 ## 8. Choosing a Data Structure
+
+![Four containers side by side. A list is an ordered series that can change. A tuple is a fixed record that cannot change. A dictionary looks values up by name. A set keeps unique items only.](images/choose-structure.svg)
 
 | | List `[ ]` | Tuple `( )` | Dict `{k: v}` | Set `{ }` |
 |---|---|---|---|---|

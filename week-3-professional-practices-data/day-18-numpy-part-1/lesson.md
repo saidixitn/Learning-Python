@@ -120,6 +120,8 @@ Output:
 
 Suppose a shop wants to double every price in a list:
 
+![prices * 2 on a list repeats the list: 100, 250, 400, 100, 250, 400. The same on a NumPy array multiplies every number: 200, 500, 800.](images/list-vs-array.svg)
+
 ```python
 prices = [100, 250, 400]
 print(prices * 2)
@@ -435,6 +437,8 @@ Output:
 - `np.eye(3)` creates an identity matrix: ones on the diagonal and zeros elsewhere. It appears in linear algebra and in machine learning code.
 
 ### Number ranges: `np.arange()` and `np.linspace()`
+
+![Two ways to make numbers from 0 to 1. np.arange(0, 1, 0.25) steps by 0.25 and stops before 1, giving 0, 0.25, 0.5 and 0.75. np.linspace(0, 1, 5) makes 5 evenly spaced values and includes 1.](images/arange-linspace.svg)
 
 ```python
 print(np.arange(5))

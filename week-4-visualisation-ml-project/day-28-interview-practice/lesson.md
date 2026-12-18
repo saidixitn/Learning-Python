@@ -88,6 +88,8 @@ The capstone project on Days 29 and 30 is what you will discuss in the project s
 
 When a problem is new, a fixed method prevents panic. Use these six steps every time.
 
+![Six steps for a coding problem: understand it and ask questions, write examples with edge cases, describe a brute force, improve it with a better data structure, write clean code, and test it and state the Big O.](images/solve-steps.svg)
+
 | Step | Action | Example for "find two prices that add up to a budget" |
 |---|---|---|
 | 1. Understand | Restate the problem in your own words. Ask **clarifying questions**: questions that remove ambiguity. | "Return the two positions? What if no pair exists? Can I use the same item twice?" |
@@ -608,6 +610,8 @@ Data leakage (Day 26) is one of the most frequent topics in data science intervi
 ## 12. A Systematic Debugging Method
 
 Debugging by guessing, changing random lines until the error disappears, wastes time and often introduces new bugs. Use this sequence instead:
+
+![Seven debugging steps: reproduce the bug, read the traceback, isolate it, form a hypothesis, test it and go back if it was wrong, fix it, and protect the fix with a test.](images/debug-method.svg)
 
 | Step | Action |
 |---|---|

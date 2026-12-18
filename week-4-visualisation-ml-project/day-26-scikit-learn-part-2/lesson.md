@@ -79,6 +79,8 @@ Terms used from earlier lessons (not redefined here): feature, target, training 
 
 A **metric** is a number that measures the quality of predictions. Regression has four common metrics. To see exactly what each one does, start with four flats whose prices you know:
 
+![Four flats on a price scale. Each has an actual price and a predicted price, and the gap between them is the error: 5, 10, 5 and 40 lakh. MAE is the average gap: (5 + 10 + 5 + 40) / 4 = 15.](images/mae-errors.svg)
+
 | Flat | Actual (lakh) | Predicted (lakh) | Error | Absolute error | Squared error |
 |---|---|---|---|---|---|
 | A | 50 | 55 | -5 | 5 | 25 |
@@ -587,6 +589,8 @@ pandas also has `pd.get_dummies()`, which creates similar columns. Prefer `OneHo
 
 The house data has numeric columns, which should be scaled, and text columns, which must be one-hot encoded. A **`ColumnTransformer`** applies a different transformer to each group of columns and joins the results side by side. Placed inside a pipeline, it gives one object that goes from the raw DataFrame to a prediction.
 
+![ColumnTransformer sends the 5 number columns through StandardScaler and the 3 text columns through OneHotEncoder. The results, 5 scaled columns and 11 one-hot columns, are joined side by side into 16 model inputs.](images/column-transformer.svg)
+
 Create `my-code/house_pipeline.py`. Sections 7 to 9 continue in this file:
 
 ```python
@@ -760,6 +764,8 @@ The professional workflow is therefore:
 ## 9. Saving and Loading a Model with joblib
 
 Training can take minutes or hours on real data. You do not want to retrain every time a user asks for a price. Instead, you save the trained pipeline to a file once, and the application loads the file. Saving an object from memory into a file is called **serialisation**. scikit-learn recommends the `joblib` library, which pip installed together with scikit-learn.
+
+![Train once and save the whole pipeline with joblib.dump to house_price_model.joblib. Later, joblib.load reads the file and the loaded model predicts at once: Rs. 84.0 lakh for a new listing. Only load files you trust.](images/joblib-save.svg)
 
 ```python
 import joblib

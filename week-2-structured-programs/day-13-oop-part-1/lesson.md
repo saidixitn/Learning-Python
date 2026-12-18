@@ -368,6 +368,8 @@ Output (the hexadecimal address will differ on your computer):
 
 Some values are the same for every card: the name of the metro network or the minimum fare. Storing a copy on every object would waste memory and invite inconsistency. A **class attribute** is defined directly in the class body, outside any method, and is shared by all instances.
 
+![The MetroCard class holds NETWORK = "City Metro" and cards_issued, shared by every card. card_a and card_b each hold their own owner and card_number. card_a.NETWORK is not on the card, so Python finds it in the class.](images/class-vs-instance.svg)
+
 ```python
 class MetroCard:
     NETWORK = "City Metro"      # class attributes: shared by every card

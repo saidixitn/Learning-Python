@@ -74,6 +74,8 @@ Terms from earlier days used today: lambda expression and key function (Days 5 a
 
 Some functions need to accept any number of values. `print()` is one: `print(a)`, `print(a, b)` and `print(a, b, c)` all work. You can write such functions with a parameter prefixed by `*`.
 
+![*prices packs the arguments into a tuple: total(120, 80) gives (120, 80), total(499) gives (499,) and total() gives an empty tuple. sum() then returns 200, 499 and 0.](images/star-args.svg)
+
 ```python
 def total(*prices):
     print(prices)
@@ -127,6 +129,8 @@ Output:
 ## 2. Any Number of Keyword Arguments: `**kwargs`
 
 A parameter prefixed by `**` collects all extra **keyword** arguments into a dictionary:
+
+![Calling create_profile("Riya", city="Pune", role="Data Analyst", years=2): "Riya" goes to name, and the three keyword arguments are packed into the dict details with keys city, role and years.](images/kwargs-dict.svg)
 
 ```python
 def create_profile(name, **details):
@@ -632,6 +636,8 @@ Output:
 
 A lambda expression (Days 5 and 6) creates a small, unnamed function in a single expression:
 
+![The lambda expression lambda product: product[1] has the keyword lambda, the parameter product and the expression product[1], whose value is returned automatically. It works like def price_of(product): return product[1].](images/lambda-anatomy.svg)
+
 ```
 lambda parameters: expression
 ```
@@ -682,6 +688,8 @@ Output:
 ## 9. Sorting and Ranking with Key Functions
 
 Real data is usually a list of dictionaries. Sorting it requires a key function, because Python cannot compare two dictionaries:
+
+![sorted(players, key=lambda player: player["score"], reverse=True) compares only the scores 88, 95, 88 and 72, giving Arjun 95, Riya 88, Meera 88, Kabir 72. Riya stays before Meera because equal keys keep their order.](images/sort-key.svg)
 
 ```python
 players = [

@@ -185,6 +185,8 @@ A common use of modulo is checking whether a number is even: `number % 2` is `0`
 
 When an expression contains several operators, Python follows **operator precedence**: a fixed order that decides which operation is evaluated first. It matches the order used in school mathematics (BODMAS).
 
+![Operator order from first to last: parentheses, then **, then * / // %, then + and -. So 2 + 3 * 4 works out 3 * 4 first to get 2 + 12, which is 14.](images/precedence.svg)
+
 | Priority | Operators |
 |---|---|
 | 1 (highest) | `( )` parentheses |

@@ -167,6 +167,8 @@ The last entry is **`object`**, the class at the top of every hierarchy. Every c
 
 Some payments need extra data. A UPI payment needs a UPI ID, and a card payment needs the last four digits of the card. The subclass therefore needs its own `__init__`. But if a subclass defines `__init__`, it overrides the parent's version completely, and the amount is never validated or stored. The solution is **`super()`**, which gives access to the base class's methods so that the subclass can **extend** them instead of replacing them.
 
+![Inside UPIPayment.__init__, super().__init__(amount) calls Payment.__init__, which checks and stores self.amount. The child then adds self.upi_id, so UPIPayment(850, "riya@okbank") has amount 850 from the parent and upi_id from the child.](images/super-init.svg)
+
 ```python
 class UPIPayment(Payment):
     def __init__(self, amount, upi_id):

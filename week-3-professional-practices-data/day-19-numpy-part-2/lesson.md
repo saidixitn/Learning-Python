@@ -449,6 +449,8 @@ On Day 26, scikit-learn's `StandardScaler` will do exactly this calculation for 
 
 ## 5. Joining Arrays
 
+![week1 holds 120, 135 and 150, and week2 holds 160, 140 and 155. np.concatenate joins them into one row of six. np.vstack makes each one a row, shape (2, 3). np.column_stack makes each one a column, shape (3, 2).](images/join-arrays.svg)
+
 **Concatenation** joins arrays end to end along an existing axis. **Stacking** places arrays as the rows or columns of a larger array.
 
 ```python
@@ -553,6 +555,8 @@ Output (with NumPy 2.5.5 and the seed `42` you will see exactly these values):
 ### Seeds and reproducibility
 
 The numbers are **pseudo-random**: they look random, but a fixed algorithm produces them from a starting value called the **seed**. The same seed always produces the same sequence:
+
+![Two generators made with the same seed, 7. rng_a and rng_b both produce the same five numbers: 94, 62, 68, 89 and 57.](images/rng-seed.svg)
 
 ```python
 rng_a = np.random.default_rng(7)

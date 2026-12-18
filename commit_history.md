@@ -9,6 +9,32 @@
 - Files: site_builder/templates.py, site_builder/assets/style.css, site_builder/assets/favicon.svg, favicon.ico, favicon-32.png, apple-touch-icon.png, og-image.png
 - Checked: 0 broken links. All five icon and image files load. The logo looks right in light and dark themes.
 
+## 2026-12-18 — Coloured, simpler diagrams, and 43 more of them
+- What changed:
+  - Diagrams now use soft colours, and each colour has one meaning everywhere:
+    - blue: code and names
+    - green: results
+    - yellow: the one thing to look at
+    - red: errors
+    - purple: types and classes
+    - orange: actions
+    - gray: containers
+  - Each diagram uses at most 3 colours. The dotted shading is gone almost everywhere. Dark mode gets darker versions of the same colours.
+  - All 93 existing diagrams were recoloured and simplified. Long labels were shortened, and a few layout bugs were fixed (text running off the edge in dataframe, figure-axes, capstone and list-index).
+  - Added 43 new simple diagrams, for 136 in total:
+    - Days 1-7 (14): print sep/end, comments, naming rules, operator precedence, if/else, match, accumulator, while, for-else, list methods, tuples, dict changes, choosing a data structure, logic errors.
+    - Days 8-17 (15): positional/keyword arguments, defaults, shared lists, *args, **kwargs, lambda, sort keys, raise, file modes, CSV DictReader, .env secrets, class vs instance attributes, super(), HTTP methods, yield.
+    - Days 18-29 (14): list vs array, arange/linspace, joining arrays, random seeds, selecting columns, fill or drop missing values, .str cleaning, MAE, ColumnTransformer, saving with joblib, HTTP 404, response models, problem-solving steps, the debugging method.
+  - The Day 7 debugging diagram now shows the lesson's own five steps.
+  - The diagrams now live in three files by day: diagrams_w1.py, diagrams_w2.py and diagrams_w3.py.
+- Why: You asked for simpler, clearer pictures, with colour that stays minimal and is not messy.
+- Files: site_builder/diagrams.py, site_builder/diagrams_w1.py, site_builder/diagrams_w2.py, site_builder/diagrams_w3.py, site_builder/assets/art/*.svg, lesson.md files and their images/ folders
+- Checked:
+  - Every diagram was drawn to a picture file and looked at.
+  - A clean copy of the site was built with all 136 diagrams and 0 broken links.
+  - Checked in light and dark themes.
+  - None of the 68 pages scrolls sideways at phone width.
+
 ## 2026-12-18 — 50 more lesson diagrams, and the Day 28 lesson page fixed
 - What changed:
   - Added 50 new hand-drawn diagrams, so lessons now have 93 in all. Each one sits next to the idea it explains. Examples:

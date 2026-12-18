@@ -290,7 +290,7 @@ for i in range(3)
 
 ## 6. A Five-Step Debugging Method
 
-![Five debugging steps in a loop: read the error, find the line, check the values, fix one thing, run again. If it is still broken, go back to step one.](images/debugging.svg)
+![The five debugging steps from the lesson: read the error, reproduce the bug, inspect the values, reduce the problem, and explain the code aloud. If the bug is still there, start again.](images/debugging.svg)
 
 **Debugging** is the process of finding the cause of a bug and fixing it. When code does not work, do not change things at random. Random changes can hide the original bug and introduce new ones. Follow these steps instead.
 
@@ -362,6 +362,8 @@ Remove or comment out code until you have the smallest piece that still shows th
 ## 7. Logic Errors
 
 A **logic error** produces a wrong result without raising any exception. It is harder to find than a crash, because Python gives you no traceback to start from.
+
+![The average of 80, 90 and 70. Left: the average is printed inside the loop, so it prints 26.67, 56.67 and 80.0, and the first two are wrong. Right: printed after the loop, it prints only the correct 80.0.](images/logic-error.svg)
 
 ```python
 # Goal: print the average of the marks

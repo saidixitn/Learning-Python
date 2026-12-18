@@ -187,6 +187,8 @@ By definition, `NaN` is not equal to anything, including another `NaN`. Every co
 
 There are three options for missing values, and the right choice depends on what the missing value **means**:
 
+![Three rows of delivery_minutes: 36.0, a missing value and 56.0. Keeping leaves the NaN in place. fillna(34.0) puts the median, 34.0, in the gap. dropna() removes the row with the gap.](images/fill-or-drop.svg)
+
 | Option | Method | When to use |
 |---|---|---|
 | Keep them as `NaN` | none | the absence itself is information, and calculations can skip it |
@@ -308,6 +310,8 @@ True
 ## 5. Cleaning Text with the `.str` Accessor
 
 A Series has no `strip()` or `lower()` method of its own. Python string methods are reached through the **`.str` accessor**, which applies the method to every value in the column at once and skips missing values. An **accessor** is an attribute that groups specialised methods for one kind of data.
+
+![Four messy city values pass through three steps. str.strip() removes the space in " Pune". str.title() turns PUNE and pune into Pune. replace() changes Bangalore to Bengaluru. The result is two clean names.](images/str-chain.svg)
 
 ### Counting the variants with `value_counts()`
 

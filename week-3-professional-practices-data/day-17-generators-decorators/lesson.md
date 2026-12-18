@@ -247,6 +247,8 @@ The last line shows why a list can be looped over again: each loop calls `iter(n
 
 A **generator function** is a function that contains the keyword **`yield`**. It is the short way to write an iterator. The `Countdown` class from Section 2 becomes:
 
+![order_stages() has three yield lines. Each next(tracker) runs the body down to the next yield, hands out its value (Placed, then Preparing, then Out for delivery) and pauses there until the next call.](images/yield-pause.svg)
+
 ```python
 def countdown(start: int):
     """Yield numbers from start down to 1."""

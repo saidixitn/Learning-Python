@@ -596,6 +596,8 @@ Output:
 
 Square brackets with one column name return that column as a Series:
 
+![orders["order_value"], with one name, returns a Series: one column of 340, 547 and 273. orders[["order_id", "cuisine", "order_value"]], with a list of names, returns a DataFrame with those three columns.](images/select-columns.svg)
+
 ```python
 values = orders["order_value"]
 print(type(values))

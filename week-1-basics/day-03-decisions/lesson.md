@@ -166,6 +166,8 @@ Many languages use braces `{ }` to mark blocks and treat indentation as optional
 
 An `if` statement can have an **`else`** clause. Its block runs when the condition is false. Each possible path through the statement is called a **branch**.
 
+![With balance 500 and amount 800, the check balance >= amount is False, so the else branch runs and prints Payment declined. The if branch is skipped.](images/if-else-fork.svg)
+
 ```python
 balance = 500
 amount = 800
@@ -420,6 +422,8 @@ If the user presses Enter without typing anything, `input()` returns the empty s
 ## 9. The `match` Statement
 
 When you compare one value against several exact options, a **`match` statement** is often clearer than a long `if`/`elif` chain. It was added in Python 3.10.
+
+![match day with day equal to "sat". Python tests the cases from top to bottom. The first case, "sat" or "sun", matches, so it prints Weekend and the other cases are skipped.](images/match-cases.svg)
 
 ```python
 day = "sat"

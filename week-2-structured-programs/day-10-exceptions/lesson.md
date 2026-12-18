@@ -521,6 +521,8 @@ The exception was raised two calls deeper, in `parse_quantity()`, and propagated
 
 So far, Python has raised every exception. Your own functions can raise exceptions too, with the **`raise` statement**. This is how a function refuses to continue with invalid data.
 
+![withdraw checks amount > balance first. If it is true, raise ValueError stops the function with the message Insufficient balance. If not, it returns balance minus amount: withdraw(1000, 300) gives 700, while withdraw(1000, 5000) raises.](images/raise-guard.svg)
+
 ```python
 def withdraw(balance, amount):
     """Return the balance after withdrawing the amount."""

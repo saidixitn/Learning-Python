@@ -241,6 +241,8 @@ A word that reads the same forwards and backwards is called a **palindrome**. Co
 
 A **method** is a function that belongs to an object. You call it with a dot after the object: `cart.append("eggs")`. Lists have methods for adding and removing elements. Because lists are mutable, these methods change the list itself.
 
+![The cart list step by step: append adds eggs at the end, insert(0, "coffee") adds coffee at the front, extend adds jam and rice, remove("bread") takes out bread and pop() takes out the last item, rice.](images/list-methods.svg)
+
 ```python
 cart = ["milk", "bread"]
 
@@ -611,6 +613,8 @@ Sana scored 85
 ## 11. Tuples
 
 A **tuple** is an ordered, **immutable** collection of values. It is written with parentheses `( )` instead of square brackets. Tuples support indexing, slicing, `len()` and iteration, but once a tuple is created, its elements cannot be changed, added or removed.
+
+![The tuple location holds 17.385 and 78.486. Reading location[0] works and gives 17.385. Changing it with location[0] = 20 fails with a TypeError, because a tuple cannot change.](images/tuple-locked.svg)
 
 ```python
 location = (17.385, 78.486)      # latitude and longitude of Hyderabad

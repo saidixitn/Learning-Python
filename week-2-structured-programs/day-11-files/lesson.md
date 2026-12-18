@@ -416,6 +416,8 @@ There is also a `readlines()` method that returns a list of all lines, each stil
 
 ## 5. Writing and Appending
 
+![todo.txt holds three lines. Opening it with mode "a" keeps them and adds Call the bank at the end. Opening it with mode "w" wipes the old lines, leaving only Call the bank.](images/file-modes.svg)
+
 ### Append mode
 
 Mode `"a"` adds to the end of a file and keeps the existing content:
@@ -592,6 +594,8 @@ The rule is simple: **always pass `encoding="utf-8"`** when you open a text file
 ---
 
 ## 7. CSV Files
+
+![csv.DictReader uses the header row order_id, customer, item, category, quantity, price as keys. The row for order 1002 becomes a dict such as 'customer': 'Arjun' and 'item': 'Notebook, A4'. Every value is a string.](images/csv-dictreader.svg)
 
 **CSV** (Comma-Separated Values) is a plain-text format for tables. Each line is one row, and a **delimiter**, usually a comma, separates the **fields** (values) in the row. The first row is normally a **header row** that contains the column names.
 

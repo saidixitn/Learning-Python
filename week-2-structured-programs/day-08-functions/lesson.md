@@ -503,6 +503,8 @@ Real-world example: a ride-hailing app calculates the fare once. The same value 
 
 A **positional argument** is matched to a parameter by its position: the first argument goes to the first parameter, and so on.
 
+![Positional arguments "Riya", "Pune" and "Delhi" fill passenger, source and destination in order. Keyword arguments name their parameter, so passenger="Riya", destination="Delhi" and source="Pune" reach the right place in any order.](images/positional-keyword.svg)
+
 ```python
 def book_ticket(passenger, source, destination):
     print(f"{passenger}: {source} to {destination}")
@@ -582,6 +584,8 @@ When to use keyword arguments: whenever the meaning of a value is not obvious fr
 ## 7. Default Parameter Values
 
 A parameter can have a **default parameter value**, written with `=` in the definition. If the caller does not pass an argument for it, the default is used.
+
+![book_ticket("Riya", "Delhi") fills passenger and destination from the call. seat_class and meal are not passed, so their defaults "Sleeper" and False are used, giving Riya to Delhi, Sleeper, no meal.](images/default-values.svg)
 
 Real-world example: a train booking form where most passengers choose a sleeper berth and no meal.
 
@@ -769,6 +773,8 @@ The guiding rule is **data in through parameters, results out through `return`**
 ## 9. Mutable Arguments and Side Effects
 
 When you pass a list or a dictionary to a function, the parameter refers to the **same object** as the caller's variable. This is aliasing (Day 5) across a function call. Changes made through the parameter are visible to the caller.
+
+![my_cart in the caller and the parameter cart inside add_item point to the same list, so appending dal and ghee through cart changes my_cart to ['rice', 'dal', 'ghee'].](images/shared-list.svg)
 
 ```python
 def add_item(cart, item):

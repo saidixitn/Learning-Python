@@ -870,6 +870,8 @@ Lines that start with `#` are comments; pip ignores them, as well as blank lines
 
 From Day 15 you will use API keys. An API key is a secret, like a password: anyone who has it can use the service in your name, and paid services bill you for that use. Your course repository is public. Automated programs scan public GitHub repositories continuously and find leaked keys within minutes.
 
+![.env holds WEATHER_API_KEY=demo-key-123. load_dotenv() and os.getenv() read it into your code. .env is listed in .gitignore and never pushed; .env.example, with fake values, is pushed instead.](images/env-secrets.svg)
+
 **Rule: never write a secret in your code.** Store it in an environment variable instead.
 
 ### Environment variables

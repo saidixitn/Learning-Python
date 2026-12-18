@@ -214,6 +214,8 @@ Two loop patterns appear in almost every program. Learn them well.
 
 The **accumulator pattern** builds up a result across iterations. It has three steps:
 
+![The accumulator pattern in three steps: set total = 0 before the loop, run total += number inside the loop 100 times, then print(total) after the loop, which shows 5050.](images/accumulator.svg)
+
 1. Create the variable **before** the loop, with a starting value.
 2. Update it **inside** the loop.
 3. Use the result **after** the loop.
@@ -267,6 +269,8 @@ A common mistake is to place `total = 0` inside the loop. The variable is then r
 ## 5. The `while` Loop
 
 A **while loop** repeats its body as long as its **loop condition** is `True`. The condition is a Boolean expression that Python evaluates before every iteration.
+
+![The while loop checks count <= 3 before every pass. For count 1, 2 and 3 the check is True and it prints Round 1 to Round 3. When count is 4 the check is False, the loop ends and Done is printed.](images/while-check.svg)
 
 ```python
 count = 1
@@ -422,6 +426,8 @@ You will use this structure for most of the projects in this course: a menu is s
 ## 8. The `for-else` Construct
 
 A `for` loop (and a `while` loop) can have an `else` block. The `else` block runs only if the loop finished normally, meaning it was **not** ended by `break`. This construct is called **for-else**.
+
+![Two runs of the PIN loop. Left: all three attempts are wrong, the loop ends normally and the else block runs: card blocked. Right: attempt 2 is right, break ends the loop and the else block is skipped.](images/for-else.svg)
 
 ### Real-world example: three PIN attempts
 

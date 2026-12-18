@@ -449,6 +449,8 @@ A parameter that may be absent and has no sensible default is written with `None
 
 When your code detects a problem, such as an order that does not exist, it should return the correct status code instead of crashing or returning `None`. `HTTPException` does this:
 
+![A request for GET /orders/99. get_order checks whether order 99 exists. If it did, the order would come back as JSON with status 200. It does not, so raise HTTPException sends status 404 with the detail Order 99 not found.](images/http-404.svg)
+
 ```python
 raise HTTPException(status_code=404, detail=f"Order {order_id} not found")
 ```
@@ -711,6 +713,8 @@ Where FastAPI looks for each parameter:
 ## 13. Response Models
 
 A **response model** is a Pydantic model that defines what an endpoint returns. In the example above, the return type hint `-> DeliveryQuote` declares it. FastAPI uses the response model to:
+
+![The function returns username, email and password_hash. The response model declares only username and email, so only those two fields reach the client. The password hash is never sent.](images/response-model.svg)
 
 1. validate your own output, so a bug in your function cannot send malformed data to clients;
 2. **filter** the output, so only the declared fields are sent;
