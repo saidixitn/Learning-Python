@@ -31,6 +31,7 @@ Every technical term introduced in the course, in alphabetical order. The Day co
 | **API** | Application Programming Interface: a way for one program to request data or services from another | a weather service | [Day 6](week-1-basics/day-06-dicts-sets/lesson.md) |
 | **API key** | A secret string that identifies your account to an API | stored in `.env` | [Day 15](week-3-professional-practices-data/day-15-apis/lesson.md) |
 | **API server** | A program that waits for HTTP requests and sends back responses, usually JSON | your prediction service | [Day 27](week-4-visualisation-ml-project/day-27-fastapi-pydantic/lesson.md) |
+| **Application object** | The `FastAPI` object on which every endpoint is registered | `app = FastAPI()` | [Day 27](week-4-visualisation-ml-project/day-27-fastapi-pydantic/lesson.md) |
 | **`apply()`** | Calls a function on every value (or every row) and collects the results | `orders["rating"].apply(rating_label)` | [Day 21](week-3-professional-practices-data/day-21-pandas-part-2/lesson.md) |
 | **argsort** | Returns the indices that would sort an array | `scores.argsort()` | [Day 19](week-3-professional-practices-data/day-19-numpy-part-2/lesson.md) |
 | **Argument** | A value you pass to a function inside the parentheses | `"Hi"` in `print("Hi")` | [Day 1](week-1-basics/day-01-hello-python/lesson.md) |
@@ -57,7 +58,6 @@ Every technical term introduced in the course, in alphabetical order. The Day co
 | **Base class** | A general class from which more specific classes are derived; catching it also catches its subclasses | `Exception` | [Day 10](week-2-structured-programs/day-10-exceptions/lesson.md) |
 | **Base URL** | The common start shared by all endpoints of an API | `https://api.open-meteo.com/v1` | [Day 15](week-3-professional-practices-data/day-15-apis/lesson.md) |
 | **Baseline** | The simplest possible prediction, used as a minimum standard | always predict the average price | [Day 25](week-4-visualisation-ml-project/day-25-scikit-learn-part-1/lesson.md) |
-| **Baseline model** | The simplest possible model, used as a minimum score that a real model must beat | always predict the mean price | [Day 29](week-4-visualisation-ml-project/day-29-30-capstone/lesson.md) |
 | **Batch request** | One request that asks for data about many items at once instead of one request per item | three cities in one call | [Day 15](week-3-professional-practices-data/day-15-apis/lesson.md) |
 | **Bearer token** | A secret sent in the header `Authorization: Bearer <token>`; whoever holds it is trusted | most AI model APIs | [Day 15](week-3-professional-practices-data/day-15-apis/lesson.md) |
 | **Big O notation** | A notation that describes the growth rate of time or memory, ignoring constants | O(n), O(n^2) | [Day 28](week-4-visualisation-ml-project/day-28-interview-practice/lesson.md) |
@@ -281,6 +281,7 @@ Every technical term introduced in the course, in alphabetical order. The Day co
 | **Hashable** | An object whose value never changes, so Python can compute a fixed number (a **hash**) from it | `"pune"`, `42`, `(1, 2)` | [Day 6](week-1-basics/day-06-dicts-sets/lesson.md) |
 | **Header** | A `Name: value` line of extra information attached to a request or response | `Content-Type: application/json` | [Day 15](week-3-professional-practices-data/day-15-apis/lesson.md) |
 | **Header row** | The first row of a CSV file, which contains the column names | `order_id,customer,item` | [Day 11](week-2-structured-programs/day-11-files/lesson.md) |
+| **Health check endpoint** | A cheap endpoint that monitoring tools call to confirm a service is running | `GET /health` | [Day 27](week-4-visualisation-ml-project/day-27-fastapi-pydantic/lesson.md) |
 | **Heatmap** | A grid of coloured cells in which the colour represents the value | correlation heatmap | [Day 23](week-4-visualisation-ml-project/day-23-seaborn/lesson.md) |
 | **Higher-order function** | A function that takes another function as an argument or returns one | `sorted(..., key=...)`, `map()` | [Day 9](week-2-structured-programs/day-09-functions-advanced/lesson.md) |
 | **Histogram** | Bars that count how many values fall into each range of a numeric column | spread of exam scores | [Day 22](week-4-visualisation-ml-project/day-22-matplotlib/lesson.md) |
@@ -547,7 +548,6 @@ Every technical term introduced in the course, in alphabetical order. The Day co
 | **Sentinel value** | A special input that signals the loop to stop | typing `quit` | [Day 4](week-1-basics/day-04-loops/lesson.md) |
 | **Sequence** | An ordered collection whose elements can be accessed by position | lists, tuples, strings, `range` | [Day 5](week-1-basics/day-05-lists-tuples/lesson.md) |
 | **Serialisation** | Converting a Python object into text or bytes so it can be stored or sent | `json.dump(data, file)` | [Day 11](week-2-structured-programs/day-11-files/lesson.md) |
-| **Serialization** | Converting Python objects into a format that can be sent over a network, such as JSON | dict to JSON text | [Day 27](week-4-visualisation-ml-project/day-27-fastapi-pydantic/lesson.md) |
 | **Series** | A one-dimensional labelled array: a sequence of values plus an index | one column of a table | [Day 20](week-3-professional-practices-data/day-20-pandas-part-1/lesson.md) |
 | **Server** | The program, usually on another computer, that receives requests and sends answers | the Open-Meteo weather service | [Day 15](week-3-professional-practices-data/day-15-apis/lesson.md) |
 | **Session** | A `requests` object that reuses one connection and shared settings for many requests | `requests.Session()` | [Day 15](week-3-professional-practices-data/day-15-apis/lesson.md) |

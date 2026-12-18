@@ -1,5 +1,10 @@
 # Commit History
 
+## 2026-12-18 — Final fixes for Days 27–30
+- What changed: Small corrections to the Day 27, Day 28 and Days 29–30 lessons, found during the final checks of their code examples.
+- Why: Make every shown output match what the code really prints. Terms already taught on Days 25–26 were removed from the Days 27–30 Key Terms tables (they now point back), and the glossary was rebuilt.
+- Files: GLOSSARY.md, week-4-visualisation-ml-project/day-27-fastapi-pydantic/lesson.md, day-28-interview-practice/lesson.md, day-29-30-capstone/lesson.md
+
 ## 2026-12-18 — Weeks 2 to 4 written (Days 8–30)
 - What changed: Wrote all lessons and practice files for Days 8–30 in the same style as Week 1. Week 2: functions, comprehensions, exceptions, files, modules, virtual environment and Git setup, classes. Week 3: APIs, testing, generators and decorators, NumPy, pandas. Week 4: Matplotlib, Seaborn, an EDA project, scikit-learn, FastAPI, interview practice, and a two-day capstone. Added six practice datasets in datasets/ with a README, real chart images for the chart and ML days, and overview pages for Weeks 2–4. GLOSSARY.md was rebuilt and now has 676 terms. The project names in the week overviews match the practice files.
 - Why: Complete the full 30-day course before the learner installs anything. Day 12 teaches the install steps.

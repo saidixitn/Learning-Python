@@ -42,13 +42,12 @@ By the end of this lesson you will be able to:
 | **Identity** | Whether two names refer to the same object, tested with `is` | `a is b` |
 | **Shallow copy** | A new outer container whose items are still shared with the original | `orders.copy()` |
 | **Deep copy** | A fully independent copy, including all nested objects | `copy.deepcopy(orders)` |
-| **Data leakage** | Information from the test set, or from the future, reaching the model during training | scaling before splitting |
 | **Debugger** | A tool that pauses a running program so you can inspect variables and run it line by line | `pdb` |
 | **`pdb`** | The Python debugger, part of the standard library | `(Pdb) p total` |
 | **Breakpoint** | A marked line where the debugger pauses the program | `breakpoint()` |
 | **Off-by-one error** | A bug in which a loop or index goes one step too far or stops one step too early | `range(1, len(x))` that skips index 0 |
 
-Terms used from earlier days: debugging, bug, logic error, print debugging, minimal reproducible example, reproducing a bug and rubber duck debugging (Day 7); aliasing and copy (Day 5); hashable (Day 6); generator, iterator and decorator (Day 17); overfitting, `Pipeline` and cross-validation (Day 26).
+Terms used from earlier days: debugging, bug, logic error, print debugging, minimal reproducible example, reproducing a bug and rubber duck debugging (Day 7); aliasing and copy (Day 5); hashable (Day 6); generator, iterator and decorator (Day 17); overfitting, data leakage, `Pipeline` and cross-validation (Day 26).
 
 ## Recall
 
@@ -594,7 +593,7 @@ For data and AI roles, expect questions on the libraries from Weeks 3 and 4. Sho
 | Why is accuracy misleading on imbalanced data? | If 99 percent of transactions are genuine, a model that always predicts "genuine" is 99 percent accurate and useless. Use precision, recall and F1. |
 | Why use a `Pipeline`? | It chains preprocessing and the model, so the same steps run in training and prediction, cross-validation is leak-free, and one object can be saved and served. |
 
-**Data leakage** is one of the most frequent topics in data science interviews, because it produces models that look excellent in testing and fail in production.
+Data leakage (Day 26) is one of the most frequent topics in data science interviews, because it produces models that look excellent in testing and fail in production.
 
 ---
 

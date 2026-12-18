@@ -28,12 +28,9 @@ By the end of these two days you will be able to:
 | **Problem statement** | One or two sentences that state who needs what, from which inputs, and how success is measured | "Suggest a fair price from 8 car details, within Rs. 80,000 on average" |
 | **Success metric** | The number you agree in advance to judge the result by | MAE in lakh |
 | **Data dictionary** | A table that describes every column of a dataset: name, type and meaning | the table in Section 2 |
-| **Baseline model** | The simplest possible model, used as a minimum score that a real model must beat | always predict the mean price |
 | **`DummyRegressor`** | A scikit-learn model that ignores the features and predicts a constant, such as the mean | `DummyRegressor()` |
 | **Feature engineering** | Creating new input columns from existing ones so the model can learn a pattern more easily | `car_age` from `model_year` |
 | **Training-serving skew** | A difference between how data is prepared in training and in the live service, which causes wrong predictions | the API forgets to compute `car_age` |
-| **Decision tree** | A model that predicts by asking a sequence of yes-or-no questions about the features | "Is car_age above 8?" |
-| **Random forest** | An ensemble of many decision trees, each trained on a random sample of the data, whose predictions are averaged | `RandomForestRegressor()` |
 | **Ensemble** | A model that combines the predictions of several models | a random forest |
 | **`SimpleImputer`** | A scikit-learn transformer that fills missing values with a statistic learned from the training data | `SimpleImputer(strategy="median")` |
 | **Model artifact** | The saved file of a trained model and the information needed to use it | `car_price_model.joblib` |
@@ -41,7 +38,7 @@ By the end of these two days you will be able to:
 | **`Literal` type** | A type hint that allows only specific listed values | `Literal["Manual", "Automatic"]` |
 | **README** | The front page of a repository: what the project does, how to set it up, how to run it | `README.md` |
 
-Terms used from earlier days: `Pipeline`, `ColumnTransformer`, `OneHotEncoder`, `StandardScaler`, MAE, RMSE, R2 and cross-validation (Day 26); train/test split and `LinearRegression` (Day 25); `.gitignore`, `requirements.txt` and `python -m` (Day 12); response model, `TestClient` (Day 27); data leakage (Day 28).
+Terms used from earlier days: baseline, train/test split, `LinearRegression`, MAE and R2 (Day 25); `Pipeline`, `ColumnTransformer`, one-hot encoding, `StandardScaler`, RMSE, cross-validation, data leakage, decision tree and random forest (Day 26); `.gitignore`, `requirements.txt` and `python -m` (Day 12); response model and `TestClient` (Day 27).
 
 ## Recall
 
@@ -52,7 +49,7 @@ Terms used from earlier days: `Pipeline`, `ColumnTransformer`, `OneHotEncoder`, 
 <details>
 <summary>Answers</summary>
 
-1. Their statistics (the median, the mean and the standard deviation) must be learned from the training data only. Fitting them on all the data leaks test information into training, which is data leakage (Day 28), and makes the test score too optimistic.
+1. Their statistics (the median, the mean and the standard deviation) must be learned from the training data only. Fitting them on all the data leaks test information into training, which is data leakage (Day 26), and makes the test score too optimistic.
 2. It encodes the unknown category as all zeros instead of raising an error, so the model can still predict (Day 26).
 3. It validates and filters what the endpoint returns, and documents the output on `/docs` (Day 27).
 
@@ -282,7 +279,7 @@ Use the median rather than the mean when comparing prices. Prices are right-skew
 
 ### Start with a baseline
 
-A **baseline model** is the simplest possible model. Its score is the minimum that any real model must beat. For regression, the standard baseline predicts the mean price of the training set for every car, whatever its features. scikit-learn provides it as **`DummyRegressor`**:
+A baseline model (Day 25) is the simplest possible model. Its score is the minimum that any real model must beat. For regression, the standard baseline predicts the mean price of the training set for every car, whatever its features. scikit-learn provides it as **`DummyRegressor`**:
 
 ```python
 from sklearn.dummy import DummyRegressor
@@ -311,7 +308,7 @@ Each column group needs two steps in order, so each group is itself a small `Pip
 | `LinearRegression()` | fits a weighted sum of the features (Day 25) |
 | `RandomForestRegressor(n_estimators=300, random_state=42)` | an ensemble of decision trees |
 
-A **decision tree** predicts by asking a sequence of yes-or-no questions about the features, such as "Is `car_age` above 8?" then "Is `engine_cc` above 1500?", and returns the average price of the training cars that end in the same place. A single tree tends to overfit. A **random forest** is an **ensemble**: it trains many trees, each on a random sample of the rows and features, and averages their predictions. The averaging cancels much of each tree's individual error.
+As a reminder from Day 26, a decision tree predicts by asking a sequence of yes-or-no questions about the features, such as "Is `car_age` above 8?" then "Is `engine_cc` above 1500?", and returns the average price of the training cars that end in the same place. A single tree tends to overfit. A random forest is an **ensemble**, a model that combines the predictions of several models: it trains many trees, each on a random sample of the rows and features, and averages their predictions. The averaging cancels much of each tree's individual error.
 
 ```python
 from sklearn.ensemble import RandomForestRegressor

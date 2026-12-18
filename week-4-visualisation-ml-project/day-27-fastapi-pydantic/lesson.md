@@ -26,6 +26,7 @@ By the end of this lesson you will be able to:
 | **API server** | A program that waits for HTTP requests and sends back responses, usually JSON | your prediction service |
 | **Web framework** | A library that handles the repetitive work of a web server so you write only the logic | FastAPI |
 | **FastAPI** | A modern Python web framework for building APIs, built on type hints | `app = FastAPI()` |
+| **Application object** | The `FastAPI` object on which every endpoint is registered | `app = FastAPI()` |
 | **Endpoint** | One URL path combined with one HTTP method that the server responds to | `POST /predict` |
 | **Path operation function** | The Python function FastAPI calls when a request arrives at an endpoint | `def predict(...)` |
 | **ASGI server** | A program that receives network traffic and passes each request to a Python web application | Uvicorn |
@@ -45,14 +46,14 @@ By the end of this lesson you will be able to:
 | **422 Unprocessable Entity** | The status code FastAPI returns when request data fails validation | a missing field |
 | **`HTTPException`** | A FastAPI exception that stops the request and sends an error status code and message | `HTTPException(404, ...)` |
 | **Response model** | A Pydantic model that defines and filters what an endpoint returns | `-> Prediction` |
-| **Serialization** | Converting Python objects into a format that can be sent over a network, such as JSON | dict to JSON text |
 | **OpenAPI** | A standard, machine-readable description of an API's endpoints and data | `/openapi.json` |
 | **Swagger UI** | An interactive web page, generated from the OpenAPI description, for trying an API | `/docs` |
 | **`TestClient`** | A FastAPI tool that sends requests to your app in memory, without starting a server | `client.get("/")` |
+| **Health check endpoint** | A cheap endpoint that monitoring tools call to confirm a service is running | `GET /health` |
 | **Inference** | Using a trained model to make a prediction on new data | `model.predict(row)` |
 | **Model serving** | Making a trained model available to other programs, usually through an API | `POST /predict` |
 
-Terms used from earlier days: HTTP method, status code, URL and JSON (Day 15); decorator (Day 17); type hint and `pytest` (Day 16); class and inheritance (Days 13 and 14); `Pipeline` and `joblib` (Day 26).
+Terms used from earlier days: HTTP method, status code, URL and JSON (Day 15); decorator (Day 17); type hint and `pytest` (Day 16); class and inheritance (Days 13 and 14); `Pipeline`, serialisation and `joblib` (Day 26).
 
 ## Recall
 
@@ -162,7 +163,7 @@ How it works:
 - `app = FastAPI(...)` creates the **application object**. Every endpoint is registered on this object. The `title` appears in the documentation page.
 - `@app.get("/")` is a decorator (Day 17). It registers the function below it as the handler for **GET** requests to the path `/`. The combination of a method and a path is called an **endpoint**.
 - `read_root` is a **path operation function**: the function FastAPI calls when a matching request arrives.
-- The function returns an ordinary dictionary. FastAPI performs the **serialization**: it converts the dictionary into JSON text and sends it with the status code `200`.
+- The function returns an ordinary dictionary. FastAPI serialises it (serialisation, Day 26): it converts the dictionary into JSON text and sends it with the status code `200`.
 
 There is one decorator for each HTTP method: `@app.get`, `@app.post`, `@app.put` and `@app.delete`. Use GET to read data and POST to send data that the server must process.
 
@@ -268,7 +269,7 @@ application/json
 {'detail': 'Not Found'}
 ```
 
-The first two lines are a **warning**, not an error. The program continues and every result is correct. The warning says that a newer HTTP client package, `httpx2`, is now preferred by the testing tool. Your tests work with `httpx`. If you want to remove the warning, run `pip install httpx2`. To keep the outputs short, the warning lines are not repeated in the rest of this lesson.
+The first two lines are a warning, not an error. The program continues and every result is correct. The warning says that a newer HTTP client package, `httpx2`, is now preferred by the testing tool. Your tests work with `httpx`. If you want to remove the warning, run `pip install httpx2`. To keep the outputs short, the warning lines are not repeated in the rest of this lesson.
 
 How it works:
 
@@ -472,7 +473,7 @@ A client program reads the status code first. A correct code allows the client t
 
 Path and query parameters handle a few simple values. Real requests often carry a structured object, such as an order with several fields. **Pydantic** describes such objects with classes.
 
-A **Pydantic model** is a class that inherits from `BaseModel` (inheritance, Day 14). Each class attribute with a type hint becomes a **field**. Pydantic works on its own, without FastAPI, so start there. Create `models_demo.py`:
+A **Pydantic model** is a class that inherits from `BaseModel` (inheritance, Day 14). Each class attribute with a type hint becomes a field. Pydantic works on its own, without FastAPI, so start there. Create `models_demo.py`:
 
 ```python
 from pydantic import BaseModel
@@ -779,7 +780,7 @@ How it works:
 
 - `__file__` is a variable Python sets to the path of the current script, so `Path(__file__).parent` is the folder that contains the script (pathlib, Day 11). Building the model path from it means the file is always saved next to the script, no matter which folder you run the command from.
 - `stratify=iris.target` keeps the same proportion of each species in the training set and the test set.
-- The model predicts numbers (`0`, `1`, `2`). To return readable names, the script saves a **bundle**: a dictionary that holds the pipeline and the list of class names together, so they can never get out of step.
+- The model predicts numbers (`0`, `1`, `2`). To return readable names, the script saves a bundle: a dictionary that holds the pipeline and the list of class names together, so they can never get out of step.
 - `.tolist()` converts the NumPy array of names into an ordinary Python list of strings.
 
 ### Step 2: Serve predictions
@@ -841,7 +842,7 @@ How it works:
 2. `IrisFeatures` validates the input. A negative or impossibly large measurement is rejected with a 422 before the model sees it. The `description` text appears on the `/docs` page.
 3. `row` is a list containing one list, because scikit-learn expects a two-dimensional input: a list of rows, even for a single row (Day 25). The order of values must match the order of the training columns.
 4. `predict_proba(row)[0]` returns the three class probabilities for the one row. `argmax()` returns the position of the largest one.
-5. `int(...)` and `float(...)` convert NumPy numbers into plain Python numbers. FastAPI cannot serialize NumPy number types (see Common Errors).
+5. `int(...)` and `float(...)` convert NumPy numbers into plain Python numbers. FastAPI cannot serialise NumPy number types (see Common Errors).
 6. `/health` is a **health check endpoint**: a cheap endpoint that monitoring tools call to confirm the service is alive. Every production API has one.
 
 This is **model serving**: making a trained model available to other programs through an API. Each prediction the server makes is called **inference**: using a trained model on new data.
@@ -1052,7 +1053,7 @@ This structure is the base of almost every AI service you will build. In the AI 
 | `uvicorn main:api` | `ERROR:    Error loading ASGI app. Attribute "api" not found in module "main".` | the name after `:` does not match the variable that holds `FastAPI()` | use the variable name: `uvicorn main:app` |
 | `uvicorn main:app` while another server runs | `ERROR:    [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions` | port 8000 is in use or blocked | stop the other server with `Ctrl + C`, or use another port: `--port 8001` |
 | `joblib.load("iris_model.joblib")` | `FileNotFoundError: [Errno 2] No such file or directory: 'iris_model.joblib'` | a relative path is resolved from the current folder, not from the script's folder | `Path(__file__).parent / "iris_model.joblib"`; run `train_model.py` first |
-| `return {"label": np.int64(2)}` | `ValueError: [TypeError("'numpy.int64' object is not iterable"), TypeError('vars() argument must have __dict__ attribute')]` | FastAPI cannot serialize NumPy number types | convert with `int(...)` or `float(...)`, or declare a response model |
+| `return {"label": np.int64(2)}` | `ValueError: [TypeError("'numpy.int64' object is not iterable"), TypeError('vars() argument must have __dict__ attribute')]` | FastAPI cannot serialise NumPy number types | convert with `int(...)` or `float(...)`, or declare a response model |
 | route `/items/{item_id}` with `def get_item(id: int)` | `422`, `'loc': ['query', 'id'], 'msg': 'Field required'` | the parameter name does not match the name in braces, so FastAPI expects a query parameter | use the same name in both places |
 | `client.get("/predict")` for a POST endpoint | `405`, `{'detail': 'Method Not Allowed'}` | the path exists but not for this HTTP method | use `client.post(...)` |
 | `client.get("/predcit")` | `404`, `{'detail': 'Not Found'}` | the path is misspelled or the endpoint is not defined | check the path in `/docs` |
