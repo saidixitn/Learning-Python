@@ -4,7 +4,7 @@ This page describes the daily routine the course is designed around, how to use 
 
 ---
 
-## Daily Routine (about 3 hours)
+## Daily Routine (3 to 4 hours)
 
 Each day has two pages: the **lesson** (notes and examples) and the **practice** (exercises and a project). Follow these steps in order.
 

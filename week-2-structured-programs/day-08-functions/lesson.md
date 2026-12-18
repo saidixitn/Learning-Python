@@ -4,7 +4,7 @@ A **function** is a named block of code that runs when it is called. It can acce
 
 The Week 1 programs were single sequences of statements. As a program grows, that style leads to duplicated code: the same calculation appears in several places, and every change must be repeated in each copy. Functions solve this, and they are the basic unit of organisation in real Python code. A data-cleaning script is usually a set of functions such as `load_orders()`, `clean_prices()` and `summarise()`; a web API maps each URL to a function; a machine learning project wraps each training step in one.
 
-**Time:** about 3 hours
+**Time:** about 3 to 4 hours
 
 ## Objectives
 

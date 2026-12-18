@@ -87,7 +87,7 @@ Counting is `sum(1 for ... if ...)`. The last line uses `", ".join(...)` with a 
 
 ## Level 2: Application
 
-### Exercise 4: The disappearing average
+### Exercise 4: An iterator used twice
 
 This code is intended to print the highest mark and the average mark:
 

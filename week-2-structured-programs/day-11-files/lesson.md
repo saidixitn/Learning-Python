@@ -4,7 +4,7 @@
 
 This lesson covers the three formats you will meet in almost every data project: plain text, CSV for tables and JSON for structured records. It also explains how Python resolves a file path, because a wrong path is the most frequent cause of file errors.
 
-**Time:** about 3 hours
+**Time:** about 4 hours
 
 ## Objectives
 
@@ -1051,25 +1051,25 @@ def save_tasks(path, tasks):
 
 tasks_path = HERE / "tasks.json"
 tasks = load_tasks(tasks_path)
-print(f"Loaded {len(tasks)} tasks")
+print(f"Tasks loaded: {len(tasks)}")
 
 tasks.append({"title": "Finish Day 11", "done": False})
 save_tasks(tasks_path, tasks)
-print(f"Saved {len(tasks)} tasks")
+print(f"Tasks saved: {len(tasks)}")
 ```
 
 Output of the first run (no `tasks.json` yet):
 
 ```
-Loaded 0 tasks
-Saved 1 tasks
+Tasks loaded: 0
+Tasks saved: 1
 ```
 
 Output of the second run:
 
 ```
-Loaded 1 tasks
-Saved 2 tasks
+Tasks loaded: 1
+Tasks saved: 2
 ```
 
 How it works:

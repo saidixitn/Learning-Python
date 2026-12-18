@@ -2,7 +2,7 @@
 
 A Python technical interview assesses three abilities: knowledge of the language, solving an unfamiliar problem while explaining your reasoning, and finding bugs in code you did not write. This lesson covers a repeatable method for solving coding problems, Big O notation for describing performance, four common algorithm patterns, the standard concept questions, and a systematic approach to debugging. The same skills apply in everyday work: replacing a list lookup with a set lookup can reduce a job that takes minutes to one that takes milliseconds.
 
-**Time:** about 3 hours
+**Time:** about 3 to 4 hours
 
 ## Objectives
 

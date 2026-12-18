@@ -2,7 +2,7 @@
 
 This lesson covers the building blocks that every Python program uses: running a script, writing output with `print()`, comments, variables, and f-strings for building text from values. Later lessons assume you can read and write all of these without looking them up.
 
-New to programming? Read [Start here: Python from zero](../../start-here/lesson.md) first. It takes about an hour.
+New to programming? Read [Start here: Python from zero](../../start-here/lesson.md) first. It takes about two hours.
 
 **Time:** about 3 hours
 

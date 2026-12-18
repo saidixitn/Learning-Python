@@ -1,5 +1,15 @@
 # Commit History
 
+## 2026-12-19 — Realistic time labels, an output checker and a Supabase keep-alive
+
+- **What:**
+  - Time labels match lesson length (3, 3 to 4, or 4 hours; Day 12 4 to 5 hours; Start here about 2 hours). The home page says three to four hours.
+  - `python -m site_builder verify` runs every lesson's examples in order and checks they still print their Output blocks. Not yet part of the deploy.
+  - `Keep Supabase awake` workflow calls a new `ping()` database function every three days, so the free project is not paused. Migration `20261219000000_ping.sql` (applied).
+  - Small fixes: Day 11 "Saved 1 tasks" now "Tasks saved: 1"; Day 15 URL diagram brackets line up with the URL; two exercise titles reworded.
+- **Why:** issues found in a review of the site.
+- **Checks:** the site builds 103 pages with 0 broken links; `ping()` answers with HTTP 200.
+
 ## 2026-12-19 — Professional-guide rewrite of every page, technical diagrams instead of analogies
 
 - **What:** every page (Start here, all 30 days, all 15 DSA topics, guides, glossary) rewritten in a professional-guide tone: each concept opens with a precise definition, then why it matters in real work, then code and rules. Correct technical terms are used and explained once. Stories, analogies and condescending filler removed; realistic examples (orders, invoices, logs) replace playful ones.

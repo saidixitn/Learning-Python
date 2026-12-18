@@ -2,7 +2,7 @@
 
 Day 25 covered training a first model. This lesson covers the work that makes a model reliable: measuring it with the right metrics, detecting overfitting, preparing numeric and categorical columns, combining all the steps in a pipeline, comparing models with cross-validation, and saving the trained result to a file. Applied to the Day 25 house price data, these techniques raise the test R2 from 0.245 to above 0.9.
 
-**Time:** about 3 hours
+**Time:** about 3 to 4 hours
 
 ## Objectives
 

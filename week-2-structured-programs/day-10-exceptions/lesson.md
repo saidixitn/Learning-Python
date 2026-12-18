@@ -6,7 +6,7 @@ An **exception** is an object that Python raises when an operation cannot comple
 
 Today you will catch exceptions, raise them from your own functions, and define exception types for your own programs.
 
-**Time:** about 3 hours
+**Time:** about 3 to 4 hours
 
 ## Objectives
 

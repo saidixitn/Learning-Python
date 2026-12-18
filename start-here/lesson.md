@@ -2,7 +2,7 @@
 
 This page introduces the core ideas and vocabulary of Python for readers who have not programmed before. Each section defines one concept, explains where it is used in real work, and shows a short example that you can execute with the **Run** button. The Day lessons cover each topic in depth, and every section ends with a link to the relevant day.
 
-**Time:** about 1 hour. Nothing to install.
+**Time:** about 2 hours, including running the examples. Nothing to install.
 
 You do not need to memorise this page. Read it once, run the examples, and return to it as a reference when a term in a later lesson is unclear.
 

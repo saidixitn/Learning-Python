@@ -4,7 +4,7 @@ NumPy arrays (Days 18 and 19) are efficient for numeric data of a single type. M
 
 This lesson covers the two core pandas objects, the Series and the DataFrame, and the operations that start almost every analysis: loading a CSV file, inspecting it, selecting columns and rows, filtering, sorting and adding derived columns.
 
-**Time:** about 3 hours
+**Time:** about 4 hours
 
 ## Objectives
 

@@ -2,7 +2,7 @@
 
 Machine learning is a way of building programs in which the rules are learned from data instead of written by hand. You provide examples whose correct answers are known, and a training algorithm finds the parameters that best map the inputs to those answers. This lesson covers the core ideas without heavy mathematics, then uses scikit-learn to train two models: a regression model that estimates flat prices and a classification model that identifies iris species. The workflow you practise here (choose features and a target, split the data, train, predict, evaluate) is the one used in most applied machine learning projects.
 
-**Time:** about 3 hours
+**Time:** about 3 to 4 hours
 
 ## Objectives
 

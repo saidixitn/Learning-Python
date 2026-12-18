@@ -9,7 +9,7 @@ Until now, each program has been a single file that uses only what ships with Py
 
 The lesson ends with the setup of the data and machine learning libraries used in Weeks 3 and 4.
 
-**Time:** about 3 hours, plus 15 to 30 minutes for the setup at the end (mostly download time)
+**Time:** about 4 to 5 hours, plus 15 to 30 minutes for the setup at the end (mostly download time)
 
 ## Objectives
 

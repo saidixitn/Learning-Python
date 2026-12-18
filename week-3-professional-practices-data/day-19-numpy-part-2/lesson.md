@@ -11,7 +11,7 @@ Day 18 covered creating, indexing and filtering arrays. This lesson covers the a
 
 It ends with descriptive statistics and with a colour image represented as an array of numbers, which is the form in which image models receive their input.
 
-**Time:** about 3 hours
+**Time:** about 4 hours
 
 ## Objectives
 

@@ -6,7 +6,7 @@ Lists and loops are adequate for a few hundred values. Data and AI work routinel
 
 This lesson covers the array and its attributes, data types, creation functions, element-wise arithmetic, indexing and slicing, boolean masks, and a measured comparison of loop and array performance.
 
-**Time:** about 3 hours
+**Time:** about 3 to 4 hours
 
 ## Objectives
 

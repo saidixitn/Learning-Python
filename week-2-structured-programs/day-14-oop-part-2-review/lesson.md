@@ -10,7 +10,7 @@ Day 13 covered how to define a single class. Real programs usually contain famil
 
 Every library in Weeks 3 and 4 is built on these features, from the model classes in scikit-learn to the `DataFrame` in pandas. The second half of the lesson reviews Week 2 and ends with the Week 2 test.
 
-**Time:** about 3 hours
+**Time:** about 4 hours
 
 ## Objectives
 

@@ -4,7 +4,7 @@ Exploratory data analysis (EDA) is the systematic study of a dataset before it i
 
 This lesson combines the tools from Days 20 to 23 into one repeatable method and applies it to the student dataset from Days 22 and 23. In the practice you run your own EDA on a dataset of data and AI job postings in Indian cities.
 
-**Time:** about 3 hours
+**Time:** about 3 to 4 hours
 
 ## Objectives
 

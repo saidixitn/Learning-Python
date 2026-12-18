@@ -358,7 +358,7 @@ def home(*, site, weeks, stats, sample_code, topics=()) -> str:
 <section class="sec wrap how" id="how">
 <div class="sec-hd"><h2>New to programming? Here is how each day works</h2><p>No experience needed. Until Day 12 you only need this website: no installs, no setup.</p></div>
 <ol class="steps">
-<li><span class="step-n">1</span><h3>Read the lesson</h3><p>About three hours of plain-English notes. Press <strong>Run</strong> under any example to see what it does, then change it and run it again. Words with a dotted underline explain themselves when you hover or tap them.</p></li>
+<li><span class="step-n">1</span><h3>Read the lesson</h3><p>Three to four hours of clear written notes. Press <strong>Run</strong> under any example to see what it does, then change it and run it again. Words with a dotted underline explain themselves when you hover or tap them.</p></li>
 <li><span class="step-n">2</span><h3>Do the practice</h3><p>Eight exercises and a small project, each with an editor right below it. Try for 20 minutes before opening a hint. There are no answers to copy: the code is yours.</p></li>
 <li><span class="step-n">3</span><h3>Check yourself</h3><p>Every lesson ends with five self-check questions. Score 4 or more, then press <strong>Mark day complete</strong>. If you score less, reread the sections you missed.</p></li>
 <li><span class="step-n">4</span><h3>Keep your progress</h3><p>Progress saves in this browser. {"Sign in to keep it on every device and see where everyone else is on the People board." if site.get("auth") else "Use the same browser each day."}</p></li>

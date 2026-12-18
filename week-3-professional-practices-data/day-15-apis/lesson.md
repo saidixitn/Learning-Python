@@ -4,7 +4,7 @@ A **web API** (application programming interface) is a server that other program
 
 This lesson covers the protocol (URLs, methods, status codes and headers) and how to call APIs from Python with the `requests` library. It also covers the practices that make API code reliable: timeouts, error handling, keeping API keys out of source code, reducing the number of requests and saving results. Every AI model API later in the course follows the same pattern.
 
-**Time:** about 3 hours
+**Time:** about 3 to 4 hours
 
 ## Objectives
 

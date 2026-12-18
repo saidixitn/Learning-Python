@@ -4,7 +4,7 @@ Matplotlib is the standard plotting library for Python. It turns lists, NumPy ar
 
 In data and machine learning work, charts have two main uses: inspecting a dataset before you build a model, and reading a model's behaviour afterwards, for example a training curve that shows when the model stops improving. This lesson covers line charts, bar charts, scatter plots and histograms, several charts in one figure, and saving charts to files.
 
-**Time:** about 3 hours
+**Time:** about 3 to 4 hours
 
 ## Objectives
 

@@ -5,7 +5,7 @@ This lesson explains two mechanisms you have already used without seeing how the
 - **Iterators and generators** produce values one at a time instead of building a complete collection in memory. This is how Python code processes multi-gigabyte log files, large query results and streamed API responses.
 - **Decorators** are functions that take a function and return a modified version of it. They add behaviour such as timing, logging, retrying and caching without changing the original function. Web frameworks such as FastAPI (Day 27) use them to register request handlers, for example `@app.get("/")`.
 
-**Time:** about 3 hours
+**Time:** about 3 to 4 hours
 
 ## Objectives
 

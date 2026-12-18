@@ -4,7 +4,7 @@ Seaborn is a statistical visualisation library built on Matplotlib. You pass it 
 
 These charts answer statistical questions: how the values of a column are distributed, how groups differ, and which columns are related. In data and machine learning projects they form the first pass over a new dataset, before any model is trained.
 
-**Time:** about 3 hours
+**Time:** about 3 to 4 hours
 
 ## Objectives
 

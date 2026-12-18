@@ -6,7 +6,7 @@ Up to now your programs have kept data in variables, lists and dictionaries, and
 
 You have used objects since Day 1: every string, list and dictionary is an object with its own methods. Today you define your own classes. The libraries in Weeks 3 and 4 are built the same way. A pandas `DataFrame` is an instance of a class, and `model.fit(X, y)` in scikit-learn is a method call on a model object.
 
-**Time:** about 3 hours
+**Time:** about 3 to 4 hours
 
 ## Objectives
 

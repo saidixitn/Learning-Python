@@ -10,7 +10,7 @@ This lesson covers three practices that keep a codebase reliable as it grows:
 
 All three are standard in professional Python code. Libraries also rely on them: FastAPI (Day 27) reads type hints to validate incoming data.
 
-**Time:** about 3 hours
+**Time:** about 3 to 4 hours
 
 ## Objectives
 

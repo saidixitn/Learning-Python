@@ -822,6 +822,8 @@ def url():
     c = cw(size)
     x0 = (720 - len(s) * c) / 2
     d.text(x0, 95, f"`{s}`", anchor="start", size=size)
+    # Fix the rendered width so the brackets below line up with the characters in any mono font.
+    d.texts[-1] = d.texts[-1].replace("<text ", f'<text textLength="{len(s) * c:.1f}" lengthAdjust="spacingAndGlyphs" ', 1)
     parts = [("scheme", 0, 5, None), ("host", 8, 26, "blue"), ("path", 26, 38, "purple"), ("query", 39, len(s), "yellow")]
     for label, a, b, tone in parts:
         x1, x2 = x0 + a * c + 2, x0 + b * c - 2

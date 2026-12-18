@@ -82,6 +82,7 @@ This section is for people who maintain the course. Learners can skip it.
 | `site_builder/terms.py` | Underlines glossary terms in the text and shows their meaning on hover |
 | `site_builder/xref.py` | Turns plain "Day 7", "Topic 3" and "Section 5" into links, with a preview on hover |
 | `site_builder/pyref.py` | Plain-English help for the built-ins, methods, keywords, modules and errors in the course, shown on hover in code |
+| `site_builder/verify.py` | Runs every lesson's examples and checks they still print what the page shows (`python -m site_builder verify`) |
 | `site_builder/assets/explain.js` | The hover help in code and output, variable values after Run, and links between diagrams and code |
 | `site_builder/assets/account.js` | Sign in, saved progress and the People board, using Supabase. Off until `site_builder/auth_config.json` has a project URL and key: see [supabase/README.md](supabase/README.md) |
 
@@ -93,7 +94,7 @@ python -m site_builder build --base /
 python -m http.server 8000 --directory _site
 ```
 
-Then open http://localhost:8000. Run `python -m site_builder check` to find broken links.
+Then open http://localhost:8000. Run `python -m site_builder check` to find broken links, and `python -m site_builder verify` to check that every example still prints its stated output.
 
 ---
 

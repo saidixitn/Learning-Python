@@ -2,7 +2,7 @@
 
 Day 8 covered how to define and call functions. This lesson covers the features that make functions flexible in real code: parameters that accept any number of arguments, parameters that must be passed by name or by position, the rules Python uses to decide which variable a name refers to, and functions used as values. The second half covers comprehensions, the standard way to build lists, dictionaries and sets from existing data, which you will use constantly in data-cleaning and data-preparation code.
 
-**Time:** about 3 hours
+**Time:** about 3 to 4 hours
 
 ## Objectives
 

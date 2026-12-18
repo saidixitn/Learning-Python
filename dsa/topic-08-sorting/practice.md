@@ -108,7 +108,7 @@ Call `add` everywhere you would append: in the main loop and in the two loops th
 
 ## Level 2: Application
 
-### Exercise 4: Game leaderboard
+### Exercise 4: Ranking with tie-breaks
 
 A puzzle game ranks players by score, highest first. Ties are broken by time in seconds, fastest first, and then by name, A to Z. Write `rank_players(players)` that takes a list of dicts and returns a new ranked list, using one call to `sorted()` with a tuple key.
 

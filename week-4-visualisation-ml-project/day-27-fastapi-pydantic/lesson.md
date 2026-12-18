@@ -2,7 +2,7 @@
 
 On Day 15 you wrote the **client** side of an API: a script that sent requests to a weather service and read the JSON reply. This lesson covers the server side. A model saved in a `.joblib` file can be used only by code that loads the file directly. Placed behind an API, the same model can return predictions to any website, mobile app or program that can send an HTTP request. You will build the API with FastAPI, validate incoming data with Pydantic, and finish by serving a trained scikit-learn model.
 
-**Time:** about 3 hours
+**Time:** about 4 hours
 
 ## Objectives
 

@@ -4,7 +4,7 @@ The inspection on Day 20 found several problems in the food orders data: 24 spel
 
 The first half of the lesson fixes these problems. The second half uses the clean data for analysis: totals per group, joining two tables, custom rules, pivot tables, and saving the result to a new CSV file. In most data projects, cleaning takes more time than modelling or reporting, because every later result inherits the errors in the input: a revenue report or a machine learning model built on unclean data is wrong in ways that are hard to detect afterwards.
 
-**Time:** about 3 hours
+**Time:** about 4 hours
 
 ## Objectives
 
