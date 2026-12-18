@@ -6,34 +6,37 @@ from site_builder.diagrams import D, diagram
 T = "topic-03-*"
 
 
-@diagram(T, "## 1. A Library Catalogue and a Coat Check")
+@diagram(T, "## 1. What a Hash Map Is")
 def coat_check():
-    d = D("coat-check", 720, 350, "Top: at a coat check, ticket 47 sends the attendant straight to hook 47 out of hooks 45 to 49. Bottom: in a hash map, the key Dune goes through hash and remainder by 8, which points straight to bucket 0 of 8 buckets, where Shelf 12 is stored. No searching in either case.")
-    d.title("The key tells you where to look")
-    d.text(40, 74, "Coat check", anchor="start", size=14)
-    d.box(40, 100, 110, 46, "Ticket `47`", tone="blue", size=14)
-    d.arrow((154, 123), (214, 123))
-    d.line((220, 96), (680, 96))
-    for i in range(5):
-        x = 260 + i * 95
-        d.circle(x, 96, 5, tone="gray")
-        d.triangle(x, 138, 56, tone="yellow" if i == 2 else "gray")
-        d.text(x, 182, f"`{45 + i}`", size=13)
-    d.text(40, 214, "Hash map", anchor="start", size=14)
-    d.box(40, 236, 110, 46, "`\"Dune\"`", tone="blue", size=14)
-    d.arrow((154, 259), (190, 259))
-    d.box(194, 236, 120, 46, "`hash % 8`", tone="orange", size=14)
-    d.arrow((318, 259), (356, 259))
+    d = D("coat-check", 720, 380, "Two ways to find Hamlet. Top: in a list of (title, shelf) pairs, Python compares Hamlet with Dune, Emma and Ulysses before it matches on the fourth comparison, which is O(n). Bottom: in a hash map, Hamlet goes through hash and remainder by 8 to bucket 7 of 8, where one key comparison finds Shelf 8, which is O(1) on average.")
+    d.title("Search a list, or compute the position")
+    d.text(40, 70, "List of pairs: scan from the start", anchor="start", size=14)
+    d.box(40, 94, 110, 40, "`\"Hamlet\"`", tone="blue", size=14)
+    d.arrow((154, 114), (176, 114))
+    pairs = ["(\"Dune\", 12)", "(\"Emma\", 3)", "(\"Ulysses\", 27)", "(\"Hamlet\", 8)"]
+    for i, p in enumerate(pairs):
+        x = 180 + i * 125
+        d.box(x, 94, 125, 40, f"`{p}`", r=0, tone="green" if i == 3 else "gray", size=12)
+        d.text(x + 62, 150, f"{i + 1}. {'match' if i == 3 else 'no'}", size=13)
+    d.text(360, 180, "Up to `n` comparisons: `O(n)`", size=14)
+    d.line((40, 202), (680, 202), dashed=True)
+    d.text(40, 222, "Hash map: compute the bucket", anchor="start", size=14)
+    d.box(40, 246, 110, 40, "`\"Hamlet\"`", tone="blue", size=14)
+    d.arrow((154, 266), (190, 266))
+    d.box(194, 246, 120, 40, "`hash % 8`", tone="orange", size=14)
+    d.arrow((318, 266), (356, 266))
     for b in range(8):
-        d.box(360 + b * 40, 238, 40, 42, f"`{b}`", r=0, tone="yellow" if b == 0 else "gray", size=13)
-    d.text(520, 302, "bucket `0` holds `\"Shelf 12\"`", size=13)
-    d.text(360, 334, "No searching along the hooks or buckets: `O(1)` on average", size=14)
+        d.box(360 + b * 40, 246, 40, 40, f"`{b}`", r=0, tone="yellow" if b == 7 else "gray", size=13)
+    d.arrow((660, 290), (660, 312))
+    d.box(540, 316, 140, 34, "`\"Shelf 8\"`", tone="green", size=13)
+    d.text(380, 333, "1 key comparison in bucket `7`", size=13)
+    d.text(360, 364, "Index computed from the key: `O(1)` on average", size=14)
     return d
 
 
 @diagram(T, "## 2. What Hashing Is")
 def hash_function():
-    d = D("hash-function", 720, 300, "Three keys, Dune, Emma and Ulysses, go into the toy_hash function, which mixes in every character. Out come three whole numbers: 2141736, 2163804 and 78645046960. The same key always gives the same number.")
+    d = D("hash-function", 720, 300, "Three keys, Dune, Emma and Ulysses, go into the toy_hash function, which combines every character. It returns three integers: 2141736, 2163804 and 78645046960. The same key always gives the same integer.")
     d.title("A hash function turns a key into a number")
     keys = ["Dune", "Emma", "Ulysses"]
     vals = ["2141736", "2163804", "78645046960"]
@@ -43,8 +46,8 @@ def hash_function():
         d.arrow((174, y + 20), (236, 150 + (i - 1) * 30))
         d.arrow((404, 150 + (i - 1) * 30), (466, y + 20))
         d.box(470, y, 200, 40, f"`{v}`", tone="green", size=14)
-    d.box(240, 80, 160, 160, "`toy_hash()`\nmixes in\nevery character", tone="orange", size=14)
-    d.text(360, 276, "Same key, same number, every time", size=14)
+    d.box(240, 80, 160, 160, "`toy_hash()`\ncombines\nevery character", tone="orange", size=14)
+    d.text(360, 276, "Equal keys always give equal hash values", size=14)
     return d
 
 
@@ -70,7 +73,7 @@ def bucket_index():
 
 @diagram(T, "## 3. Collisions and Chaining")
 def chaining():
-    d = D("chaining", 720, 360, "A table of 8 buckets using chaining. Bucket 0 holds a chain of two pairs, Dune 12 then Ulysses 27. Bucket 3 holds Jaws, bucket 4 holds Emma, and bucket 7 holds Hamlet then Kim. To get Ulysses, hash to bucket 0, check Dune, which does not match, then Ulysses, which does: 27.")
+    d = D("chaining", 720, 360, "A table of 8 buckets using chaining. Bucket 0 holds a chain of two pairs, Dune 12 then Ulysses 27. Bucket 3 holds Jaws, bucket 4 holds Emma, and bucket 7 holds Hamlet then Kim. To get Ulysses, hash to bucket 0, compare with Dune, which does not match, then with Ulysses, which does, and return 27.")
     d.title("Chaining: each bucket keeps a small list")
     bx, bh, by = 110, 34, 60
     chains = {0: [("Dune", 12), ("Ulysses", 27)], 3: [("Jaws", 4)], 4: [("Emma", 3)], 7: [("Hamlet", 8), ("Kim", 15)]}
@@ -156,8 +159,8 @@ def resize():
 
 @diagram(T, "## 5. Why Keys Must Be Hashable")
 def lost_key():
-    d = D("lost-key", 720, 320, "The key Dune is stored in bucket 0. If the key could change to Duna, its hash would point to bucket 4, which is empty, so the value would be lost. That is why Python refuses changeable keys such as lists with TypeError: unhashable type list, and only allows keys such as str, int and tuple.")
-    d.title("A key that changes gets lost")
+    d = D("lost-key", 720, 320, "The key Dune is stored in bucket 0. If the key could change to Duna, its hash would point to bucket 4, which is empty, so the entry could not be found. Python prevents this by rejecting mutable keys such as lists with TypeError: unhashable type list, and accepting immutable keys such as str, int and tuple.")
+    d.title("A key that changes cannot be found")
     x0, cw = 220, 56
     for b in range(8):
         x = x0 + b * cw
@@ -171,9 +174,9 @@ def lost_key():
     d.box(40, 216, 120, 40, "`\"Duna\"`", tone="red", size=14)
     d.text(100, 272, "looks in `4`", size=13)
     d.arrow((164, 236), (x0 + 4 * cw + cw / 2, 168))
-    d.text(x0 + 5 * cw + 6, 184, "empty: value lost", anchor="start", size=13)
+    d.text(x0 + 5 * cw + 6, 184, "empty: entry not found", anchor="start", size=13)
     d.box(470, 52, 230, 36, "`d[[2, 5]]`: TypeError", tone="red", size=13)
-    d.text(360, 302, "So keys must never change: `str`, `int`, `tuple`, not `list`", size=14)
+    d.text(360, 302, "Keys must be immutable: `str`, `int`, `tuple`, not `list`", size=14)
     return d
 
 
@@ -207,7 +210,7 @@ def _ring(cx, cy, r):
 
 @diagram(T, "## 7. Sets and Set Algebra")
 def venn():
-    d = D("venn", 720, 370, "Left: two clubs drawn as overlapping circles. Chess only has Asha and Ben, both clubs have Chen and Dev, drama only has Eva. Right: four small diagrams with the answer shaded. Union a or b is everyone. Intersection a and b is Chen and Dev. Difference a minus b is Asha and Ben. Symmetric difference is Asha, Ben and Eva.")
+    d = D("venn", 720, 370, "Left: two club membership sets drawn as overlapping circles. Chess only has Asha and Ben, both clubs have Chen and Dev, drama only has Eva. Right: four small diagrams with the result shaded. Union a or b is everyone. Intersection a and b is Chen and Dev. Difference a minus b is Asha and Ben. Symmetric difference is Asha, Ben and Eva.")
     d.title("Set algebra with two clubs")
     cx, cy, r, dx = 160, 200, 92, 52
     d.circle(cx - dx, cy, r, tone="blue")
@@ -248,7 +251,7 @@ def venn():
 
 @diagram(T, "## 8. Counter and defaultdict")
 def counter_tally():
-    d = D("counter-tally", 720, 320, "Six votes, tea, coffee, tea, juice, tea, coffee, go into Counter, which builds a count for each drink: tea 3, coffee 2, juice 1, drawn as bars. most_common(2) returns tea 3 and coffee 2, and a missing key such as water counts as 0.")
+    d = D("counter-tally", 720, 320, "Six survey answers, tea, coffee, tea, juice, tea, coffee, go into Counter, which builds a count for each drink: tea 3, coffee 2, juice 1, drawn as bars. most_common(2) returns tea 3 and coffee 2, and a missing key such as water counts as 0.")
     d.title("`Counter` turns a list into counts")
     votes = ["tea", "coffee", "tea", "juice", "tea", "coffee"]
     x0, cw = 90, 80
@@ -403,7 +406,7 @@ def subarray_k():
 
 @diagram(T, "## 14. Caching with a Dictionary")
 def memo_tree():
-    d = D("memo-tree", 720, 400, "The call tree of fib(5). Without a memo it has 15 calls, and fib(3), fib(2) and fib(1) are worked out again and again. With a memo, fib(5), fib(4), fib(3), fib(2), fib(1) and fib(0) are each solved once, the second calls to fib(1), fib(2) and fib(3) are instant cache hits, and the six dashed calls below the hits never happen.")
+    d = D("memo-tree", 720, 400, "The call tree of fib(5). Without a memo it has 15 calls, and fib(3), fib(2) and fib(1) are computed repeatedly. With a memo, fib(5), fib(4), fib(3), fib(2), fib(1) and fib(0) are each computed once, the second calls to fib(1), fib(2) and fib(3) are memo hits that return immediately, and the six dashed calls below the hits never happen.")
     d.title("A memo solves each `fib(n)` once")
     nodes = {
         "a": (360, 76, 5, "solved"), "b": (200, 140, 4, "solved"), "c": (540, 140, 3, "hit"),
@@ -422,7 +425,7 @@ def memo_tree():
     tone = {"solved": "blue", "hit": "green", "skip": "gray"}
     for x, y, n, st in nodes.values():
         d.circle(x, y, r, f"`f({n})`", tone=tone[st], size=12)
-    for x, st, label in ((310, "solved", "solved once"), (450, "hit", "memo hit"), (570, "skip", "never called")):
+    for x, st, label in ((310, "solved", "computed once"), (450, "hit", "memo hit"), (570, "skip", "never called")):
         d.circle(x, 336, 10, tone=tone[st])
         d.text(x + 16, 336, label, anchor="start", size=13)
     d.text(360, 378, "Without a memo: `15` calls. With a memo: `9`. For `fib(20)`: `21,891` against `39`", size=13)

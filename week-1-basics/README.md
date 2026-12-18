@@ -1,6 +1,6 @@
 # Week 1: Python Fundamentals
 
-This week teaches the building blocks of every Python program: variables, data types, decisions with `if`, loops, and collections (lists, tuples, dictionaries and sets). Even large programs are made from these same pieces.
+This week teaches the building blocks of every Python program: variables, data types, decisions with `if`, loops, and collections (lists, tuples, dictionaries and sets). Large applications, including data pipelines and web services, are built from the same constructs.
 
 ## Objectives
 
@@ -18,11 +18,11 @@ By the end of this week you will be able to:
 
 | Day | Topic | Real-world context | Project |
 |---|---|---|---|
-| [1](day-01-hello-python/lesson.md) | Output, variables, f-strings | A user profile stored as variables | Profile card |
+| [1](day-01-hello-python/lesson.md) | Output, variables, f-strings | An order record stored as variables | Profile card |
 | [2](day-02-numbers-text-input/lesson.md) | Data types, operators, strings, input | Cleaning user input, a fuel cost calculator | Bill splitter |
 | [3](day-03-decisions/lesson.md) | Conditional statements | Delivery fee rules | Movie ticket counter |
 | [4](day-04-loops/lesson.md) | `for` and `while` loops | Retrying a PIN entry | Number guessing game |
-| [5](day-05-lists-tuples/lesson.md) | Lists and tuples | A music playlist | Shopping list manager |
+| [5](day-05-lists-tuples/lesson.md) | Lists and tuples | City lists and student marks | Shopping list manager |
 | [6](day-06-dicts-sets/lesson.md) | Dictionaries and sets | A phone contact list | Contact book |
 | [7](day-07-review/lesson.md) | Review, exceptions and debugging | Diagnosing a broken program | Python quiz game |
 

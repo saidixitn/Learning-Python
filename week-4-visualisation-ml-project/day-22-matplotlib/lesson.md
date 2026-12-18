@@ -1,6 +1,8 @@
 # Day 22: Data Visualisation with Matplotlib
 
-A table of 400 numbers is hard to read. A chart of the same numbers shows the trend and the unusual values in seconds. Today you learn Matplotlib, the standard plotting library in Python. You will draw line charts, bar charts, scatter plots and histograms, put several charts in one figure, and save charts as image files. Seaborn (tomorrow) and the charts in pandas are built on Matplotlib, so what you learn here applies everywhere. In AI work you use these charts to check data before training a model, and to read training results afterwards.
+Matplotlib is the standard plotting library for Python. It turns lists, NumPy arrays and DataFrame columns into charts, which you can display in a window or save as image files. Seaborn (Day 23) and the `.plot()` method of pandas are built on top of it, so the objects and methods in this lesson carry over to both.
+
+In data and machine learning work, charts have two main uses: inspecting a dataset before you build a model, and reading a model's behaviour afterwards, for example a training curve that shows when the model stops improving. This lesson covers line charts, bar charts, scatter plots and histograms, several charts in one figure, and saving charts to files.
 
 **Time:** about 3 hours
 
@@ -21,10 +23,10 @@ By the end of this lesson you will be able to:
 
 | Term | Meaning | Example |
 |---|---|---|
-| **Data visualisation** | Representing data as a picture so that patterns are easier to see | a chart of sales per month |
-| **Matplotlib** | The core plotting library for Python | `import matplotlib.pyplot as plt` |
+| **Data visualisation** | The representation of data as charts, so that patterns, outliers and relationships become visible | a chart of sales per month |
+| **Matplotlib** | The standard plotting library for Python; seaborn and pandas plotting are built on it | `import matplotlib.pyplot as plt` |
 | **`pyplot`** | The Matplotlib module that creates figures and provides plotting functions | `plt.subplots()` |
-| **Figure** | The whole image or window; it contains one or more axes | `fig` |
+| **Figure** | The top-level container of a chart: the whole image or window. It holds one or more axes | `fig` |
 | **Axes** | One plotting area inside a figure, with its own x-axis, y-axis, title and data | `ax` |
 | **x-axis / y-axis** | The two number lines of an axes: horizontal (x) and vertical (y). Not the same as a NumPy axis (Day 18) | `ax.set_xlabel("Epoch")` |
 | **Object-oriented interface** | Creating `fig` and `ax` objects and calling methods on them | `ax.plot(x, y)` |
@@ -33,7 +35,7 @@ By the end of this lesson you will be able to:
 | **Bar chart** | Rectangles whose lengths represent values for separate categories | orders per weekday |
 | **Scatter plot** | One dot per record, placed by two numeric values, used to show a relationship | study hours vs score |
 | **Histogram** | Bars that count how many values fall into each range of a numeric column | spread of exam scores |
-| **Distribution** | How the values of a variable are spread: where they cluster, how wide they range | most scores lie between 50 and 75 |
+| **Distribution** | How the values of a variable are spread: where they cluster and how widely they range | most scores lie between 50 and 75 |
 | **Bin** | One range of values in a histogram | scores from 60 to 65 |
 | **Marker** | The symbol drawn at each data point | `marker="o"` |
 | **Legend** | The box that explains which colour or style belongs to which series | `ax.legend()` |
@@ -67,9 +69,9 @@ By the end of this lesson you will be able to:
 
 ## 1. Why Visualise Data
 
-A single number such as the mean hides detail. Two classes can both have a mean score of 64. In one, every student scores between 60 and 68. In the other, half score 40 and half score 88. The **distribution** (how the values are spread) is very different, and a chart shows this at once.
+**Data visualisation** is the representation of data as charts, so that patterns, outliers and relationships become visible. It complements summary statistics, which compress a column into a few numbers and hide detail. Two classes can both have a mean score of 64: in one, every student scores between 60 and 68; in the other, half score 40 and half score 88. The **distribution** (how the values are spread) is completely different, and a histogram shows the difference immediately.
 
-**Data visualisation** means showing data as a picture so patterns are easier to see. In AI and data work it is used at three stages:
+In data and AI projects, charts are used at three stages:
 
 | Stage | Typical question | Typical chart |
 |---|---|---|
@@ -77,7 +79,7 @@ A single number such as the mean hides detail. Two classes can both have a mean 
 | During training | Is the model still improving, or has it started to overfit (memorise its training data instead of learning general patterns)? | line chart of loss per epoch |
 | Reporting | Which group performs best? What changed this month? | bar chart, line chart |
 
-**Matplotlib** is the core plotting library for Python. Most other Python plotting tools, including seaborn (Day 23) and the `.plot()` method of pandas, use it underneath.
+**Matplotlib** is the standard plotting library for Python. Most other Python plotting tools, including seaborn (Day 23) and the `.plot()` method of pandas, use it underneath.
 
 ### Installing Matplotlib
 
@@ -109,33 +111,18 @@ If you see `ModuleNotFoundError: No module named 'matplotlib'`, the virtual envi
 
 ## 2. The Figure and the Axes
 
-Every Matplotlib chart has two main objects:
+Every Matplotlib chart is built from two objects, a figure and one or more axes:
 
 ![A Matplotlib figure is the whole canvas. The axes inside it is the chart area, with a title, x axis label, y axis label, tick marks and a legend.](images/figure-axes.svg)
 
-- A **Figure** is the whole image, or the whole window on screen. Think of it as a blank sheet of paper.
-- An **Axes** is one plotting area on that sheet, with its own **x-axis** (horizontal), **y-axis** (vertical), title and data. A figure can contain one axes or many.
+- A **Figure** is the top-level container: the whole image, or the whole window on screen. It controls the overall size, the figure title and saving to a file.
+- An **Axes** is one plotting area inside the figure, with its own **x-axis** (horizontal), **y-axis** (vertical), title and data. A figure can contain one axes or many. Almost all drawing methods, such as `plot()`, `bar()` and `set_title()`, are methods of an axes.
 
-"Axes" is both singular and plural: one axes, two axes. Do not confuse it with the x-axis and y-axis, the two number lines inside an axes. (This is also different from the NumPy `axis` argument of Day 18.)
-
-```
-+---------------- Figure ----------------+
-|                                        |
-|   +------------ Axes -------------+    |
-|   |  Title                        |    |
-|   |                               |    |
-|   |   y-axis    (data is drawn    |    |
-|   |   with      here)             |    |
-|   |   ticks                       |    |
-|   |                               |    |
-|   +---------- x-axis -------------+    |
-|                                        |
-+----------------------------------------+
-```
+"Axes" is both singular and plural: one axes, two axes. It is not the same as the x-axis and y-axis, which are the two number lines inside an axes, and it is unrelated to the NumPy `axis` argument of Day 18.
 
 ### Your first chart
 
-The module you use is `matplotlib.pyplot`, always imported as `plt`. Everyone uses this alias.
+The module you use is `matplotlib.pyplot`, imported as `plt`. This alias is a universal convention in documentation and in production code.
 
 Create `my-code/first_chart.py`:
 
@@ -170,11 +157,11 @@ How it works:
 2. `ax.plot(x, y)` draws a line through the points `(1, 0.92)`, `(2, 0.61)` and so on. The first list gives the x positions, the second the y positions. Both must have the same length.
 3. `plt.show()` opens a window with the figure. The script waits here until you close the window. Without `plt.show()`, a script displays nothing.
 
-The data is a **training loss**. A machine learning model is a program that learns a pattern from example data and uses it to make predictions. Training loss measures how wrong its predictions are, recorded after each pass over the training data (one pass is called an epoch). Lower is better. You will train your own models on Days 25 and 26.
+The data is a **training loss**. A machine learning model is a program that learns a pattern from example data and uses it to make predictions. Training loss measures how wrong those predictions are, and it is recorded after each **epoch**, one full pass over the training data. Lower is better. You will train your own models on Days 25 and 26.
 
 ### Two interfaces: object-oriented and pyplot
 
-Matplotlib offers two ways to write the same chart.
+Matplotlib has two programming interfaces that produce the same charts.
 
 ```python
 # Object-oriented interface: create objects, call their methods
@@ -189,17 +176,17 @@ plt.title("Training loss")
 
 In the **object-oriented interface** you create `fig` and `ax` and call methods on them. In the **pyplot interface** you call `plt` functions, and Matplotlib keeps track of a hidden "current" axes.
 
-The pyplot style is shorter for one quick chart. The object-oriented style is clearer when a figure has several axes, because every line says which axes it changes. The Matplotlib documentation recommends it, and this course uses it. You will still see `plt.plot()` in other code, so learn to recognise both.
+The pyplot style is shorter for a single quick chart. The object-oriented style is clearer when a figure has several axes, because every line states which axes it changes. The Matplotlib documentation recommends it for scripts, and this course uses it. You will still meet `plt.plot()` in tutorials and notebooks, so you need to be able to read both.
 
-Note the names. With pyplot you write `plt.title()`, `plt.xlabel()` and `plt.ylabel()`. On an axes you write `ax.set_title()`, `ax.set_xlabel()` and `ax.set_ylabel()`. Mixing them up is a very common error.
+The method names differ between the two. With pyplot you write `plt.title()`, `plt.xlabel()` and `plt.ylabel()`; on an axes you write `ax.set_title()`, `ax.set_xlabel()` and `ax.set_ylabel()`. Using a pyplot name on an axes raises an error (see Common Errors).
 
 ---
 
 ## 3. Line Charts
 
-A **line chart** joins points in order. Use it when the x values have a natural order, usually time: temperature per hour, sales per month, loss per epoch.
+A **line chart** is a sequence of data points connected by straight lines in order of their x values. Use it when the x values have a natural order, usually time: temperature per hour, sales per month, loss per epoch.
 
-The chart in Section 2 has no title and no labels, so a reader cannot tell what it shows. A chart is finished only when a reader understands it without you. The next example plots training loss and validation loss together. **Validation loss** is the loss on data the model did not train on. It shows how well the model works on new data.
+The chart in Section 2 has no title and no labels, so a reader cannot tell what it shows. A chart should be readable without its author present: it needs a title, labelled axes and, when it shows more than one series, a legend. The next example plots training loss and validation loss together. **Validation loss** is the same measure computed on data the model did not train on, so it indicates how well the model performs on new data.
 
 ```python
 import matplotlib.pyplot as plt
@@ -237,11 +224,11 @@ How it works:
 | `ax.grid(alpha=0.3)` | adds faint grid lines; **alpha** sets transparency from `0` to `1` |
 | `ax.legend()` | draws the **legend**, the box that names each line |
 
-Reading the chart: training loss falls at every epoch. Validation loss stops improving after epoch 6 and then rises. The model has started to memorise the training data instead of learning general patterns. This is called overfitting, and a chart like this is how engineers spot it. Day 26 covers it in detail.
+Reading the chart: training loss falls at every epoch. Validation loss stops improving after epoch 6 and then rises, which means the model has started to memorise the training data instead of learning general patterns. This is called overfitting, and a loss curve like this is the standard way to detect it. Day 26 covers it in detail.
 
 ### Reference lines and annotations
 
-You can draw a reference line and add an **annotation**: text, with an optional arrow, that points at a feature:
+A reference line marks a fixed value, such as a target or the best epoch. An **annotation** is text placed on the chart, optionally with an arrow, that points at a specific feature:
 
 ```python
 fig, ax = plt.subplots(figsize=(8, 4.5))
@@ -274,13 +261,13 @@ Output:
 
 ### Colours
 
-The `color` argument accepts a colour name (`"steelblue"`, `"grey"`), a hex code (`"#1f77b4"`), or a one-letter code (`"r"` for red). The default colours are easy to tell apart, so set colours only when they carry meaning, for example grey for a baseline and blue for the main result.
+The `color` argument accepts a colour name (`"steelblue"`, `"grey"`), a hex code (`"#1f77b4"`), or a one-letter code (`"r"` for red). The default colour cycle is designed so that adjacent series are distinguishable. Set colours explicitly only when they carry meaning, for example grey for a baseline and blue for the main result.
 
 ---
 
 ## 4. Bar Charts
 
-A **bar chart** compares values across separate categories. Example: a cloud kitchen (a kitchen that only cooks for delivery) counts its orders per weekday to plan staff shifts.
+A **bar chart** represents a value for each of several separate categories as the length of a bar. In the example below, a cloud kitchen (a kitchen that only prepares delivery orders) counts its orders per weekday to plan staff shifts.
 
 ```python
 import matplotlib.pyplot as plt
@@ -308,13 +295,13 @@ How it works:
 - `ax.bar_label(bars)` writes each bar's value above it, so the reader does not have to guess it from the axis.
 - `ax.set_ylim(0, 350)` leaves room above the tallest bar for its label.
 
-The chart answers the question at once: Saturday and Sunday have about 70 percent more orders than the Monday to Thursday average, and Friday is also well above it. The kitchen needs more staff from Friday to Sunday.
+Reading the chart: Saturday and Sunday have about 70 percent more orders than the Monday to Thursday average, and Friday is also well above it. The kitchen needs more staff from Friday to Sunday.
 
-**A rule for bar charts:** the value axis must start at zero, because a bar's length shows its value. If the axis starts at 150, a bar of 300 looks more than seven times longer than a bar of 170 (150 units against 20). That misleads the reader. Line charts do not need to start at zero, because the reader compares positions, not lengths.
+**A rule for bar charts:** the value axis must start at zero, because the length of a bar encodes its value. If the axis starts at 150, a bar of 300 looks more than seven times longer than a bar of 170 (150 units against 20), which misrepresents the data. Line charts do not need to start at zero, because the reader compares positions, not lengths.
 
 ### Horizontal bar charts
 
-When category names are long, use a horizontal bar chart. The labels sit on the left and do not overlap. The numbers below are made up for the example: the share of 200 data job postings that mention each skill.
+When category names are long, use a horizontal bar chart: the labels sit on the left and do not overlap. The figures below are illustrative, not survey data: the share of 200 data job postings that mention each skill.
 
 ```python
 skills = ["Python", "SQL", "Statistics", "Machine learning", "Cloud", "Deep learning", "LLM APIs"]
@@ -340,13 +327,13 @@ Output:
 - `ax.invert_yaxis()` puts the first category at the top. By default, `barh` draws the first item at the bottom.
 - `fig.tight_layout()` adjusts the spacing so long labels such as "Machine learning" are not cut off. Call it after everything else is added, before showing or saving.
 
-Sort bar chart data from largest to smallest. A sorted chart can be read at a glance.
+Sort the categories by value, largest first, unless they have a natural order. A sorted chart lets the reader rank the categories without comparing bars one by one.
 
 ---
 
 ## 5. Plotting a Dataset: Scatter Plots
 
-So far the data has been typed into lists. Real data comes from files. This course keeps its datasets in the `datasets/` folder at the root of the repository. Today you use `student_performance.csv`: 403 rows describing students, their study habits and their final exam score. `datasets/README.md` describes the columns.
+The examples so far used lists typed into the script. In practice, data is loaded from files. This course keeps its datasets in the `datasets/` folder at the root of the repository. Today you use `student_performance.csv`: 403 rows describing students, their study habits and their final exam score. `datasets/README.md` describes the columns.
 
 ### A path that works from any folder
 
@@ -396,7 +383,7 @@ The rest of this lesson assumes `students` has been loaded this way.
 
 ### Scatter plots
 
-A **scatter plot** draws one dot per record. Each dot is placed by two numbers: one on the x-axis and one on the y-axis. It answers the question "when one value goes up, what happens to the other?"
+A **scatter plot** draws one dot per record, positioned by two numeric values: one on the x-axis and one on the y-axis. It shows whether two variables are related, in which direction, and how tightly the points follow a trend.
 
 ```python
 fig, ax = plt.subplots(figsize=(8, 4.5))
@@ -413,11 +400,11 @@ Output:
 
 `ax.scatter(x, y)` accepts any sequence, including pandas Series. `alpha=0.6` makes the dots partly transparent, so areas where many dots overlap look darker.
 
-Reading the chart: the cloud of points slopes upwards. Students who study more tend to score higher, but the spread is wide. Some who study 6 hours score above 75, and some who study 13 hours score near 40. Study hours matter, but they do not decide the score alone. On Day 23 you will measure this relationship with a single number.
+Reading the chart: the cloud of points slopes upwards, so students who study more tend to score higher. The spread is wide, however: some students who study 6 hours score above 75, and some who study 13 hours score near 40. Study hours are related to the score but do not determine it on their own. On Day 23 you will measure the strength of this relationship with a single number, the correlation coefficient.
 
 ### Colouring points by group
 
-To compare groups on one scatter plot, draw each group separately with its own label. Looping over `groupby()` gives pairs: the group name and a DataFrame with only that group's rows.
+To compare groups on one scatter plot, draw each group with a separate call and its own label. Iterating over `groupby()` yields pairs: the group name and a DataFrame that contains only that group's rows.
 
 ```python
 fig, ax = plt.subplots(figsize=(8, 4.5))
@@ -451,7 +438,7 @@ The loop runs twice: once with `access = "No"` and 57 rows, once with `access = 
 
 ## 6. Histograms
 
-A **histogram** shows the distribution of one numeric column. It splits the range of values into equal intervals called **bins**, counts the values in each bin, and draws one bar per bin.
+A **histogram** shows the distribution of one numeric column. It divides the range of values into equal intervals called **bins**, counts the values that fall into each bin, and draws one bar per bin.
 
 ```python
 fig, ax = plt.subplots(figsize=(8, 4.5))
@@ -476,11 +463,11 @@ How to read a histogram:
 - **Shape:** whether the bars are roughly symmetric or have a long tail on one side. Here the shape is roughly symmetric.
 - **Unusual values:** bars far from the rest. Here there are a few very low scores, from 33 to 40.
 
-A histogram looks like a bar chart but answers a different question. A bar chart compares separate categories, and its bars have gaps. A histogram shows one numeric column, its bars touch, and the x-axis is a continuous number line.
+A histogram resembles a bar chart but answers a different question. A bar chart compares separate categories, and its bars have gaps between them. A histogram describes one numeric column, its bars touch, and its x-axis is a continuous number line.
 
 ### What `hist()` calculates
 
-`ax.hist()` returns the counts and the bin edges it used. With 5 bins the calculation is easy to see:
+`ax.hist()` returns the counts and the bin edges it used. With 5 bins the result is small enough to check by hand:
 
 ```python
 counts, edges, patches = ax.hist(students["final_score"], bins=5)
@@ -499,21 +486,21 @@ The lowest score is 33 and the highest is 91. Matplotlib splits this range into 
 
 ### Choosing the number of bins
 
-The number of bins changes the picture. Too few bins hide the shape. Too many make the chart look like noise.
+The number of bins changes what the chart shows. Too few bins hide the shape of the distribution; too many split the data so finely that random variation dominates.
 
 ![The same final scores with 5, 20 and 80 bins side by side](images/09-bins-compare.png)
 
-With 5 bins the chart shows too little detail. With 80 bins, many bins hold only one or two students and the chart looks broken. For a few hundred rows, start with 10 to 30 bins. Try two or three values and keep the clearest.
+With 5 bins the chart shows too little detail. With 80 bins, many bins hold only one or two students and the overall shape is lost. For a few hundred rows, start with 10 to 30 bins, compare two or three values, and keep the one that shows the shape most clearly.
 
 ### Missing values
 
-The `sleep_hours` column has 7 empty cells, which pandas reads as `NaN` (Day 21). `ax.hist()` and `ax.scatter()` skip `NaN` values without an error, so a chart can quietly use fewer rows than the dataset has. Check `df.isna().sum()` before plotting. On Day 24 you will decide how to handle these values.
+The `sleep_hours` column has 7 empty cells, which pandas reads as `NaN` (Day 21). `ax.hist()` and `ax.scatter()` skip `NaN` values without an error or warning, so a chart can silently use fewer rows than the dataset has. Check `df.isna().sum()` before plotting. On Day 24 you will decide how to handle these values.
 
 ---
 
 ## 7. Several Charts in One Figure: Subplots
 
-A **subplot** is one axes in a grid of axes inside a single figure. Pass the number of rows and columns to `plt.subplots()` to create the grid.
+A **subplot** is one axes in a grid of axes inside a single figure. Subplots let a reader compare related charts side by side. Pass the number of rows and columns to `plt.subplots()` to create the grid.
 
 ### A row of charts
 
@@ -542,7 +529,7 @@ How it works:
 
 - With more than one axes, `plt.subplots()` returns a NumPy array of axes. Here its shape is `(3,)`, so the three axes are `axes[0]`, `axes[1]` and `axes[2]`.
 - `zip(axes, [5, 20, 80])` pairs each axes with one bin count, so one loop draws all three charts.
-- `sharey=True` gives all three axes the same y-axis range, so the charts can be compared fairly.
+- `sharey=True` gives all three axes the same y-axis range, so bar heights can be compared directly across charts.
 - `fig.suptitle()` sets a title for the whole figure.
 
 ### A grid of charts: a dashboard
@@ -599,13 +586,13 @@ How it works:
 - `fmt="%.1f"` writes each label with one decimal place.
 - `fig.tight_layout()` stops the lower titles from overlapping the upper x-axis labels.
 
-A figure like this is a small **dashboard**: several related charts that answer several questions at once. For example, an online learning platform could show a teacher this overview for each class.
+A figure like this is a small **dashboard**: several related charts arranged so that a reader can answer several questions from one image. An online learning platform, for example, could generate this overview for each class and include it in a weekly report to the teacher.
 
 ---
 
 ## 8. Saving Figures
 
-Reports, README files and slides need charts as image files. `fig.savefig()` writes the figure to a file, and the file extension sets the format. To save the dashboard from Section 7, replace its final `plt.show()` line with this code (see "Call `savefig()` before `show()`" below for why):
+Reports, README files and slides need charts as image files. `fig.savefig()` writes the figure to a file, and the file extension determines the format. To save the dashboard from Section 7, replace its final `plt.show()` line with this code (see "Call `savefig()` before `show()`" below for why):
 
 ```python
 from pathlib import Path
@@ -644,15 +631,15 @@ Common formats:
 
 ### Call `savefig()` before `show()`
 
-When you close the window that `plt.show()` opened, Matplotlib discards the figure. A `savefig()` after `plt.show()` then saves a blank white image. The right order is: build the chart, save it, then show it.
+When you close the window that `plt.show()` opened, Matplotlib discards the figure. A `savefig()` call after `plt.show()` then saves a blank white image. The correct order is: build the chart, save it, then show it.
 
 ### Close figures in loops
 
-Every figure stays in memory until it is closed. A loop that creates 200 charts without closing them uses more memory each time, and Matplotlib warns after 20 open figures. Call `plt.close(fig)` after saving each figure in a loop.
+Every figure stays in memory until it is closed. A loop that creates 200 charts without closing them keeps all 200 in memory, and Matplotlib issues a warning once more than 20 figures are open. Call `plt.close(fig)` after saving each figure in a loop, for example when a script generates one chart per city or per product.
 
 ### Saving without a window: the backend
 
-The **backend** is the part of Matplotlib that draws the chart, either in a window or to a file. On a server there is no screen, so no window can open. In that case, choose the file-only backend `"Agg"` before importing `pyplot`:
+The **backend** is the part of Matplotlib that renders the chart, either in a window or to a file. A server, a scheduled job or a CI pipeline usually has no display, so no window can open. In that case, select the file-only backend `"Agg"` before importing `pyplot`:
 
 ```python
 import matplotlib
@@ -667,7 +654,7 @@ With `"Agg"`, `plt.show()` cannot open a window. It prints `UserWarning: FigureC
 
 ## 9. Plotting Directly from pandas
 
-pandas Series and DataFrames have a `.plot()` method that calls Matplotlib for you. It is handy for a quick look at data:
+pandas Series and DataFrames have a `.plot()` method that calls Matplotlib internally. It is convenient for quick checks during exploration:
 
 ```python
 ax = students["sleep_hours"].plot(kind="hist", bins=15, title="Sleep hours per night")
@@ -684,13 +671,13 @@ Output:
 
 ![Histogram of sleep hours per night, centred around 7 hours](images/11-pandas-plot.png)
 
-`.plot()` returns a normal Matplotlib axes, so methods such as `set_xlabel()` still work. Other values for `kind` include `"line"`, `"bar"`, `"barh"` and `"scatter"`. Use `.plot()` for quick checks, and `fig, ax` when you need full control.
+`.plot()` returns a standard Matplotlib axes, so methods such as `set_xlabel()` still work on it. Other values for `kind` include `"line"`, `"bar"`, `"barh"` and `"scatter"`. Use `.plot()` for quick checks, and `fig, ax` when you need full control over the figure.
 
 ---
 
 ## 10. Choosing the Right Chart
 
-Start from the question, not from the chart type.
+Choose a chart by the question it has to answer, not by its appearance. Each basic chart type is suited to one kind of question:
 
 ![Start from the question. Change over time or an ordered sequence: a line chart with ax.plot(). Compare separate categories: a bar chart with ax.bar(). How one numeric column is spread: a histogram with ax.hist(). Whether two numbers are related: a scatter plot with ax.scatter().](images/choose-chart.svg)
 
@@ -709,7 +696,7 @@ Rules that apply to every chart:
 3. Use colour only when it carries meaning, and explain it with a legend.
 4. Sort bar chart categories by value, unless they have a natural order such as weekdays.
 5. Avoid pie charts and 3D charts. People compare lengths and positions well, but angles, areas and depth poorly. A sorted bar chart is clearer.
-6. Write one sentence that says what the chart shows. If you cannot, the chart is not finished.
+6. State in one sentence what the chart shows. If you cannot, the chart does not yet answer a clear question.
 
 ---
 
@@ -726,7 +713,7 @@ Rules that apply to every chart:
 | `ax.legend()` with no `label=` arguments | `UserWarning: No artists with labels found to put in legend.  Note that artists whose label start with an underscore are ignored when legend() is called with no argument.` | no series has a label, so the legend would be empty | add `label="..."` to each plotting call |
 | `fig.savefig("charts/sales.png")` | `FileNotFoundError: [Errno 2] No such file or directory: 'charts/sales.png'` | the folder `charts` does not exist; `savefig` does not create folders | create it first with `Path("charts").mkdir(exist_ok=True)` |
 | `plt.show()` then `fig.savefig(...)` | no error, but the saved image is blank | closing the window discarded the figure | call `savefig()` before `show()` |
-| a script with no `plt.show()` | no error, but no window appears | scripts do not display figures automatically | end the script with `plt.show()` |
+| a script with no `plt.show()` | no error, but no window appears | a script does not display figures unless it calls `plt.show()` | end the script with `plt.show()` |
 
 ---
 

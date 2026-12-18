@@ -2,12 +2,12 @@
 
 ## Instructions
 
-- Type every line yourself. Do not copy and paste.
+- Type every line yourself rather than copying and pasting; writing the code is how the patterns become familiar.
 - Attempt each exercise for at least 20 minutes before opening a hint.
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 2 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
 - Before coding, write a comment with: the problem in your own words, two examples (one of them an edge case such as an empty list), and the simplest slow idea. After coding, add a comment with the time and space complexity.
-- Draw the input on paper first: boxes for list items, arrows for the steps.
+- Sketch the input on paper first: the list with its indexes, and how each index moves at every step.
 
 ---
 
@@ -15,7 +15,7 @@
 
 ### Exercise 1: Step counter ranges
 
-A fitness app stores the steps you walked each day. Write two functions:
+A fitness tracker stores the number of steps recorded each day, and a dashboard needs the total for any range of days. Write two functions:
 
 - `build_prefix(nums)` returns the prefix sum list, starting with 0.
 - `range_sum(prefix, start, end)` returns the total from day `start` to day `end`, both included, in O(1).
@@ -52,7 +52,7 @@ Start the prefix list with `[0]`. For each number, append the last prefix value 
 
 ### Exercise 2: Rotate a playlist left, in place
 
-Write `rotate_left(nums, k)`. It moves the first `k` items to the end, in place, with O(1) extra space, and returns nothing. Slicing such as `nums[k:] + nums[:k]` is not allowed. It must work when `k` is larger than the list, and on an empty list.
+A music player rotates its queue so that playback starts from the song at index `k`. Write `rotate_left(nums, k)`. It moves the first `k` items to the end, in place, with O(1) extra space, and returns nothing. Slicing such as `nums[k:] + nums[:k]` is not allowed. It must work when `k` is larger than the list, and on an empty list.
 
 ```python
 songs = ["intro", "rain", "drive", "home", "outro"]
@@ -88,7 +88,7 @@ Try it on paper with `[1, 2, 3, 4, 5]` and `k = 2`; the goal is `[3, 4, 5, 1, 2]
 
 ### Exercise 3: Seat map
 
-Write three functions:
+A booking system stores the seats of a hall as a 2-D grid. Write three functions:
 
 - `make_hall(rows, cols)` returns a grid of `"."` strings: `rows` lists of `cols` seats each.
 - `book(hall, row, col)` marks that seat `"X"` and returns `True`. It returns `False`, and changes nothing, if the seat is already taken or outside the hall.
@@ -189,7 +189,7 @@ Only update `best`, and copy `start` and `i` into the saved answer, when `cur` i
 
 ### Exercise 6: Compress a string
 
-Write `compress(text)`. It returns a new string where each run of the same character is replaced by the character and the length of the run, so `"aaab"` becomes `"a3b1"`. If the result is not shorter than `text`, return `text` unchanged. It must run in O(n) time.
+**Run-length encoding** replaces each run of a repeated character with the character and the length of the run, so `"aaab"` becomes `"a3b1"`. It is a simple compression method used for data with long runs, such as fax transmissions and simple bitmap images. Write `compress(text)`, which returns the run-length encoding of `text`. If the result is not shorter than `text`, return `text` unchanged. It must run in O(n) time.
 
 ```python
 print(compress("aaabccdddd"))
@@ -259,7 +259,7 @@ Keep the two `if` checks from the lesson's `spiral()` before the bottom row and 
 
 ### Exercise 8: Trapping rain water
 
-The list `heights` gives the heights of walls of width 1, side by side. After rain, water collects between taller walls. Write `trap(heights)`. It returns how many units of water are trapped. It must run in O(n) time.
+The list `heights` gives the heights of adjacent walls, each of width 1. When it rains, water is held in any dip between taller walls. Write `trap(heights)`. It returns how many units of water are trapped. It must run in O(n) time.
 
 ```python
 print(trap([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]))
@@ -291,7 +291,7 @@ Computing the tallest wall to the left of every position is a running maximum, j
 
 ## Project: Cinema Booking Engine
 
-Build the back end of a small cinema booking screen. Create `my-code/cinema.py`. Seats are named by a row letter and a seat number starting at 1, such as `"B4"`.
+Build the back end of a cinema seat-booking system, combining grids, prefix sums and Kadane's algorithm from this topic. Create `my-code/cinema.py`. Seats are named by a row letter and a seat number starting at 1, such as `"B4"`.
 
 **Requirements**
 

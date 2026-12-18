@@ -1,15 +1,15 @@
 # Day 19: NumPy, Part 2
 
-On Day 18 you created arrays, indexed them and filtered them with masks. Today you learn the NumPy tools that machine learning code uses most:
+Day 18 covered creating, indexing and filtering arrays. This lesson covers the array operations that data analysis and machine learning code relies on most:
 
-- totals per row or per column
-- changing an array's shape
-- combining arrays of different shapes (broadcasting)
+- aggregation along an axis: one result per row or per column
+- reshaping, transposing and flattening
+- broadcasting: arithmetic between arrays of different shapes
 - joining arrays
-- random numbers you can repeat
+- reproducible random numbers
 - matrix multiplication with `@`
 
-The lesson ends with basic statistics and with a colour image stored as an array of numbers.
+It ends with descriptive statistics and with a colour image represented as an array of numbers, which is the form in which image models receive their input.
 
 **Time:** about 3 hours
 
@@ -30,12 +30,14 @@ By the end of this lesson you will be able to:
 
 | Term | Meaning | Example |
 |---|---|---|
+| **Aggregation** | An operation that reduces many values to one, such as a sum, mean or maximum | `sales.sum()` |
 | **`axis` argument** | Tells an aggregation which axis to collapse; that axis disappears from the result's shape | `sales.sum(axis=0)` |
 | **Cumulative sum** | A running total: each element is the sum of all elements up to and including it | `[1, 2, 3]` gives `[1, 3, 6]` |
 | **Reshape** | Giving an array a new shape with the same elements in the same order | `np.arange(6).reshape(2, 3)` |
 | **Transpose** | Swapping rows and columns of a 2-D array | `grid.T` |
 | **Flatten** | Turning a multi-dimensional array into a 1-D array | `grid.ravel()` |
-| **Broadcasting** | NumPy's rule for combining arrays of different but compatible shapes without copying data | `(4, 3)` with `(3,)` |
+| **Feature** | One measured property of an example; one column of a model's input | a house's area |
+| **Broadcasting** | NumPy's rules for applying an element-wise operation to arrays of different but compatible shapes, without copying data | `(4, 3)` with `(3,)` |
 | **Standardisation (z-score)** | Rescaling each column to mean 0 and standard deviation 1 | `(X - X.mean(axis=0)) / X.std(axis=0)` |
 | **Concatenation** | Joining arrays end to end along an existing axis | `np.concatenate([a, b])` |
 | **Stacking** | Joining arrays as rows or columns of a larger array | `np.vstack([a, b])` |
@@ -61,7 +63,7 @@ By the end of this lesson you will be able to:
 | **Pixel** | One point of an image, stored as one number (grayscale) or three numbers (colour) | `image[10, 20]` |
 | **Channel** | One colour component of an image; RGB images have red, green and blue channels | `image[:, :, 0]` |
 | **`uint8`** | Unsigned 8-bit integer dtype; stores whole numbers from 0 to 255 | pixel values |
-| **Integer overflow** | A result too large for the dtype, which wraps around to a wrong value | `uint8` 250 + 10 gives `4` |
+| **Integer overflow** | A result outside the dtype's range; NumPy keeps only the lowest bits, so the value wraps around to a wrong number | `uint8` 250 + 10 gives `4` |
 
 Terms from Day 18 used here: ndarray, shape, axis, dtype, element-wise operation, vectorisation, boolean mask, view.
 
@@ -106,11 +108,11 @@ import numpy as np
 
 ## 2. Aggregating Along an Axis
 
-On Day 18, `sum()` and `mean()` turned a whole array into one number. Often you want one total per store or one total per day instead. The **`axis` argument** does this.
+An **aggregation** reduces many values to one: `sum()`, `mean()`, `max()` and `min()` are aggregations. On Day 18 they reduced a whole array to a single number. In real data work you usually need one result per group instead, such as total sales per store or average marks per subject. The **`axis` argument** selects the dimension to aggregate over.
 
 ![sum with axis=0 adds down each column and gives one total per column: 23, 22, 22, 15. sum with axis=1 adds across each row and gives one total per row: 31, 29, 22.](images/axis-sum.svg)
 
-Example: three stores record their daily sales (in Rs. thousand) for one week.
+The example array holds one week of daily sales (Rs. thousand) for three stores, one row per store and one column per day.
 
 ```python
 sales = np.array([
@@ -151,7 +153,7 @@ sum(axis=0)  v   v   v   v   v   v   v
 - `sum(axis=1)` collapses axis 1 (the days). The shape goes from `(3, 7)` to `(3,)`: one total per store.
 - `sum(axis=0)` collapses axis 0 (the stores). The shape goes from `(3, 7)` to `(7,)`: one total per day.
 
-An easy way to remember it: `axis=0` gives one result per column, `axis=1` gives one result per row.
+For a 2-D array this means that `axis=0` gives one result per column and `axis=1` gives one result per row.
 
 Other aggregation methods accept `axis` too:
 
@@ -175,7 +177,7 @@ Output:
 
 ### Cumulative sums
 
-A **cumulative sum** is a running total. For example: how much had Store A sold by the end of each day?
+A **cumulative sum** is a running total: each element is the sum of all elements up to and including it. It answers questions such as how much Store A had sold by the end of each day.
 
 ```python
 print(sales[0].cumsum())
@@ -195,7 +197,7 @@ The last value of each running total is the store's weekly total.
 
 ## 3. Reshaping, Transposing and Flattening
 
-To **reshape** an array is to give it a new shape. The elements and their order stay the same, so the total number of elements must not change.
+To **reshape** an array is to give it a new shape while keeping its elements in the same order, so the total number of elements cannot change. Reshaping is used to group a flat sequence, for example twelve months into four quarters, and to put data into the 2-D layout that machine learning libraries expect.
 
 ![np.arange(12) is one row of 12 numbers, 0 to 11. reshape(3, 4) puts the same numbers into 3 rows and 4 columns, filling row by row, so row 1 holds 4, 5, 6 and 7.](images/reshape.svg)
 
@@ -249,7 +251,7 @@ Reshaping to `(4, 3)` puts each quarter in one row. Summing along axis 1 gives t
 
 ### Column vectors
 
-Machine learning libraries expect the input data to be 2-D: one row per example, one column per feature. A feature is one measured property, such as a house's area. A single feature stored as a 1-D array must be reshaped into a column:
+Machine learning libraries expect input data to be 2-D: one row per example and one column per feature. A **feature** is one measured property of an example, such as a house's area. A single feature stored as a 1-D array must therefore be reshaped into a column:
 
 ```python
 areas = np.array([650, 900, 1200, 1500])
@@ -302,15 +304,15 @@ Output:
 
 ## 4. Broadcasting
 
-On Day 18, you did arithmetic with an array and a single number, or with two arrays of the same shape. **Broadcasting** is the set of rules that lets NumPy combine arrays of different shapes. NumPy stretches the smaller array across the larger one, without copying the data.
-
-![Broadcasting. Adding a row of three numbers, 10, 20 and 30, to a 3 by 3 array. NumPy stretches the row down to match the array, without copying it, then adds element by element.](images/broadcasting.svg)
+![Broadcasting. Adding a row of three numbers, 10, 20 and 30, to a 3 by 3 array. NumPy reuses the same row for each of the three rows (the dashed cells), without copying it, then adds element by element. The result has shape (3, 3).](images/broadcasting.svg)
 
 ![NumPy compares two shapes from the right, one dimension at a time; each pair must be equal or one of them must be 1. marks / max_marks: (4, 3) and (3,) work, because 3 equals 3 and the missing dimension counts as 1, giving (4, 3). marks / row_totals with shape (4,) fails, because 3 and 4 differ: ValueError. With keepdims=True, row_totals has shape (4, 1): 3 and 1 work, 4 and 4 are equal, giving (4, 3).](images/broadcast-rules.svg)
 
+**Broadcasting** is the set of rules NumPy uses to apply an element-wise operation to arrays of different shapes. Where one array lacks a dimension or has length 1 in it, NumPy reuses its values along that dimension instead of copying them. On Day 18 you combined an array with a single number, or two arrays of the same shape; broadcasting generalises this. It is how feature scaling, normalisation and per-row or per-column adjustments are written in one expression in real code.
+
 ### A row applied to every row
 
-Example: four students took three tests marked out of 100, 50 and 25. To compare the tests, convert the marks to percentages.
+Example: four students took three tests marked out of 100, 50 and 25. To compare performance across tests, the marks are converted to percentages.
 
 ```python
 marks = np.array([
@@ -336,7 +338,7 @@ Output:
  [55. 58. 72.]]
 ```
 
-`max_marks` has shape `(3,)`. NumPy applies it to each of the four rows. The first column is divided by 100, the second by 50 and the third by 25.
+`max_marks` has shape `(3,)`, so NumPy applies it to each of the four rows: the first column is divided by 100, the second by 50 and the third by 25.
 
 ### The broadcasting rules
 
@@ -354,7 +356,7 @@ If one shape has fewer dimensions, NumPy treats the missing ones on the left as 
 | `(4, 1)` | `(1, 5)` | 1 and 5; 4 and 1 | `(4, 5)` |
 | `(4, 3)` | `(4,)` | 3 and 4: not equal, neither is 1 | `ValueError` |
 
-The last row is the most common broadcasting mistake. This is the wrong way to divide each row by its total:
+The last row is a frequent bug in real code. The following is the wrong way to divide each row by its total:
 
 ```python
 row_totals = marks.sum(axis=1)
@@ -371,7 +373,7 @@ ValueError: operands could not be broadcast together with shapes (4,3) (4,)
 
 ### A column applied to every column
 
-The right way: to divide each row by its own total, the totals must be a column of shape `(4, 1)`. The `keepdims=True` argument keeps the summed axis, with length 1:
+The right way: to divide each row by its own total, the totals must be a column of shape `(4, 1)`. The `keepdims=True` argument keeps the aggregated axis in the result, with length 1:
 
 ```python
 row_totals = marks.sum(axis=1, keepdims=True)
@@ -409,11 +411,11 @@ Output:
  [ 3  6  9 12 15]]
 ```
 
-This is a multiplication table made without a loop. Section 9 uses the same idea to draw a circle in an image.
+The result is a multiplication table computed without a loop. The same pattern, a column combined with a row, produces any pairwise grid, such as a table of distances between points. Section 9 uses it to draw a circle in an image.
 
 ### Standardisation
 
-Many models work poorly when features use very different scales. A house's area is in the hundreds or thousands, but its number of bedrooms is between 1 and 5. **Standardisation** rescales every column to mean 0 and standard deviation 1. The new value is called a **z-score**: how many standard deviations a value is above or below its column's mean.
+Many models, including linear models and neural networks, train poorly when features use very different scales: a house's area is in the hundreds or thousands, while its number of bedrooms is between 1 and 5. **Standardisation** rescales every column to mean 0 and standard deviation 1. The new value is called a **z-score**: how many standard deviations a value is above or below its column's mean.
 
 ```python
 houses = np.array([
@@ -452,7 +454,7 @@ How it works:
 1. `houses.mean(axis=0)` gives one mean per column, shape `(3,)`.
 2. `houses - column_mean` broadcasts: shape `(5, 3)` minus shape `(3,)`.
 3. Dividing by `column_std` broadcasts in the same way.
-4. Each column now has mean 0 and standard deviation 1, so all three features are on the same scale. (`-0.` comes from a tiny rounding error. Read it as `0`.)
+4. Each column now has mean 0 and standard deviation 1, so all three features are on the same scale. (`-0.` is a tiny negative floating-point error, rounded to zero.)
 
 On Day 26, scikit-learn's `StandardScaler` will do this calculation for you.
 
@@ -462,7 +464,7 @@ On Day 26, scikit-learn's `StandardScaler` will do this calculation for you.
 
 ![week1 holds 120, 135 and 150, and week2 holds 160, 140 and 155. np.concatenate joins them into one row of six. np.vstack makes each one a row, shape (2, 3). np.column_stack makes each one a column, shape (3, 2).](images/join-arrays.svg)
 
-**Concatenation** joins arrays end to end along an existing axis. **Stacking** places arrays as the rows or columns of a larger array.
+**Concatenation** joins arrays end to end along an existing axis. **Stacking** places arrays as the rows or columns of a larger array. Both are used to combine data collected in batches, for example several weeks of readings, or to add a computed column to a feature table.
 
 ```python
 week1 = np.array([120, 135, 150])
@@ -495,7 +497,7 @@ Each function takes a **list** of arrays.
 
 ### Adding rows and columns to a table
 
-Example: a new student joins the class. Then a column of attendance percentages is added.
+Example: a row for a new student is added to a table of marks, and then a column of attendance percentages.
 
 ```python
 marks = np.array([
@@ -527,13 +529,13 @@ Output:
 
 When you add rows, the number of columns must match. When you add columns, the number of rows must match. Otherwise NumPy raises a `ValueError` (see Common Errors).
 
-Every join creates a new array and copies the data. To collect many rows, append them to a Python list first. Then convert the list with `np.array()` once at the end. Calling `np.vstack()` inside a loop is slow.
+Every join creates a new array and copies all the data. Calling `np.vstack()` inside a loop therefore copies the growing array on every iteration, which is slow. To collect many rows, append them to a Python list and convert the list with `np.array()` once at the end.
 
 ---
 
 ## 6. Random Numbers with a Generator
 
-Machine learning uses random numbers often: to shuffle data, to split it into training and test sets, to set a model's starting weights, and to make test data. NumPy makes them with a **random number generator** object.
+Random numbers are used throughout machine learning: to shuffle data, to split it into training and test sets, to initialise a model's weights and to generate synthetic test data. NumPy produces them through a **random number generator**, an object created with `np.random.default_rng()` that keeps its own internal state and returns a new value on each call.
 
 ![Splitting 10 rows into training and test sets. The row numbers 0 to 9 are shuffled by rng.permutation(10) into the order 4, 6, 2, 7, 3, 5, 9, 0, 8, 1. The first eight become train_idx: 4, 6, 2, 7, 3, 5, 9, 0. The last two become test_idx: 8 and 1, rows the model never sees while training.](images/train-test-split.svg)
 
@@ -563,11 +565,11 @@ Output (with NumPy 2.5.5 and seed `42`, you get these exact values):
 | `rng.choice(items, size=n)` | items picked at random from a sequence |
 | `rng.permutation(n)` | the numbers 0 to n - 1 in a random order |
 
-`rng.integers(1, 7)` simulates a six-sided die. The upper limit is excluded, as in `range()`. So `rng.integers(1, 6)` would never give a 6.
+`rng.integers(1, 7)` simulates a six-sided die. The upper limit is excluded, as in `range()`, so `rng.integers(1, 6)` would never return 6.
 
 ### Seeds and reproducibility
 
-The numbers are **pseudo-random**. They look random, but a fixed algorithm makes them from a starting value called the **seed**. The same seed always gives the same numbers:
+The numbers are **pseudo-random**: they pass statistical tests for randomness, but a deterministic algorithm computes them from a starting value called the **seed**. The same seed always produces the same sequence:
 
 ![Two generators made with the same seed, 7. rng_a and rng_b both produce the same five numbers: 94, 62, 68, 89 and 57.](images/rng-seed.svg)
 
@@ -585,13 +587,13 @@ Output:
 [94 62 68 89 57]
 ```
 
-**Reproducibility** means that running the same code gives the same result. Suppose a model's accuracy changes on every run. Then you cannot tell whether your code change helped or the random split was just different. So training scripts set a seed. Without a seed, `np.random.default_rng()` gives different numbers on every run.
+**Reproducibility** means that running the same code on the same data gives the same result. If a model's accuracy changes on every run, you cannot tell whether a code change improved it or the random split was different, so training scripts fix the seed. Without a seed, `np.random.default_rng()` takes fresh entropy from the operating system and gives different numbers on every run.
 
-Older code uses `np.random.seed(42)` and `np.random.randint()`. That is the old style. In new code, create a generator with `np.random.default_rng()`, as shown here.
+Older code calls `np.random.seed(42)` and `np.random.randint()`, which share one global generator for the whole program. New code should create a generator object with `np.random.default_rng()`, as shown here, and pass it to the functions that need it.
 
 ### Shuffling data for a train/test split
 
-A model is trained on one part of the data and tested on another part it has never seen. A **permutation** (a shuffled order) of the row numbers does the split:
+A model is trained on one part of the data and evaluated on another part it has never seen, so that the score reflects performance on new data. A **permutation**, a rearrangement of items into a new order, of the row numbers produces the split:
 
 ```python
 rng = np.random.default_rng(0)
@@ -616,7 +618,7 @@ For an array of 10 rows called `data`, `data[train_idx]` and `data[test_idx]` gi
 
 ### Simulation
 
-Example: does a die land on each face about one sixth of the time? Simulating 60,000 rolls answers this in a fraction of a second:
+A **simulation** estimates a probability or an outcome by generating many random trials. Example: a fair die should land on each face about one sixth of the time. Simulating 60,000 rolls checks this in a fraction of a second:
 
 ```python
 rng = np.random.default_rng(1)
@@ -636,7 +638,7 @@ Output:
 [0.169 0.166 0.168 0.166 0.167 0.164]
 ```
 
-`np.unique(..., return_counts=True)` returns each distinct value and how many times it appears. It is the counting pattern from Day 6 in one call. Every face appears close to 10,000 times, a share of about 0.167.
+`np.unique(..., return_counts=True)` returns each distinct value and the number of times it appears, which replaces the dictionary counting pattern from Day 6. Every face appears close to 10,000 times, a share of about 0.167.
 
 ---
 
@@ -648,7 +650,7 @@ Output:
 
 ### The dot product
 
-The **dot product** of two vectors multiplies matching elements and adds the results. Example: a shopping bill is the dot product of quantities and prices.
+The **dot product** of two vectors of equal length multiplies matching elements and adds the products. A bill is a dot product: quantities times unit prices, summed.
 
 ```python
 quantities = np.array([2, 1, 3])          # rice (kg), oil (litre), milk (litre)
@@ -665,13 +667,13 @@ Output:
 438.0
 ```
 
-`2 * 60 + 1 * 150 + 3 * 56 = 438`. The `@` operator computes the dot product directly.
+`2 * 60 + 1 * 150 + 3 * 56 = 438`. For two 1-D arrays, the `@` operator computes the dot product directly.
 
 ### Matrix times vector and matrix times matrix
 
-**Matrix multiplication** builds on the dot product. Each element of the result is the dot product of one row of the first matrix and one column of the second.
+**Matrix multiplication** applies the dot product to every combination of a row of the first matrix and a column of the second: element `[i, j]` of the result is row `i` of the first matrix dotted with column `j` of the second.
 
-Example: three customers buy different amounts of the same three items. Then we compare the prices at two shops.
+Example: three customers buy different quantities of the same three items. The first product gives each customer's bill at the prices above; the second compares the bills at two shops.
 
 ```python
 baskets = np.array([
@@ -728,7 +730,7 @@ Do not confuse `*` and `@`:
 
 ### Why this matters for AI: a neural network layer
 
-One layer of a neural network is a matrix multiplication followed by an addition. The numbers the layer learns are its **weights** (a matrix `W`) and its **bias** (a vector `b`). For a batch of inputs `X`, the layer computes `X @ W + b`. Capital `X` and `W` are the usual names for matrices in machine learning code.
+A dense (fully connected) layer of a neural network is a matrix multiplication followed by an addition. The numbers the layer learns during training are its **weights**, a matrix `W`, and its **bias**, a vector `b`. For a batch of inputs `X`, with one example per row, the layer computes `X @ W + b`. Capital `X` and `W` are the conventional names for matrices in machine learning code.
 
 ```python
 X = np.array([
@@ -762,13 +764,13 @@ How it works:
 
 - `X @ W`: `(2, 3) @ (3, 2)` gives `(2, 2)`, two outputs for each of the two examples.
 - `+ b` broadcasts the bias, shape `(2,)`, across both rows.
-- `np.maximum(outputs, 0)` replaces negative values with 0. This is the **ReLU activation function**. An activation function is applied to a layer's outputs so the network can learn patterns that are not straight lines. ReLU is a very common one.
+- `np.maximum(outputs, 0)` replaces negative values with 0. This is the **ReLU activation function**. An activation function is applied to a layer's outputs so that the network can model non-linear relationships; ReLU is the most widely used one.
 
-A large language model repeats this pattern many times, with matrices that have thousands of rows and columns. Graphics cards (GPUs) are used for AI because they do matrix multiplication very fast.
+A large language model repeats this pattern many times, with matrices that have thousands of rows and columns. GPUs are used for AI because they perform the many multiply-add operations of a matrix multiplication in parallel.
 
 ### Comparing meaning: cosine similarity of embeddings
 
-An **embedding** is a vector of numbers that represents the meaning of a word, sentence or image. Texts with similar meanings get vectors that point in similar directions. **Cosine similarity** measures this. It is the dot product of the two vectors divided by the product of their lengths, and it ranges from -1 to 1. Real embeddings have hundreds of numbers. These have four, with made-up values:
+An **embedding** is a vector of numbers, produced by a trained model, that represents the meaning of a word, sentence or image. Texts with similar meanings get vectors that point in similar directions. **Cosine similarity** measures this: it is the dot product of the two vectors divided by the product of their lengths, and it ranges from -1 to 1. Real embeddings have hundreds of numbers; the vectors below have four, with illustrative values:
 
 ```python
 cricket = np.array([0.9, 0.8, 0.1, 0.0])
@@ -790,18 +792,18 @@ Output:
 ```
 
 - `np.linalg.norm(a)` computes the length of a vector.
-- "cricket" and "football" score close to 1 because both are sports. "cricket" and "biryani" score low.
-- `float()` turns the NumPy result into a plain Python float before rounding.
+- "cricket" and "football" score close to 1 because both are sports; "cricket" and "biryani" score low.
+- `float()` converts the NumPy result into a plain Python float before rounding.
 
-AI search tools use this same calculation to find documents with a similar meaning.
+Semantic search systems use this calculation to rank documents by how close their meaning is to a query.
 
 ---
 
 ## 8. Simple Statistics
 
-NumPy has the basic statistics used to describe any dataset.
+![Salaries in lakh on a number line: 4.5, 5.0, 5.2, 6.0, 6.5, 7.0 and one outlier, the founder's 85.0. The median, 6.0, sits in the middle of the cluster and represents a typical salary. The mean, 17.03, is pulled far to the right by the outlier and is higher than every salary except the founder's.](images/mean-vs-median.svg)
 
-![Salaries in lakh on a number line: 4.5, 5.0, 5.2, 6.0, 6.5, 7.0 and one outlier, the founder's 85.0. The median, 6.0, sits in the middle of the cluster and describes a typical salary. The mean, 17.03, is pulled far to the right by the outlier and describes nobody.](images/mean-vs-median.svg)
+**Descriptive statistics** summarise where a dataset is centred and how widely it is spread. They are usually the first numbers computed on new data, because they reveal outliers and data errors before any model is trained.
 
 ### Mean versus median
 
@@ -821,7 +823,7 @@ Output:
 6.0
 ```
 
-The **median** is the middle value of the sorted data. One **outlier**, 85.0, pulls the mean up to about 17 lakh. Nobody in the company earns close to that. The median, 6.0, describes a typical salary much better. This is why reports on house prices and incomes use the median. Note that the median is a function, `np.median()`, not an array method.
+The **median** is the middle value of the sorted data. One **outlier**, 85.0, pulls the mean up to about 17 lakh, higher than every salary except the founder's. The median, 6.0, is not affected by the outlier and represents a typical salary. Reports on incomes and house prices use the median for this reason. The median is computed with the function `np.median()`; arrays have no `median()` method.
 
 ### Spread: variance and standard deviation
 
@@ -842,14 +844,14 @@ Output:
 1.41 21.21
 ```
 
-Both teams average 50, but their scores are spread very differently.
+Both teams average 50, but their scores are spread very differently. The mean alone does not show this.
 
-- **Variance** is the average squared distance from the mean.
-- **Standard deviation** is its square root, in the same unit as the data. Team A's scores are typically about 1.4 away from the mean. Team B's are about 21 away.
+- **Variance** is the average squared distance of the values from the mean.
+- **Standard deviation** is the square root of the variance, so it is in the same unit as the data. Team A's scores are typically about 1.4 away from the mean; Team B's are about 21 away.
 
 ### Percentiles
 
-A **percentile** is the value below which a given percentage of the data falls. Example: a delivery company wants to promise a delivery time that 90 percent of orders meet.
+A **percentile** is the value below which a given percentage of the data falls. Service-level targets are usually stated as percentiles. Example: a delivery company wants to promise a delivery time that 90 percent of orders meet.
 
 ```python
 rng = np.random.default_rng(5)
@@ -866,11 +868,11 @@ Output:
 32.1
 ```
 
-90 percent of orders arrive within about 40 minutes. So the company can promise "40 minutes" and keep that promise for 9 orders out of 10. The 50th percentile is the median. The 25th and 75th percentiles are called the quartiles. Day 23 draws them as box plots.
+90 percent of orders arrive within about 40 minutes, so a promise of 40 minutes is met for 9 orders out of 10. The 50th percentile is the median. The 25th and 75th percentiles are the lower and upper quartiles, which Day 23 draws as box plots.
 
 ### Correlation
 
-The **correlation coefficient** measures how strongly two variables move together:
+The **correlation coefficient** (Pearson's r) measures how strongly two variables have a straight-line relationship:
 
 - close to 1: they rise together
 - close to -1: one rises as the other falls
@@ -898,7 +900,7 @@ Output:
 - Phone hours were generated separately, so the correlation is weak, close to 0.
 - `np.corrcoef()` returns a 2 x 2 table. The value at `[0, 1]` is the correlation between the two inputs.
 
-Correlation does not prove that one thing causes the other. It only shows that they move together.
+Correlation does not establish causation: it shows that two variables move together, not that one causes the other.
 
 ### Min-max normalisation
 
@@ -916,15 +918,15 @@ Output:
 [0.25  0.625 1.    0.75  0.   ]
 ```
 
-The smallest value becomes 0, the largest becomes 1, and the others fall in between. Image pixels are often scaled like this before they go into a neural network, as the next section shows.
+The smallest value becomes 0, the largest becomes 1, and the others keep their relative positions in between. Image pixels are scaled this way before they are passed to a neural network, as the next section shows.
 
 ---
 
 ## 9. An Image as an Array
 
-A digital image is a grid of **pixels**. In a grayscale image, each pixel is one number for brightness. In a colour image, each pixel is three numbers: how much red, green and blue it has (RGB). Each of these colours is called a **channel**. The values are usually stored as **`uint8`**: whole numbers from 0 (none) to 255 (full).
+A digital image is a 2-D grid of **pixels**, and NumPy represents it as an array. In a grayscale image each pixel is one number, its brightness. In a colour image each pixel is three numbers, the intensities of red, green and blue (RGB); each of these components is a **channel**. The values are usually stored with the **`uint8`** dtype: whole numbers from 0 (no intensity) to 255 (full intensity). Computer vision libraries such as OpenCV, Pillow and PyTorch exchange images in this form.
 
-![uint8 holds only 0 to 255 and wraps around like a clock. A sun pixel of 204 plus 100 should be 304, but it goes past 255 and starts again from 0, landing on 48, because 304 minus 256 is 48. The fix: convert to int16, add 100, then np.clip to the range 0 to 255, which gives 255.](images/uint8-overflow.svg)
+![Integer overflow in binary. A uint8 value has 8 bits, worth 128 down to 1. 204 (11001100) plus 100 (01100100) is 304, which needs a ninth bit worth 256: 1 00110000. uint8 keeps only the lowest 8 bits, so the 256 bit is dropped and 00110000, which is 48, is stored. NumPy raises no error. The fix, on the right: convert to int16, where 304 fits, add 100, then np.clip to the range 0 to 255, which gives 255.](images/uint8-overflow.svg)
 
 ![Left: the 5 by 5 grayscale array plus, shape (5, 5), with one number per pixel: 255 is white and 0 is black, forming a white plus sign. Right: a colour image of shape (120, 160, 3) has three channels, red, green and blue, so each pixel is three numbers; the sun pixel at row 35, column 120 is 255, 210 and 40.](images/image-pixels.svg)
 
@@ -957,11 +959,11 @@ Output:
 (5, 5) uint8
 ```
 
-An image model does not see a picture. It sees an array of numbers like this one, only larger.
+An image model receives exactly this kind of input: an array of numbers, at a larger size.
 
 ### Building a colour image with code
 
-The code below draws a scene of 120 x 160 pixels: a blue sky that gets lighter towards the horizon, green ground, and a yellow sun. It uses only what you learned on Days 18 and 19.
+The code below generates a 120 x 160 pixel scene: a blue sky that gets lighter towards the horizon, green ground and a yellow sun. It uses only operations from Days 18 and 19.
 
 ```python
 height, width = 120, 160
@@ -1009,7 +1011,7 @@ How it works:
 
 ### Transforming the image
 
-Each common photo filter is one line of code:
+Common image transformations are single array operations:
 
 ```python
 # Grayscale: a weighted sum of the three channels (the weights match human vision)
@@ -1035,7 +1037,7 @@ Output:
 
 - `image @ weights` is a matrix multiplication: `(120, 160, 3) @ (3,)` gives `(120, 160)`. It combines R, G and B into one brightness value per pixel.
 - `255 - image` subtracts every one of the 57,600 values from 255.
-- Slicing does the flipping, cropping and shrinking. Slices are views, so they use almost no extra memory.
+- Slicing does the flipping, cropping and downsampling. Slices are views, so they use almost no extra memory.
 
 The figure below shows the original image, its grayscale version and its inverted version:
 
@@ -1043,7 +1045,7 @@ The figure below shows the original image, its grayscale version and its inverte
 
 ### Brightness and integer overflow
 
-To make the image brighter, you might just add a number. With `uint8`, this is the wrong way. The slice below takes five pixels from row 35: one sky pixel, then four sun pixels.
+Adding a constant to a `uint8` image to brighten it is the wrong way, because the result can exceed 255. The slice below takes five pixels from row 35: one sky pixel, then four sun pixels.
 
 ```python
 print(gray[35, 100:140:8])
@@ -1057,9 +1059,9 @@ Output:
 [252  48  48  48  48]
 ```
 
-The sky pixel went from 152 to 252, which is correct. The sun pixels went from 204 to 48 instead of 304. `uint8` holds only 0 to 255, so a larger result starts again from 0: `304 - 256 = 48`. The brightest parts become dark. This is called **integer overflow**, and NumPy gives no error for it.
+The sky pixel went from 152 to 252, which is correct, but the sun pixels went from 204 to 48 instead of 304. A `uint8` value has 8 bits, so it can hold only 0 to 255. The sum 304 needs a ninth bit, worth 256; NumPy keeps only the lowest 8 bits, which leaves `304 - 256 = 48`. The brightest parts of the image become dark. This is **integer overflow**, and NumPy array arithmetic raises no error or warning for it.
 
-The right way: convert to a larger dtype, limit the values with `np.clip()`, then convert back:
+The right way: convert to a wider dtype, limit the values with `np.clip()`, then convert back:
 
 ```python
 brighter = np.clip(gray.astype(np.int16) + 100, 0, 255).astype(np.uint8)
@@ -1078,7 +1080,7 @@ Output:
 
 ### Preparing an image for a model
 
-Neural networks work best with small numbers, so pixel values are scaled to the range 0 to 1. Simple models also expect each image as one flat row of features:
+Neural networks train more reliably on small input values, so pixel values are scaled to the range 0 to 1. Simple models such as logistic regression also expect each image as one flat row of features:
 
 ```python
 pixels = gray / 255.0
@@ -1099,7 +1101,7 @@ Dividing by 255 is min-max normalisation, because the smallest possible pixel is
 
 ### Saving the result as a picture (optional)
 
-To see your arrays as pictures, save them with Matplotlib (installed in section 1, taught on Day 22). This code made the figure above:
+To view arrays as images, save them with Matplotlib (installed in section 1, covered on Day 22). This code produced the figure above:
 
 ```python
 import matplotlib
@@ -1126,13 +1128,13 @@ Output:
 Saved image-as-array.png
 ```
 
-The file is saved in the folder you run the script from. To load a real photo into an array, use the Pillow library (`pip install pillow`, then `from PIL import Image`). `np.asarray(Image.open("photo.jpg"))` returns an array of shape `(height, width, 3)`.
+The file is saved in the current working directory, the folder you run the script from. To load a real photo into an array, use the Pillow library (`pip install pillow`, then `from PIL import Image`). `np.asarray(Image.open("photo.jpg"))` returns an array of shape `(height, width, 3)`.
 
 ---
 
 ## 10. Combined Example: Exam Analytics
 
-A school wants a report on 200 students' marks in four subjects. The data is simulated with a fixed seed, so you get the same numbers.
+A school needs a report on 200 students' marks in four subjects. The data is simulated with a fixed seed, so your output matches the one shown. The example combines aggregation, boolean masks, matrix multiplication and broadcasting in one script.
 
 ```python
 rng = np.random.default_rng(2026)
@@ -1188,7 +1190,7 @@ Student 12 z-scores: [2.29 2.74 1.73 0.77]
 How it works:
 
 1. `rng.normal()` takes one mean and one standard deviation per column. Their shape `(4,)` broadcasts against `size=(200, 4)`. `np.clip()` keeps the marks between 0 and 100.
-2. `axis=0` gives one value per subject. The loop only prints the four result lines. `zip()` walks through the four arrays together.
+2. `axis=0` gives one value per subject. The loop only formats the four result lines; it does not compute anything. `zip()` iterates over the four arrays in parallel.
 3. `(scores >= 40).all(axis=1)` is `True` for a student only if all four marks are at least 40.
 4. `scores @ weights` computes a weighted total for all 200 students at once. **argsort** returns the indices that would sort the array from smallest to largest. `[::-1]` reverses them and `[:3]` keeps the top three.
 5. `scores - means` broadcasts `(200, 4)` with `(4,)`. A z-score above 2 means the student is more than two standard deviations above the class average in that subject.

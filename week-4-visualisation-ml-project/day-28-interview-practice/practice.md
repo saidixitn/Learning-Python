@@ -7,7 +7,7 @@
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 28 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
 - Treat every exercise as an interview question. Before coding, write in a comment: your restatement of the problem, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
-- Say your reasoning aloud as you type. It feels odd at first, but live coding rounds test exactly this.
+- Explain your reasoning aloud as you type. Live coding rounds assess this directly, and doing it while writing code takes practice.
 
 ---
 
@@ -315,7 +315,7 @@ The empty-list case needs its own check at the top of the function, before any d
 
 ## Project: Timed Problem Set
 
-Practise a real coding round. Create `my-code/problem_set/` with two files: `solutions.py` and `test_solutions.py`. Set a timer for **90 minutes** and solve the five problems below without notes, the internet or AI tools. When the timer ends, stop and record your results. Only then finish any unsolved problems with the hints.
+This project simulates a timed coding round. Create `my-code/problem_set/` with two files: `solutions.py` and `test_solutions.py`. Set a timer for **90 minutes** and solve the five problems below without notes, the internet or AI tools. When the timer ends, stop and record your results. Only then finish any unsolved problems with the hints.
 
 **Requirements**
 

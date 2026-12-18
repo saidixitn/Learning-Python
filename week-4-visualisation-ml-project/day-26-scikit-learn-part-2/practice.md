@@ -2,12 +2,12 @@
 
 ## Instructions
 
-- Type every line yourself. Do not copy and paste.
-- Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 26 review`.
+- Type the code yourself rather than copying it; writing it out is what builds fluency.
+- Work on each exercise for at least 20 minutes before opening a hint.
+- The hints point you in the right direction; full solutions are not provided. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 26 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`, with your virtual environment active.
 - Load the house dataset with `Path(__file__).resolve().parents[3] / "datasets" / "house_prices.csv"`.
-- Use exactly the `test_size` and `random_state` values given in each task, so your numbers match the expected output.
+- Use exactly the `test_size` and `random_state` values given in each task, so that your numbers match the expected output.
 
 ---
 
@@ -15,7 +15,7 @@
 
 ### Exercise 1: Delivery time errors
 
-A food delivery app predicted the delivery times of five orders. Calculate the MAE once by hand with plain Python (no libraries), then calculate MAE, RMSE and R2 with scikit-learn.
+A food delivery app predicted the delivery times of five orders. Calculate the MAE once in plain Python, without libraries, then calculate MAE, RMSE and R2 with scikit-learn.
 
 ```python
 actual = [30, 45, 25, 60, 40]       # minutes
@@ -62,7 +62,7 @@ Recall   : 0.600
 F1 score : 0.667
 ```
 
-Then add a comment to your script that answers: which kind of mistake would bother a user most, and which cell of the matrix counts it?
+Then add a comment to your script that answers two questions: which kind of mistake costs a user most, and which cell of the matrix counts it?
 
 <details><summary>Hint</summary>
 
@@ -113,7 +113,7 @@ age_years  mean    12.60  std    7.41
 Scaled test means: -0.177, -0.056
 ```
 
-The scaled test means are close to 0 but not exactly 0, because the scaler used the training mean. This is correct. If they were exactly 0, the scaler would have learned from the test data.
+The scaled test means are close to 0 but not exactly 0, because the scaler uses the mean learned from the training set. This is the expected result: test means of exactly 0 would indicate that the scaler had been fitted on the test data.
 
 <details><summary>Hint 1</summary>
 
@@ -161,7 +161,7 @@ Expected output:
 R2 with area_sqft and city: 0.705
 ```
 
-Adding one categorical column roughly triples R2.
+Adding one categorical column roughly triples R2 compared with area alone.
 
 <details><summary>Hint</summary>
 
@@ -189,7 +189,7 @@ depth None: mean R2 0.868
 Best depth: 6 (mean R2 0.888)
 ```
 
-The score rises as underfitting drops, peaks at depth 6, then mostly falls as overfitting grows. You have chosen a hyperparameter without touching the test set.
+The score rises as underfitting decreases, peaks at depth 6, then mostly falls as overfitting increases. The hyperparameter has been chosen without using the test set.
 
 <details><summary>Hint 1</summary>
 
@@ -223,7 +223,7 @@ threshold  recall  precision  missed
       0.9   0.786      1.000       9
 ```
 
-Write a comment that recommends one threshold for a screening programme and gives your reason in one sentence.
+Add a comment that recommends one threshold for a screening programme and justifies it in one sentence.
 
 <details><summary>Hint 1</summary>
 
@@ -239,7 +239,7 @@ A missed tumour is a sample where the prediction is 0 and the actual value is 1.
 
 ## Project: Premium Listing Classifier
 
-A property website wants to label listings priced at Rs. 1 crore (100 lakh) or more as "premium", using only the listing details. Create `my-code/premium_classifier.py`, which trains, evaluates and saves a classification pipeline.
+A property website needs to label listings priced at Rs. 1 crore (100 lakh) or more as "premium", using only the listing details, so that it can route them to a dedicated sales team. Create `my-code/premium_classifier.py`, which trains, evaluates and saves a classification pipeline.
 
 **Requirements**
 
@@ -283,7 +283,7 @@ weighted avg       0.95      0.95      0.95       100
 **Extensions**
 
 - Compare `LogisticRegression` with `RandomForestClassifier(random_state=42)` using cross-validation, and keep the better one.
-- Print the five test listings with the highest premium probability that the model labelled `standard`. Look at their features and describe in a comment why they were difficult.
+- Print the five test listings with the highest premium probability that the model labelled `standard`. Examine their features and explain in a comment why the model found them difficult.
 - Add `*.joblib` and `*.png` from `my-code/` to `.gitignore` if you do not want to commit generated files.
 
 ---
@@ -293,7 +293,7 @@ weighted avg       0.95      0.95      0.95       100
 - [ ] All 8 exercises completed (or attempted for 20 minutes with hints)
 - [ ] Premium Listing Classifier project completed
 - [ ] Self-check score of 4/5 or higher
-- [ ] You can explain precision, recall, overfitting and data leakage in your own words
+- [ ] You can define precision, recall, overfitting and data leakage, and give an example of each
 - [ ] Code committed and pushed to GitHub
 
 Next: [Day 27: FastAPI and Pydantic](../day-27-fastapi-pydantic/lesson.md)

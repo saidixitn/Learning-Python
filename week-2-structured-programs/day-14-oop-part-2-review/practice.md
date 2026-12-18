@@ -2,11 +2,11 @@
 
 ## Instructions
 
-- Type every line yourself. Do not copy and paste.
+- Type every line yourself rather than copying and pasting; typing builds the recall you need when writing code without a reference.
 - Attempt each exercise for at least 20 minutes before opening a hint.
 - You get hints, not full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 14 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py` (on macOS, `python3 ex1.py` if the course environment is not active).
-- Levels 1 and 2 practise today's lesson. Level 3 and the project use everything from Week 2.
+- Levels 1 and 2 practise today's lesson. Level 3 and the project combine everything from Week 2.
 
 ---
 
@@ -14,7 +14,7 @@
 
 ### Exercise 1: Toll plaza
 
-A highway toll plaza charges different vehicles different amounts. Write a base class `Vehicle` that stores a registration number and has two methods:
+A highway toll plaza charges a different toll for each vehicle type. Write a base class `Vehicle` that stores a registration number and has two methods:
 
 - `toll()` returns `100`
 - `describe()` returns a line such as `Car MH12AB1234: toll Rs. 100`, using the object's own class name
@@ -32,7 +32,7 @@ Total collected: Rs. 450
 
 <details><summary>Hint 1</summary>
 
-`Car` adds nothing, so its body is just `pass`. `Truck` and `Bike` override one method each.
+`Car` adds nothing, so its body is only `pass`. `Truck` and `Bike` each override one method.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -68,7 +68,7 @@ If `team` has a default value, do not write `team=[]`: that one list is shared b
 
 <details><summary>Hint 2</summary>
 
-`Employee.__str__` calls `self.annual_cost()`. For a manager, which `annual_cost()` runs? You do not need to repeat the cost calculation in `Manager.__str__`.
+`Employee.__str__` calls `self.annual_cost()`. When `self` is a `Manager`, which `annual_cost()` runs? The answer means `Manager.__str__` does not need to repeat the cost calculation.
 </details>
 
 ---
@@ -142,7 +142,7 @@ For the circle, use `math.pi` (`import math`). The area of a triangle is base ti
 
 ### Exercise 5: Vectors
 
-Machine learning stores data as vectors: lists of numbers that you add, subtract and multiply. Write a class `Vector2D(x, y)` that supports these operations:
+In machine learning, each data point is represented as a vector: an ordered sequence of numbers on which arithmetic is performed element by element. Write a class `Vector2D(x, y)` that supports these operations:
 
 | Code | Result |
 |---|---|
@@ -175,7 +175,7 @@ You need `__init__`, `__repr__`, `__add__`, `__sub__`, `__mul__`, `__abs__` and 
 Each arithmetic method returns a **new** `Vector2D`. In `__mul__`, the other operand is a number, not a vector.
 </details>
 
-On Day 18 you will see that NumPy arrays work like this, for vectors with thousands of numbers.
+NumPy arrays (Day 18) implement the same special methods for vectors with thousands or millions of elements.
 
 ---
 
@@ -183,7 +183,7 @@ On Day 18 you will see that NumPy arrays work like this, for vectors with thousa
 
 Write a dataclass `Movie` with the fields `title`, `year`, `rating` and `genres` (a list of strings, empty by default). In `__post_init__`, check that the rating is between 0 and 10. If not, raise `ValueError(f"Rating must be between 0 and 10, got {self.rating}")`.
 
-Create three movies: Monsoon Signals (2023, 8.4, drama), The Last Ferry (2021, 7.9, thriller and drama) and Byte Club (2024, 6.8, comedy). Then:
+Create three movies: Monsoon Signals (2023, 8.4, drama), The Last Ferry (2021, 7.9, thriller and drama) and Northern Line (2024, 6.8, comedy). Then:
 
 1. Print the first movie
 2. Print the top-rated movie
@@ -196,7 +196,7 @@ Expected output:
 ```
 Movie(title='Monsoon Signals', year=2023, rating=8.4, genres=['drama'])
 Top rated: Monsoon Signals (8.4)
-Sorted: ['Monsoon Signals', 'The Last Ferry', 'Byte Club']
+Sorted: ['Monsoon Signals', 'The Last Ferry', 'Northern Line']
 Saved 3 movies to movies.json
 Loaded 3 movies, equal to the originals: True
 Rejected: Rating must be between 0 and 10, got 11
@@ -204,7 +204,7 @@ Rejected: Rating must be between 0 and 10, got 11
 
 <details><summary>Hint 1</summary>
 
-`genres: list[str] = field(default_factory=list)`. A bare `[]` default raises a `ValueError` when the class is defined.
+`genres: list[str] = field(default_factory=list)`. A bare `[]` default raises `ValueError` as soon as the class is defined.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -218,7 +218,7 @@ Save with `json.dump([asdict(movie) for movie in movies], file, indent=2)`. Load
 
 ### Exercise 7: Robust CSV loader
 
-Real data is messy. Create the file `my-code/scores.csv` with exactly this content:
+Data files in real projects often contain invalid rows: missing values, text in numeric columns, values out of range. A loader must skip such rows and report them rather than crash. Create the file `my-code/scores.csv` with exactly this content:
 
 ```
 name,score
@@ -262,14 +262,14 @@ Convert the score with `int()` inside `try`/`except ValueError`. When the conver
 
 <details><summary>Hint 3</summary>
 
-Catch `FileNotFoundError` inside `load_scores()` and raise your own `DataFileError` instead. Then the caller only needs to handle one exception, named for your program.
+Catch `FileNotFoundError` inside `load_scores()` and raise your own `DataFileError` from it. The caller then handles a single exception type that belongs to your program's vocabulary.
 </details>
 
 ---
 
 ### Exercise 8: Report exporters
 
-A sales dashboard can export the same report in several formats. Use this data:
+A sales dashboard exports the same report in several file formats. This is a typical use of inheritance: the steps are shared and only the writing step differs. Use this data:
 
 ```python
 rows = [
@@ -306,7 +306,7 @@ Kochi           64    29,440
 
 <details><summary>Hint 2</summary>
 
-`run()` is written once in the base class and calls `self.export(...)`. Python runs the subclass's `export()`, just as `Payment.total()` used each subclass's `fee()` in the lesson.
+`run()` is written once in the base class and calls `self.export(...)`. Python runs the subclass's `export()`, in the same way that `Payment.total()` used each subclass's `fee()` in the lesson.
 </details>
 
 <details><summary>Hint 3</summary>
@@ -318,9 +318,9 @@ Open every file with `encoding="utf-8"`; for the CSV file also pass `newline=""`
 
 ## Project: Expense Tracker
 
-On Day 11 you built `expense_tracker.py` with functions and a JSON file. Today you rebuild it with classes. The data is the same (date, description, category, amount), but each expense becomes an object that checks itself, and the logic moves into one class. The project uses every topic of Week 2, and it is split across three files, like real projects.
+On Day 11 you built `expense_tracker.py` with functions and a JSON file. This project rebuilds it with classes. The data is the same (date, description, category, amount), but each expense becomes an object that validates itself, and the logic moves into one class. The project uses every topic of Week 2 and is split across three modules, as real applications are.
 
-Compare the two versions when you finish. The Day 11 version passed dictionaries between functions, so any function could store a negative amount or a misspelt key. In the new version, an invalid `Expense` cannot exist.
+Compare the two versions when you finish. The Day 11 version passed dictionaries between functions, so any function could store a negative amount or a misspelt key. In the new version, an invalid `Expense` cannot be created.
 
 ### Project layout
 
@@ -332,7 +332,7 @@ my-code/expense_tracker/
     expenses.json   # created by the program on the first save
 ```
 
-Run the program from inside the `expense_tracker` folder with `python main.py`. Each file has one job: `models.py` knows what an expense is, `tracker.py` manages and stores expenses, and `main.py` talks to the user. `models.py` and `tracker.py` contain no `input()` or `print()` calls.
+Run the program from inside the `expense_tracker` folder with `python main.py`. Each module has one responsibility: `models.py` defines what a valid expense is, `tracker.py` manages and stores expenses, and `main.py` handles user interaction. `models.py` and `tracker.py` contain no `input()` or `print()` calls, so they can be reused behind a web API or tested without a keyboard.
 
 ### Requirements
 
@@ -451,7 +451,7 @@ Run the program a second time. The first line must now read `Expense Tracker (3 
 
 <details><summary>Hint 1: build in layers</summary>
 
-Build and test `models.py` first: create a few valid and invalid `Expense` objects in a small test script and check each error message. Then build `tracker.py` and test it the same way, without a menu. Write `main.py` last. Testing one layer at a time is much easier than debugging all three at once.
+Build and test `models.py` first: create a few valid and invalid `Expense` objects in a short test script and check each error message. Then build `tracker.py` and test it the same way, without a menu. Write `main.py` last. A fault found while testing one layer is confined to that layer, which is far quicker to debug than all three together.
 </details>
 
 <details><summary>Hint 2: checking the date</summary>
@@ -515,7 +515,7 @@ You are ready for Week 3 when you can do all of the following without help:
 - [ ] Score 8 or more out of 10 on the Week 2 test
 - [ ] Have all Week 2 code on GitHub
 
-When every item is checked, Week 2 is complete. In Week 3 you will call web APIs, test your code automatically, and start working with data in NumPy and pandas.
+When every item is checked, Week 2 is complete. Week 3 covers calling web APIs, automated testing, and data processing with NumPy and pandas.
 
 For a code review, send `Day 14 review` together with your expense tracker.
 

@@ -32,25 +32,23 @@ def edge_arrow(d, p, q, r1, r2=None):
     d.arrow((round(x1 + ux * r1, 1), round(y1 + uy * r1, 1)), (round(x2 - ux * (r2 + 2), 1), round(y2 - uy * (r2 + 2), 1)))
 
 
-@diagram(T, "## 1. Two People on One Street")
+@diagram(T, "## 1. What the Two-Pointer Technique Is")
 def street_walkers():
-    d = D("street-walkers", 720, 320, "A street of ten houses numbered 0 to 9. One walker starts at house 0 and one at house 9, and they walk toward each other until they meet in the middle, so every house is seen once. Checking every pair of houses would take 45 checks; walking inward takes at most 9 steps.")
-    d.title("Two walkers meet in the middle")
+    d = D("street-walkers", 720, 320, "An array with indices 0 to 9. The left pointer starts at index 0 and the right pointer at index 9, and each step moves one of them inward until they meet. Checking every pair with nested loops takes n(n - 1)/2 = 45 checks for n = 10; the two pointers make at most n - 1 = 9 moves.")
+    d.title("Opposite-end pointers move inward")
     x0, pitch = 59, 62
     for i in range(10):
-        cx = x0 + i * pitch + 22
-        d.triangle(cx, 92, 50, tone="orange" if i in (0, 9) else "gray")
-        d.box(x0 + i * pitch, 113, 44, 40, f"`{i}`", r=0, tone="yellow" if i in (0, 9) else "gray", size=14)
-    d.line((40, 164), (680, 164))
-    d.circle(81, 198, 18, "`L`", tone="blue", size=14)
-    d.circle(639, 198, 18, "`R`", tone="blue", size=14)
-    d.arrow((105, 198), (210, 198))
-    d.arrow((615, 198), (510, 198))
-    d.text(360, 198, "meet in the middle", size=13)
-    d.text(81, 232, "`left`", size=13)
-    d.text(639, 232, "`right`", size=13)
-    d.box(60, 258, 290, 44, "Every pair: `45` checks", tone="red", size=14)
-    d.box(370, 258, 290, 44, "Walk inward: `9` steps", tone="green", size=14)
+        d.box(x0 + i * pitch, 80, 62, 44, f"`nums[{i}]`" if i in (0, 9) else None, r=0,
+              tone="yellow" if i in (0, 9) else "blue", size=12)
+        d.text(x0 + i * pitch + 31, 140, f"`{i}`", size=13)
+    d.text(30, 102, "`nums`", anchor="start", size=12)
+    d.text(90, 172, "`left = 0`", size=13)
+    d.text(617, 172, "`right = n - 1`", size=13)
+    d.arrow((90, 190), (90, 210), (230, 210))
+    d.arrow((617, 190), (617, 210), (490, 210))
+    d.text(360, 210, "stop when `left >= right`", size=13)
+    d.box(25, 250, 330, 50, "Nested loops: `n(n - 1)/2 = 45` pairs", tone="red", size=13)
+    d.box(365, 250, 330, 50, "Two pointers: `<= n - 1 = 9` moves", tone="green", size=13)
     return d
 
 
@@ -172,8 +170,8 @@ def pair_grid():
 
 @diagram(T, "## 4. Container With Most Water")
 def container_water():
-    d = D("container-water", 720, 370, "Nine fence posts with heights 1, 8, 6, 2, 5, 4, 8, 3 and 7. The best container uses the post at index 1, height 8, and the post at index 8, height 7. The water between them is 7 wide and 7 high, the height of the shorter post, so it holds 49.")
-    d.title("Water is limited by the shorter post")
+    d = D("container-water", 720, 370, "Nine vertical lines with heights 1, 8, 6, 2, 5, 4, 8, 3 and 7 at indices 0 to 8. The best pair is index 1, height 8, and index 8, height 7. The area between them is width 7 times height min(8, 7) = 7, which is 49.")
+    d.title("Area is limited by the shorter line")
     hs = [1, 8, 6, 2, 5, 4, 8, 3, 7]
     x0, pitch, bw, unit, base = 100, 60, 40, 22, 306
     d.box(x0 + pitch + bw, base - 7 * unit, 7 * pitch - bw, 7 * unit, None, r=0, tone="green")
@@ -186,13 +184,13 @@ def container_water():
     d.text(x0 + pitch + bw / 2, base + 34, "`left`", size=12)
     d.text(x0 + 8 * pitch + bw / 2, base + 34, "`right`", size=12)
     d.text(360, 66, "width `8 - 1 = 7` x height `min(8, 7) = 7` = `49`", size=14)
-    d.text(360, 92, "Then move the shorter post inward", size=13)
+    d.text(360, 92, "Then move the pointer at the shorter line inward", size=13)
     return d
 
 
 @diagram(T, "## 5. Same Direction: Read and Write Pointers")
 def dedupe_frames():
-    d = D("dedupe-frames", 720, 360, "Removing repeats from the sorted list 1, 1, 2, 3, 3, 3, 5. The read pointer visits every item. When it finds a new value, the value is copied to the write slot and write moves on: 2 goes to slot 1, 3 to slot 2 and 5 to slot 3. The first 4 slots, 1, 2, 3, 5, are the answer; the rest is junk.")
+    d = D("dedupe-frames", 720, 360, "Removing repeats from the sorted list 1, 1, 2, 3, 3, 3, 5. The read pointer visits every item. When it finds a new value, the value is copied to the write slot and write moves on: 2 goes to slot 1, 3 to slot 2 and 5 to slot 3. The first 4 slots, 1, 2, 3, 5, are the answer; the rest is left-over data.")
     d.title("The reader looks, the writer keeps")
     x0, cw = 180, 52
     rows = [("Start", [1, 1, 2, 3, 3, 3, 5], 1, 1, None, "`1` = `1`: skip"),
@@ -266,28 +264,33 @@ def fast_slow_middle():
 
 @diagram(T, "### Detecting a loop")
 def tortoise_hare():
-    d = D("tortoise-hare", 720, 350, "Cards 0 to 4, where each card points to the next: 0 to 1, 1 to 2, 2 to 3, 3 to 4 and 4 back to 2, a loop. A table follows both walkers: at turn 0 both are on card 0; turn 1 slow 1, fast 2; turn 2 slow 2, fast 4; turn 3 both are on card 3, so they meet and there is a loop.")
-    d.title("The fast walker laps the slow one")
-    pos = {0: (70, 130), 1: (180, 130), 2: (290, 130), 3: (390, 225), 4: (230, 250)}
+    d = D("tortoise-hare", 720, 410, "A list next_index = [1, 2, 3, 4, 2] drawn as indices 0 to 4 with an arrow from each index to the index it stores: 0 to 1, 1 to 2, 2 to 3, 3 to 4 and 4 back to 2, which forms a cycle. A table traces the pointers: iteration 0 slow 0, fast 0; iteration 1 slow 1, fast 2; iteration 2 slow 2, fast 4; iteration 3 slow 3, fast 3, so they meet and a cycle exists.")
+    d.title("Floyd's algorithm: slow moves 1 link, fast moves 2")
+    d.text(40, 83, "`next_index`", anchor="start", size=13)
+    cells(d, 160, 64, [1, 2, 3, 4, 2], 52, ch=38, tones={4: "yellow"}, size=14)
+    for i in range(5):
+        d.text(160 + i * 52 + 26, 116, f"`{i}`", size=12)
+    d.text(450, 83, "index `4` links back to `2`", anchor="start", size=13)
+    pos = {0: (70, 190), 1: (180, 190), 2: (290, 190), 3: (390, 285), 4: (230, 310)}
     for a, b in ((0, 1), (1, 2), (2, 3), (3, 4), (4, 2)):
         edge_arrow(d, pos[a], pos[b], 24)
     for k, (x, y) in pos.items():
         d.circle(x, y, 24, f"`{k}`", tone="yellow" if k == 3 else "purple", size=14)
-    d.text(345, 155, "loop", size=13)
-    d.text(70, 92, "start", size=13)
-    rows = [["turn", "slow", "fast"], ["`0`", "`0`", "`0`"], ["`1`", "`1`", "`2`"],
+    d.text(305, 260, "cycle", size=13)
+    d.text(70, 152, "start", size=13)
+    rows = [["iter", "`slow`", "`fast`"], ["`0`", "`0`", "`0`"], ["`1`", "`1`", "`2`"],
             ["`2`", "`2`", "`4`"], ["`3`", "`3`", "`3`"]]
     tones = {(0, c): "gray" for c in range(3)}
     tones.update({(4, c): "green" for c in range(3)})
-    d.grid(470, 66, rows, 66, 36, size=13, tones=tones)
-    d.text(570, 268, "Same card: a loop", size=13)
-    d.text(360, 320, "No loop means fast reaches `-1`, the end", size=14)
+    d.grid(470, 146, rows, 66, 34, size=13, tones=tones)
+    d.text(569, 336, "`slow == fast`: cycle found", size=13)
+    d.text(360, 384, "Without a cycle, `fast` reaches `-1` and the loop ends", size=14)
     return d
 
 
 @diagram(T, "## 7. Merging Two Sorted Lists")
 def merge_frames():
-    d = D("merge-frames", 720, 390, "Merging two sorted departure boards. At the start the fronts 06:05 and 06:15 are compared and the earlier, 06:05, is copied first. After five copies list b is used up, so the rest of list a, 07:55 and 09:10, is copied to the end of the merged list.")
+    d = D("merge-frames", 720, 390, "Merging two sorted lists of departure times. At the start the front items 06:05 and 06:15 are compared and the earlier, 06:05, is copied first. After five copies list b is used up, so the rest of list a, 07:55 and 09:10, is copied to the end of the merged list.")
     d.title("Copy the earlier front item, then move on")
     a = ["06:05", "06:40", "07:55", "09:10"]
     b = ["06:15", "07:00", "07:20"]
@@ -356,25 +359,24 @@ def three_sum_frames():
 
 @diagram(T, "## 9. Fixed-Size Sliding Window")
 def train_window():
-    d = D("train-window", 720, 330, "A train window frames three trees, each labelled with one day's sales: 12, 3 and 8. As the train moves, the tree with 2 has just left the view and the tree with 8 has just entered. The new total is the old total 17, minus 2, plus 8, which is 23.")
-    d.title("A train window: one in, one out")
+    d = D("train-window", 720, 350, "The array 4, 2, 12, 3, 8, 5, 1, 9 with indices 0 to 7. The window [left, right] of size 3 moves from indices 1 to 3, total 17, to indices 2 to 4. Index 1, value 2, leaves the window and index 4, value 8, enters it, so the new total is 17 - 2 + 8 = 23. The invariant total == sum(sales[left:right + 1]) holds after every step.")
+    d.title("One slide: one element leaves, one enters")
     sales = [4, 2, 12, 3, 8, 5, 1, 9]
-    pitch, x0 = 80, 80
-    d.box(198, 84, 244, 156, None, r=10, tone="yellow")
-    d.box(206, 92, 228, 140, None, r=6, dashed=True)
-    for i, v in enumerate(sales):
-        cx = x0 + i * pitch
-        tone = "red" if i == 1 else "green" if i == 4 else "blue" if i in (2, 3) else "gray"
-        d.triangle(cx, 140, 56, tone=tone)
-        d.box(cx - 6, 163, 12, 18, None, r=0, tone="gray")
-        d.text(cx, 204, f"`{v}`", size=14)
-    d.text(300, 62, "window of `3` days slides this way", size=13)
-    d.arrow((450, 62), (540, 62))
-    d.text(160, 262, "left the view: `- 2`", size=13)
-    d.text(400, 262, "entered: `+ 8`", size=13)
-    d.arrow((160, 248), (160, 222))
-    d.arrow((400, 248), (400, 222))
-    d.text(360, 302, "New total `= 17 - 2 + 8 = 23`: two steps, not a full recount", size=14)
+    x0, cw = 150, 64
+    for i in range(8):
+        d.text(x0 + i * cw + cw / 2, 66, f"`{i}`", size=12)
+    before = {i: "gray" for i in range(8)}
+    before.update({1: "blue", 2: "blue", 3: "blue"})
+    cells(d, x0, 80, sales, cw, ch=38, tones=before, size=14)
+    d.text(30, 99, "before", anchor="start", size=14)
+    d.hbracket(x0 + cw, x0 + 4 * cw, 124, "`left = 1`, `right = 3`, `total = 17`", size=13)
+    after = {i: "gray" for i in range(8)}
+    after.update({1: "red", 2: "blue", 3: "blue", 4: "green"})
+    cells(d, x0, 178, sales, cw, ch=38, tones=after, size=14)
+    d.text(30, 197, "after", anchor="start", size=14)
+    d.hbracket(x0 + 2 * cw, x0 + 5 * cw, 222, "`left = 2`, `right = 4`, `total = 17 - 2 + 8 = 23`", size=13)
+    d.text(360, 284, "`sales[1] = 2` leaves (red), `sales[4] = 8` enters (green)", size=13)
+    d.text(360, 316, "Invariant: `total == sum(sales[left:right + 1])`, O(1) work per slide", size=13)
     return d
 
 

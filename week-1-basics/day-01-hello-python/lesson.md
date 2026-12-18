@@ -1,8 +1,8 @@
 # Day 1: Your First Programs, Variables and f-strings
 
-Today you will run your first Python program. You will show text on the screen with `print()`, write comments, store values in variables, and build text with f-strings. Every program uses these ideas, so take your time with them.
+This lesson covers the building blocks that every Python program uses: running a script, writing output with `print()`, comments, variables, and f-strings for building text from values. Later lessons assume you can read and write all of these without looking them up.
 
-Never written code before? Read [Start here: Python from zero](../../start-here/lesson.md) first. It takes about an hour.
+New to programming? Read [Start here: Python from zero](../../start-here/lesson.md) first. It takes about an hour.
 
 **Time:** about 3 hours
 
@@ -12,65 +12,76 @@ By the end of this lesson you will be able to:
 
 - Explain what a program, a statement and the interpreter are
 - Write and run a Python script from the terminal
-- Use `print()` with several values, and with `sep` and `end`
-- Write useful comments
-- Create and change variables, using good names
-- Combine text and values with f-strings
+- Use `print()` with several arguments, and with `sep` and `end`
+- Write comments that explain intent
+- Create and reassign variables, and choose clear names
+- Build text from values with f-strings
 
 ## Key Terms
 
 | Term | Meaning | Example |
 |---|---|---|
-| **Program** | A list of instructions the computer follows in order | a `.py` file |
-| **Script** | A file of Python code, ending in `.py` | `hello.py` |
-| **Interpreter** | The program that reads your code and runs it, line by line | the `python` command |
-| **Statement** | One complete instruction | `print("Hi")` |
-| **Expression** | Code that Python works out to get a value | `3 + 4` evaluates to `7` |
-| **Value** | A piece of data | `42`, `"Riya"` |
-| **Literal** | A value written directly in the code | `"Hello"`, `250` |
-| **String** (`str`) | Text, written inside quotes | `"Pune"` |
-| **Function** | A named piece of code that does a task | `print` |
-| **Function call** | Running a function: its name followed by `( )` | `print("Hi")` |
-| **Argument** | A value you give to a function inside the `( )` | `"Hi"` in `print("Hi")` |
-| **Keyword argument** | An argument given with a name | `sep="-"` |
-| **Built-in function** | A function that comes with Python | `print`, `len` |
-| **Comment** | Text after `#` that Python ignores; it is for people | `# total includes GST` |
-| **Commenting out** | Putting `#` before a line so Python skips it | `# print(total)` |
-| **Variable** | A name that points to a value | `age` |
-| **Assignment** | Giving a name a value with `=` | `age = 24` |
-| **Reassignment** | Giving a variable a new value; the old one is replaced | `followers = 1521` |
-| **Identifier** | The name you give to a variable or function | `total_price` |
-| **Keyword** | A word Python keeps for itself; you cannot use it as a name | `if`, `for`, `class` |
-| **Escape sequence** | A backslash and a letter that stand for one special character | `"\n"` is a line break |
-| **snake_case** | The usual style for variable names: lowercase words joined by `_` | `total_price` |
-| **f-string** | A string that starts with `f` and can hold values inside `{ }` | `f"Hi {name}"` |
+| **Program** | A sequence of instructions that a computer executes in order | a `.py` file |
+| **Script** | A plain-text file of Python code with the `.py` extension, run by the interpreter | `hello.py` |
+| **Interpreter** | The program that reads Python source code, compiles it to bytecode and executes it | the `python` command |
+| **Bytecode** | The internal, lower-level form the interpreter translates your code into before running it | created automatically |
+| **Statement** | One complete instruction that Python executes | `print("Hi")` |
+| **Expression** | Code that Python evaluates to produce a value | `3 + 4` evaluates to `7` |
+| **Object** | A value in memory; every object has a type, such as `int` or `str` | `42`, `"Riya"` |
+| **Literal** | A value written directly in the source code | `"Hello"`, `250` |
+| **String** (`str`) | A sequence of characters, written inside single or double quotes | `"Pune"` |
+| **Function** | A named block of code that performs a task when called | `print` |
+| **Function call** | Running a function: its name followed by parentheses holding the arguments | `print("Hi")` |
+| **Argument** | A value passed to a function inside the parentheses of a call | `"Hi"` in `print("Hi")` |
+| **Keyword argument** | An argument passed by name, in the form `name=value` | `sep="-"` |
+| **Built-in function** | A function that is available in every Python program without an import | `print`, `len` |
+| **Comment** | Text from `#` to the end of the line; the interpreter ignores it | `# total includes GST` |
+| **Commenting out** | Adding `#` before a line of code so that it does not run | `# print(total)` |
+| **Variable** | A name that refers to an object | `age` |
+| **Assignment** | A statement that binds a name to the value of an expression, using `=` | `age = 24` |
+| **Reassignment** | Binding an existing name to a different object | `stock = 115` |
+| **Identifier** | The name of a variable, function or other object in code | `total_price` |
+| **Keyword** | A word reserved by the language; it cannot be used as an identifier | `if`, `for`, `class` |
+| **Escape sequence** | A backslash followed by a character, which together stand for one special character | `"\n"` is a newline |
+| **snake_case** | The naming style for variables and functions: lowercase words joined by underscores | `total_price` |
+| **f-string** | A string literal prefixed with `f`; expressions inside `{ }` are evaluated and inserted | `f"Hi {name}"` |
 | **Concatenation** | Joining strings end to end with `+` | `"Hi " + name` |
-| **Repetition** | Multiplying a string by a whole number repeats it | `"=" * 3` gives `===` |
-| **Syntax** | The grammar rules of Python | a missing `)` is a syntax mistake |
+| **Repetition** | Multiplying a string by an integer, which repeats it that many times | `"=" * 3` gives `===` |
+| **Syntax** | The rules that define how valid Python code is written | a missing `)` is a syntax error |
 
 ---
 
 ## 1. What a Program Is
 
-A **program** is a list of instructions. The computer follows them exactly, from top to bottom. It does not guess what you meant.
+Python is a high-level, interpreted programming language. You write instructions in a `.py` file, and the Python interpreter executes them.
 
-![A program runs in three steps: your code file hello.py, the Python interpreter reading it line by line, and the output it prints, starting with Hello, world.](images/program-flow.svg)
+![The script hello.py goes to the Python interpreter, which compiles it to bytecode and executes its statements from top to bottom. The result is the output the script prints, starting with Hello, world.](images/program-flow.svg)
 
-Each complete instruction is a **statement**. The **interpreter** is the program that reads your file and runs its statements one by one. When you type `python hello.py` in the terminal, the interpreter runs the file `hello.py`.
+A **program** is a sequence of instructions that the computer executes in order. In Python, a program is stored in a **script**: a plain-text file with the `.py` extension. Each complete instruction in the script is a **statement**, such as `print("Hello, world.")` or `total = 250 * 3`.
 
-Python reads almost like plain English. It also has many ready-made tools (called libraries) for data science and AI, which is why it is so popular in those fields.
+The **interpreter** is the program that runs your script. When you type `python hello.py` in the terminal, the interpreter reads `hello.py`, translates it into an internal form called **bytecode**, and executes the statements from top to bottom. It does exactly what the code says: if a statement is invalid or fails, it stops and prints an error message rather than guessing what you meant.
+
+"High-level" means you work with names, numbers, text and lists, not with memory addresses or processor instructions. "Interpreted" means there is no separate compile step that produces an executable file; you edit the script and run it again.
+
+Why Python is widely used:
+
+- Readable syntax, so code is easy to review and maintain.
+- A large standard library and over 500,000 third-party packages on PyPI, the Python Package Index.
+- The main language for data analysis and machine learning (NumPy, pandas, scikit-learn, PyTorch).
+
+What it is not: Python is not the fastest language. Heavy numeric work runs in libraries written in C, which Python calls for you. This is why data and machine learning code can be both short to write and fast to run.
 
 ---
 
 ## 2. Displaying Output with `print()`
 
-`print()` is a **built-in function**: it comes with Python. It shows values on the screen.
+`print()` is a **built-in function** that writes values to the screen, followed by a newline. A **function** is a named block of code that performs a task; you run it with a **function call**, which is the function name followed by parentheses. The values inside the parentheses are the **arguments**.
 
-![The call print("Hello, world.") has three parts: print is the function name, the parentheses make the call and hold the argument, and the argument is the string "Hello, world.". The screen shows Hello, world. without the quotes.](images/print-anatomy.svg)
+![The call print("Hello, world.") has three parts: print is the function name, the parentheses make the call and hold the argument, and the argument is the string "Hello, world.". The output is Hello, world. without the quotes.](images/print-anatomy.svg)
 
-If you have not set up Python and VS Code yet, follow [SETUP.md](../../SETUP.md) first.
+In real scripts, `print()` is how a program reports results, progress and diagnostic values while you develop it. If you have not installed Python and VS Code yet, follow [SETUP.md](../../SETUP.md) first.
 
-In VS Code, right-click this lesson's `my-code` folder and choose **New File**. Name it `hello.py`. Type these lines and save with `Ctrl + S` (`Cmd + S` on macOS):
+In VS Code, right-click this lesson's `my-code` folder and choose **New File**. Name it `hello.py`, type these lines and save with `Ctrl + S` (`Cmd + S` on macOS):
 
 ```python
 print("Hello, world.")
@@ -78,14 +89,14 @@ print("I am learning Python.")
 print("This is my first script.")
 ```
 
-Open the terminal (**View > Terminal**), go into the `my-code` folder with `cd`, and run the file:
+Open the terminal (**View > Terminal**), move into the `my-code` folder with `cd`, and run the file:
 
 ```powershell
 cd week-1-basics\day-01-hello-python\my-code
 python hello.py
 ```
 
-`cd` means "change directory". It moves the terminal into a folder. The terminal starts in the main `Learning-Python` folder, and you only need `cd` once. On macOS and Linux, use forward slashes (`/`) in the path and type `python3` instead of `python`.
+`cd` (change directory) sets the folder the terminal works in. The terminal starts in the main `Learning-Python` folder, so you need this `cd` command once per terminal session. On macOS and Linux, use forward slashes (`/`) in the path and type `python3` instead of `python`.
 
 Output:
 
@@ -95,24 +106,24 @@ I am learning Python.
 This is my first script.
 ```
 
-How it works:
+The parts of the call:
 
 | Part | Name | Meaning |
 |---|---|---|
 | `print` | function name | the function being called |
 | `( )` | parentheses | they make the **function call** and hold the arguments |
-| `"Hello, world."` | string | the **argument**: the value given to the function |
+| `"Hello, world."` | string | the **argument**: the value passed to the function |
 
-A **string** is a piece of text. Write it in double quotes (`"text"`) or single quotes (`'text'`). The opening and closing quotes must match.
+A **string** is a sequence of characters, such as a word, a sentence or an empty piece of text. Write it in double quotes (`"text"`) or single quotes (`'text'`); the opening and closing quotes must match. The quotes mark where the string starts and ends in the code, so they are not part of the output.
 
 ### Passing multiple arguments
 
-`print()` can take many values, separated by commas. It puts a space between them and starts a new line at the end.
+`print()` accepts any number of arguments, separated by commas. It writes them in order with a single space between them and ends with a newline.
 
 ![print("2026", "12", "18", sep="-") puts the sep text "-" between the three values and the end text, a new line, after the last one, giving 2026-12-18.](images/print-sep-end.svg)
 
 ```python
-print("Virat", "Kohli")
+print("Asha", "Patel")
 print("2026", "12", "18", sep="-")
 print("Loading", end="...")
 print("done")
@@ -121,51 +132,51 @@ print("done")
 Output:
 
 ```
-Virat Kohli
+Asha Patel
 2026-12-18
 Loading...done
 ```
 
-`sep` and `end` are **keyword arguments**: arguments given by name.
+`sep` and `end` are **keyword arguments**: arguments passed by name, in the form `name=value`. They change how `print()` formats its output without changing the values themselves.
 
 | Keyword argument | Controls | Default value |
 |---|---|---|
-| `sep` | what is placed **between** the arguments | a single space `" "` |
-| `end` | what is placed **after** the last argument | a newline `"\n"` |
+| `sep` | the text placed **between** the arguments | a single space `" "` |
+| `end` | the text placed **after** the last argument | a newline `"\n"` |
 
-`"\n"` is an **escape sequence** that means "new line". Because `end` is `"\n"` by default, each `print()` ends the line. With `end="..."`, the next output stays on the same line.
+`"\n"` is an **escape sequence**: a backslash followed by a character, which together represent one special character, here a line break. Because `end` defaults to `"\n"`, each `print()` call finishes its line. With `end="..."`, the next output continues on the same line.
 
-Before running it, predict the output of `print("A", "B", "C", sep="")`. Then run it and check.
+Before running it, predict the output of `print("A", "B", "C", sep="")`, then run it to check.
 
 ---
 
 ## 3. Comments
 
-A **comment** starts with `#`. Python ignores everything from `#` to the end of the line. Comments are notes for people who read the code, including you later.
+A **comment** is text that starts with `#`. The interpreter ignores everything from `#` to the end of the line, so comments affect only the people who read the code, including you when you return to it months later.
 
-![Python skips a full comment line and the comment after print("Welcome"). Only print("Welcome") runs, so the output is Welcome.](images/comments.svg)
+![The interpreter skips the full comment line and the comment after print("Welcome"). Only print("Welcome") runs, so the output is Welcome.](images/comments.svg)
 
 ```python
 # Calculates the delivery fee for an order
 print("Welcome")  # greeting shown on startup
 ```
 
-A good comment explains **why**, not **what**. The code already shows what it does.
+A useful comment explains **why** the code does something, such as a business rule or a decision that is not obvious. It should not repeat **what** the code does, because the code already states that.
 
 ```python
 # Poor: multiply price by 1.18
 # Good: prices include 18% GST, as required on customer invoices
 ```
 
-You can also put `#` in front of a line of code so it does not run for now. This is called **commenting out** a line.
+Placing `#` in front of a line of code stops it from running without deleting it. This is called **commenting out**, and it is a common way to test a script with one step disabled.
 
 ---
 
 ## 4. Variables and Assignment
 
-A **variable** is a name for a value. You create one with an **assignment**:
+A **variable** is a name that refers to an object. An **object** is a value stored in memory, such as the number `24` or the text `"Riya"`, and every object has a type. You create a variable with an **assignment** statement:
 
-![Three variables from the lesson. The names name, age and city each point to a value: the text Riya, the whole number 24 and the text Hyderabad.](images/variables.svg)
+![The names name, age and city in the script's namespace each refer to an object in memory: the str object "Riya", the int object 24 and the str object "Hyderabad".](images/variables.svg)
 
 ```python
 name = "Riya"
@@ -185,57 +196,59 @@ Riya
 Hyderabad
 ```
 
-Read `name = "Riya"` as "`name` now holds `"Riya"`".
+The `=` sign is the assignment operator, not a statement of mathematical equality. Python first evaluates the expression on the right, which produces an object, and then binds the name on the left to that object. The set of names a script has defined is called its **namespace**; a variable exists from the moment it is assigned.
 
-The `=` sign does not mean "is equal to" as in maths. It means "store the value on the right under the name on the left". Python always works out the right side first.
+Variables let you compute a value once, give it a meaningful name, and use it wherever it is needed. If the value changes, you update it in one place.
 
-### Real-world example: a user profile
+### Real-world example: an order record
 
-Apps keep their data in variables. A social media profile could look like this:
+Application code stores the fields of a record in variables before saving, validating or displaying them. A single online order could be represented like this:
 
 ```python
-username = "riya.codes"
-followers = 1520
-following = 310
-is_verified = False
-bio = "Learning Python. Based in Pune."
+order_id = 10452
+customer = "Asha Patel"
+city = "Pune"
+amount = 1249.50
+is_paid = False
 ```
+
+`False` is a Boolean value: one of the two values `True` and `False`, covered with the other data types on Day 2. Day 6 shows how to group fields like these into one dictionary.
 
 ### Reassignment
 
-You can give a variable a new value at any time. This is **reassignment**. The old value is replaced.
+![Three assignments to stock. stock = 120 binds stock to 120. stock = 115 binds it to 115, and 120 is no longer referenced. stock = stock - 3 evaluates the right side first: it reads 115, computes 112, then binds stock to 112.](images/reassignment-steps.svg)
 
-![followers starts as 1520. followers = 1521 replaces it, so the old 1520 is gone. followers = followers + 1 works out the right side first: it reads 1521, adds 1 to get 1522, then stores 1522 in followers, replacing 1521.](images/reassignment-steps.svg)
+**Reassignment** binds an existing name to a different object. After it, the name refers only to the new object; the previous object is no longer reachable through that name.
 
 ```python
-followers = 1520
-print(followers)
+stock = 120
+print(stock)
 
-followers = 1521
-print(followers)
+stock = 115
+print(stock)
 
-followers = followers + 1
-print(followers)
+stock = stock - 3
+print(stock)
 ```
 
 Output:
 
 ```
-1520
-1521
-1522
+120
+115
+112
 ```
 
-Read `followers = followers + 1` from right to left:
+In `stock = stock - 3`, the right side is evaluated before the name is rebound:
 
-1. Python works out `followers + 1`. The current value is `1521`, so the result is `1522`.
-2. Python stores `1522` in `followers`.
+1. Python evaluates `stock - 3`. `stock` currently refers to `115`, so the result is `112`.
+2. Python binds `stock` to `112`.
 
-This pattern (read the old value, change it, store it back) is very common.
+This read-compute-rebind pattern is how counters, running totals and stock levels are updated in real programs. When an object is no longer referenced by any name, Python frees its memory automatically.
 
 ### Assigning one variable to another
 
-![Three snapshots. After a = 10, a holds 10. After b = a, b also holds 10. After a = 99, a holds 99 but b still holds 10, so print(b) shows 10.](images/copy-value.svg)
+![Three snapshots. After a = 10, a refers to the object 10. After b = a, b refers to the same object. After a = 99, a refers to a new object 99, while b still refers to 10, so print(b) shows 10.](images/copy-value.svg)
 
 ```python
 a = 10
@@ -250,15 +263,17 @@ Output:
 10
 ```
 
-`b = a` gives `b` the value `a` had **at that moment** (`10`). Changing `a` later does not change `b`.
+`b = a` does not copy the value. It binds `b` to the object that `a` refers to **at that moment**, the integer `10`. The later statement `a = 99` rebinds only `a`, so `b` still refers to `10`.
+
+Numbers and strings cannot be modified in place, so for them this behaves like a copy. Day 5 shows the case where the difference matters: two names that refer to the same list.
 
 ---
 
 ## 5. Naming Rules and Conventions
 
-The name of a variable is called an **identifier**. Names must follow these rules:
+An **identifier** is the name of a variable, function or other object in your code. Python accepts an identifier only if it follows these rules:
 
-![Valid and invalid variable names: user_name is fine but user-name is not, price2 is fine but 2price is not, city is fine but class is not, because class is a keyword.](images/naming-rules.svg)
+![Valid and invalid identifiers: user_name is valid but user-name is not, price2 is valid but 2price is not, city is valid but class is not, because class is a keyword.](images/naming-rules.svg)
 
 | Rule | Valid | Invalid |
 |---|---|---|
@@ -267,40 +282,40 @@ The name of a variable is called an **identifier**. Names must follow these rule
 | Cannot be a keyword | `city` | `class`, `if`, `for` |
 | Case-sensitive | `name` and `Name` are two different variables | |
 
-A **keyword** is a word Python keeps for itself, such as `if`, `for`, `while`, `class`, `True` and `None`.
+A **keyword** is a word reserved by the language for its own syntax, such as `if`, `for`, `while`, `class`, `True` and `None`. Using one as a variable name is a syntax error.
 
-**PEP 8** is Python's official style guide. It says variable names should use **snake_case**: lowercase words joined by underscores.
+Beyond these rules, Python code follows conventions from **PEP 8**, the official style guide. Variable and function names use **snake_case**: lowercase words joined by underscores.
 
 ```python
 total_price = 499   # follows PEP 8
-TotalPrice = 499    # works, but this style is for class names
-tp = 499            # works, but the meaning is unclear
+TotalPrice = 499    # valid, but this style is reserved for class names
+tp = 499            # valid, but the meaning is unclear
 ```
 
-Choose names that say what the value is. `total_price` is clearer than `tp` or `x`.
+Choose names that state what the value represents. `total_price` tells a reader what the number is; `tp` or `x` forces them to work it out from the surrounding code, which makes reviews slower and bugs easier to miss.
 
 ---
 
 ## 6. f-strings: Building Text from Values
 
-An **f-string** is a string with the letter `f` before the opening quote. Python works out whatever is inside curly braces `{ }` and puts the result into the text.
+An **f-string** (formatted string literal) is a string literal with the prefix `f`. Each expression inside curly braces `{ }` is evaluated when the line runs, converted to text and inserted at that position.
 
-![An f-string template with the variables name and followers. Python replaces each pair of braces with the value, giving the text Riya has 1520 followers.](images/f-string.svg)
+![An f-string with the variables customer and items. Python evaluates each pair of braces and inserts the result, giving the text Riya ordered 3 items.](images/f-string.svg)
 
 ```python
-name = "Riya"
-followers = 1520
+customer = "Riya"
+items = 3
 
-print(f"{name} has {followers} followers")
+print(f"{customer} ordered {items} items")
 ```
 
 Output:
 
 ```
-Riya has 1520 followers
+Riya ordered 3 items
 ```
 
-The braces can also hold a calculation:
+f-strings are the standard way to build messages, report lines, file names and log entries from data. The braces can hold any expression, including a calculation:
 
 ```python
 price = 250
@@ -316,32 +331,34 @@ Total: Rs. 750
 
 ### Comparison with concatenation
 
-Joining strings with `+` is called **concatenation**. `+` only joins text to text, so a number must first be turned into text with `str()` (more on this on Day 2):
+![Two ways to build the text Total: Rs. 750 from price 250 and quantity 3. Concatenation joins "Total: Rs. " with str(price * quantity), which converts 750 to the string "750". An f-string does the same in one step. Without str(), joining a string and a number raises a TypeError.](images/concat-vs-fstring.svg)
 
-![Two ways to build the text Total: Rs. 750 from price 250 and quantity 3. Concatenation joins "Total: Rs. " with str(price * quantity), which turns 750 into the text "750". An f-string does the same in one step. Without str(), adding text and a number stops with a TypeError.](images/concat-vs-fstring.svg)
+**Concatenation** joins strings end to end with `+`. The `+` operator joins a string only to another string, so a number must first be converted to a string with `str()` (covered on Day 2):
 
 ```python
 print("Total: Rs. " + str(price * quantity))
 ```
 
-The output is the same, but this is harder to read and easier to get wrong. Use f-strings.
+The output is the same, but the code is longer, harder to read, and fails with a `TypeError` if you forget `str()`. Prefer f-strings.
 
 ---
 
 ## 7. Combined Example: A Formatted Report
 
+The script below prints an invoice summary. It uses variables for the data, f-strings for each line, a calculation inside braces, and string repetition for the borders.
+
 ```python
-# Player summary for a game leaderboard
-player = "ShadowNinja"
-level = 42
-coins = 1500
-rank = "Diamond"
+# Invoice summary printed at checkout
+customer = "Asha Patel"
+item = "Wireless mouse"
+unit_price = 799
+quantity = 2
 
 print("=" * 30)
-print(f"Player : {player}")
-print(f"Level  : {level}")
-print(f"Coins  : {coins}")
-print(f"Rank   : {rank}")
+print(f"Customer : {customer}")
+print(f"Item     : {item}")
+print(f"Quantity : {quantity}")
+print(f"Total    : Rs. {unit_price * quantity}")
 print("=" * 30)
 ```
 
@@ -349,31 +366,31 @@ Output:
 
 ```
 ==============================
-Player : ShadowNinja
-Level  : 42
-Coins  : 1500
-Rank   : Diamond
+Customer : Asha Patel
+Item     : Wireless mouse
+Quantity : 2
+Total    : Rs. 1598
 ==============================
 ```
 
-`"=" * 30` repeats the text `"="` 30 times. Multiplying a string by a whole number is called **repetition**. It is an easy way to draw a line.
+`"=" * 30` repeats the string `"="` 30 times. Multiplying a string by an integer is called **repetition**, and it is a common way to draw separators in terminal output. The labels are padded with spaces so that the colons line up; Day 4 shows how to do this alignment with format specifiers instead.
 
 ---
 
 ## Common Errors
 
-Everyone makes these mistakes at first. Learn to recognise them.
+These are the errors you are most likely to see in the first week. The last line of an error message names the error type and the cause, and it is usually enough to locate the problem.
 
 | Code | Error | Cause | Fix |
 |---|---|---|---|
-| `Print("hi")` | `NameError: name 'Print' is not defined` | capital letters matter; `Print` does not exist | `print("hi")` |
+| `Print("hi")` | `NameError: name 'Print' is not defined` | names are case-sensitive; `Print` does not exist | `print("hi")` |
 | `print("hi)` | `SyntaxError: unterminated string literal` | the closing quote is missing | `print("hi")` |
-| `print(name)` before `name = ...` | `NameError: name 'name' is not defined` | the variable is used before it has a value | assign it first |
+| `print(name)` before `name = ...` | `NameError: name 'name' is not defined` | the name is used before it is assigned | assign it first |
 | `print "hi"` | `SyntaxError` | a function call needs parentheses | `print("hi")` |
 | `print("Hi {name}")` | no error, but prints `{name}` literally | the `f` prefix is missing | `print(f"Hi {name}")` |
-| ` print("hi")` (space at the start) | `IndentationError: unexpected indent` | the line must start at the left edge | remove the space |
+| ` print("hi")` (space at the start) | `IndentationError: unexpected indent` | a top-level statement must start at the left margin | remove the space |
 
-Try it: make each mistake in a test file, run it, and read the error message. Then you will know these messages when you see them.
+Reproduce each one in a test file, run it and read the message. Recognising these messages on sight saves time when they appear in larger scripts.
 
 ---
 
@@ -386,7 +403,7 @@ print("same line", end="")     # no newline at the end
 # comment                      # ignored by Python
 name = "Riya"                  # assignment
 count = 0                      # assignment
-count = count + 1              # reassignment using the old value
+count = count + 1              # reassignment using the current value
 print(f"Hello, {name}")        # f-string
 print("-" * 20)                # string repetition
 ```
@@ -425,11 +442,11 @@ print(b)
 <details>
 <summary>Answers</summary>
 
-1. `7`. Python works out `score + 2` using the current value `5`, then stores `7` in `score`.
-2. `top_score`. Names cannot contain spaces, cannot start with a digit, and cannot be keywords.
-3. `Hi`. `b` got the value `a` had at that moment.
-4. `NameError`. Capital letters matter, so `City` and `city` are different names. `City` was never given a value.
-5. `ababab!`. The text is repeated three times, and `end` puts `!` at the end instead of a new line.
+1. `7`. Python evaluates `score + 2` with the current value `5`, then binds `score` to `7`.
+2. `top_score`. Identifiers cannot contain spaces, cannot start with a digit, and cannot be keywords.
+3. `Hi`. `b = a` binds `b` to the string `a` referred to at that moment. `a = "Bye"` rebinds only `a`.
+4. `NameError`. Names are case-sensitive, so `City` and `city` are different names, and `City` was never assigned.
+5. `ababab!`. The string is repeated three times, and `end` writes `!` instead of a newline.
 
 </details>
 

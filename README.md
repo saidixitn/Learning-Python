@@ -6,7 +6,7 @@ By Day 30 you can write Python programs on your own, analyse data, train a simpl
 
 **Read it as a website:** [saidixitn.github.io/Learning-Python](https://saidixitn.github.io/Learning-Python/). Every example has a **Run** button, so you can run Python in your browser without installing anything. The site also has a Playground, a searchable glossary and a **Mark day complete** button. A free account saves your progress on any device and shows you on the People board.
 
-New to coding? Read [Start Here: Python from Zero](start-here/lesson.md) first.
+If you have not programmed before, read [Start Here: Python from Zero](start-here/lesson.md) first. It defines the core concepts and terms that the daily lessons build on.
 
 ---
 
@@ -30,7 +30,7 @@ Learning-Python/
 ├── README.md            Course overview and progress tracker
 ├── SETUP.md             Installation steps (complete this first)
 ├── HOW-TO-STUDY.md      Daily routine, study rules, and common mistakes
-├── start-here/          A first page for complete beginners
+├── start-here/          Core concepts and terms, for readers new to programming
 ├── GLOSSARY.md          Every technical term in the course, with definitions
 ├── commit_history.md    Record of every change to this repository
 ├── docs/
@@ -99,7 +99,7 @@ Then open http://localhost:8000. Run `python -m site_builder check` to find brok
 
 ## How to Begin
 
-1. If you have never coded, read [Start Here](start-here/lesson.md).
+1. If you have not programmed before, read [Start Here](start-here/lesson.md).
 2. Complete [SETUP.md](SETUP.md) (about 30 minutes). You can read the website without it, but you need it for the practice exercises.
 3. Read [HOW-TO-STUDY.md](HOW-TO-STUDY.md).
 4. Start [Day 1](week-1-basics/day-01-hello-python/lesson.md).

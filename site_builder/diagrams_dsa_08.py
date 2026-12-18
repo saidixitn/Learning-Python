@@ -19,11 +19,11 @@ def under(d, x, y, cw, labels, size=12):
 
 @diagram(T, "## 1. Why Sorting Matters")
 def why_sort():
-    d = D("why-sort", 720, 380, "A messy list of prices 42, 7, 19, 7, 88, 19, 3 becomes 3, 7, 7, 19, 19, 42, 88 after sorting. Sorted data unlocks three patterns: binary search keeps one half each step, two pointers walk in from both ends, and grouping finds equal items sitting next to each other.")
-    d.title("Sorting once unlocks three patterns")
+    d = D("why-sort", 720, 380, "The unsorted prices 42, 7, 19, 7, 88, 19, 3 become 3, 7, 7, 19, 19, 42, 88 after sorting. Sorted data enables three techniques: binary search discards half of the remaining range per comparison, two pointers move inward from both ends, and grouping finds equal items in adjacent positions.")
+    d.title("Sorted data enables three techniques")
     messy = [42, 7, 19, 7, 88, 19, 3]
     tidy = sorted(messy)
-    d.text(180, 64, "Messy", size=14)
+    d.text(180, 64, "Unsorted", size=14)
     cells(d, 40, 78, messy, cw=40, default="gray")
     d.arrow((330, 95), (384, 95))
     d.text(357, 72, "`sorted()`", size=13)
@@ -52,14 +52,14 @@ def why_sort():
     cells(d, x3, 200, tidy, cw=cw, tones={1: "green", 2: "green", 3: "green", 4: "green"}, size=12)
     d.hbracket(x3 + cw, x3 + 3 * cw, 238, None)
     d.hbracket(x3 + 3 * cw, x3 + 5 * cw, 238, None)
-    d.text(x3 + 91, 280, "equal items touch", size=12)
+    d.text(x3 + 91, 280, "equal items adjacent", size=12)
     return d
 
 
 @diagram(T, "## 2. Bubble Sort")
 def bubble():
     d = D("bubble-passes", 720, 400, "Bubble sort on 5, 1, 4, 2, 8. In pass 1 the pair being compared moves right: 5 and 1 swap, 5 and 4 swap, 5 and 2 swap, 5 and 8 stay. After pass 1 the 8 is in its final place. After pass 2 the list is 1, 2, 4, 5, 8. Pass 3 makes no swaps, so the sort stops early.")
-    d.title("Bubble sort: big items bubble to the end")
+    d.title("Bubble sort: compare and swap neighbours")
     x0, cw, ch = 200, 48, 34
     rows = [
         ([5, 1, 4, 2, 8], (0, 1), set(), "`5 > 1`: swap"),
@@ -112,28 +112,38 @@ def selection():
 
 @diagram(T, "## 4. Insertion Sort")
 def cards():
-    d = D("card-hand", 720, 330, "Sorting a hand of cards. The hand holds 1, 4 and 5 in order and the table still has 2 and 8. You pick up the 2, slide it left past 5 and 4, and drop it between 1 and 4. The hand becomes 1, 2, 4, 5 and grows by one card.")
-    d.title("Insertion sort: like sorting a hand of cards")
-    cw, gap = 46, 52
+    d = D("card-hand", 720, 380, "One insertion sort step on 1, 4, 5, 2, 8 with i = 3. The sorted prefix values[0:3] is 1, 4, 5 and the unsorted suffix is 2, 8. current = 2 is saved. 5 shifts from index 2 to index 3 and 4 shifts from index 1 to index 2, because both are greater than 2. 1 is not greater, so 2 is written at index 1. The sorted prefix values[0:4] is now 1, 2, 4, 5.")
+    d.title("Insertion sort: one step, `i = 3`")
+    x0, cw, ch = 200, 56, 36
+    idx_y = 62
 
-    def card(x, y, v, tone):
-        d.box(x, y, cw, 62, f"`{v}`", r=7, tone=tone, size=18)
-
-    y1 = 108
-    for i, v in enumerate([1, 4, 5]):
-        card(70 + i * gap, y1, v, "green")
-    card(450, y1 - 12, 2, "yellow")
-    card(450 + gap, y1, 8, "blue")
-    d.arrow((473, y1 - 16), (473, 76), (119, 76), (119, y1 - 6))
-    d.text(296, 64, "pick up `2`, slide it left past `5` and `4`", size=13)
-    d.text(148, 186, "Hand: sorted", size=14)
-    d.text(500, 186, "Table: not sorted yet", size=14)
-    d.arrow((360, 194), (360, 222))
-    y2 = 228
-    for i, v in enumerate([1, 2, 4, 5]):
-        card(70 + i * gap, y2, v, "yellow" if v == 2 else "green")
-    card(450 + gap, y2, 8, "blue")
-    d.text(360, 314, "`2` drops into the gap: the hand grows by one card", size=14)
+    for k in range(5):
+        d.text(x0 + k * cw + cw / 2, idx_y, f"`{k}`", size=12)
+    d.text(x0 - 16, idx_y, "index", anchor="end", size=12)
+    # Row 1: before the step
+    y1 = 76
+    cells(d, x0, y1, [1, 4, 5, 2, 8], cw=cw, ch=ch, tones={0: "green", 1: "green", 2: "green", 3: "yellow"}, size=15)
+    d.text(x0 - 16, y1 + ch / 2, "before", anchor="end", size=14)
+    d.hbracket(x0 + 2, x0 + 3 * cw - 2, y1 + ch + 4, "sorted prefix `[0:3]`", size=12)
+    d.hbracket(x0 + 3 * cw + 2, x0 + 5 * cw - 2, y1 + ch + 4, "unsorted", size=12)
+    d.text(x0 + 5 * cw + 20, y1 + ch / 2, "`current = values[3]`  (`2`)", anchor="start", size=13)
+    # Row 2: shifting
+    y2 = 190
+    cells(d, x0, y2, [1, 4, 4, 5, 8], cw=cw, ch=ch, tones={0: "green", 1: "gray", 2: "orange", 3: "orange"}, size=15)
+    d.text(x0 - 16, y2 + ch / 2, "shift", anchor="end", size=14)
+    for src in (2, 1):
+        xs, xd = x0 + src * cw + cw / 2, x0 + (src + 1) * cw + cw / 2
+        d.arrow((xs, y2 - 6), (xs + 8, y2 - 16), (xd - 8, y2 - 16), (xd, y2 - 6))
+    d.text(x0 + 5 * cw + 20, y2 + ch / 2, "`5 > 2`, `4 > 2`: move right", anchor="start", size=13)
+    d.text(x0 + 5 * cw + 20, y2 + ch / 2 + 22, "`1 > 2` is false: stop", anchor="start", size=13)
+    # Row 3: after
+    y3 = 284
+    cells(d, x0, y3, [1, 2, 4, 5, 8], cw=cw, ch=ch, tones={0: "green", 1: "yellow", 2: "green", 3: "green"}, size=15)
+    d.text(x0 - 16, y3 + ch / 2, "after", anchor="end", size=14)
+    d.arrow((x0 + 1.5 * cw, y2 + ch + 4), (x0 + 1.5 * cw, y3 - 6))
+    d.text(x0 + 1.5 * cw + 10, (y2 + ch + y3) / 2, "write `current`", anchor="start", size=12)
+    d.text(x0 + 5 * cw + 20, y3 + ch / 2, "`values[0:4]` is sorted", anchor="start", size=13)
+    d.text(360, 356, "Invariant: before step `i`, `values[0:i]` is sorted", size=14)
     return d
 
 
@@ -142,7 +152,7 @@ def insertion_frames():
     d = D("insertion-passes", 720, 380, "Insertion sort on 5, 1, 4, 2, 8, one row per step. The green sorted part grows from the left. 1 slides past 5. 4 slides past 5. 2 slides past 5 and 4. 8 stays where it is because nothing in the sorted part is bigger.")
     d.title("Insertion sort, pass by pass")
     x0, cw, ch = 190, 48, 32
-    rows = [([5, 1, 4, 2, 8], None, None, 1, "Start", "a hand of one card"),
+    rows = [([5, 1, 4, 2, 8], None, None, 1, "Start", "`values[0:1]` is sorted"),
             ([1, 5, 4, 2, 8], 1, 0, 2, "Insert `1`", "`1` slides past `5`"),
             ([1, 4, 5, 2, 8], 2, 1, 3, "Insert `4`", "`4` slides past `5`"),
             ([1, 2, 4, 5, 8], 3, 1, 4, "Insert `2`", "`2` slides past `5` and `4`"),
@@ -161,36 +171,40 @@ def insertion_frames():
     d.box(196, 348, 22, 18, None, r=2, tone="green")
     d.text(226, 357, "sorted part", anchor="start", size=13)
     d.box(380, 348, 22, 18, None, r=2, tone="yellow")
-    d.text(410, 357, "card just placed", anchor="start", size=13)
+    d.text(410, 357, "item just inserted", anchor="start", size=13)
     return d
 
 
 @diagram(T, "## 5. Merge Sort")
 def exam_papers():
-    d = D("exam-papers", 720, 360, "A teacher splits 8 exam papers between two friends, 4 each. Each friend splits again, 2 papers each, and again until every person holds one paper with one mark: 38, 27, 43, 3, 9, 82, 10, 15. One paper is already sorted. Then the sorted piles are merged back up the same tree.")
-    d.title("Sorting exam papers with friends")
-    levels = [["Teacher: `8`"], ["Friend: `4`"] * 2, ["Friend: `2`"] * 4]
-    widths = [170, 150, 130]
-    ys = [64, 136, 208]
-    centres_prev = []
-    for lvl, labels in enumerate(levels):
-        n = len(labels)
-        span = 640 / n
-        centres = []
-        for k, lab in enumerate(labels):
-            cx = 40 + span * (k + 0.5)
-            d.box(cx - widths[lvl] / 2, ys[lvl], widths[lvl], 40, lab, tone="blue", size=14)
-            centres.append(cx)
-        for i, px in enumerate(centres_prev):
-            for c in centres[2 * i:2 * i + 2]:
-                d.line((px, ys[lvl - 1] + 42), (c, ys[lvl] - 2))
-        centres_prev = centres
-    marks = [38, 27, 43, 3, 9, 82, 10, 15]
-    for i, m in enumerate(marks):
-        cx = 40 + 80 * (i + 0.5)
-        d.box(cx - 24, 282, 48, 36, f"`{m}`", r=2, tone="yellow", size=14)
-        d.line((centres_prev[i // 2], 250), (cx, 280))
-    d.text(360, 340, "One paper is already sorted. Now merge the piles back up", size=14)
+    d = D("exam-papers", 720, 380, "One call of merge_sort on 38, 27, 43, 3, 9, 82, 10, 15. Divide: compute mid = 4 and split into 38, 27, 43, 3 and 9, 82, 10, 15, which costs O(1) plus the slice copies. Conquer: two recursive calls sort the halves into 3, 27, 38, 43 and 9, 10, 15, 82. Combine: merge(left, right) builds 3, 9, 10, 15, 27, 38, 43, 82 in O(n). The running time follows T(n) = 2T(n/2) + O(n), which solves to O(n log n).")
+    d.title("Merge sort: divide, conquer, combine")
+    cw, ch = 34, 30
+    vals = [38, 27, 43, 3, 9, 82, 10, 15]
+    lx, rx = 124, 460          # left edges of the two half rows
+
+    d.text(40, 83, "Divide", anchor="start", size=14)
+    cells(d, 360 - 4 * cw, 68, vals, cw=cw, ch=ch, default="blue", size=13)
+    d.text(360 + 4 * cw + 14, 83, "`mid = len(items) // 2`", anchor="start", size=12)
+    d.arrow((300, 102), (lx + 2 * cw, 140))
+    d.arrow((420, 102), (rx + 2 * cw, 140))
+
+    d.text(40, 159, "Conquer", anchor="start", size=14)
+    cells(d, lx, 144, vals[:4], cw=cw, ch=ch, default="blue", size=13)
+    cells(d, rx, 144, vals[4:], cw=cw, ch=ch, default="blue", size=13)
+    d.box(lx - 24, 186, 4 * cw + 48, 30, "`merge_sort(items[:mid])`", r=4, tone="orange", size=12)
+    d.box(rx - 24, 186, 4 * cw + 48, 30, "`merge_sort(items[mid:])`", r=4, tone="orange", size=12)
+    d.arrow((lx + 2 * cw, 218), (lx + 2 * cw, 232))
+    d.arrow((rx + 2 * cw, 218), (rx + 2 * cw, 232))
+    cells(d, lx, 236, sorted(vals[:4]), cw=cw, ch=ch, default="green", size=13)
+    cells(d, rx, 236, sorted(vals[4:]), cw=cw, ch=ch, default="green", size=13)
+
+    d.text(40, 311, "Combine", anchor="start", size=14)
+    d.arrow((lx + 2 * cw, 270), (300, 292))
+    d.arrow((rx + 2 * cw, 270), (420, 292))
+    cells(d, 360 - 4 * cw, 296, sorted(vals), cw=cw, ch=ch, default="green", size=13)
+    d.text(360 + 4 * cw + 14, 311, "`merge(left, right)`: `O(n)`", anchor="start", size=12)
+    d.text(360, 360, "`T(n) = 2T(n/2) + O(n)`  gives  `O(n log n)`", size=14)
     return d
 
 
@@ -508,7 +522,7 @@ def compare_table():
 
 @diagram(T, "## 12. Interview Problem: Sort Colours")
 def dutch_flag():
-    d = D("sort-colours", 720, 400, "Sort colours on 2, 0, 2, 1, 1, 0 with three pointers L for low, M for mid and H for high. Each row shows the list before one decision. A 2 at M swaps with H and H moves left. A 0 at M swaps with L and both move right. A 1 at M just moves M right. The green zones at both ends are finished. It stops when M passes H, with 0, 0, 1, 1, 2, 2.")
+    d = D("sort-colours", 720, 400, "Sort colours on 2, 0, 2, 1, 1, 0 with three pointers L for low, M for mid and H for high. Each row shows the list before one decision. A 2 at M swaps with H and H moves left. A 0 at M swaps with L and both move right. A 1 at M only advances M. The green zones at both ends are finished. It stops when M passes H, with 0, 0, 1, 1, 2, 2.")
     d.title("Sort colours with `low`, `mid` and `high`")
     x0, cw, ch = 150, 42, 30
     frames = [([2, 0, 2, 1, 1, 0], 0, 0, 5, "`2`: swap with H, H moves left"),

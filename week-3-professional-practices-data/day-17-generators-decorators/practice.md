@@ -2,12 +2,12 @@
 
 ## Instructions
 
-- Type every line yourself. Do not copy and paste.
-- Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 17 review`.
+- Type every line yourself rather than copying and pasting; writing the code is how the syntax becomes familiar.
+- Work on each exercise for at least 20 minutes before opening a hint.
+- Only hints are provided, not full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 17 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
 - Every function you write today must have type hints and a docstring (Day 16). Every decorator must use `@wraps`.
-- Times measured with `time.perf_counter()` will differ on your computer.
+- Times measured with `time.perf_counter()` depend on the machine, so yours will differ from the samples.
 
 ---
 
@@ -19,7 +19,7 @@
 transactions = [499, 1250, 80]
 ```
 
-Using `iter()` and `next()`, print the first two transactions with labels. Then use a `for` loop **on the same iterator** to print the rest. Finally, call `next()` once more with a default value, so no exception is raised.
+Using `iter()` and `next()`, print the first two transactions with labels. Then use a `for` loop **on the same iterator** to print the rest. Finally, call `next()` once more with a default value, so that no exception is raised.
 
 Expected output:
 
@@ -32,7 +32,7 @@ No more transactions
 
 <details><summary>Hint</summary>
 
-A `for` loop over an iterator carries on from where the iterator is, not from the start. `next(iterator, default)` returns `default` when the iterator is exhausted.
+A `for` loop over an existing iterator continues from the iterator's current position, not from the first item. `next(iterator, default)` returns `default` when the iterator is exhausted.
 </details>
 
 ---
@@ -50,7 +50,7 @@ Expected output:
 
 <details><summary>Hint</summary>
 
-Keep a counter `number` that starts at 1. Use a `while` loop that checks `number * number` against the limit, yield the square, then add 1 to `number`. You do not know in advance how many squares there will be, so a `while` loop fits better than `for ... in range(...)`.
+Keep a counter `number` that starts at 1. Use a `while` loop that compares `number * number` with the limit, yield the square, then add 1 to `number`. The number of squares is not known in advance, so a `while` loop fits better than `for ... in range(...)`.
 </details>
 
 ---
@@ -61,7 +61,7 @@ Keep a counter `number` that starts at 1. Use a `while` loop that checks `number
 orders = [("Pune", 450), ("Delhi", 1200), ("Pune", 300), ("Mumbai", 800), ("Delhi", 150)]
 ```
 
-Print each line below using one generator expression per line. Do not create any list, and do not write a `for` loop on its own line. "Big orders" are orders above 500. The last line lists their cities in the order they appear.
+Print each line below using one generator expression per line. Do not create any list, and do not write a `for` loop as a separate statement. "Big orders" are orders above 500. The last line lists their cities in the order they appear.
 
 Expected output:
 
@@ -89,7 +89,7 @@ Counting is `sum(1 for ... if ...)`. The last line uses `", ".join(...)` with a 
 
 ### Exercise 4: The disappearing average
 
-This code is meant to print the highest mark and the average mark:
+This code is intended to print the highest mark and the average mark:
 
 ```python
 marks = map(int, ["78", "92", "65", "88"])
@@ -104,7 +104,7 @@ Highest: 92
 Average: 0.0
 ```
 
-In a comment at the top of your file, explain in two sentences why the average is `0.0` and why no error was raised. Then fix the code. Also replace the fixed `4` with something that stays correct if more marks are added.
+In a comment at the top of your file, explain in two sentences why the average is `0.0` and why no error was raised. Then fix the code. Also replace the hard-coded `4` with an expression that stays correct when more marks are added.
 
 Expected output after the fix:
 
@@ -115,14 +115,14 @@ Average: 80.75
 
 <details><summary>Hint</summary>
 
-What type of object does `map()` return, and what happens to it after `max()` has looped over it? `len()` does not work on that type, so the fix also solves the second problem.
+What type of object does `map()` return, and what state is it in after `max()` has looped over it? `len()` does not work on that type either, so the same fix solves the second problem.
 </details>
 
 ---
 
 ### Exercise 5: Transaction log pipeline
 
-Create `transactions.log` with this content (the empty line is on purpose):
+Create `transactions.log` with this content (the empty line is intentional):
 
 ```
 2026-12-18 09:15 TXN1001 450 SUCCESS
@@ -153,19 +153,19 @@ Failed total: Rs. 4200
 
 <details><summary>Hint 1</summary>
 
-`read_lines` opens the file with `with` and loops over it, yielding inside the `with` block. The file stays open while the generator is paused, and closes when it finishes.
+`read_lines` opens the file with `with open(path, encoding="utf-8")` and loops over it, yielding inside the `with` block. The file stays open while the generator is suspended and is closed when the generator finishes.
 </details>
 
 <details><summary>Hint 2</summary>
 
-The pipeline is exhausted after the first loop. For the total, build a new pipeline and pass it to `sum()` with a generator expression.
+The pipeline is exhausted after the first loop. For the total, build a new pipeline and pass it to `sum()` through a generator expression.
 </details>
 
 ---
 
 ### Exercise 6: A logging decorator
 
-Write a decorator `log_call`. Before each call, it prints the function name and its arguments. After the call, it prints the return value. Use `repr()` for argument values, write keyword arguments as `name=value`, and use `@wraps`. Apply it to:
+Write a decorator `log_call`. Before each call, it prints the function name and its arguments; after the call, it prints the return value. Use `repr()` for argument values, write keyword arguments as `name=value`, and use `@wraps`. Apply it to:
 
 ```python
 @log_call
@@ -201,7 +201,7 @@ Build a list of strings: one `repr(value)` for each item in `args`, and one `f"{
 
 <details><summary>Hint 2</summary>
 
-The arguments are printed before the call, so the third line shows the cart before `"samosa"` was added. Remember to return the result from the wrapper.
+The arguments are printed before the call, so the third line shows the cart before `"samosa"` was added. The wrapper must return the original function's result.
 </details>
 
 ---
@@ -214,10 +214,10 @@ Write a decorator factory `retry(attempts: int, delay: float, exceptions: tuple)
 
 - If the function raises one of the listed exception types, print a message, wait `delay` seconds with `time.sleep()`, and try again. The delay doubles after each failure.
 - If the last attempt also fails, re-raise that exception.
-- Any other exception type is **not** retried: it passes straight through to the caller.
+- Any other exception type is **not** retried: it propagates to the caller unchanged.
 - On success, print which attempt succeeded and return the result.
 
-Test it with this pretend share-price function, which fails twice and then succeeds:
+Test it with this simulated share-price function, which fails twice and then succeeds:
 
 ```python
 server_answers = iter(["timeout", "reset", 2450.75])
@@ -225,7 +225,7 @@ server_answers = iter(["timeout", "reset", 2450.75])
 
 @retry(attempts=3, delay=0.5, exceptions=(ConnectionError, TimeoutError))
 def fetch_quote(symbol: str) -> float:
-    """Pretend to fetch a share price; fails on the first two calls."""
+    """Simulate fetching a share price; fails on the first two calls."""
     answer = next(server_answers)
     if answer == "timeout":
         raise TimeoutError("no response")
@@ -251,19 +251,19 @@ ValueError: symbol must not be empty
 
 <details><summary>Hint 1</summary>
 
-`except exceptions as error:` works with a tuple of exception classes. Any other exception is not caught by that block, so it leaves the wrapper by itself.
+`except exceptions as error:` accepts a tuple of exception classes. Any other exception is not caught by that block, so it propagates out of the wrapper without extra code.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Inside the `except` block, check whether this was the last attempt. If it was, `raise` on its own raises the same exception again. Keep the current delay in a variable inside the wrapper, and double it after each sleep.
+Inside the `except` block, check whether this was the last attempt. If it was, a bare `raise` re-raises the same exception. Keep the current delay in a local variable of the wrapper and double it after each sleep.
 </details>
 
 ---
 
 ### Exercise 8: Measure a cache
 
-Put `@timer` (Section 11 of the lesson) and `@cache` on a function that pretends to be a slow API call. Import `time` and `cache` first:
+Apply `@timer` (Section 11 of the lesson) and `@cache` to a function that simulates a slow API call. Import `time` and `cache` first:
 
 ```python
 @timer
@@ -290,20 +290,20 @@ slow_square took 200.30 ms
 25
 ```
 
-Then swap the two decorator lines, so `@cache` is on top, and run the program again. In a comment, explain why the output changes. Use the rule that decorators apply from the bottom up.
+Then swap the two decorator lines so that `@cache` is on top, and run the program again. In a comment, explain why the output changes, using the rule that decorators are applied from the bottom up.
 
 <details><summary>Hint</summary>
 
-Write out the matching assignment for each order, for example `slow_square = timer(cache(slow_square))`. Then ask: when a result comes from the cache, is the timing wrapper still called?
+Write out the equivalent assignment for each order, for example `slow_square = timer(cache(slow_square))`. Then consider: when a result comes from the cache, is the timing wrapper still called?
 </details>
 
 ---
 
 ## Project: Server Log Analyzer
 
-Analyse a web server log with 200,000 lines using a generator pipeline. Never load the whole file into memory.
+Analyse a web server access log of 200,000 lines with a generator pipeline, without ever loading the whole file into memory. This is the standard approach for log files that are larger than the available RAM.
 
-**Setup.** Save this script as `my-code/make_log.py` and run it once. It creates `access.log` (about 7 MB) with made-up requests. It is setup code, not part of the exercise, so you may copy it. Add `access.log` to your `.gitignore`.
+**Setup.** Save this script as `my-code/make_log.py` and run it once. It creates `access.log` (about 7 MB) of simulated requests. It is setup code, not part of the exercise, so you may copy it. Add `access.log` to your `.gitignore`: generated data files do not belong in version control.
 
 ```python
 """Create access.log: 200,000 simulated web server requests (setup script)."""
@@ -338,7 +338,7 @@ Each line looks like this:
 2026-12-18 09:00 /order 200 150ms
 ```
 
-The random numbers use a fixed seed (`42`), so your file has exactly the same lines as ours. Your numbers should match the sample output below.
+The random number generator uses a fixed seed (`42`), so the file is identical on every machine and your numbers should match the sample output below.
 
 **Requirements** (in `my-code/log_analyzer.py`)
 
@@ -383,7 +383,7 @@ First batch: 1000 records, slowest 4996 ms
 
 - [ ] All 8 exercises completed (or attempted for 20 minutes with hints)
 - [ ] Server Log Analyzer project completed, with numbers matching the sample
-- [ ] You can explain, without notes, why a generator can be looped over only once
+- [ ] You can explain, without notes, why a generator can be consumed only once
 - [ ] Every decorator you wrote uses `@wraps`
 - [ ] Self-check score of 4/5 or higher
 - [ ] Code committed and pushed to GitHub (with `access.log` ignored)

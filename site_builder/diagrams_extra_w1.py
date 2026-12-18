@@ -11,7 +11,7 @@ from site_builder.diagrams import D, diagram
 # ------------------------------------------------------------------ Day 1
 @diagram("day-01-*", "## 2. Displaying Output with `print()`")
 def print_anatomy():
-    d = D("print-anatomy", 720, 290, 'The call print("Hello, world.") has three parts: print is the function name, the parentheses make the call and hold the argument, and the argument is the string "Hello, world.". The screen shows Hello, world. without the quotes.')
+    d = D("print-anatomy", 720, 290, 'The call print("Hello, world.") has three parts: print is the function name, the parentheses make the call and hold the argument, and the argument is the string "Hello, world.". The output is Hello, world. without the quotes.')
     d.title("The parts of a `print()` call")
     d.text(410, 64, "The argument: a string", size=13)
     d.box(170, 80, 100, 54, "`print`", tone="blue", size=19, r=0)
@@ -29,24 +29,24 @@ def print_anatomy():
 
 @diagram("day-01-*", "### Reassignment")
 def reassignment():
-    d = D("reassignment-steps", 720, 360, "followers starts as 1520. followers = 1521 replaces it, so the old 1520 is gone. followers = followers + 1 works out the right side first: it reads 1521, adds 1 to get 1522, then stores 1522 in followers, replacing 1521.")
-    d.title("A new value replaces the old one")
-    rows = [("`followers = 1520`", "1520", None), ("`followers = 1521`", "1521", "1520"),
-            ("`followers = followers + 1`", "1522", "1521")]
+    d = D("reassignment-steps", 720, 360, "Three assignments to stock. stock = 120 binds stock to 120. stock = 115 binds it to 115, and 120 is no longer referenced. stock = stock - 3 evaluates the right side first: it reads 115, computes 112, then binds stock to 112.")
+    d.title("Reassignment binds the name to a new object")
+    rows = [("`stock = 120`", "120", None), ("`stock = 115`", "115", "120"),
+            ("`stock = stock - 3`", "112", "115")]
     for i, (code, new, old) in enumerate(rows):
         y = 64 + i * 58
         d.text(30, y + 22, code, size=15, anchor="start")
-        d.box(290, y, 130, 44, "`followers`", r=22, tone="blue", size=15)
-        d.arrow((422, y + 22), (470, y + 22))
-        d.box(474, y, 100, 44, f"`{new}`", tone="yellow", size=16)
+        d.box(250, y, 110, 44, "`stock`", r=22, tone="blue", size=15)
+        d.arrow((362, y + 22), (420, y + 22))
+        d.box(424, y, 90, 44, f"`{new}`", tone="yellow", size=16)
         if old:
-            d.box(600, y + 4, 90, 36, f"`{old}`", dashed=True, tone="red", size=14)
-    d.text(645, 86, "Old value\nreplaced", size=13)
-    d.text(360, 254, "`followers = followers + 1`: the right side runs first", size=14)
-    steps = ["1. Read `followers`:\nit is `1521`", "2. Work out\n`1521 + 1` is `1522`", "3. Store `1522`\nin `followers`"]
+            d.box(560, y + 4, 80, 36, f"`{old}`", dashed=True, size=14)
+    d.text(600, 86, "No longer\nreferenced", size=13)
+    d.text(360, 254, "`stock = stock - 3`: the right side is evaluated first", size=14)
+    steps = ["1. Look up `stock`:\nit refers to `115`", "2. Evaluate\n`115 - 3`, giving `112`", "3. Bind `stock`\nto `112`"]
     for i, s in enumerate(steps):
         x = 30 + i * 230
-        d.box(x, 274, 200, 60, s, size=14)
+        d.box(x, 274, 200, 60, s, size=14, tone="orange" if i == 1 else None)
         if i < 2:
             d.arrow((x + 202, 304), (x + 228, 304))
     return d
@@ -54,28 +54,38 @@ def reassignment():
 
 @diagram("day-01-*", "### Assigning one variable to another")
 def copy_value():
-    d = D("copy-value", 720, 270, "Three snapshots. After a = 10, a holds 10. After b = a, b also holds 10. After a = 99, a holds 99 but b still holds 10, so print(b) shows 10.")
-    d.title("`b = a` copies the value at that moment")
-    steps = [("After `a = 10`", (("a", "10", "yellow"),), "`a` holds `10`"),
-             ("After `b = a`", (("a", "10", "yellow"), ("b", "10", "yellow")), "`b` gets `10` too"),
-             ("After `a = 99`", (("a", "99", "yellow"), ("b", "10", "green")), "`print(b)` shows `10`")]
-    for i, (head, rows, note) in enumerate(steps):
+    d = D("copy-value", 720, 280, "Three snapshots. After a = 10, a refers to the object 10. After b = a, b refers to the same object. After a = 99, a refers to a new object 99, while b still refers to 10, so print(b) shows 10.")
+    d.title("`b = a` binds `b` to the same object")
+    steps = [("After `a = 10`", "`a` refers to `10`"),
+             ("After `b = a`", "Both names, one object"),
+             ("After `a = 99`", "`print(b)` shows `10`")]
+    for i, (head, note) in enumerate(steps):
         x = 20 + i * 235
-        d.text(x + 110, 72, head, size=15)
-        for j, (name, val, tone) in enumerate(rows):
-            y = 96 + j * 64
-            d.box(x + 15, y + 4, 60, 40, f"`{name}`", r=20, tone="blue", size=15)
-            d.arrow((x + 77, y + 24), (x + 117, y + 24))
-            d.box(x + 120, y, 80, 48, f"`{val}`", tone=tone, size=17)
-        d.text(x + 110, 240, note, size=13)
+        d.text(x + 110, 70, head, size=15)
+        d.box(x + 15, 100, 60, 40, "`a`", r=20, tone="blue", size=15)
+        if i >= 1:
+            d.box(x + 15, 172, 60, 40, "`b`", r=20, tone="blue", size=15)
+        if i == 0:
+            d.box(x + 125, 96, 76, 48, "`10`", tone="yellow", size=17)
+            d.arrow((x + 77, 120), (x + 121, 120))
+        elif i == 1:
+            d.box(x + 125, 132, 76, 48, "`10`", tone="yellow", size=17)
+            d.arrow((x + 77, 120), (x + 121, 148))
+            d.arrow((x + 77, 192), (x + 121, 166))
+        else:
+            d.box(x + 125, 96, 76, 48, "`99`", tone="yellow", size=17)
+            d.box(x + 125, 168, 76, 48, "`10`", tone="green", size=17)
+            d.arrow((x + 77, 120), (x + 121, 120))
+            d.arrow((x + 77, 192), (x + 121, 192))
+        d.text(x + 110, 248, note, size=13)
         if i < 2:
-            d.line((x + 227, 60), (x + 227, 252), dashed=True)
+            d.line((x + 227, 58), (x + 227, 262), dashed=True)
     return d
 
 
 @diagram("day-01-*", "### Comparison with concatenation")
 def concat_vs_fstring():
-    d = D("concat-vs-fstring", 720, 340, 'Two ways to build the text Total: Rs. 750 from price 250 and quantity 3. Concatenation joins "Total: Rs. " with str(price * quantity), which turns 750 into the text "750". An f-string does the same in one step. Without str(), adding text and a number stops with a TypeError.')
+    d = D("concat-vs-fstring", 720, 340, 'Two ways to build the text Total: Rs. 750 from price 250 and quantity 3. Concatenation joins "Total: Rs. " with str(price * quantity), which converts 750 to the string "750". An f-string does the same in one step. Without str(), joining a string and a number raises a TypeError.')
     d.title("Two ways to build `Total: Rs. 750`")
     d.text(30, 66, "Concatenation: turn the number into text first", size=13, anchor="start")
     d.box(30, 80, 120, 44, '`"Total: Rs. "`', tone="blue", size=14)
@@ -98,9 +108,9 @@ def concat_vs_fstring():
 # ------------------------------------------------------------------ Day 2
 @diagram("day-02-*", "### `input()` always returns a string")
 def input_text():
-    d = D("input-text", 720, 330, 'You type 24, but input() returns the text "24", a str. Adding 1 to that text fails with a TypeError. Converting it first with int("24") gives the number 24, and 24 + 1 gives 25.')
-    d.title("`input()` always gives back text")
-    d.box(30, 66, 150, 50, "You type `24`", size=14)
+    d = D("input-text", 720, 330, 'The user types 24, but input() returns the string "24". Adding 1 to that string raises a TypeError. Converting it first with int("24") gives the integer 24, and 24 + 1 gives 25.')
+    d.title("`input()` always returns a `str`")
+    d.box(30, 66, 150, 50, "User types `24`", size=14)
     d.arrow((182, 91), (218, 91))
     d.box(220, 66, 120, 50, "`input()`", size=15)
     d.arrow((342, 91), (378, 91))
@@ -111,22 +121,22 @@ def input_text():
     d.box(100, 170, 180, 44, '`"24" + 1`', size=15)
     d.arrow((190, 216), (190, 244))
     d.box(100, 246, 180, 44, "`TypeError`", tone="red", size=15)
-    d.text(190, 312, "Text + number: error", size=13)
+    d.text(190, 312, "`str + int`: not supported", size=13)
     d.box(470, 170, 180, 44, '`int("24")`', size=15)
     d.arrow((510, 216), (510, 244))
     d.box(480, 246, 60, 44, "`24`", size=16)
     d.arrow((542, 268), (588, 268))
     d.text(565, 254, "`+ 1`", size=13)
     d.box(590, 246, 60, 44, "`25`", tone="green", size=16)
-    d.text(560, 312, "Convert first, then add", size=13)
+    d.text(560, 312, "Convert first, then calculate", size=13)
     return d
 
 
 @diagram("day-02-*", "### Augmented assignment")
 def augmented_steps():
-    d = D("augmented-steps", 720, 250, "score starts at 10. score += 5 makes it 15, score -= 2 makes it 13, and score *= 2 makes it 26. Each line is short for score = score, then the operator and the number.")
-    d.title("`score` changes step by step")
-    d.text(360, 74, "The value of `score` after each line", size=13)
+    d = D("augmented-steps", 720, 250, "stock starts at 10. stock += 5 makes it 15, stock -= 2 makes it 13, and stock *= 2 makes it 26. Each line is short for stock = stock, followed by the operator and the number.")
+    d.title("Augmented assignment updates `stock`")
+    d.text(360, 74, "The value of `stock` after each line", size=13)
     vals = ["10", "15", "13", "26"]
     ops = [("`+= 5`", "`10 + 5`"), ("`-= 2`", "`15 - 2`"), ("`*= 2`", "`13 * 2`")]
     xs = [40, 230, 420, 610]
@@ -138,14 +148,14 @@ def augmented_steps():
         d.arrow((a, 125), (b, 125))
         d.text((a + b) / 2, 106, op, size=17)
         d.text((a + b) / 2, 144, calc, size=13)
-    d.text(360, 218, "`score += 5` is short for `score = score + 5`", size=15)
+    d.text(360, 218, "`stock += 5` is short for `stock = stock + 5`", size=15)
     return d
 
 
 @diagram("day-02-*", "### Strings are immutable")
 def string_immutable():
-    d = D("string-immutable", 720, 320, 'Left: name.upper() makes a new string "RIYA" but it is not saved, so name still holds "riya" and print(name) shows riya. Right: name = name.upper() stores the new string, so name now refers to "RIYA" and print(name) shows RIYA.')
-    d.title("String methods give back a new string")
+    d = D("string-immutable", 720, 320, 'Left: name.upper() creates a new string "RIYA", but the result is not assigned, so name still refers to "riya" and print(name) shows riya. Right: name = name.upper() assigns the new string to name, so print(name) shows RIYA.')
+    d.title("String methods return a new string")
     d.line((360, 56), (360, 304), dashed=True)
     # left: result thrown away
     d.text(180, 70, "`name.upper()`", size=17)
@@ -155,7 +165,7 @@ def string_immutable():
     d.arrow((230, 153), (230, 191), dashed=True)
     d.text(242, 172, "`upper()`", size=13, anchor="start")
     d.box(170, 193, 120, 50, '`"RIYA"`', dashed=True, tone="red", size=16)
-    d.text(180, 264, "New string, not saved: lost", size=13)
+    d.text(180, 264, "Not assigned, so it is discarded", size=13)
     d.text(180, 292, "`print(name)` shows `riya`", size=14)
     # right: result stored
     d.text(540, 70, "`name = name.upper()`", size=17)
@@ -164,18 +174,18 @@ def string_immutable():
     d.box(540, 193, 120, 50, '`"RIYA"`', tone="green", size=16)
     d.line((472, 162), (538, 128), dashed=True)
     d.arrow((472, 178), (538, 214))
-    d.text(540, 264, "`name` now holds the new one", size=13)
+    d.text(540, 264, "`name` now refers to the new string", size=13)
     d.text(540, 292, "`print(name)` shows `RIYA`", size=14)
     return d
 
 
 @diagram("day-02-*", "### Real-world example: cleaning user input")
 def method_chain():
-    d = D("method-chain", 720, 320, 'email.strip().lower() runs from left to right. The typed text "   Riya.Sharma@Gmail.COM  " goes through strip(), which removes the spaces at both ends, then lower(), which makes every letter lowercase, giving "riya.sharma@gmail.com".')
+    d = D("method-chain", 720, 320, 'email.strip().lower() runs from left to right. The input "   Riya.Sharma@Gmail.COM  " goes through strip(), which removes the whitespace at both ends, then lower(), which converts every letter to lowercase, giving "riya.sharma@gmail.com".')
     d.title("A chain runs from left to right")
     d.text(360, 62, "`clean_email = email.strip().lower()`", size=16)
-    rows = [('`"   Riya.Sharma@Gmail.COM  "`', "blue", "What the user typed"),
-            ('`"Riya.Sharma@Gmail.COM"`', None, "Spaces gone"),
+    rows = [('`"   Riya.Sharma@Gmail.COM  "`', "blue", "Raw input"),
+            ('`"Riya.Sharma@Gmail.COM"`', None, "Whitespace removed"),
             ('`"riya.sharma@gmail.com"`', "green", "All lowercase")]
     for i, (s, tone, note) in enumerate(rows):
         y = 84 + i * 84
@@ -189,13 +199,13 @@ def method_chain():
 
 @diagram("day-02-*", "### Format specifiers")
 def format_spec():
-    d = D("format-spec", 720, 320, 'The f-string f"Rs. {amount:,.2f}" with amount 1234567.891. Inside the braces, amount is the value, the colon starts the format, the comma adds thousands separators, .2 keeps 2 decimal places and f shows a fixed decimal number. The output is Rs. 1,234,567.89.')
+    d = D("format-spec", 720, 320, 'The f-string f"Rs. {amount:,.2f}" with amount 1234567.891. Inside the braces, amount is the value, the colon starts the format specifier, the comma adds thousands separators, .2 keeps 2 decimal places and f selects fixed-point notation. The output is Rs. 1,234,567.89.')
     d.title("Reading `{amount:,.2f}`")
     d.text(360, 64, "`amount = 1234567.891`", size=15)
     d.text(360, 90, '`print(f"Rs. {amount:,.2f}")`', size=15)
-    parts = [("`{amount`", 120, "blue", "The\nvalue"), ("`:`", 90, "yellow", "Format\nstarts"),
+    parts = [("`{amount`", 120, "blue", "The\nvalue"), ("`:`", 90, "yellow", "Specifier\nstarts"),
              ("`,`", 90, "yellow", "Add\ncommas"), ("`.2`", 90, "yellow", "Show 2\ndecimals"),
-             ("`f`", 90, "yellow", "Fixed\ndecimal"), ("`}`", 50, "blue", None)]
+             ("`f`", 90, "yellow", "Fixed-\npoint"), ("`}`", 50, "blue", None)]
     x = 95
     for s, w, tone, lab in parts:
         d.box(x, 112, w, 52, s, tone=tone, r=0, size=19)
@@ -209,8 +219,8 @@ def format_spec():
 
 @diagram("day-02-*", "### `ValueError`")
 def valueerror_cases():
-    d = D("valueerror-cases", 720, 275, 'Three conversions. int("hello") fails with a ValueError because hello is not a number. int("12.5") also fails, because int() does not accept a decimal point. float("12.5") works and gives 12.5.')
-    d.title("The text must look like the number")
+    d = D("valueerror-cases", 720, 275, 'Three conversions. int("hello") raises a ValueError because hello is not a number. int("12.5") also raises a ValueError, because int() does not accept a decimal point in a string. float("12.5") succeeds and returns 12.5.')
+    d.title("The string must represent a valid number")
     rows = [('`int("hello")`', "`ValueError`", "red", "Not a number at all"),
             ('`int("12.5")`', "`ValueError`", "red", "`int()` rejects the dot"),
             ('`float("12.5")`', "`12.5`", "green", "`float()` accepts decimals")]
@@ -220,22 +230,22 @@ def valueerror_cases():
         d.arrow((234, y + 22), (284, y + 22))
         d.box(288, y, 150, 44, res, tone=tone, size=15)
         d.text(456, y + 22, note, size=13, anchor="start")
-    d.text(360, 255, "Each input is a `str`: the type is fine, the content decides", size=13)
+    d.text(360, 255, "Each argument is a `str`; its content decides the result", size=13)
     return d
 
 
 # ------------------------------------------------------------------ Day 3
 @diagram("day-03-*", "### `=` and `==` are different operators")
 def assign_vs_equals():
-    d = D("assign-vs-equals", 720, 300, "Left: age = 20 is assignment. It stores 20 under the name age. Right: age == 20 is a comparison. Python looks up age, compares 20 == 20 and gives the Boolean True without changing anything.")
-    d.title("`=` stores, `==` asks")
+    d = D("assign-vs-equals", 720, 300, "Left: age = 20 is assignment. It binds the name age to the value 20. Right: age == 20 is a comparison. Python looks up age, evaluates 20 == 20 and returns the Boolean True without changing anything.")
+    d.title("`=` assigns, `==` compares")
     d.line((360, 56), (360, 286), dashed=True)
     d.text(180, 72, "Assignment", size=15)
     d.text(180, 108, "`age = 20`", size=20)
     d.box(50, 150, 90, 44, "`age`", r=22, tone="blue")
     d.arrow((142, 172), (208, 172))
     d.box(212, 148, 90, 48, "`20`", tone="yellow", size=17)
-    d.text(180, 246, "The name `age` now\nholds `20`", size=14)
+    d.text(180, 246, "The name `age` now\nrefers to `20`", size=14)
     d.text(540, 72, "Comparison", size=15)
     d.text(540, 108, "`age == 20`", size=20)
     d.arrow((540, 126), (540, 150))
@@ -323,13 +333,13 @@ def branch_order():
 
 @diagram("day-03-*", "### Examples")
 def and_or_steps():
-    d = D("and-or-steps", 720, 370, 'Left: the login check. username == "riya" is True and password == "chai@123" is True, so True and True gives True and Welcome back, Riya. prints. Right: the discount check with is_student = False and age = 67. is_student is False and 67 >= 60 is True, so False or True gives True and 50% discount applied prints.')
-    d.title("Step by step: `and`, `or`")
+    d = D("and-or-steps", 720, 370, 'Left: the refund check with status = "delivered" and days_since_delivery = 3. status == "delivered" is True and days_since_delivery <= 7 is True, so True and True gives True and Refund approved prints. Right: the discount check with is_student = False and age = 67. is_student is False and 67 >= 60 is True, so False or True gives True and 50% discount applied prints.')
+    d.title("Evaluating `and`, `or`")
     d.line((360, 56), (360, 356), dashed=True)
     # and
     d.text(180, 68, "`and`: both must be `True`", size=14)
-    d.box(12, 86, 168, 40, '`username == "riya"`', tone="blue", size=12)
-    d.box(188, 86, 164, 40, '`password == "chai@123"`', tone="blue", size=12)
+    d.box(14, 86, 164, 40, '`status == "delivered"`', tone="blue", size=12)
+    d.box(184, 86, 172, 40, "`days_since_delivery <= 7`", tone="blue", size=11)
     for x in (96, 270):
         d.arrow((x, 128), (x, 148))
         d.box(x - 35, 150, 70, 34, "`True`", tone="green", size=14)
@@ -338,7 +348,7 @@ def and_or_steps():
     d.box(105, 214, 150, 40, "`True and True`", size=14)
     d.arrow((180, 256), (180, 280))
     d.box(140, 282, 80, 38, "`True`", tone="green", size=15)
-    d.text(180, 342, "`Welcome back, Riya.`", size=13)
+    d.text(180, 342, "`Refund approved`", size=13)
     # or
     d.text(540, 68, "`or`: one `True` is enough", size=14)
     d.box(395, 86, 140, 40, "`is_student`", tone="blue", size=13)
@@ -407,11 +417,11 @@ def conditional_expression():
 # ------------------------------------------------------------------ Day 4
 @diagram("day-04-*", "## 2. The `for` Loop and `range()`")
 def for_range_trace():
-    d = D("for-range-trace", 720, 295, "for i in range(5) runs the body 5 times. On pass 1 i is 0 and it prints Hello 0. Then i is 1, 2, 3 and 4, printing Hello 1 to Hello 4. After 4, range(5) has no values left and the loop ends.")
+    d = D("for-range-trace", 720, 295, "for i in range(5) runs the body 5 times. On pass 1, i is 0 and it prints Batch 0. Then i is 1, 2, 3 and 4, printing Batch 1 to Batch 4. After 4, range(5) has no values left and the loop ends.")
     d.title("One pass for each number from `range(5)`")
     d.text(270, 64, "`for i in range(5):`", size=15, anchor="start")
-    d.text(270, 86, '`    print("Hello", i)`', size=15, anchor="start")
-    rows = [[f"Pass {i + 1}" for i in range(5)], [f"`{i}`" for i in range(5)], [f"`Hello {i}`" for i in range(5)]]
+    d.text(270, 86, '`    print("Batch", i)`', size=15, anchor="start")
+    rows = [[f"Pass {i + 1}" for i in range(5)], [f"`{i}`" for i in range(5)], [f"`Batch {i}`" for i in range(5)]]
     tones = {(1, c): "yellow" for c in range(5)}
     tones.update({(2, c): "green" for c in range(5)})
     d.grid(170, 108, rows, 100, 44, size=14, tones=tones)
@@ -478,30 +488,32 @@ def infinite_loop():
 
 @diagram("day-04-*", "## 7. `while True` with `break`: The Menu Loop")
 def menu_loop():
-    d = D("menu-loop", 720, 400, 'The menu loop. while True: repeats forever. Each pass reads command with input().strip().lower(). If command == "quit" is True, it prints Goodbye and break leaves the loop. Otherwise it prints You typed: and the command, then goes back to the top. In the sample run, hello is echoed, and QUIT becomes quit, which ends the loop.')
+    d = D("menu-loop", 720, 490, 'The input loop. while True: repeats until break. Each pass reads entry with input().strip().lower(). If entry == "done" is True, break leaves the loop and the total is printed. Otherwise total += float(entry) adds the amount and the loop goes back to the top. In the sample run, 450 and 1200.50 are added, and DONE becomes done, which ends the loop with Total: Rs. 1,650.50.')
     d.title("`while True` runs until `break`")
-    d.box(250, 52, 220, 36, "`while True:`", r=18, tone="blue", size=15)
-    d.arrow((360, 90), (360, 108))
-    d.box(200, 110, 320, 42, "`command = input(...).strip().lower()`", tone="orange", size=13)
-    d.arrow((360, 154), (360, 174))
-    d.diamond(360, 214, 240, 76, '`command == "quit"`', size=14)
-    d.line((480, 214), (600, 214))
-    d.arrow((600, 214), (600, 236))
-    d.text(540, 202, "yes", size=13)
-    d.box(520, 238, 160, 40, '`print("Goodbye")`', tone="green", size=13)
-    d.arrow((600, 280), (600, 300))
-    d.box(550, 302, 100, 36, "`break`", size=15)
-    d.arrow((600, 340), (600, 360))
-    d.text(600, 376, "After the loop", size=13)
-    d.arrow((360, 254), (360, 282))
-    d.text(372, 268, "no", size=13, anchor="start")
-    d.box(230, 284, 260, 40, '`print(f"You typed: {command}")`', size=13)
-    d.line((230, 304), (150, 304), (150, 131))
-    d.arrow((150, 131), (198, 131))
-    d.text(162, 218, "Repeat", size=13, anchor="start")
-    d.text(30, 330, "Sample run", size=13, anchor="start")
-    d.text(30, 352, "`hello` → no → `You typed: hello`", size=13, anchor="start")
-    d.text(30, 378, "`QUIT` → `quit` → yes → `Goodbye`", size=13, anchor="start")
+    d.box(270, 54, 180, 34, "`total = 0.0`", r=17, tone="blue", size=15)
+    d.arrow((360, 90), (360, 104))
+    d.box(250, 106, 220, 34, "`while True:`", r=17, tone="blue", size=15)
+    d.arrow((360, 142), (360, 158))
+    d.box(170, 160, 380, 42, "`entry = input(...).strip().lower()`", tone="orange", size=13)
+    d.arrow((360, 204), (360, 222))
+    d.diamond(360, 260, 240, 76, '`entry == "done"`', size=14)
+    d.line((480, 260), (610, 260))
+    d.arrow((610, 260), (610, 282))
+    d.text(545, 248, "yes", size=13)
+    d.box(560, 284, 100, 36, "`break`", size=15)
+    d.arrow((610, 322), (610, 342))
+    d.box(500, 344, 210, 40, '`print(f"Total: ...")`', tone="green", size=13)
+    d.text(605, 400, "After the loop", size=13)
+    d.arrow((360, 298), (360, 322))
+    d.text(372, 310, "no", size=13, anchor="start")
+    d.box(230, 324, 260, 40, "`total += float(entry)`", tone="orange", size=13)
+    d.line((230, 344), (150, 344), (150, 123))
+    d.arrow((150, 123), (248, 123))
+    d.text(162, 240, "Repeat", size=13, anchor="start")
+    d.text(30, 412, "Sample run", size=13, anchor="start")
+    d.text(30, 436, "`450` → no → `total` is `450.0`", size=13, anchor="start")
+    d.text(30, 458, "`1200.50` → no → `total` is `1650.5`", size=13, anchor="start")
+    d.text(30, 480, "`DONE` → `done` → yes → `Total: Rs. 1,650.50`", size=13, anchor="start")
     return d
 
 
@@ -531,22 +543,22 @@ def format_width():
 # ------------------------------------------------------------------ Day 5
 @diagram("day-05-*", "### Changing an element")
 def list_change():
-    d = D("list-change", 720, 280, 'Before: playlist holds Kesariya, Believer, Naatu Naatu and Blinding Lights. playlist[1] = "Thunder" replaces the element at index 1. After: Kesariya, Thunder, Naatu Naatu, Blinding Lights. It is the same list with one element changed.')
-    d.title("Change one element by its index")
-    songs = ["Kesariya", "Believer", "Naatu Naatu", "Blinding Lights"]
+    d = D("list-change", 720, 280, 'Before: cities holds Pune, Mumbai, Delhi and Chennai. cities[1] = "Nagpur" replaces the element at index 1. After: Pune, Nagpur, Delhi, Chennai. It is the same list object with one element replaced.')
+    d.title("Item assignment replaces one element")
+    cities = ["Pune", "Mumbai", "Delhi", "Chennai"]
     x0, cw = 130, 140
     for i in range(4):
         d.text(x0 + i * cw + cw / 2, 66, f"`{i}`", size=14)
     d.text(x0 - 14, 102, "Before", size=14, anchor="end")
-    for i, s in enumerate(songs):
-        d.box(x0 + i * cw, 80, cw, 44, f'`"{s}"`', r=0, size=13, tone="red" if i == 1 else None)
+    for i, s in enumerate(cities):
+        d.box(x0 + i * cw, 80, cw, 44, f'`"{s}"`', r=0, size=14, tone="red" if i == 1 else None)
     d.arrow((x0 + cw * 1.5, 126), (x0 + cw * 1.5, 172))
-    d.text(x0 + cw * 1.5 + 14, 149, '`playlist[1] = "Thunder"`', size=14, anchor="start")
+    d.text(x0 + cw * 1.5 + 14, 149, '`cities[1] = "Nagpur"`', size=14, anchor="start")
     d.text(x0 - 14, 196, "After", size=14, anchor="end")
-    songs[1] = "Thunder"
-    for i, s in enumerate(songs):
-        d.box(x0 + i * cw, 174, cw, 44, f'`"{s}"`', r=0, size=13, tone="green" if i == 1 else None)
-    d.text(360, 250, "Same list: only position 1 changed", size=14)
+    cities[1] = "Nagpur"
+    for i, s in enumerate(cities):
+        d.box(x0 + i * cw, 174, cw, 44, f'`"{s}"`', r=0, size=14, tone="green" if i == 1 else None)
+    d.text(360, 250, "Same list object: only index 1 changed", size=14)
     return d
 
 
@@ -573,13 +585,13 @@ def slicing():
 
 @diagram("day-05-*", "### Getting the position with `enumerate()`")
 def enumerate_pairs():
-    d = D("enumerate-pairs", 720, 285, "enumerate(playlist, start=1) pairs each song with a counter that starts at 1: 1 with Kesariya, 2 with Believer, 3 with Naatu Naatu. The loop unpacks each pair into position and song and prints 1. Kesariya, 2. Believer and 3. Naatu Naatu.")
-    d.title("`enumerate()` adds a counter to each item")
-    songs = ["Kesariya", "Believer", "Naatu Naatu"]
-    d.text(120, 70, "`playlist`", size=14)
-    d.text(355, 70, "`enumerate(playlist, start=1)`", size=14)
+    d = D("enumerate-pairs", 720, 285, "enumerate(cities, start=1) pairs each city with a counter that starts at 1: 1 with Pune, 2 with Mumbai, 3 with Delhi. The loop unpacks each pair into position and city and prints 1. Pune, 2. Mumbai and 3. Delhi.")
+    d.title("`enumerate()` yields (counter, element) pairs")
+    cities = ["Pune", "Mumbai", "Delhi"]
+    d.text(120, 70, "`cities`", size=14)
+    d.text(355, 70, "`enumerate(cities, start=1)`", size=14)
     d.text(600, 70, "Printed", size=14)
-    for i, s in enumerate(songs):
+    for i, s in enumerate(cities):
         y = 88 + i * 56
         d.box(40, y, 160, 42, f'`"{s}"`', tone="blue", size=14)
         d.arrow((204, y + 21), (246, y + 21))
@@ -588,14 +600,14 @@ def enumerate_pairs():
         d.arrow((464, y + 21), (506, y + 21))
         d.box(510, y, 180, 42, f"`{i + 1}. {s}`", tone="green", size=14)
     d.text(275, 262, "`position`", size=13)
-    d.text(380, 262, "`song`", size=13)
+    d.text(380, 262, "`city`", size=13)
     return d
 
 
 @diagram("day-05-*", "### The filter pattern")
 def filter_pattern():
     d = D("filter-pattern", 720, 310, "The filter pattern. Each price is checked with price < 1000. 499, 199 and 799 pass and are appended to under_1000. 1299 and 2499 fail and are left out. print(under_1000) shows [499, 199, 799].")
-    d.title("Keep only what passes the test")
+    d.title("Keep the elements that pass a test")
     prices = [499, 1299, 199, 2499, 799]
     x0, cw = 165, 90
     d.text(x0 - 14, 102, "`prices`", size=15, anchor="end")
@@ -616,8 +628,8 @@ def filter_pattern():
 
 @diagram("day-05-*", "## 10. Nested Lists")
 def nested_list():
-    d = D("nested-list", 720, 275, "students is a list of three rows: Riya 91, Arjun 78 and Sana 85. students[1] picks the row at index 1, the list ['Arjun', 78]. students[1][0] then picks column 0 of that row, 'Arjun'.")
-    d.title("A list of rows: index twice")
+    d = D("nested-list", 720, 275, "students is a list of three rows: Riya 91, Arjun 78 and Sana 85. students[1] selects the row at index 1, the list ['Arjun', 78]. students[1][0] then selects index 0 of that row, 'Arjun'.")
+    d.title("A nested list: row index, then column index")
     data = [("Riya", 91), ("Arjun", 78), ("Sana", 85)]
     gx, gy, cw, ch = 130, 90, 130, 46
     d.text(gx - 14, 72, "`students`", size=14, anchor="end")
@@ -639,7 +651,7 @@ def nested_list():
 
 @diagram("day-05-*", "### Swapping two variables")
 def swap_unpack():
-    d = D("swap-unpack", 720, 285, "Swapping with a, b = b, a. Before: a is 1 and b is 2. Step 1: Python works out the right side b, a and packs the values into the tuple (2, 1). Step 2: it unpacks that tuple, so a gets 2 and b gets 1. print(a, b) shows 2 1.")
+    d = D("swap-unpack", 720, 285, "Swapping with a, b = b, a. Before: a is 1 and b is 2. Step 1: Python evaluates the right side b, a and packs the values into the tuple (2, 1). Step 2: it unpacks that tuple, so a gets 2 and b gets 1. print(a, b) shows 2 1.")
     d.title("`a, b = b, a` in two steps")
     d.text(110, 66, "Before", size=14)
     d.text(345, 66, "1. Right side packs", size=14)
@@ -667,13 +679,13 @@ def swap_unpack():
 # ------------------------------------------------------------------ Day 6
 @diagram("day-06-*", "### Safe lookup with `get()`")
 def get_default():
-    d = D("get-default", 720, 320, 'Looking up a key that contact does not have. contact["email"] crashes with a KeyError. contact.get("email") gives None. contact.get("email", "not added yet") gives the default, not added yet. contact.get("city", "unknown") finds the key and gives Pune, ignoring the default.')
-    d.title("`get()` never crashes on a missing key")
+    d = D("get-default", 720, 320, 'Four lookups of keys in contact. contact["email"] raises a KeyError because email is not a key. contact.get("email") returns None. contact.get("email", "not added yet") returns the default, not added yet. contact.get("city", "unknown") finds the key and returns Pune; the default is not used.')
+    d.title("`[ ]` versus `get()` for a missing key")
     d.text(360, 62, "`contact` has `name`, `phone`, `city` and `age`, but no `email`", size=13)
-    rows = [('`contact["email"]`', "`KeyError`", "red", "Crash: the\nprogram stops"),
-            ('`contact.get("email")`', "`None`", None, "Missing:\ngives `None`"),
-            ('`contact.get("email", "not added yet")`', "`not added yet`", "green", "Missing:\ngives the default"),
-            ('`contact.get("city", "unknown")`', "`Pune`", "green", "Found: the\ndefault is ignored")]
+    rows = [('`contact["email"]`', "`KeyError`", "red", "Missing: raises\n`KeyError`"),
+            ('`contact.get("email")`', "`None`", None, "Missing:\nreturns `None`"),
+            ('`contact.get("email", "not added yet")`', "`not added yet`", "green", "Missing:\nreturns the default"),
+            ('`contact.get("city", "unknown")`', "`Pune`", "green", "Found: the\ndefault is not used")]
     for i, (code, res, tone, note) in enumerate(rows):
         y = 80 + i * 58
         d.box(20, y, 300, 44, code, tone="blue", size=13)
@@ -797,56 +809,54 @@ def set_unique():
 
 @diagram("day-06-*", "## 9. Combined Example: An Expense Analyzer")
 def group_by_category():
-    d = D("group-by-category", 720, 380, "The five expenses: Zomato food 450, Uber travel 230, Swiggy food 380, Netflix fun 199 and Metro travel 60. Each amount is added to the total for its category: food 450 + 380 = 830, travel 230 + 60 = 290 and fun 199. by_category ends as food 830, travel 290 and fun 199.")
+    d = D("group-by-category", 720, 380, "The five expenses: Zomato food 450, Uber travel 230, Swiggy food 380, Netflix media 199 and Metro travel 60. Each amount is added to the total for its category: food 450 + 380 = 830, travel 230 + 60 = 290 and media 199. by_category ends as food 830, travel 290 and media 199.")
     d.title("Add up the amounts for each category")
-    recs = [("Zomato", "food", 450), ("Uber", "travel", 230), ("Swiggy", "food", 380), ("Netflix", "fun", 199), ("Metro", "travel", 60)]
-    tones = {"food": "yellow", "travel": "orange", "fun": "purple"}
+    recs = [("Zomato", "food", 450), ("Uber", "travel", 230), ("Swiggy", "food", 380), ("Netflix", "media", 199), ("Metro", "travel", 60)]
+    tones = {"food": "yellow", "travel": "orange", "media": "purple"}
     d.text(155, 64, "`expenses`", size=14)
     d.text(580, 64, "`by_category`", size=14)
-    ends = {"food": [104, 120], "travel": [204, 220], "fun": [312]}
+    ends = {"food": [104, 120], "travel": [204, 220], "media": [312]}
     for i, (item, cat, amt) in enumerate(recs):
         y = 80 + i * 52
         d.box(30, y, 100, 40, f'`"{item}"`', r=0, size=13)
         d.box(130, y, 90, 40, f'`"{cat}"`', r=0, size=13, tone=tones[cat])
         d.box(220, y, 60, 40, f"`{amt}`", r=0, size=13)
         d.arrow((284, y + 20), (466, ends[cat].pop(0)))
-    for cat, calc, y in (("food", "`450 + 380` = `830`", 80), ("travel", "`230 + 60` = `290`", 180), ("fun", "`199`", 280)):
+    for cat, calc, y in (("food", "`450 + 380` = `830`", 80), ("travel", "`230 + 60` = `290`", 180), ("media", "`199`", 280)):
         d.box(470, y, 220, 64, f'`"{cat}"`\n{calc}', tone=tones[cat], size=14)
-    d.text(360, 362, "`by_category` is `{'food': 830, 'travel': 290, 'fun': 199}`", size=13)
+    d.text(360, 362, "`by_category` is `{'food': 830, 'travel': 290, 'media': 199}`", size=13)
     return d
 
 
 # ------------------------------------------------------------------ Day 7
 @diagram("day-07-*", "## 1. Week 1 on One Page")
 def week1_map():
-    d = D("week1-map", 720, 385, "Week 1 as six building blocks. Day 1: print() and variables, a name holds a value. Day 2: types, maths and input(), which gives a str. Day 3: if, elif and else, the first true branch runs. Day 4: for and while loops repeat a block. Day 5: lists and tuples, ordered and indexed from 0. Day 6: dictionaries and sets, look up values by key. Real programs combine them all.")
-    d.title("Week 1: six building blocks")
-    items = [(1, "`print()`, variables", "A name holds a value", "blue"),
-             (2, "Types, maths, `input()`", "`input()` gives a `str`", "blue"),
-             (3, "`if`, `elif`, `else`", "First true one runs", "orange"),
-             (4, "`for` and `while`", "Repeat a block", "orange"),
-             (5, "Lists and tuples", "Ordered, index from 0", "purple"),
-             (6, "Dicts and sets", "Look up values by key", "purple")]
-    for i, (n, topic, idea, tone) in enumerate(items):
-        x, y = 15 + (i % 3) * 235, 54 + (i // 3) * 104
-        d.box(x, y, 220, 90, None, tone=tone)
-        d.text(x + 110, y + 20, f"Day {n}", size=15)
-        d.text(x + 110, y + 46, topic, size=13)
-        d.text(x + 110, y + 70, idea, size=12)
-    for x in (125, 360, 595):
-        d.arrow((x, 252), (360 + (x - 360) * 0.35, 288))
-    d.box(200, 290, 320, 44, "Real programs combine them", size=14)
+    d = D("week1-map", 720, 400, 'Week 1 summarised as six topics, each with its core syntax. Day 1, names and output: name = value binds a name to an object, and print(f"{name}") displays it. Day 2, types and input: int, float, str and bool, and input() returns a str that int() or float() converts. Day 3, conditions: if, elif and else, where only the first true branch runs. Day 4, loops: for item in iterable, and while condition. Day 5, sequences: list is ordered and mutable, tuple is ordered and immutable, indexes start at 0. Day 6, mappings and sets: dict maps keys to values, set holds unique items. The topics are grouped as values, control flow and collections.')
+    d.title("Week 1: core syntax")
+    items = [(1, "Names and output", ["`name = value`", '`print(f"{name}")`'], "blue"),
+             (2, "Types and input", ["`int float str bool`", "`int(input())`"], "blue"),
+             (3, "Conditions", ["`if` / `elif` / `else`", "first true branch runs"], "orange"),
+             (4, "Loops", ["`for item in iterable:`", "`while condition:`"], "orange"),
+             (5, "Sequences", ["`list`: mutable", "`tuple`: immutable"], "purple"),
+             (6, "Mappings and sets", ["`dict`: key -> value", "`set`: unique items"], "purple")]
+    for i, (n, topic, code, tone) in enumerate(items):
+        x, y = 15 + (i % 3) * 235, 56 + (i // 3) * 134
+        d.box(x, y, 220, 118, None, tone=tone)
+        d.text(x + 110, y + 20, f"Day {n}", size=14)
+        d.text(x + 110, y + 44, topic, size=14)
+        d.text(x + 110, y + 74, code[0], size=13)
+        d.text(x + 110, y + 98, code[1], size=13)
     for i, (tone, lab) in enumerate((("blue", "Values"), ("orange", "Control flow"), ("purple", "Collections"))):
         x = 150 + i * 160
-        d.box(x, 352, 22, 18, None, tone=tone, r=2)
-        d.text(x + 30, 361, lab, size=12, anchor="start")
+        d.box(x, 344, 22, 18, None, tone=tone, r=2)
+        d.text(x + 30, 353, lab, size=13, anchor="start")
     return d
 
 
 @diagram("day-07-*", "## 2. Everything in One Program")
 def food_app_flow():
-    d = D("food-app-flow", 720, 450, 'The food ordering app as a flowchart. Inside while True (Day 4) it prints the menu, reads choice with input().strip().lower() (Day 2) and checks choice == "done" (Day 3). If not done and choice is in menu (Day 6), it runs cart.append(choice) (Day 5) and loops again. When done, break leaves the loop: if cart (Day 3), it adds up total (Day 4), applies total *= 0.9 when total >= 300 (Day 2) and prints the total. In the sample run the user adds wrap twice, so total 300 becomes 270.0 and the app prints 2 items. Total: Rs. 270.00.')
-    d.title("How the food ordering app flows")
+    d = D("food-app-flow", 720, 450, 'Control flow of the order-entry program. Inside while True (Day 4) it prints the menu, reads choice with input().strip().lower() (Day 2) and checks choice == "done" (Day 3). If not done and choice is in menu (Day 6), it runs cart.append(choice) (Day 5) and loops again. On done, break leaves the loop: if cart (Day 3), it adds up total (Day 4), applies total *= 0.9 when total >= 300 (Day 2) and prints the total. In the sample run the user adds wrap twice, so the total of 300 becomes 270.0 and the program prints 2 items. Total: Rs. 270.00.')
+    d.title("Control flow of the order-entry program")
     d.box(20, 50, 410, 370, None, dashed=True)
     d.text(36, 68, "`while True:`  Day 4", size=13, anchor="start")
     d.box(80, 84, 280, 38, "Print the menu", size=13)
@@ -929,8 +939,8 @@ def parse_then_run():
 
 @diagram("day-07-*", "## 4. Common Exception Types")
 def error_types():
-    d = D("error-types", 720, 395, 'Four runtime errors. IndexError: scores holds 90, 85 and 77 at indexes 0 to 2, so scores[3] points past the end. KeyError: user has the key "name", so user["Name"] with a capital N is not found. TypeError: "Age: " + 5 tries to add text and a number. ValueError: int("12.5") gets a string, but its content is not a whole number.')
-    d.title("Four runtime errors at a glance")
+    d = D("error-types", 720, 395, 'Four runtime exceptions. IndexError: scores holds 90, 85 and 77 at indexes 0 to 2, so scores[3] is past the end. KeyError: user has the key "name", so user["Name"] with a capital N is not found. TypeError: "Age: " + 5 applies + to a str and an int, which is not supported. ValueError: int("12.5") receives a str, the correct type, but its content is not an integer.')
+    d.title("Four common runtime exceptions")
     # IndexError
     px, py = 15, 52
     d.box(px, py, 340, 160, None, dashed=True)
@@ -963,7 +973,7 @@ def error_types():
     d.box(px + 190, py + 64, 60, 40, "`5`", tone="blue", size=14)
     d.text(px + 100, py + 120, "`str`", size=13)
     d.text(px + 220, py + 120, "`int`", size=13)
-    d.text(px + 170, py + 144, "Text and a number don't add", size=13)
+    d.text(px + 170, py + 144, "`+` is not defined for `str` and `int`", size=13)
     # ValueError
     px, py = 365, 222
     d.box(px, py, 340, 160, None, dashed=True)
@@ -974,7 +984,7 @@ def error_types():
     d.box(px + 152, py + 64, 70, 40, "`int()`", size=14)
     d.arrow((px + 224, py + 84), (px + 252, py + 84))
     d.box(px + 254, py + 64, 60, 40, "`?`", dashed=True, tone="red", size=14)
-    d.text(px + 170, py + 132, "Right type (`str`), but not\na whole number", size=13)
+    d.text(px + 170, py + 132, "Correct type (`str`), but the\ncontent is not an integer", size=13)
     return d
 
 

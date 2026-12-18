@@ -95,8 +95,8 @@ def early_return():
 
 @diagram("day-08-*", "## 4. Returning Values")
 def call_return():
-    d = D("call-return", 720, 316, "What happens in room = rectangle_area(4, 5). 1: the call jumps into the function body with width = 4 and height = 5. 2: return width * height sends 20 back to the line that made the call, and the call is replaced by its value, so the line becomes room = 20. Then print(room) prints 20.")
-    d.title("A call jumps in, and `return` brings a value back")
+    d = D("call-return", 720, 316, "What happens in room = rectangle_area(4, 5). 1: execution moves into the function body, with width bound to 4 and height bound to 5. 2: return width * height sends 20 back to the line that made the call, and the call is replaced by its value, so the line becomes room = 20. Then print(room) prints 20.")
+    d.title("A call runs the body; `return` sends a value back")
     d.text(60, 80, "`def rectangle_area(width, height):`", size=15, anchor="start")
     d.text(60, 112, "`    return width * height`", size=15, anchor="start")
     room = CodeLine("room = rectangle_area(4, 5)", 15, (7, 27), gap=10, x0=60)
@@ -108,7 +108,7 @@ def call_return():
     d.text(442, 146, "1", size=16, anchor="start")
     d.arrow((282, 112), (390, 112), (390, 150), ((a + b) / 2, 150), ((a + b) / 2, 172))
     d.text(376, 132, "2", size=16, anchor="end")
-    d.text(480, 100, "1  The call jumps in with\n`width = 4`, `height = 5`", size=13, anchor="start")
+    d.text(480, 100, "1  The body runs with\n`width = 4`, `height = 5`", size=13, anchor="start")
     d.text(480, 170, "2  `return` sends `20` back\nto the line that called", size=13, anchor="start")
     d.box(60, 252, 600, 44, "The call is replaced by its value: `room = 20`, and `print(room)` shows `20`", size=13, tone="green")
     return d
@@ -337,7 +337,7 @@ def except_order():
 
 @diagram("day-10-*", "## 11. Exception Handling Guidelines")
 def catch_family():
-    d = D("catch-family", 720, 340, "except LookupError: catches LookupError and its subclasses KeyError and IndexError. ValueError and ZeroDivisionError are not subclasses of LookupError, so they pass through uncaught. In the lesson, stock[orders[1]] raises KeyError 'sugar', which is caught and printed as Lookup failed: KeyError 'sugar'.")
+    d = D("catch-family", 720, 340, "except LookupError: catches LookupError and its subclasses KeyError and IndexError. ValueError and ZeroDivisionError are not subclasses of LookupError, so they are not caught. In the lesson, stock[orders[1]] raises KeyError 'sugar', which is caught and printed as Lookup failed: KeyError 'sugar'.")
     d.title("An `except` catches a class and all its subclasses")
     d.box(30, 58, 380, 216, dashed=True, tone="yellow")
     d.text(220, 82, "`except LookupError:` catches", size=15)
@@ -347,7 +347,7 @@ def catch_family():
     d.box(60, 198, 140, 40, "`KeyError`", size=14)
     d.box(240, 198, 140, 40, "`IndexError`", size=14)
     d.text(220, 258, "the class and its subclasses", size=13)
-    d.text(565, 82, "Passes through", size=15)
+    d.text(565, 82, "Other exceptions", size=15)
     d.box(470, 110, 190, 40, "`ValueError`", size=14, tone="red")
     d.box(470, 166, 190, 40, "`ZeroDivisionError`", size=14, tone="red")
     d.text(565, 236, "Not subclasses of\n`LookupError`: not caught", size=13)
@@ -357,28 +357,28 @@ def catch_family():
 
 @diagram("day-10-*", "## 6. How Exceptions Travel: The Call Stack")
 def caught_in_loop():
-    d = D("caught-in-loop", 720, 410, 'The fixed version of checkout. The loop calls order_total(80, "three"), which calls parse_quantity("three"), where int(text) raises ValueError. The exception travels back down to the loop, where try and except ValueError catch it. The output is 240, then Skipped item: quantity \'three\' is not a number, then 45: the loop moves on to the next item.')
-    d.title("A `try` lower in the stack catches it")
+    d = D("caught-in-loop", 720, 410, 'The fixed version of checkout. The loop calls order_total(80, "three"), which calls parse_quantity("three"), where int(text) raises ValueError. The exception propagates back to the loop, where try and except ValueError catch it. The output is 240, then Skipped item: quantity \'three\' is not a number, then 45: the loop continues with the next item.')
+    d.title("A `try` in a caller handles the exception")
     d.box(170, 62, 280, 56, '`parse_quantity("three")`\n`int(text)` raises `ValueError`', size=14, tone="red")
     d.box(170, 130, 280, 44, '`order_total(80, "three")`', size=14)
     d.box(170, 186, 280, 56, "The `for` loop, with\n`try` / `except ValueError`", size=14, tone="yellow")
     d.arrow((140, 236), (140, 72))
     d.text(126, 154, "Calls", size=14, anchor="end")
     d.arrow((480, 90), (480, 214), (454, 214), dashed=True)
-    d.text(496, 152, "`ValueError` travels\ndown until a `try`\ncatches it", size=13, anchor="start")
+    d.text(496, 152, "`ValueError` passes\nback to the first\ncaller with a `try`", size=13, anchor="start")
     d.arrow((310, 244), (310, 270))
     d.box(110, 274, 400, 86, tone="green")
     d.text(126, 294, "`240`", size=13, anchor="start")
     d.text(126, 318, "`Skipped item: quantity 'three' is not a number`", size=13, anchor="start")
     d.text(126, 342, "`45`", size=13, anchor="start")
-    d.text(360, 388, "The loop reports the bad item and moves on", size=14)
+    d.text(360, 388, "The loop reports the bad item and continues", size=14)
     return d
 
 
 @diagram("day-10-*", "## 8. Custom Exceptions")
 def custom_hierarchy():
-    d = D("custom-hierarchy", 720, 400, "The payment exception family. PaymentError is a subclass of Exception, and InsufficientFundsError and DailyLimitError are subclasses of PaymentError. ValueError is a built-in subclass of Exception. With a balance of 5000: pay(5000, 500) raises nothing; pay(5000, 8000) raises InsufficientFundsError and prints Declined; pay(5000, 250000) raises DailyLimitError, caught by except PaymentError, and prints Blocked; pay(5000, -20) raises ValueError and prints Invalid.")
-    d.title("Your own exceptions form a family")
+    d = D("custom-hierarchy", 720, 400, "A custom exception hierarchy for payments. PaymentError is a subclass of Exception, and InsufficientFundsError and DailyLimitError are subclasses of PaymentError. ValueError is a built-in subclass of Exception. With a balance of 5000: pay(5000, 500) raises nothing and prints Paid; pay(5000, 8000) raises InsufficientFundsError and prints Declined; pay(5000, 250000) raises DailyLimitError, caught by except PaymentError, and prints Blocked; pay(5000, -20) raises ValueError and prints Invalid.")
+    d.title("A custom exception hierarchy")
     d.box(285, 56, 150, 38, "`Exception`", size=14, tone="gray")
     d.line((360, 96), (360, 112), (230, 112), (230, 128))
     d.line((360, 112), (545, 112), (545, 128))
@@ -429,21 +429,21 @@ def retry_loop():
 # ------------------------------------------------------------------ Day 11
 @diagram("day-11-*", "## 1. Why Programs Need Files")
 def memory_vs_disk():
-    d = D("memory-vs-disk", 720, 300, "Memory and disk. While the program runs, its variables live in memory (RAM), which is very fast but is wiped when the program ends. Files such as todo.txt, orders.csv and tasks.json live on the disk, which is slower but keeps them after the program ends and after a restart. The program writes data to a file to save it and reads it back later.")
-    d.title("Memory forgets, files remember")
+    d = D("memory-vs-disk", 720, 300, "Memory and disk. While the program runs, its objects are held in memory (RAM), which is fast but volatile: it is released when the process ends. Files such as todo.txt, orders.csv and tasks.json are stored on disk, which is slower but persistent: they remain after the process ends and after a restart. The program writes data to a file to store it and reads the file to load it again.")
+    d.title("Memory is volatile, disk is persistent")
     d.box(30, 62, 260, 150, tone="blue")
     d.text(160, 86, "Memory (RAM)", size=16)
-    d.text(160, 140, "Your variables,\nsuch as the list you\nare working with", size=13)
+    d.text(160, 140, "Objects of the running\nprogram, such as the\nlist being processed", size=13)
     d.box(430, 62, 260, 150, tone="gray")
     d.text(560, 86, "Disk", size=16)
     for i, name in enumerate(("todo.txt", "orders.csv", "tasks.json")):
         d.box(470, 104 + i * 34, 180, 28, f"`{name}`", size=13, r=2)
     d.arrow((294, 112), (426, 112))
-    d.text(360, 98, "write: save", size=13)
+    d.text(360, 98, "write (store)", size=13)
     d.arrow((426, 168), (294, 168))
-    d.text(360, 154, "read: load", size=13)
-    d.text(160, 246, "Very fast, but wiped\nwhen the program ends", size=13)
-    d.text(560, 246, "Slower, but kept after the\nprogram ends and after a restart", size=13)
+    d.text(360, 154, "read (load)", size=13)
+    d.text(160, 246, "Fast, but released\nwhen the process ends", size=13)
+    d.text(560, 246, "Slower, but kept after the\nprocess ends and after a restart", size=13)
     return d
 
 
@@ -889,7 +889,7 @@ def property_gate():
 @diagram("day-14-*", "## 6. Special Methods: Making Objects Work with Operators")
 def operator_translate():
     d = D("operator-translate", 720, 350, 'Python turns operators into special method calls. song_a + song_b becomes song_a.__add__(song_b), which returns Duration(8, 15), printed as 8:15. Duration(3, 30) == Duration(0, 210) becomes a call to __eq__, which returns True. len(focus) becomes focus.__len__(), which returns 3. "Deep Work" in focus becomes focus.__contains__("Deep Work"), which returns True.')
-    d.title("An operator is a method call in disguise")
+    d.title("Operators call special methods")
     for x, head in ((133, "You write"), (411, "Python calls"), (641, "Result")):
         d.text(x, 70, head, size=14)
     rows = (("`song_a + song_b`", "`song_a.__add__(song_b)`", "`Duration(8, 15)`"),
@@ -930,8 +930,8 @@ def dataclass_writes():
 
 @diagram("day-14-*", "## 8. Composition or Inheritance?")
 def is_a_has_a():
-    d = D("is-a-has-a", 720, 350, 'Two ways to reuse code. Is-a, inheritance: a CardPayment is a Payment, written class CardPayment(Payment):. Has-a, composition: a Car has an Engine, stored as self.engine = Engine(). Writing class Car(Engine) is wrong, because a car is not a kind of engine.')
-    d.title("Is it a kind of, or does it have one?")
+    d = D("is-a-has-a", 720, 350, 'Two ways to reuse code. Is-a, inheritance: a CardPayment is a Payment, written class CardPayment(Payment):. Has-a, composition: a Cart object holds CartLine objects in self.lines, and each CartLine holds a Product in self.product. Writing class Cart(Product) is wrong, because a cart is not a kind of product.')
+    d.title("Is it a kind of, or does it hold one?")
     d.line((360, 60), (360, 266), dashed=True)
     d.text(180, 72, "Is a: inheritance", size=15)
     d.box(110, 92, 140, 40, "`Payment`", size=14, tone="purple")
@@ -940,12 +940,14 @@ def is_a_has_a():
     d.box(95, 192, 170, 40, "`CardPayment`", size=14, tone="purple")
     d.text(180, 254, "`class CardPayment(Payment):`", size=13)
     d.text(540, 72, "Has a: composition", size=15)
-    d.box(400, 92, 280, 150, tone="purple")
-    d.text(420, 112, "`Car`", size=15, anchor="start")
-    d.box(480, 130, 140, 40, "`Engine`", size=14)
-    d.text(550, 186, "has an", size=13)
-    d.text(540, 220, "`self.engine = Engine()`", size=13)
-    d.box(130, 284, 460, 44, "Wrong: `class Car(Engine)`: a car is not an engine", size=14, tone="red")
+    d.box(390, 92, 310, 156, tone="purple")
+    d.text(406, 110, "`Cart`", size=15, anchor="start")
+    d.box(410, 126, 270, 82, tone="purple")
+    d.text(424, 144, "`CartLine`", size=14, anchor="start")
+    d.text(424, 178, "`quantity`", size=13, anchor="start")
+    d.box(540, 160, 124, 36, "`Product`", size=14, tone="purple")
+    d.text(545, 230, "`self.lines`, `line.product`", size=13)
+    d.box(130, 284, 460, 44, "Wrong: `class Cart(Product)`: a cart is not a product", size=14, tone="red")
     return d
 
 

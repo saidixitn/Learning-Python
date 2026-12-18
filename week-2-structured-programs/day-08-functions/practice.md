@@ -2,11 +2,11 @@
 
 ## Instructions
 
-- Type every line yourself. Do not copy and paste.
-- Try each exercise for at least 20 minutes before opening a hint.
+- Type the code yourself rather than copying it; typing builds familiarity with the syntax.
+- Work on each exercise for at least 20 minutes before opening a hint.
 - Only hints are given, not full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 8 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
-- From today, give every function you write a one-line docstring.
+- From today, every function you write should have a one-line docstring.
 
 ---
 
@@ -34,12 +34,12 @@ Inside the loop, pass the loop variable as the first argument and `8` as the sec
 
 ### Exercise 2: Square and parity
 
-Define two functions that **return** values and print nothing:
+Define two functions that **return** their results and print nothing:
 
 - `square(n)` returns `n` multiplied by itself
 - `is_even(n)` returns `True` if `n` is even, otherwise `False`
 
-Then loop over the numbers 1 to 5 and use both functions to print one line per number.
+Then loop over the numbers 1 to 5 and use both functions to print one line per number. The printing belongs in the loop, not in the functions.
 
 Expected output:
 
@@ -53,13 +53,13 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-A comparison is already `True` or `False`, so `is_even()` can return the comparison directly. No `if` is needed.
+A comparison already evaluates to `True` or `False`, so `is_even()` can return the comparison directly, without an `if`.
 
 </details>
 
 <details><summary>Hint 2</summary>
 
-In the loop, a conditional expression (Day 3) can turn `True` or `False` into the word `even` or `odd`.
+In the loop, a conditional expression (Day 3) can convert `True` or `False` into the word `even` or `odd`.
 
 </details>
 
@@ -171,7 +171,7 @@ To find out whether the password has a digit, loop over its characters. `char.is
 
 ### Exercise 7: Fix the function
 
-A shop gives a 10% discount, plus an extra 5% during a festival offer. This code should print the final price of a Rs. 1000 item, but it crashes. Fix it so that the function:
+A shop gives a 10% discount, plus an extra 5% during a festival sale. This code is meant to print the final price of a Rs. 1000 item, but it raises an error. Fix it so that the function:
 
 - takes the two percentages as parameters with defaults: `discount_percent=10` and `festival_percent=5`
 - uses no global variables
@@ -200,13 +200,13 @@ Final price: Rs. 850.0
 
 <details><summary>Hint 1</summary>
 
-Run the original code and read the last line of the error. Does Python treat `discount_percent` as local or global inside the function, and why?
+Run the original code and read the last line of the traceback. Inside the function, does Python treat `discount_percent` as local or global, and why?
 
 </details>
 
 <details><summary>Hint 2</summary>
 
-A second bug shows up after you fix the first: the function prints its result. What does a function return when it has no `return` statement?
+A second bug appears once the first is fixed: the function prints its result instead of returning it. What does a function return when it has no `return` statement?
 
 </details>
 
@@ -214,7 +214,7 @@ A second bug shows up after you fix the first: the function prints its result. W
 
 ### Exercise 8: Refactor a report
 
-The script below repeats the same logic three times. Rewrite it with three functions, `average(marks)`, `grade(average_mark)` and `print_report(name, marks)`, so that each calculation and grading rule is written once. The output must stay exactly the same.
+The script below repeats the same logic three times. Refactor it into three functions, `average(marks)`, `grade(average_mark)` and `print_report(name, marks)`, so that each calculation and grading rule is written once. The output must stay exactly the same.
 
 ```python
 riya = [92, 88, 95]
@@ -276,7 +276,7 @@ The names in the output are padded to a width of 6. `{name:<6}` in an f-string d
 
 <details><summary>Hint 3</summary>
 
-When you finish, count the lines. Your version should be shorter, and adding a fourth student should take one line.
+When you finish, compare the line counts. Your version should be shorter, and adding a fourth student should take one line.
 
 </details>
 
@@ -284,7 +284,7 @@ When you finish, count the lines. Your version should be shorter, and adding a f
 
 ## Project: Contact Book v2
 
-Rewrite your Week 1 contact book (`week-1-basics/day-06-dicts-sets/my-code/contact_book.py`) using functions. Save it as `my-code/contact_book_v2.py`. The program must behave exactly as before; only its structure changes. If you did not finish the Week 1 version, build this one from scratch.
+Refactor your Week 1 contact book (`week-1-basics/day-06-dicts-sets/my-code/contact_book.py`) into functions. Save it as `my-code/contact_book_v2.py`. The program must behave exactly as before; only its structure changes. If you did not finish the Week 1 version, build this one from scratch.
 
 ### Requirements
 
@@ -347,7 +347,7 @@ Goodbye.
 ### Extensions
 
 1. Add `search_contacts(contacts, text)`. It returns a sorted list of every name that contains `text`. Typing `ri` should find both `Riya` and `Rishi`.
-2. Test your functions without the menu. Comment out the `main()` call for now, and add lines such as `print(add_contact({}, "Riya", "1", "Pune"))`. Check that each function returns what its docstring says. On Day 16 you will turn these checks into automated tests.
+2. Test your functions without the menu. Comment out the `main()` call temporarily and add lines such as `print(add_contact({}, "Riya", "1", "Pune"))`. Check that each function returns what its docstring says. Day 16 turns checks like these into automated tests.
 
 ---
 

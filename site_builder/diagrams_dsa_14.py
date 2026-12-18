@@ -27,27 +27,34 @@ class Line:
 
 @diagram(T, "## 1. What Is a Greedy Algorithm?")
 def cashier():
-    d = D("gr-cashier", 720, 300, "A cashier's till with notes and coins of 500, 200, 100, 50, 20, 10, 5, 2 and 1. To give 289 she takes the biggest that fits each time: 200 leaves 89, 50 leaves 39, 20 leaves 19, 10 leaves 9, 5 leaves 4, 2 leaves 2, and 2 leaves 0. Seven pieces, and no choice is ever undone.")
-    d.title("Change for `289`: biggest that fits, every time")
+    d = D("gr-cashier", 720, 360, "Greedy change-making for 289. Top: the greedy loop. Read the remaining amount, choose the largest denomination that does not exceed it, commit to that coin permanently, and repeat until the remainder is 0. Middle: the denominations 500, 200, 100, 50, 20, 10, 5, 2 and 1 in descending order, with 200, 50, 20, 10, 5 and 2 highlighted as used (2 used twice). Bottom: the remainder after each choice: 289, 89, 39, 19, 9, 4, 2, 0. Seven coins and notes, and no choice is revisited.")
+    d.title("Greedy change-making for `289`")
+    d.box(40, 58, 170, 50, "remaining\n`amount`", tone="blue", size=14)
+    d.box(270, 58, 200, 50, "choose largest\ncoin `<=` remaining", tone="orange", size=14)
+    d.box(530, 58, 150, 50, "commit:\nnever undone", tone="yellow", size=14)
+    d.arrow((212, 83), (268, 83))
+    d.arrow((472, 83), (528, 83))
+    d.arrow((605, 110), (605, 128), (125, 128), (125, 110))
+    d.text(365, 142, "repeat until the remainder is `0`", size=12)
     till = [500, 200, 100, 50, 20, 10, 5, 2, 1]
     used = {200: 1, 50: 1, 20: 1, 10: 1, 5: 1, 2: 2}
-    d.box(36, 60, 648, 74, None, tone="gray")
+    d.text(46, 172, "Denominations, largest first", anchor="start", size=13)
     for i, c in enumerate(till):
         x = 46 + i * 70
-        d.box(x, 70, 62, 40, f"`{c}`", r=3, tone="yellow" if c in used else "blue", size=14)
+        d.box(x, 186, 62, 34, f"`{c}`", r=3, tone="yellow" if c in used else "gray", size=14)
         if c in used:
-            d.text(x + 31, 122, f"`x{used[c]}`", size=12)
+            d.text(x + 31, 232, f"`x{used[c]}`", size=12)
     steps = [289, 89, 39, 19, 9, 4, 2, 0]
     taken = [200, 50, 20, 10, 5, 2, 2]
     x0, bw, gap = 34, 50, 36
+    d.text(36, 256, "Remainder after each choice", anchor="start", size=13)
     for k, v in enumerate(steps):
         x = x0 + k * (bw + gap)
-        d.box(x, 190, bw, 40, f"`{v}`", r=3, tone="green" if v == 0 else "blue", size=14)
+        d.box(x, 286, bw, 36, f"`{v}`", r=3, tone="green" if v == 0 else "blue", size=14)
         if k < 7:
-            d.arrow((x + bw + 3, 210), (x + bw + gap - 3, 210))
-            d.text(x + bw + gap / 2, 178, f"`{taken[k]}`", size=12)
-    d.text(36, 158, "Still owed after each step", anchor="start", size=13)
-    d.text(360, 272, "`7` pieces. Fast, and right for real money", size=14)
+            d.arrow((x + bw + 3, 304), (x + bw + gap - 3, 304))
+            d.text(x + bw + gap / 2, 276, f"`-{taken[k]}`", size=12)
+    d.text(360, 344, "`7` pieces, `O(k + c)` time", size=13)
     return d
 
 
@@ -68,9 +75,9 @@ def _coin_chain(d, x, y, amount, coins, tone):
 
 @diagram(T, "## 2. When Greedy Works and When It Fails")
 def coin_fail():
-    d = D("gr-coin-fail", 720, 350, "Coins 1, 3 and 4, amount 6, solved two ways. Greedy grabs 4, leaving 2, then 1 and 1: three coins, shown in red. DP compares every first coin and finds 3 then 3: two coins, in green. Below, with only coins 3 and 4, greedy grabs 4 and is stuck at 2, while 3 + 3 works.")
+    d = D("gr-coin-fail", 720, 350, "Coins 1, 3 and 4, amount 6, solved two ways. Greedy takes 4, leaving 2, then 1 and 1: three coins, in red. DP compares every first coin and finds 3 then 3: two coins, in green. Below, with only coins 3 and 4, greedy takes 4 and cannot pay the remaining 2, while 3 + 3 is valid.")
     d.title("Coins `1`, `3`, `4`, amount `6`")
-    d.text(40, 72, "Greedy: grab the biggest", anchor="start", size=14)
+    d.text(40, 72, "Greedy: largest coin first", anchor="start", size=14)
     _coin_chain(d, 40, 88, 6, [4, 1, 1], "red")
     d.box(540, 88, 150, 36, "`3` coins", tone="red", size=14)
     d.text(40, 160, "DP: compare every choice", anchor="start", size=14)
@@ -90,13 +97,13 @@ def coin_fail():
 
 @diagram(T, "## 3. Intervals: Start, End and Overlap")
 def overlap_cases():
-    d = D("gr-overlap", 720, 360, "Four pairs of meetings on a timeline from 8 to 15. (9, 11) and (10, 12) overlap from 10 to 11, shaded yellow. (9, 13) contains (10, 11). (9, 10) and (10, 11) only touch at 10, which is not an overlap. (9, 10) and (14, 15) are far apart. The rule: a starts before b ends and b starts before a ends.")
+    d = D("gr-overlap", 720, 360, "Four pairs of meetings on a timeline from 8 to 15. (9, 11) and (10, 12) overlap from 10 to 11, shaded yellow. (9, 13) contains (10, 11). (9, 10) and (10, 11) are adjacent at 10, which is not an overlap for half-open intervals. (9, 10) and (14, 15) are disjoint. The rule: a starts before b ends and b starts before a ends.")
     d.title("Do two intervals overlap?")
     tl = Line(d, 170, 54, 8, 15)
     cases = [((9, 11), (10, 12), (10, 11), "overlap", "green"),
              ((9, 13), (10, 11), (10, 11), "inside", "green"),
-             ((9, 10), (10, 11), None, "touch only", "gray"),
-             ((9, 10), (14, 15), None, "apart", "gray")]
+             ((9, 10), (10, 11), None, "adjacent", "gray"),
+             ((9, 10), (14, 15), None, "disjoint", "gray")]
     for r, (a, b, sh, verdict, tone) in enumerate(cases):
         y = 60 + r * 58
         tl.bar(*a, y, 20, None, "blue")
@@ -184,8 +191,8 @@ def activity():
 
 @diagram(T, "### Why sort by end time?")
 def sort_rules():
-    d = D("gr-sort-rules", 720, 370, "Three greedy rules on small examples. Earliest start on (0, 10), (1, 3), (4, 6), (7, 9) takes the long (0, 10) meeting and gets 1, with the three short meetings blocked in red. Shortest first on (1, 5), (4, 7), (6, 10) takes (4, 7) and blocks both others. Earliest end gets 3 and 2 meetings, the best answers.")
-    d.title("Three rules, one winner")
+    d = D("gr-sort-rules", 720, 370, "Three greedy sort keys on small examples. Earliest start on (0, 10), (1, 3), (4, 6), (7, 9) takes the long (0, 10) meeting and gets 1, with the three short meetings blocked in red. Shortest first on (1, 5), (4, 7), (6, 10) takes (4, 7) and blocks both others. Earliest end gets 3 and 2 meetings, the best answers.")
+    d.title("Three sort keys compared")
     tl = Line(d, 230, 40, 0, 10)
     rows = [("Earliest start", [(0, 10), (1, 3), (4, 6), (7, 9)], {(0, 10)}, "`1`", "red"),
             ("Earliest end", [(0, 10), (1, 3), (4, 6), (7, 9)], {(1, 3), (4, 6), (7, 9)}, "`3`", "green"),
@@ -269,8 +276,8 @@ def rooms_heap():
 
 @diagram(T, "## 8. Fewest Removals and Fewest Arrows")
 def arrows():
-    d = D("gr-arrows", 720, 400, "Top: talks (1, 2), (2, 3), (3, 4) and (1, 3). Keeping the most non-overlapping talks keeps three, so only (1, 3), in red, is cancelled. Bottom: four balloons covering 1 to 6, 2 to 8, 7 to 12 and 10 to 16. Sorted by end, the first arrow is shot at 6, the end of the first balloon, bursting the first two. The next arrow at 12 bursts the other two. Two arrows.")
-    d.title("Keep the most, shoot at the end")
+    d = D("gr-arrows", 720, 400, "Top: intervals (1, 2), (2, 3), (3, 4) and (1, 3). Activity selection keeps three of them, so only (1, 3), in red, is removed. Bottom: closed intervals [1, 6], [2, 8], [7, 12] and [10, 16], sorted by end. The first arrow (a point) is placed at 6, the end of the first interval, and covers the first two intervals. The second arrow at 12 covers the other two. Two arrows.")
+    d.title("Keep the most; place each arrow at an end")
     t1 = Line(d, 200, 60, 0, 5)
     d.text(40, 66, "Fewest removals", anchor="start", size=14)
     talks = [((1, 2), 0, "green"), ((2, 3), 0, "green"), ((3, 4), 0, "green"), ((1, 3), 1, "red")]
@@ -281,24 +288,23 @@ def arrows():
     d.text(t1.x(5) + 20, 118, "remove `4 - 3 = 1`", anchor="start", size=13)
     d.text(40, 186, "Fewest arrows", anchor="start", size=14)
     t2 = Line(d, 80, 36, 0, 17)
-    balloons = [((1, 6), 0), ((2, 8), 1), ((7, 12), 0), ((10, 16), 1)]
-    for (s, e), lane in balloons:
-        y = 204 + lane * 50
-        d.box(t2.x(s), y, (e - s) * t2.unit, 30, f"`{s}-{e}`", r=15, tone="purple", size=12)
-        d.line((t2.x((s + e) / 2), y + 30), (t2.x((s + e) / 2) + 4, y + 44))
+    intervals = [((1, 6), 0, "blue"), ((2, 8), 1, "blue"), ((7, 12), 0, "purple"), ((10, 16), 1, "purple")]
+    for (s, e), lane, tone in intervals:
+        y = 210 + lane * 50
+        d.box(t2.x(s), y, (e - s) * t2.unit, 30, f"`[{s}, {e}]`", r=3, tone=tone, size=12)
     for x in (6, 12):
         d.arrow((t2.x(x), 340), (t2.x(x), 196))
-        d.text(t2.x(x), 350, f"arrow at `{x}`", size=12)
+        d.text(t2.x(x), 350, f"arrow at `x = {x}`", size=12)
     t2.axis(372, step=2)
     return d
 
 
 @diagram(T, "## 9. Jump Game")
 def jump():
-    d = D("gr-jump", 720, 360, "Two rows of stepping stones. For 2, 3, 1, 1, 4 the farthest reach after each stone is 2, 4, 4, 4, 8, so the last stone, index 4, is reachable: green. For 3, 2, 1, 0, 4 the farthest reach is 3, 3, 3, 3, and stone 4 lies beyond it, so it is red and cannot be reached.")
-    d.title("Track the farthest stone you can reach")
+    d = D("gr-jump", 720, 360, "Two input lists with their index above each cell. For nums = [2, 3, 1, 1, 4] the farthest reach after each index is 2, 4, 4, 4, 8, so the last index, 4, is reachable: True, in green. For nums = [3, 2, 1, 0, 4] the farthest reach is 3, 3, 3, 3, and index 4 lies beyond it, so it is red and the result is False.")
+    d.title("Track the farthest reachable index")
     x0, cw = 200, 70
-    rows = [([2, 3, 1, 1, 4], "Yes"), ([3, 2, 1, 0, 4], "No")]
+    rows = [([2, 3, 1, 1, 4], "`True`"), ([3, 2, 1, 0, 4], "`False`")]
     for r, (stones, ans) in enumerate(rows):
         y = 70 + r * 140
         far = 0
@@ -309,8 +315,9 @@ def jump():
                 stuck = i
             far = max(far, i + j) if stuck is None else far
             fars.append(far)
-        d.text(x0 - 14, y + 20, "stone", anchor="end", size=13)
-        d.text(x0 - 14, y + 66, "farthest", anchor="end", size=13)
+        d.text(x0 - 14, y - 10, "index `i`", anchor="end", size=12)
+        d.text(x0 - 14, y + 20, "`nums[i]`", anchor="end", size=13)
+        d.text(x0 - 14, y + 66, "`farthest`", anchor="end", size=13)
         for i, j in enumerate(stones):
             x = x0 + i * cw
             tone = "red" if stuck is not None and i >= stuck else ("green" if i == len(stones) - 1 else "blue")
@@ -318,15 +325,15 @@ def jump():
             d.text(x + cw / 2, y - 10, f"`{i}`", size=11)
             if stuck is None or i < stuck:
                 d.box(x + 12, y + 50, cw - 24, 30, f"`{fars[i]}`", r=3, tone="yellow" if i == 0 else "gray", size=13)
-        d.box(x0 + 5 * cw + 30, y + 4, 90, 34, ans, tone="green" if ans == "Yes" else "red", size=14)
-    d.text(360, 336, "Stone `i` beyond the farthest reach: stuck", size=13)
+        d.box(x0 + 5 * cw + 30, y + 4, 90, 34, ans, tone="green" if ans == "`True`" else "red", size=14)
+    d.text(360, 336, "`i > farthest`: index `i` is unreachable", size=13)
     return d
 
 
 @diagram(T, "### Fewest jumps")
 def jump_layers():
-    d = D("gr-jump-layers", 720, 300, "Fewest jumps on stones 2, 3, 1, 1, 4, grouped into layers like breadth-first search. Layer 0 is stone 0. One jump reaches stones 1 and 2, layer 1. A second jump from stone 1 reaches stones 3 and 4, layer 2. The last stone is in layer 2, so 2 jumps.")
-    d.title("Layers of reach, like BFS")
+    d = D("gr-jump-layers", 720, 300, "Fewest jumps for nums = [2, 3, 1, 1, 4], with indices grouped into breadth-first search layers. Layer 0 is index 0. One jump reaches indices 1 and 2, layer 1. A second jump, from index 1, reaches indices 3 and 4, layer 2. The last index is in layer 2, so the answer is 2 jumps.")
+    d.title("Reachable indices in BFS layers")
     x0, cw = 140, 90
     stones = [2, 3, 1, 1, 4]
     layer = [0, 1, 1, 2, 2]
@@ -349,8 +356,8 @@ def jump_layers():
 
 @diagram(T, "## 10. Gas Station")
 def gas():
-    d = D("gr-gas", 720, 360, "Five petrol stations on a ring road. Each shows gas to fill and cost to the next station: station 0 gives 1 and costs 3, station 1 gives 2 and costs 4, station 2 gives 3 and costs 5, station 3 gives 4 and costs 1, station 4 gives 5 and costs 2. Starting at station 3, highlighted, the tank after each leg is 3, 6, 4, 2 and 0, never below zero.")
-    d.title("Ring road: where can the van start?")
+    d = D("gr-gas", 720, 360, "Five stations on a circular route. Each is labelled with the gas it supplies and the cost of the leg to the next station: station 0 supplies 1 and costs 3, station 1 supplies 2 and costs 4, station 2 supplies 3 and costs 5, station 3 supplies 4 and costs 1, station 4 supplies 5 and costs 2. Starting at station 3, highlighted, the tank after each leg is 3, 6, 4, 2 and 0, never negative.")
+    d.title("Circular route: which start completes it?")
     gas_l, cost = [1, 2, 3, 4, 5], [3, 4, 5, 1, 2]
     cx, cy, R = 200, 200, 110
     d.circle(cx, cy, R, None, tone="gray")
@@ -361,7 +368,7 @@ def gas():
         pts.append((cx + R * math.cos(a), cy + R * math.sin(a)))
     for i, (x, y) in enumerate(pts):
         d.circle(round(x, 1), round(y, 1), 22, f"`{i}`", tone="yellow" if i == 3 else "blue", size=14)
-    labels = [(232, 90, "start"), (336, 166, "start"), (296, 296, "start"), (104, 296, "end"), (64, 166, "end")]
+    labels = [(240, 90, "start"), (336, 166, "start"), (296, 296, "start"), (104, 296, "end"), (64, 166, "end")]
     for i, (x, y, anc) in enumerate(labels):
         d.text(x, y, f"`+{gas_l[i]}` `-{cost[i]}`", anchor=anc, size=12)
     d.text(40, 342, "`+gas` `-cost` to the next station", anchor="start", size=12)
@@ -373,21 +380,21 @@ def gas():
         w = max(tank * 22, 4)
         d.box(560, y + 2, w, 26, None, r=2, tone="green" if tank > 0 else "yellow")
         d.text(560 + w + 10, y + 15, f"`{tank}`", anchor="start", size=13)
-    d.text(540, 318, "Tank never below `0`", size=14)
+    d.text(540, 318, "Tank never negative", size=14)
     return d
 
 
 @diagram(T, "## 11. Assign Cookies: Matching Two Sorted Lists")
 def cookies():
-    d = D("gr-cookies", 720, 320, "Children with appetites 2, 5, 9, 9, 10 and 15 sorted in one row, and cookies of size 1, 3, 6, 8 and 20 sorted in another. Lines match appetite 2 with cookie 3, appetite 5 with cookie 6, and appetite 9 with cookie 20. Cookies 1 and 8 are too small for the next child and are red. Three children are happy.")
-    d.title("Smallest cookie that is big enough")
+    d = D("gr-cookies", 720, 320, "Jobs needing 2, 5, 9, 9, 10 and 15 GB of memory, sorted in one row, and machines with 1, 3, 6, 8 and 20 GB, sorted in another. Lines match the 2 GB job with the 3 GB machine, the 5 GB job with the 6 GB machine, and a 9 GB job with the 20 GB machine. Machines 1 and 8 are too small for the next job in line and are red. Three jobs are placed.")
+    d.title("Smallest machine that is large enough")
     kids = [2, 5, 9, 9, 10, 15]
     cookies_l = [1, 3, 6, 8, 20]
     pairs = {0: 1, 1: 2, 2: 4}
     kx = [150 + i * 90 for i in range(6)]
     cx = [195 + i * 90 for i in range(5)]
-    d.text(110, 90, "appetite", anchor="end", size=13)
-    d.text(110, 220, "cookie", anchor="end", size=13)
+    d.text(110, 90, "job `GB`", anchor="end", size=13)
+    d.text(110, 220, "machine `GB`", anchor="end", size=13)
     for k, c in pairs.items():
         d.line((kx[k], 108), (cx[c], 202))
     for i, a in enumerate(kids):
@@ -397,7 +404,7 @@ def cookies():
         d.circle(cx[i], 220, 20, f"`{c}`", tone="green" if used else "red", size=14)
     d.arrow((150, 268), (640, 268))
     d.text(395, 290, "two pointers move left to right through both sorted lists", size=12)
-    d.text(640, 156, "`3` happy", size=14)
+    d.text(650, 156, "`3` placed", size=14)
     return d
 
 
@@ -428,9 +435,9 @@ def tasks():
 
 @diagram(T, "## 13. Fractional Knapsack vs 0/1 Knapsack")
 def fractional():
-    d = D("gr-fractional", 720, 380, "Left: a 6 kg spice bag filled greedily by value per kilogram: 1 kg saffron worth 10, 3 kg pepper worth 9 and 2 kg of a 4 kg cumin sack worth 4, total 23. Right: the 7 kg backpack with whole items. Greedy by ratio takes the tent and the map, scoring 8 and leaving 1 kg of wasted space in red. DP takes the jacket and stove, scoring 9 with no space wasted.")
-    d.title("Loose goods vs whole items")
-    d.text(130, 64, "Spice bag, `6 kg`", size=14)
+    d = D("gr-fractional", 720, 380, "Left: fractional knapsack with capacity 6 kg, filled in order of value per kilogram: 1 kg of saffron worth 10, 3 kg of pepper worth 9 and 2 kg of a 4 kg cumin item worth 4, total 23. Right: 0/1 knapsack with capacity 7 kg and whole items. Greedy by ratio takes the tent and the map, for a value of 8, leaving 1 kg unused, in red. DP takes the jacket and the stove, for a value of 9 with no unused capacity.")
+    d.title("Divisible items vs whole items")
+    d.text(130, 64, "Fractional, `6 kg`", size=14)
     bag = [("saffron `1 kg`", 1, "green"), ("pepper `3 kg`", 3, "green"), ("cumin `2 of 4 kg`", 2, "yellow")]
     y = 300
     for name, kg, tone in bag:
@@ -438,7 +445,7 @@ def fractional():
         y -= h
         d.box(50, y, 160, h, name, r=0, tone=tone, size=12)
     d.text(130, 324, "value `10 + 9 + 4 = 23`", size=13)
-    d.text(130, 348, "Greedy is always right", size=13)
+    d.text(130, 348, "greedy is optimal", size=13)
 
     def pack(x, title, items, score, tone):
         d.text(x + 70, 64, title, size=14)
@@ -448,11 +455,11 @@ def fractional():
             h = kg * 30
             yy -= h
             d.box(x, yy, 140, h, name, r=0, tone=t, size=12, dashed=t == "red")
-        d.text(x + 70, 324, f"score `{score}`", size=13)
-        d.text(x + 70, 348, "greedy by ratio" if tone == "red" else "DP", size=13)
+        d.text(x + 70, 324, f"value `{score}`", size=13)
+        d.text(x + 70, 348, "not optimal" if tone == "red" else "optimal", size=13)
 
-    pack(300, "Backpack, greedy", [("tent `5 kg`", 5, "blue"), ("map `1 kg`", 1, "blue"), ("wasted", 1, "red")], 8, "red")
-    pack(510, "Backpack, DP", [("stove `4 kg`", 4, "green"), ("jacket `3 kg`", 3, "green")], 9, "green")
+    pack(300, "0/1 greedy, `7 kg`", [("tent `5 kg`", 5, "blue"), ("map `1 kg`", 1, "blue"), ("unused", 1, "red")], 8, "red")
+    pack(510, "0/1 DP, `7 kg`", [("stove `4 kg`", 4, "green"), ("jacket `3 kg`", 3, "green")], 9, "green")
     return d
 
 

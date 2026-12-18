@@ -1,8 +1,8 @@
 # Day 20: pandas, Part 1
 
-On Days 18 and 19 you used NumPy arrays, which are great for numbers. But real data usually comes as a table. Each row is one record, such as one food order. Each column is a named field with its own type: a date, a city, an amount, a rating. pandas is the Python library for this kind of data.
+NumPy arrays (Days 18 and 19) are efficient for numeric data of a single type. Most business data, however, is tabular: each row is one record, such as a food order, and each column is a named field with its own type, such as a date, a city, an amount or a rating. pandas is the standard Python library for working with this kind of data.
 
-Today you learn the two pandas building blocks, the Series and the DataFrame. Then you load a CSV file, look at it, select columns and rows, filter, sort and add new columns. Almost every data project starts with these steps.
+This lesson covers the two core pandas objects, the Series and the DataFrame, and the operations that start almost every analysis: loading a CSV file, inspecting it, selecting columns and rows, filtering, sorting and adding derived columns.
 
 **Time:** about 3 hours
 
@@ -66,7 +66,7 @@ Terms used here but taught earlier: *array*, *dtype*, *shape*, *vectorisation* a
 
 ## 1. Why pandas
 
-Here is how the tools you already know compare for 500 food delivery orders:
+The table compares the tools from earlier lessons for a dataset of 500 food delivery orders:
 
 ![The same two orders held three ways. A list of dicts from the csv module stores every value as a string, such as "2" and "340", and every calculation needs a loop. A NumPy array holds 100001, 2, 340 and 100002, 3, 547 with one dtype and no column names. A pandas DataFrame has named columns city, items and order_value, each with its own dtype: str, int64 and int64.](images/why-dataframe.svg)
 
@@ -76,22 +76,22 @@ Here is how the tools you already know compare for 500 food delivery orders:
 | NumPy array (Days 18, 19) | very fast vectorised arithmetic | one dtype for the whole array; columns have no names |
 | pandas DataFrame | named columns, each with its own dtype; vectorised like NumPy | needs to be installed; uses more memory than a plain array |
 
-**pandas** is a Python library for loading, cleaning and analysing **tabular data**: data in rows and columns, like a spreadsheet. It is built on NumPy. Each pandas column stores its values in a NumPy-style array, so the fast vectorised operations from Day 18 work on pandas columns too.
+**pandas** is a Python library for loading, cleaning and analysing **tabular data**, meaning data organised in rows (records) and columns (fields). It is built on NumPy: each column stores its values in an array, so the vectorised operations from Day 18 apply to pandas columns as well.
 
-What pandas is used for:
+Typical uses in real projects:
 
 - **Loading data** from CSV files, Excel files, APIs and databases.
 - **Exploring and cleaning** it: missing values, messy text, duplicates (Day 21).
 - **Preparing data** for machine learning. scikit-learn (Days 25 and 26) accepts DataFrames directly.
 - **Reporting**: summary tables and charts (Days 22 and 23).
 
-Think of a DataFrame as a spreadsheet you control with code. Every step is written down, so you can repeat it on next month's data with one command.
+Compared with a spreadsheet, the main advantage is reproducibility: every step of the analysis is code, so it can be reviewed, version-controlled and rerun on next month's data without manual work.
 
 ---
 
 ## 2. Setup
 
-pandas is not part of the standard library, so you install it into your virtual environment.
+pandas is a third-party package, not part of the standard library, so it must be installed into your virtual environment.
 
 **Step 1.** Open a terminal in the repository folder. Activate the virtual environment you created on Day 12:
 
@@ -129,13 +129,13 @@ Output:
 3.1.2
 ```
 
-`import pandas as pd` imports the library under the short name `pd`. Everyone uses `pd`, so use it too. Installing pandas also installs NumPy.
+`import pandas as pd` imports the library under the alias `pd`. This alias is the convention in the pandas documentation and in almost all published code, so use it as well. Installing pandas also installs NumPy, which it depends on.
 
 ---
 
 ## 3. The Series
 
-A **Series** is a one-dimensional labelled array: a list of values plus an **index**, the labels that name each value.
+A **Series** is a one-dimensional labelled array: a sequence of values of one dtype, together with an **index** that holds a label for each value. A single column of a table is a Series.
 
 ![The parts of a Series. The shaded index column holds 0 to 4, made by pandas because no index was given. The values column holds 120, 135, 98, 160 and 210. The data type is int64.](images/series.svg)
 
@@ -165,7 +165,7 @@ How to read this output:
 
 ### A Series with meaningful labels
 
-A **label** is a name used to select a row or column. Good labels make data easier to read:
+A **label** is the name of a row or column, used to select it. Meaningful labels, such as weekdays or order IDs, make both the output and the selection code easier to read:
 
 ```python
 daily_orders = pd.Series(
@@ -192,11 +192,11 @@ Name: orders, dtype: int64
 ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
 ```
 
-`daily_orders["Fri"]` looks up a value by its label, like a dictionary lookup (Day 6). The `name` argument names the Series. In a table, this name becomes the column name.
+`daily_orders["Fri"]` looks up a value by its label, in the same way as a dictionary lookup (Day 6). The `name` argument sets the name of the Series; when the Series becomes part of a table, this name is used as the column name.
 
 ### Vectorised operations and methods
 
-Arithmetic on a Series works on every value at once, without a loop, just like NumPy on Day 18:
+Arithmetic on a Series is vectorised: it applies to every value without an explicit loop, as with NumPy arrays (Day 18). Methods such as `sum()` and `mean()` reduce the Series to a single value:
 
 ```python
 print(daily_orders.sum())
@@ -222,12 +222,12 @@ Name: orders, dtype: float64
 ```
 
 - `sum()` and `mean()` turn the Series into one number.
-- `idxmax()` returns the **label** of the largest value, not the value itself. Here it tells you the busiest day.
+- `idxmax()` returns the **label** of the largest value, not the value itself. Here it identifies the busiest day.
 - `daily_orders * 1.10` returns a new Series with the same labels.
 
 ### Filtering a Series
 
-A comparison gives a Series of `True` and `False` values. Put it inside square brackets to keep only the `True` rows:
+A comparison on a Series returns a new Series of `True` and `False` values. Passing that boolean Series inside square brackets keeps only the entries where it is `True`:
 
 ```python
 busy_days = daily_orders[daily_orders > 130]
@@ -245,7 +245,7 @@ Name: orders, dtype: int64
 
 This is the boolean mask from Day 18, with labels attached.
 
-A Series can also be created from a dictionary. The keys become the index:
+A Series can also be created from a dictionary; the keys become the index:
 
 ```python
 payment_share = pd.Series({"UPI": 55, "Card": 20, "Cash": 15, "Wallet": 10})
@@ -266,7 +266,7 @@ dtype: int64
 
 ## 4. The DataFrame
 
-A **DataFrame** is a two-dimensional labelled table. Each column is a Series, and all columns share the same index. The simplest way to make one is from a dictionary of lists. Each key is a column name, and each list holds that column's values:
+A **DataFrame** is a two-dimensional labelled table. Each column is a Series with its own dtype, and all columns share one index (the row labels). The most direct way to create one is from a dictionary of lists, where each key is a column name and each list holds that column's values:
 
 ![The parts of a DataFrame. Column names run along the top, the index runs down the left side, each row is one record, and each single column is a Series.](images/dataframe.svg)
 
@@ -291,7 +291,7 @@ Output:
 3    Gulab Jamun  Dessert     80    True
 ```
 
-Every DataFrame has attributes that describe its structure:
+These attributes describe the structure of any DataFrame:
 
 ```python
 print(menu.shape)
@@ -318,11 +318,11 @@ How it works:
 - `shape` is `(rows, columns)`, as for a NumPy array.
 - `columns` holds the column labels. `tolist()` turns them into a normal list for printing.
 - `index` is a `RangeIndex` from 0 up to, but not including, 4.
-- `dtypes` shows that **each column has its own dtype**: `str`, `int64` and `bool`. A NumPy array cannot do this. The **`str` dtype** is the pandas 3 type for text. Older pandas used `object` for text, so you will see `object` in older tutorials.
+- `dtypes` shows that **each column has its own dtype**: `str`, `int64` and `bool`. A NumPy array has a single dtype for all its elements. The **`str` dtype** is the pandas 3 type for text; earlier versions stored text as `object`, which you will still see in older code and tutorials.
 
 ### From a list of dictionaries
 
-Data from APIs and from `csv.DictReader` often comes as a list of dictionaries, one per record. `pd.DataFrame()` accepts this directly. The dictionary keys become the column names:
+JSON responses from APIs and rows from `csv.DictReader` usually arrive as a list of dictionaries, one per record. `pd.DataFrame()` accepts this structure directly and uses the dictionary keys as column names:
 
 ```python
 records = [
@@ -346,13 +346,13 @@ Output:
 890
 ```
 
-On Day 6 you needed a loop to total these prices. In pandas, it is one line.
+On Day 6 totalling these prices required a loop and an accumulator; in pandas it is a single method call on the column.
 
 ---
 
 ## 5. Loading a CSV File
 
-The repository has a dataset of 500 food delivery orders from January to March 2026, in five cities. It is in the `datasets` folder at the top of the repository:
+The repository includes a dataset of 500 food delivery orders placed between January and March 2026 in five cities. It is stored in the `datasets` folder at the top of the repository:
 
 ![How Path(__file__).resolve().parents climbs from the script to the data. explore_orders.py is __file__. Parent 0 is my-code, parent 1 is day-20-pandas-part-1, parent 2 is week-3-professional-practices-data and parent 3 is Learning-Python, the repository root. From there, / "datasets" / "food_orders.csv" goes down to the data file.](images/path-parents.svg)
 
@@ -383,13 +383,13 @@ The columns of `food_orders.csv`:
 | `rating` | customer rating from 1 to 5; empty if the customer did not rate |
 | `payment_method` | UPI, Card, Cash or Wallet |
 
-### A file path that always works
+### A file path that does not depend on the working directory
 
-**`read_csv()`** reads a CSV file and returns a DataFrame. It needs the path to the file. There are two ways to write that path.
+**`read_csv()`** reads a CSV file and returns a DataFrame. It needs the path to the file, and there are two ways to write it.
 
-**A relative path**, such as `"../../../datasets/food_orders.csv"`, starts from the **current working directory**. That is the folder your terminal is in, not the folder where the script is saved. So it works only if you run the script from `my-code`. From anywhere else you get a `FileNotFoundError`.
+**A relative path**, such as `"../../../datasets/food_orders.csv"`, is resolved from the **current working directory**: the folder the terminal is in when you run the script, not the folder where the script is saved. It therefore works only when the script is run from `my-code`; from any other folder it raises `FileNotFoundError`.
 
-**A path built from the script's own location** works from any folder. Every script has a special variable, `__file__`, that holds the script's own path. With `pathlib` (Day 11) you can climb from there to the repository folder:
+**A path built from the script's own location** works from any folder. When Python runs a script, it sets the variable `__file__` to the path of that script file. With `pathlib` (Day 11) you can move up from there to the repository root:
 
 | Expression | Folder |
 |---|---|
@@ -399,7 +399,7 @@ The columns of `food_orders.csv`:
 | `.parents[2]` | `.../week-3-professional-practices-data` |
 | `.parents[3]` | `.../Learning-Python` (the repository root) |
 
-Create `my-code/explore_orders.py` and type this setup. Add each later example of this lesson to the same file, below these lines:
+Create `my-code/explore_orders.py` with the setup below. Add each later example in this lesson to the same file, below these lines:
 
 ```python
 from pathlib import Path
@@ -423,18 +423,18 @@ Output:
 
 How it works:
 
-- `resolve()` turns the path into a full path, so `parents` can climb safely.
+- `resolve()` converts the path to an absolute path, so `parents` refers to real parent folders.
 - The `/` operator joins path parts (Day 11).
-- The two `set_option()` calls change how pandas prints tables. By default, pandas hides columns that do not fit your terminal and shows `...` instead. With these options, your output matches this lesson on any screen size.
-- `read_csv()` uses the header row as column names, works out each column's dtype, and converts numbers for you. On Day 11, every value from the `csv` module was a string.
+- The two `set_option()` calls control how pandas prints tables. By default, pandas hides columns that do not fit the terminal width and shows `...` in their place. With these options, your output matches this lesson on any screen size.
+- `read_csv()` uses the header row as column names, infers a dtype for each column and converts numeric text to numbers. With the `csv` module (Day 11), every value was a string.
 
 ---
 
 ## 6. First Look: `head`, `tail`, `info` and `describe`
 
-With any new dataset, look at it first. Know what the data contains before you calculate anything.
+Before computing anything on a new dataset, inspect it: the number of rows, the column names and dtypes, the missing values and a sample of the records. Problems found at this stage, such as wrong dtypes or inconsistent text, would otherwise distort every later result.
 
-![Four ways to look at a new DataFrame. head() shows the first 5 rows and tail() the last rows. info() lists every column with its non-null count and dtype, for example rating 441 non-null float64. describe() gives summary statistics for numeric columns, for example order_value has mean 385.65 and median 320.50.](images/first-look.svg)
+![Four methods for inspecting a new DataFrame. head() shows the first 5 rows and tail() the last rows. info() lists every column with its non-null count and dtype, for example rating 441 non-null float64. describe() gives summary statistics for numeric columns, for example order_value has mean 385.65 and median 320.50.](images/first-look.svg)
 
 ### `head()` and `tail()`
 
@@ -468,12 +468,12 @@ Output:
 499    100496  2026-03-31  Delhi          R020  North Indian      4          761              39.0     3.0           Card
 ```
 
-You can already see two problems:
+Two data-quality problems are already visible:
 
-- The `rating` column has `NaN` in the last two rows. **`NaN`** ("Not a Number") is how pandas marks a missing value. Here it means the customer did not leave a rating.
-- The `city` column is not consistent: `bengaluru` in row 0, but `Bengaluru` in row 2.
+- The `rating` column has `NaN` in the last two rows. **`NaN`** ("Not a Number") is the marker pandas uses for a missing value. Here it means the customer did not leave a rating.
+- The `city` column is inconsistent: `bengaluru` in row 0, but `Bengaluru` in row 2.
 
-Both problems are common in real data. You fix them on Day 21.
+Both problems are common in real datasets. Day 21 shows how to fix them.
 
 ### `info()`: structure and missing values
 
@@ -512,18 +512,18 @@ How to read `info()`:
 | `Dtype` | the data type of the column |
 | `memory usage` | approximate memory used by the DataFrame |
 
-Reading the counts: `delivery_minutes` has 491 values out of 500, so 9 are missing. `rating` is missing for 59 orders, and `payment_method` for 7.
+The counts show where data is missing: `delivery_minutes` has 491 values out of 500, so 9 are missing; `rating` is missing for 59 orders and `payment_method` for 7.
 
-Two more things to notice:
+Two dtypes also need attention:
 
-- `delivery_minutes` and `rating` are whole numbers in the file, but their dtype is `float64`. `NaN` is a float, and an `int64` column cannot hold it. So an integer column with any missing value is loaded as `float64`.
-- `order_date` was loaded as `str`, not as a date. `read_csv()` does not convert dates for you. Day 21 shows how.
+- `delivery_minutes` and `rating` are whole numbers in the file, but their dtype is `float64`. `NaN` is a float value and an `int64` column cannot hold it, so an integer column with any missing value is loaded as `float64`.
+- `order_date` was loaded as `str`, not as a date, because `read_csv()` does not parse dates unless asked to. Day 21 covers date conversion.
 
-`info()` prints its report itself and returns `None`. Write `orders.info()`, not `print(orders.info())`. The second form prints the report and then the word `None`.
+`info()` prints its report directly and returns `None`. Call it as `orders.info()`; `print(orders.info())` prints the report followed by the word `None`.
 
 ### `describe()`: summary statistics
 
-**Summary statistics** describe a column: how many values, their average, their spread and their range. `describe()` computes them for every numeric column. Pick the useful columns first to keep the output short:
+**Summary statistics** are numbers that describe the distribution of a column: how many values it has, their average, their spread and their range. `describe()` computes them for every numeric column. Selecting the relevant columns first keeps the output readable:
 
 ```python
 numeric_cols = ["items", "order_value", "delivery_minutes", "rating"]
@@ -552,16 +552,16 @@ max      6.00      1656.00             60.00    5.00
 | `min`, `max` | smallest and largest value |
 | `25%`, `50%`, `75%` | the **quartiles**: 25% of values are at or below the `25%` figure, and so on. `50%` is the median |
 
-What the numbers tell you:
+Interpreting the output:
 
-- The average order is about Rs. 386, but the median is Rs. 320.50. A few very large orders (up to Rs. 1,656) pull the mean up. Data with a long tail on one side like this is called a **skewed distribution**. For skewed data, the median describes a typical order better than the mean.
+- The mean order value is about Rs. 386, but the median is Rs. 320.50. A small number of very large orders (up to Rs. 1,656) raises the mean. Data with a long tail on one side is called a **skewed distribution**; for such data the median is a better description of a typical order than the mean.
 - Half of all orders have 2 items or fewer (the `50%` value of `items` is 2).
-- Delivery takes about 34 minutes on average. The slowest took an hour.
-- `order_id` was left out on purpose. It is a number, but it is an ID, so its mean means nothing.
+- Delivery takes about 34 minutes on average, and the slowest delivery took 60 minutes.
+- `order_id` was excluded deliberately. It is stored as a number, but it is an identifier, so statistics such as its mean have no meaning.
 
 ### Describing text columns
 
-For text columns, `describe(include="str")` shows the count, the number of unique values, the most common value (`top`) and how often it appears (`freq`):
+For text columns, `describe(include="str")` reports the count, the number of unique values, the most frequent value (`top`) and its frequency (`freq`):
 
 ```python
 print(orders[["city", "cuisine", "payment_method"]].describe(include="str"))
@@ -577,7 +577,7 @@ top     Hyderabad  Chinese            UPI
 freq          120       99            268
 ```
 
-The `city` column has **24** unique values, but the business works in only five cities. `payment_method` has 13 unique values for four payment methods. Here is why:
+The `city` column has **24** unique values, although the business operates in only five cities, and `payment_method` has 13 unique values for four payment methods. Listing the distinct values shows the cause:
 
 ```python
 print(orders["city"].nunique())
@@ -591,13 +591,13 @@ Output:
 [' Bengaluru', ' Hyderabad', ' Pune', 'BENGALURU', 'Bangalore', 'Bengaluru', 'Delhi', 'Delhi ', 'HYDERABAD', 'Hyderabad', 'Hyderabad ', 'MUMBAI', 'Mumbai', 'Mumbai ', 'PUNE', 'Pune', 'Pune ', 'bengaluru', 'delhi', 'delhi  ', 'hyderabad', 'hyderabad  ', 'mumbai  ', 'pune']
 ```
 
-`nunique()` returns the number of distinct values. `unique()` returns the distinct values themselves. `"pune"`, `" Pune"` and `"PUNE"` are different strings to Python, so they count as different cities. The quotes in the list make extra spaces visible. Data typed by people often has problems like this.
+`nunique()` returns the number of distinct values and `unique()` returns the values themselves. `"pune"`, `" Pune"` and `"PUNE"` are different strings, so pandas counts them as different cities; the quotes in the printed list make the extra spaces visible. Fields entered by people, such as city names, commonly contain this kind of inconsistency.
 
 ---
 
 ## 7. Selecting Columns
 
-Square brackets with one column name return that column as a Series:
+Indexing a DataFrame with one column name in square brackets returns that column as a Series:
 
 ![orders["order_value"], with one name, returns a Series: one column of 340, 547 and 273. orders[["order_id", "cuisine", "order_value"]], with a list of names, returns a DataFrame with those three columns.](images/select-columns.svg)
 
@@ -619,7 +619,7 @@ Name: order_value, dtype: int64
 192826 1656
 ```
 
-To select several columns, pass a **list** of names. The result is a DataFrame:
+To select several columns, pass a **list** of names; the result is a DataFrame:
 
 ```python
 print(orders[["order_id", "cuisine", "order_value"]].head(3))
@@ -634,7 +634,7 @@ Output:
 2    100003      Desserts          273
 ```
 
-The double brackets are not special syntax. The outer brackets do the selection. The inner brackets are a normal Python list. You could write it in two steps: `cols = ["order_id", "cuisine", "order_value"]`, then `orders[cols]`.
+The double brackets are not special syntax: the outer brackets perform the selection and the inner brackets are an ordinary Python list. The same selection can be written in two steps: `cols = ["order_id", "cuisine", "order_value"]`, then `orders[cols]`.
 
 | Code | Returns |
 |---|---|
@@ -644,7 +644,7 @@ The double brackets are not special syntax. The outer brackets do the selection.
 
 ### Why bracket notation is preferred
 
-pandas also allows dot access, `orders.rating`, but it often breaks. This dataset shows one case: a column named `items`. A DataFrame already has a method called `items()`, so `orders.items` gives the method, not the column:
+pandas also allows attribute access, `orders.rating`, but it is unreliable. This dataset contains one failure case: a column named `items`. A DataFrame already has a method called `items()`, so `orders.items` returns the method, not the column:
 
 ```python
 print(orders["items"].sum())
@@ -658,18 +658,18 @@ Output:
 <class 'method'>
 ```
 
-Dot access also fails for column names with spaces, such as `"order value"`, and it cannot create new columns. Use `orders["column"]` everywhere and you avoid all of these problems.
+Attribute access also fails for column names that contain spaces, such as `"order value"`, and it cannot create new columns. Bracket notation, `orders["column"]`, works in every case, so use it consistently.
 
 ---
 
 ## 8. Selecting Rows: `loc` and `iloc`
 
-pandas has two ways to select rows:
+pandas provides two indexers for selecting rows:
 
 ![orders_by_id has the order IDs 100001, 100002 and 100003 as its index labels, at positions 0, 1 and 2. iloc[1] picks position 1 and loc[100002] picks the label 100002. Here both give the same shaded row: North Indian, 547.](images/loc-iloc.svg)
 
-- **`iloc`** selects by integer **position**: the first row, the tenth row. "i" stands for integer.
-- **`loc`** selects by **label**: the row whose index label is `100004`.
+- **`iloc`** selects by integer **position**, such as the first or the tenth row. The "i" stands for integer.
+- **`loc`** selects by **label**, such as the row whose index label is `100004`.
 
 ### `iloc`: by position
 
@@ -693,7 +693,7 @@ payment_method            Cash
 Name: 0, dtype: object
 ```
 
-One row comes back as a Series. Its index is the column names. More ways to use `iloc`:
+A single row is returned as a Series whose index is the column names. `iloc` also accepts slices and lists of positions:
 
 ```python
 print(orders.iloc[0:3, 0:4])      # rows 0-2, columns 0-3
@@ -715,11 +715,11 @@ Output:
 761
 ```
 
-`iloc` follows the Python slicing rules from Day 5. Positions start at 0, the stop position is excluded, and negative positions count from the end. Before the comma you choose rows. After the comma you choose columns.
+`iloc` follows the Python slicing rules from Day 5: positions start at 0, the stop position is excluded, and negative positions count from the end. The part before the comma selects rows and the part after it selects columns.
 
 ### `loc`: by label
 
-The default labels, 0 to 499, do not mean anything. An order is best identified by its `order_id`, so make that column the index with `set_index()`:
+The default labels, 0 to 499, carry no information. An order is identified by its `order_id`, so `set_index()` makes that column the index:
 
 ```python
 orders_by_id = orders.set_index("order_id")
@@ -742,8 +742,8 @@ order_id
 How it works:
 
 - `set_index("order_id")` returns a **new** DataFrame whose index is the order IDs. The original `orders` does not change.
-- `loc[row_label, column_label]` selects by name.
-- **A `loc` slice includes its end label.** `100001:100003` returns three orders, including `100003`. This is different from `iloc` and from normal Python slicing.
+- `loc[row_label, column_label]` selects by row and column labels.
+- **A `loc` slice includes its end label.** `100001:100003` returns three orders, including `100003`. This differs from `iloc` and from standard Python slicing.
 
 | | `iloc` | `loc` |
 |---|---|---|
@@ -754,7 +754,7 @@ How it works:
 
 ### When labels and positions differ
 
-With the default `RangeIndex`, label 0 and position 0 are the same row, so you cannot see the difference. After sorting, they are different rows:
+With the default `RangeIndex`, label 0 and position 0 refer to the same row, so the two indexers appear to behave identically. After sorting, they refer to different rows:
 
 ```python
 by_value = orders.sort_values("order_value", ascending=False)
@@ -770,13 +770,13 @@ Output:
 340
 ```
 
-After sorting, the row with label 0 is no longer at position 0. So always ask: "do I want the row in this position, or the row with this label?"
+After sorting, the row with label 0 is no longer at position 0. Before selecting a row, decide whether you need the row at a position (`iloc`) or the row with a particular label (`loc`).
 
 ---
 
 ## 9. Filtering Rows with Conditions
 
-Filtering means keeping only the rows that meet a condition. A comparison on a column gives one `True` or `False` per row:
+Filtering selects the rows that satisfy a condition. A comparison on a column returns a boolean Series with one `True` or `False` per row:
 
 ![Combining two row conditions, A: cuisine equals Biryani, and B: rating is 3 or less, drawn as two overlapping circles. (A) & (B) keeps only rows in both: the 13 low-rated Biryani orders. (A) | (B) keeps rows in either. ~(A) keeps every row that is not in A. Each condition needs its own parentheses.](images/and-or-not.svg)
 
@@ -800,7 +800,7 @@ Name: order_value, dtype: bool
 11
 ```
 
-`True` counts as 1 and `False` as 0, so `sum()` counts the matching rows: 11 orders are larger than Rs. 1,000.
+In arithmetic, `True` counts as 1 and `False` as 0, so `sum()` returns the number of matching rows: 11 orders exceed Rs. 1,000.
 
 Passing the boolean Series inside the brackets keeps only the `True` rows. This is called **boolean indexing**:
 
@@ -823,11 +823,11 @@ Output:
 192    100191       Chinese      6         1060
 ```
 
-The index labels (67, 74, 117 and so on) come from the original DataFrame. They show where each row came from.
+The index labels (67, 74, 117 and so on) are preserved from the original DataFrame, so each row can be traced back to its source.
 
 ### Combining conditions: `&`, `|` and `~`
 
-To combine conditions, pandas uses different operators from plain Python:
+Conditions on a Series are combined with element-wise operators, not with Python's `and`, `or` and `not`:
 
 | Meaning | Python (single values) | pandas (Series) |
 |---|---|---|
@@ -835,9 +835,9 @@ To combine conditions, pandas uses different operators from plain Python:
 | either condition | `or` | `\|` |
 | not | `not` | `~` |
 
-**Put each condition in parentheses.** Python runs `&` and `|` before comparisons such as `>` and `==`, so without parentheses the code fails.
+**Put each condition in parentheses.** Python evaluates `&` and `|` before comparisons such as `>` and `==`, so without parentheses the expression is grouped incorrectly and fails.
 
-Example: a quality team wants Biryani orders with a low rating (3 or below):
+For example, a quality team needs the Biryani orders with a rating of 3 or below:
 
 ```python
 low_biryani = orders[(orders["cuisine"] == "Biryani") & (orders["rating"] <= 3)]
@@ -863,7 +863,7 @@ Output:
 425    100422          R030              49.0     3.0
 ```
 
-The support team calls customers whose order was very slow **or** rated 2:
+The support team contacts customers whose delivery took more than 50 minutes **or** who gave a rating of 2:
 
 ```python
 needs_call = orders[(orders["delivery_minutes"] > 50) | (orders["rating"] == 2)]
@@ -876,7 +876,7 @@ Output:
 15
 ```
 
-`~` flips a condition. This counts the orders that were **not** paid by UPI:
+`~` negates a condition. This counts the orders that were **not** paid by UPI:
 
 ```python
 print((~(orders["payment_method"] == "UPI")).sum())
@@ -888,11 +888,11 @@ Output:
 232
 ```
 
-Be careful with this number. It also counts the 7 orders with no payment method. It also counts UPI orders written as `upi` or `UPI ` (with a space at the end), because they are not exactly `"UPI"`. Section 6 showed the same problem in the `city` column.
+This count overstates non-UPI payments. It includes the 7 orders with no payment method, and also UPI orders recorded as `upi` or `UPI ` (with a trailing space), because they are not exactly equal to `"UPI"`. Section 6 showed the same problem in the `city` column.
 
-### Helpful filtering methods
+### `isin()`, `between()` and date ranges
 
-`isin()` checks whether a value is in a list, like Python's `in`. `between()` checks a range, **including** both ends:
+`isin()` tests whether each value is in a given list, like Python's `in` operator. `between()` tests whether each value lies in a range, **including** both ends:
 
 ```python
 quick_meals = orders[orders["cuisine"].isin(["Pizza", "Fast Food"])]
@@ -909,7 +909,7 @@ Output:
 149
 ```
 
-Dates in the `YYYY-MM-DD` format can be compared as strings, because they sort in calendar order. The orders from March 2026:
+Dates stored as `YYYY-MM-DD` strings can be compared as strings, because that format sorts in calendar order. This selects the orders from March 2026:
 
 ```python
 march = orders[orders["order_date"] >= "2026-03-01"]
@@ -924,11 +924,11 @@ Output:
 2026-03-01 2026-03-31
 ```
 
-This works only because of the `YYYY-MM-DD` format. A format such as `DD-MM-YYYY` would sort wrongly. Day 21 converts the column to real dates.
+This relies on the `YYYY-MM-DD` format; a format such as `DD-MM-YYYY` would not sort in date order. Day 21 converts the column to a proper datetime dtype.
 
 ### Filtering rows and selecting columns together
 
-`loc` accepts a condition for the rows and a list of names for the columns, in one step:
+`loc` accepts a boolean condition for the rows and a list of names for the columns in a single step:
 
 ```python
 print(orders.loc[orders["items"] >= 6, ["order_id", "cuisine", "items", "order_value"]].head(4))
@@ -946,7 +946,7 @@ Output:
 
 ### The inconsistent city names, again
 
-Filtering on `city` shows why the messy city names from Section 6 matter:
+Filtering on `city` shows the practical effect of the inconsistent city names found in Section 6:
 
 ```python
 exact = orders[orders["city"] == "Pune"]
@@ -961,13 +961,13 @@ Output:
 98 109
 ```
 
-An exact comparison misses every Pune order written with extra spaces or different capital letters. The second line removes the spaces and converts to lowercase before comparing. Day 21 covers `.str` fully. Until the text is cleaned, any result by city is not reliable.
+The exact comparison misses every Pune order written with extra spaces or different capitalisation. The second line removes surrounding spaces and converts to lowercase before comparing. Day 21 covers the `.str` accessor in full; until the text is cleaned, any result broken down by city is unreliable.
 
 ---
 
 ## 10. Sorting
 
-`sort_values()` sorts rows by one or more columns. It returns a new DataFrame. The original stays the same unless you assign the result back.
+`sort_values()` sorts the rows by one or more columns and returns a new DataFrame. The original is unchanged unless you assign the result back to it.
 
 ![sort_values("order_value", ascending=False) on the first five orders. Before: labels 0 to 4 with Chinese 340, North Indian 547, Desserts 273, Desserts 417 and Fast Food 420. After: the whole rows move into the order 547, 420, 417, 340, 273, and each keeps its index label, so the labels now read 1, 4, 3, 0, 2. sort_index() puts them back.](images/sort-rows.svg)
 
@@ -987,7 +987,7 @@ Output:
 433    100430  Biryani      5         1375
 ```
 
-To sort by several columns, pass lists. This sorts by cuisine (A to Z), then, within each cuisine, by order value from highest to lowest:
+To sort by several columns, pass lists of columns and directions. This sorts by cuisine (A to Z) and, within each cuisine, by order value from highest to lowest:
 
 ```python
 ranked = orders.sort_values(["cuisine", "order_value"], ascending=[True, False])
@@ -1006,7 +1006,7 @@ Output:
 
 Rows with `NaN` in the sort column go to the end, whichever direction you sort.
 
-`nlargest()` and `nsmallest()` are shortcuts for "sort, then take the first n rows":
+`nlargest()` and `nsmallest()` return the n rows with the largest or smallest values in a column, without a separate sort and `head()`:
 
 ```python
 print(orders.nsmallest(3, "delivery_minutes")[["order_id", "city", "delivery_minutes"]])
@@ -1021,13 +1021,13 @@ Output:
 124    100124  Hyderabad              14.0
 ```
 
-`sort_index()` sorts by the index labels. Use it to get the original order back after a sort: `top_orders.sort_index()`.
+`sort_index()` sorts by the index labels, which restores the original order after a sort: `top_orders.sort_index()`.
 
 ---
 
 ## 11. Creating, Renaming and Dropping Columns
 
-Assigning to a new column name creates a **derived column**: a column calculated from other columns. The calculation runs on all 500 rows at once.
+A **derived column** is a column calculated from existing columns. Assigning a Series to a new column name creates it; the calculation is vectorised over all 500 rows.
 
 ![Top, the wrong way: selecting the Pizza rows of orders and then setting their amount to 0 in a second indexing step first makes a filtered copy, then changes that copy, which is thrown away; the original orders is unchanged and pandas warns with ChainedAssignmentError. Bottom, the right way: orders.loc with the rows and the column in one step, assigned a value, changes the original orders.](images/chained-vs-loc.svg)
 
@@ -1050,7 +1050,7 @@ Output:
 4          420      3           140.0  21.00    False
 ```
 
-The mean of a boolean column is the proportion of `True` values, because `True` counts as 1:
+Because `True` counts as 1, the mean of a boolean column is the proportion of `True` values:
 
 ```python
 late_share = orders["is_late"].mean()
@@ -1063,7 +1063,7 @@ Output:
 Late deliveries: 7.4%
 ```
 
-For a column whose value depends on a condition, use NumPy's `np.where(condition, value_if_true, value_if_false)`. Put the import with the other imports at the top of your file:
+For a column whose value depends on a condition, use NumPy's `np.where(condition, value_if_true, value_if_false)`. Place the import with the other imports at the top of the file:
 
 ```python
 import numpy as np
@@ -1084,7 +1084,7 @@ Output:
 
 ### Renaming and dropping columns
 
-`rename()` takes a dictionary of old names to new names. `drop()` removes columns. Both return a new DataFrame, so assign the result:
+`rename()` takes a dictionary that maps old names to new names, and `drop()` removes columns. Both return a new DataFrame, so assign the result:
 
 ```python
 orders = orders.rename(columns={"order_value": "amount", "delivery_minutes": "delivery_min"})
@@ -1099,11 +1099,11 @@ Output:
 ['order_id', 'order_date', 'city', 'restaurant_id', 'cuisine', 'items', 'amount', 'delivery_min', 'rating', 'payment_method', 'value_per_item', 'is_late']
 ```
 
-Older code often uses `inplace=True`, for example `orders.drop(columns=["gst"], inplace=True)`. Assign the result instead. It is clearer, and the pandas team recommends it.
+Older code often uses `inplace=True`, for example `orders.drop(columns=["gst"], inplace=True)`. Assigning the result is clearer, works with method chaining and is the style the pandas documentation recommends.
 
 ### Copy-on-Write: changing a subset never changes the original
 
-In pandas 3, any DataFrame you get from a selection acts as a separate copy. This rule is called **Copy-on-Write**. Changing the subset does not change the DataFrame it came from:
+**Copy-on-Write** is the pandas 3 rule that any DataFrame or Series obtained from a selection behaves as an independent copy. Modifying the subset never modifies the DataFrame it came from:
 
 ```python
 pizza = orders[orders["cuisine"] == "Pizza"]
@@ -1122,20 +1122,20 @@ Output:
 
 The subset is now zero, but the Pizza total in `orders` is unchanged.
 
-This leads to a common mistake. To change values in the original, people often write two indexing steps in a row. This is called **chained assignment**, and it is the wrong way:
+A common mistake follows from this rule. To change values in the original, code often uses two indexing steps in a row. This is called **chained assignment**, and it is the wrong way:
 
 ```python
 orders[orders["cuisine"] == "Pizza"]["amount"] = 0     # wrong: does nothing
 ```
 
-The first step makes a filtered copy. The second step changes that copy, which is then thrown away. The original does not change, and pandas prints a warning (shortened here):
+The first indexing step produces a filtered copy, and the second step modifies that copy, which is then discarded. The original is unchanged, and pandas issues a warning (shortened here):
 
 ```
 ChainedAssignmentError: A value is being set on a copy of a DataFrame or Series through chained assignment.
 Such chained assignment never works to update the original DataFrame or Series, because the intermediate object on which we are setting values always behaves as a copy (due to Copy-on-Write).
 ```
 
-The right way uses `loc` with the row condition and the column name in **one** step:
+The right way uses `loc` with the row condition and the column name in **one** indexing step:
 
 ```python
 needs_flag = orders["delivery_min"] > 55
@@ -1153,13 +1153,13 @@ Output:
 117    100117          60.0  Check delivery partner
 ```
 
-Rule to remember: **to change part of a DataFrame, use `df.loc[rows, column] = value`.**
+The rule: **to change part of a DataFrame, use `df.loc[rows, column] = value`.**
 
 ---
 
 ## 12. Combined Example: Monthly Operations Report
 
-A manager wants a short report for March 2026. This script loads the CSV file again and uses only what this lesson covered. Save it as `my-code/march_report.py`:
+An operations manager needs a short summary for March 2026. This script loads the CSV file again and uses only the operations covered in this lesson. Save it as `my-code/march_report.py`:
 
 ```python
 from pathlib import Path
@@ -1218,13 +1218,13 @@ Three largest orders:
 How it works:
 
 1. Two date conditions joined with `&` select the March orders.
-2. `sum()`, `mean()` and `median()` work on a column. Every pandas aggregation skips `NaN`, so `median()` ignores the missing delivery times.
-3. `count()` counts only values that are not missing. Both shares divide by it, so each share uses only the orders where the value is known. Dividing by `len(march)` would count every unrated order as "not 5 stars", which is wrong.
+2. `sum()`, `mean()` and `median()` aggregate a column. pandas aggregations skip `NaN` by default, so `median()` ignores the missing delivery times.
+3. `count()` counts only non-missing values. Both shares divide by it, so each share is calculated over the orders where the value is known. Dividing by `len(march)` would treat every unrated order as "not 5 stars", which understates the share.
 4. `(march["rating"] == 5).sum()` counts the 5-star ratings, because `True` counts as 1.
-5. `iterrows()` gives one `(index, row)` pair per row, where `row` is a Series. `_` is the usual name for a value you do not use. `iterrows()` is slow, so never use it for calculations. Here it only prints three lines.
+5. `iterrows()` yields one `(index, row)` pair per row, where `row` is a Series; `_` is the conventional name for a value that is not used. `iterrows()` is slow, so do not use it for calculations. Here it only formats three lines of output.
 6. The format specifier `:,` adds thousands separators.
 
-On Day 21 you will clean this dataset and make this kind of report for every month and city with one `groupby()`.
+On Day 21 you will clean this dataset and produce this kind of summary for every month and city with a single `groupby()`.
 
 ---
 

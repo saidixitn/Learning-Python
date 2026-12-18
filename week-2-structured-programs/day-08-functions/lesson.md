@@ -1,8 +1,8 @@
 # Day 8: Functions
 
-In Week 1 you wrote programs as one long list of statements. That works for short programs. As a program grows, the same code appears in several places, and every change must be made in each copy.
+A **function** is a named block of code that runs when it is called. It can accept input values, called arguments, and it can return a result to the code that called it. You have used built-in functions since Day 1, such as `print()`, `len()` and `input()`; this lesson shows how to define your own.
 
-A **function** solves this. It gives a block of code a name, so you can run it whenever you need it by writing that name. You have used functions since Day 1: `print()`, `len()` and `input()`. Today you will write your own.
+The Week 1 programs were single sequences of statements. As a program grows, that style leads to duplicated code: the same calculation appears in several places, and every change must be repeated in each copy. Functions solve this, and they are the basic unit of organisation in real Python code. A data-cleaning script is usually a set of functions such as `load_orders()`, `clean_prices()` and `summarise()`; a web API maps each URL to a function; a machine learning project wraps each training step in one.
 
 **Time:** about 3 hours
 
@@ -27,25 +27,26 @@ These Week 1 terms appear today: function, function call, argument and keyword a
 
 | Term | Meaning | Example |
 |---|---|---|
-| **Function definition** | Code that creates a function and gives it a name | `def greet(name): ...` |
+| **Function definition** | A `def` statement; it creates a function object and binds it to a name | `def greet(name): ...` |
 | **`def`** | The keyword that starts a function definition | `def total(prices):` |
 | **Function body** | The indented lines that run each time the function is called | the lines under `def` |
-| **Parameter** | A name in the `def` line that receives a value when the function is called | `width` in `def area(width, height):` |
+| **Parameter** | A name in the `def` line that is bound to an argument when the function is called | `width` in `def area(width, height):` |
 | **Function signature** | The function's name and its parameters; it shows how to call the function | `area(width, height)` |
 | **Positional argument** | An argument matched to a parameter by its position | `4` and `5` in `area(4, 5)` |
-| **`return` statement** | Ends the function and sends a value back | `return width * height` |
+| **`return` statement** | Ends the function call and sends a value back to the caller | `return width * height` |
 | **Caller** | The code that calls a function and receives its result | `size = area(4, 5)` |
 | **Early return** | A `return` before the end of the body, used as soon as the answer is known | `if total >= 499: return 0` |
 | **Default parameter value** | The value a parameter uses when the caller passes nothing for it | `def greet(name="guest"):` |
 | **Required parameter** | A parameter with no default; every call must give it a value | `name` in `def greet(name):` |
-| **Scope** | The part of a program where a name can be used | a name created inside a function is visible only there |
+| **Namespace** | A mapping from names to objects; a file has a global namespace and each function call gets its own local one | the global namespace of `shop.py` |
+| **Scope** | The region of a program in which a name is visible | a name created inside a function is visible only there |
 | **Local variable** | A variable created inside a function (parameters too); it exists only during that call | `total` inside `cart_total()` |
 | **Global variable** | A variable created at the top level of a file, outside every function | `balance = 500` |
 | **Constant** | A global variable that should not change; written in `UPPER_CASE` | `GST_RATE = 0.18` |
 | **`UnboundLocalError`** | The error when a function reads a local variable before giving it a value | `visits += 1` inside a function |
 | **Side effect** | A change a function makes other than returning a value, such as printing or changing a list it received | `cart.append(item)` inside a function |
-| **Pure function** | A function whose result depends only on its arguments and which changes nothing else | `def square(n): return n * n` |
-| **Docstring** | A string on the first line of a function body that says what the function does | `"""Return the area of a rectangle."""` |
+| **Pure function** | A function whose result depends only on its arguments and which has no side effects | `def square(n): return n * n` |
+| **Docstring** | A string literal as the first statement of a function body; Python stores it in the function's `__doc__` attribute | `"""Return the area of a rectangle."""` |
 | **DRY principle** | "Don't Repeat Yourself": write each piece of logic in one place only | one `price_with_gst()` instead of three copies |
 | **Refactoring** | Changing how code is organised without changing what it does | moving repeated lines into a function |
 | **`pass`** | A statement that does nothing; a placeholder for a body you will write later | `def send_report(): pass` |
@@ -77,7 +78,7 @@ print(nums)
 
 ## 1. Why Functions Exist
 
-A shop shows three prices, each with 18% GST added:
+The following script prints three prices, each with 18% GST added:
 
 ![Left, without a function: the GST rule is copied three times, as laptop + laptop * 0.18, phone + phone * 0.18 and earbuds + earbuds * 0.18, so a new rate means editing three lines. Right, with a function: the rule is written once in def price_with_gst(price): return price + price * 0.18, and the calls price_with_gst(50000), price_with_gst(18000) and price_with_gst(2500) give Rs. 59000.00, Rs. 21240.00 and Rs. 2950.00, so a new rate means editing one line.](images/dry-gst.svg)
 
@@ -103,9 +104,9 @@ Phone: Rs. 21240.00
 Earbuds: Rs. 2950.00
 ```
 
-The same calculation is written three times. If the tax rate changes, you must edit three lines. If you miss one, the program prints a wrong price with no error.
+The same calculation is written three times. If the tax rate changes, three lines must be edited, and if one is missed, the program prints a wrong price without raising any error.
 
-With a function, the calculation is written once:
+With a function, the calculation is defined once and called three times:
 
 ```python
 def price_with_gst(price):
@@ -125,31 +126,31 @@ Phone: Rs. 21240.00
 Earbuds: Rs. 2950.00
 ```
 
-The output is the same, but the program is easier to change. Functions give four benefits:
+The output is identical, but the GST rule now exists in exactly one place. This illustrates the four main reasons for writing functions:
 
 | Benefit | Meaning |
 |---|---|
 | Reuse | Write the logic once and call it as often as you like |
 | DRY principle | Each rule lives in one place, so a change is made in one place |
-| Readability | A good name says *what* happens: `price_with_gst(2500)` reads like a sentence |
-| Testing | You can check a function on its own: call it with known inputs and compare the result (Day 16) |
+| Readability | A descriptive name states *what* happens: `price_with_gst(2500)` needs no comment |
+| Testing | A function can be checked in isolation: call it with known inputs and compare the result (Day 16) |
 
-**DRY** stands for "Don't Repeat Yourself". Repeated code causes bugs, because the copies slowly become different.
+**DRY** stands for "Don't Repeat Yourself". Duplicated code is a common source of bugs: when a rule changes, one copy is updated and another is not.
 
 ---
 
 ## 2. Defining and Calling a Function
 
-A function definition has this form:
+A **function definition** is a `def` statement. When Python executes it, it creates a function object and binds that object to the function's name. The body is stored, not run. The general form is:
 
-![A function takes input, does work and gives output. Calling area(3, 4) sends 3 and 4 into the function, which returns 3 times 4, which is 12.](images/function.svg)
+![What def and a call each do. Left: executing def greet(): creates a function object and binds the name greet to it in the global namespace; the body is stored but not run. Right: the call greet() looks up the name greet, runs the body, which prints Hello. Welcome to Week 2., and then execution continues on the line after the call.](images/function.svg)
 
 ```
 def function_name(parameters):
     statements
 ```
 
-A first example:
+An example with no parameters:
 
 ```python
 def greet():
@@ -179,7 +180,7 @@ The parts of the definition:
 
 ### Defining is not running
 
-The `def` line stores the function. The body does **not** run yet. It runs only when you call the function.
+Executing a `def` statement creates the function but does **not** run its body. The body runs each time the function is called.
 
 ```python
 print("1. Program starts")
@@ -205,11 +206,11 @@ Output:
 
 How it works:
 
-- Python reads the file from top to bottom. At the `def` line, it stores the function and skips its body.
-- At `show_message()`, Python runs the body, then continues with the next line.
+- Python executes the file from top to bottom. At the `def` statement it creates the function object and binds the name `show_message`, without running the body.
+- At the call `show_message()`, Python runs the body, then returns to the line after the call.
 - Python's style guide (PEP 8) puts two blank lines before and after a function. This course follows that rule.
 
-Because Python runs from top to bottom, you must define a function **before** you call it:
+Because the name is bound only when the `def` statement executes, a function must be defined **before** the line that calls it runs:
 
 ```python
 report()
@@ -227,7 +228,7 @@ NameError: name 'report' is not defined
 
 ### The parentheses make the call
 
-A function name without parentheses does not run the function. It only refers to it:
+A function name without parentheses is an expression whose value is the function object itself. It does not call the function:
 
 ```python
 print(greet)
@@ -239,11 +240,11 @@ Output:
 <function greet at 0x000001F4A2B3C4D0>
 ```
 
-The `0x...` number is where the function is stored in memory. It will be different on your computer. To run the function, you need the parentheses: `greet()`.
+The hexadecimal `0x...` number is the object's memory address, which differs between runs and machines. The parentheses are what make a call: `greet()`. Referring to a function without calling it has real uses; Day 9 passes functions as arguments, for example as the `key` of `sorted()`.
 
 ### Placeholder functions with `pass`
 
-A function body cannot be empty. If you want to write the function names first and fill in the bodies later, use **`pass`**, which does nothing:
+A function body must contain at least one statement. **`pass`** is a statement that does nothing, so it serves as a placeholder when you outline a program's functions before writing their bodies:
 
 ```python
 def send_report():
@@ -256,9 +257,9 @@ Without `pass`, Python raises `IndentationError: expected an indented block afte
 
 ## 3. Parameters and Arguments
 
-Parameters let a function work with different data on each call.
+A **parameter** is a name listed in the function definition. An **argument** is the value supplied for that parameter in a call. Parameters let one function operate on different data each time it is called.
 
-![The parameter name sits in the def line of greet, the argument "Riya" sits in the call, and Python copies the argument into the parameter as if name = "Riya" ran first.](images/params-args.svg)
+![The parameter name appears in the def line of greet; the argument "Riya" appears in the call greet("Riya"). When the call starts, Python binds the parameter to the argument in the new local scope, as if name = "Riya" had run first.](images/params-args.svg)
 
 ```python
 def greet(name):
@@ -276,7 +277,7 @@ Hello, Riya. Welcome to Week 2.
 Hello, Arjun. Welcome to Week 2.
 ```
 
-A **parameter** is the name in the definition. An **argument** is the value in the call. When you call `greet("Riya")`, Python runs `name = "Riya"` first, then the body.
+When `greet("Riya")` is called, Python creates a new local scope for that call, binds the parameter `name` to the argument `"Riya"`, as if `name = "Riya"` had run at the start of the body, and then executes the body.
 
 | | Parameter | Argument |
 |---|---|---|
@@ -284,11 +285,9 @@ A **parameter** is the name in the definition. An **argument** is the value in t
 | What it is | a name (a variable) | a value |
 | Example | `name` | `"Riya"` |
 
-Think of a form: the label "Name" is the parameter, and what each person writes in the box is the argument.
-
 ### Several parameters
 
-Separate parameters with commas. An argument can be any expression; Python works out its value before the call:
+Parameters are separated by commas. An argument can be any expression; Python evaluates it before the call, so `999 + 1` arrives as `1000`:
 
 ```python
 def split_bill(total, people):
@@ -307,11 +306,11 @@ Each person pays Rs. 375.00
 Each person pays Rs. 333.33
 ```
 
-The **function signature** is the name and its parameters: `split_bill(total, people)`. It shows how to call the function. Editors such as VS Code show it when you type the function name.
+The **function signature** is the name and its parameters: `split_bill(total, people)`. It tells the caller what to pass. Editors such as VS Code display it as you type a call.
 
 ### The number of arguments must match
 
-A parameter without a default value is **required**. Each call must give exactly one argument for it:
+A parameter without a default value is **required**: every call must supply exactly one argument for it.
 
 ```python
 split_bill(1500)
@@ -333,17 +332,17 @@ Output (last line of the error):
 TypeError: split_bill() takes 2 positional arguments but 3 were given
 ```
 
-Both messages say exactly what is wrong. Read them before changing your code.
+Both messages name the function and the exact problem. Read the last line of a traceback before changing any code.
 
 ---
 
 ## 4. Returning Values
 
-So far the functions print their result. Most useful functions **calculate** a value and give it back instead. The **`return` statement** does this.
+The **`return` statement** ends a function call and sends a value back to the caller. Most functions in real code compute a value and return it rather than printing it, because a returned value can be stored, used in further calculations or passed to another function.
 
 ![The path through delivery_fee(order_total, distance_km). First check: order_total >= 499. If yes, return 0, as for delivery_fee(650, 10). If no, second check: distance_km <= 3. If yes, return 30, as for delivery_fee(200, 2). If no, return 30 + (distance_km - 3) * 8, which gives 62 for delivery_fee(200, 7). Each return ends the function at once.](images/early-return.svg)
 
-![What happens in room = rectangle_area(4, 5). 1: the call jumps into the function body with width = 4 and height = 5. 2: return width * height sends 20 back to the line that made the call, and the call is replaced by its value, so the line becomes room = 20. Then print(room) prints 20.](images/call-return.svg)
+![What happens in room = rectangle_area(4, 5). 1: execution moves into the function body, with width bound to 4 and height bound to 5. 2: return width * height sends 20 back to the line that made the call, and the call is replaced by its value, so the line becomes room = 20. Then print(room) prints 20.](images/call-return.svg)
 
 ```python
 def rectangle_area(width, height):
@@ -364,14 +363,14 @@ Output:
 
 How it works:
 
-- The call `rectangle_area(4, 5)` is replaced by the value the function returns, here `20`.
-- The **caller** (the line with the call) can store that value, print it or use it in a calculation.
+- A call is an expression. `rectangle_area(4, 5)` evaluates to the value the function returns, here `20`.
+- The **caller**, the code that made the call, can store that value, print it or use it in a larger expression.
 
 ### `return` ends the function at once
 
-When `return` runs, the function stops. Lines after it are skipped. So you can return **early**, as soon as you know the answer.
+When `return` executes, the function ends immediately and the remaining lines of the body are skipped. This allows an **early return**: the function exits as soon as the result is known.
 
-Example: food delivery fees. Orders of Rs. 499 or more are delivered free. Otherwise the fee is Rs. 30 for the first 3 km and Rs. 8 for each extra kilometre.
+Example: a delivery fee rule. Orders of Rs. 499 or more are delivered free. Otherwise the fee is Rs. 30 for the first 3 km and Rs. 8 for each additional kilometre.
 
 ```python
 def delivery_fee(order_total, distance_km):
@@ -403,11 +402,11 @@ How it works:
 | `delivery_fee(200, 2)` | false | true: returns | `30` |
 | `delivery_fee(200, 7)` | false | false | `30 + 4 * 8 = 62` |
 
-Each rule is one `if` and one `return`. This is often easier to read than a long `if`/`elif`/`else` chain.
+Each rule is one `if` and one `return`. This structure is common in pricing and validation code, because each rule can be read and changed independently, without following a long `if`/`elif`/`else` chain.
 
 ### Returning several values
 
-`return a, b` returns both values together as a tuple (Day 5). The caller can unpack them into two variables:
+`return a, b` returns both values packed into a single tuple (Day 5). The caller can unpack the tuple into two variables:
 
 ```python
 def min_max(scores):
@@ -428,7 +427,7 @@ Lowest: 64, highest: 95
 
 ### Functions without `return` return `None`
 
-If a function ends without a `return`, it returns `None`:
+A function that finishes without executing a `return` statement returns `None`. A bare `return` with no value does the same.
 
 ```python
 def say_hello():
@@ -446,15 +445,15 @@ Hello
 None
 ```
 
-The function prints `Hello`, but it gives nothing back, so `result` is `None`.
+The function writes `Hello` to the screen, but printing is not returning: the call evaluates to `None`, and that is what `result` holds.
 
 ---
 
 ## 5. `print()` Versus `return`
 
-Beginners often mix these up. Compare two versions of the same function:
+`print()` and `return` do different jobs. `print()` writes text to the screen for a person to read; `return` passes a value back to the program. Compare two versions of the same function:
 
-![Left: add_and_print shows 5 on the screen but the caller gets None, so x + 10 fails. Right: add_and_return hands 5 back to the caller, so y holds 5 and y + 10 works.](images/print-vs-return.svg)
+![Left: add_and_print writes 5 to the screen, but the call evaluates to None, so x is None and x + 10 fails. Right: add_and_return returns 5 to the caller, so y holds 5 and y + 10 works.](images/print-vs-return.svg)
 
 ```python
 def add_and_print(a, b):
@@ -477,7 +476,7 @@ Output:
 x = None, y = 5
 ```
 
-`add_and_print` shows `5`, but the program cannot use that number. A calculation with it fails:
+`add_and_print` displays `5`, but its call evaluates to `None`, so the program cannot use the result. A calculation with it fails:
 
 ```python
 total = add_and_print(2, 3) + 10
@@ -490,7 +489,7 @@ Output (the printed value, then the last line of the error):
 TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'
 ```
 
-`NoneType` is the type of `None`. The error means `None + 10` is not allowed.
+`NoneType` is the type of `None`. The error means Python was asked to compute `None + 10`, which is not defined.
 
 | `print()` | `return` |
 |---|---|
@@ -498,13 +497,13 @@ TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'
 | The program cannot use the text afterwards | The caller can store, calculate with or pass on the value |
 | The function keeps running | The function stops |
 
-The rule: **functions that calculate should return their result.** Leave printing to a few functions whose job is display. A returned value can be printed, saved to a file or tested. A printed value can only be read.
+The guideline: **functions that compute a result return it.** Keep printing in a small number of functions whose job is output. A returned value can be printed, written to a file, sent in an API response or checked by a test; printed text can only be read.
 
 ---
 
 ## 6. Positional and Keyword Arguments
 
-A **positional argument** is matched by position: the first argument goes to the first parameter, and so on.
+A **positional argument** is matched to a parameter by its position: the first argument is bound to the first parameter, the second to the second, and so on.
 
 ![Positional arguments "Riya", "Pune" and "Delhi" fill passenger, source and destination in order. Keyword arguments name their parameter, so passenger="Riya", destination="Delhi" and source="Pune" reach the right place in any order.](images/positional-keyword.svg)
 
@@ -524,9 +523,9 @@ Riya: Pune to Delhi
 Riya: Delhi to Pune
 ```
 
-Swapping two arguments changes the meaning, and Python gives no error. This logic error is easy to make.
+Swapping two arguments changes the meaning without raising any error, so this kind of logic error can go unnoticed.
 
-A **keyword argument** names its parameter (as in `sep="-"`, Day 1), so the order does not matter:
+A **keyword argument** names the parameter it is for (as in `sep="-"`, Day 1), so its position does not matter:
 
 ```python
 book_ticket(passenger="Riya", destination="Delhi", source="Pune")
@@ -540,7 +539,7 @@ Riya: Pune to Delhi
 Arjun: Mumbai to Chennai
 ```
 
-The second call mixes both kinds. Three rules apply.
+The second call mixes both kinds. Three rules govern how arguments are matched to parameters.
 
 **Rule 1: positional arguments come before keyword arguments.**
 
@@ -580,17 +579,17 @@ Output (last line of the error):
 TypeError: book_ticket() got an unexpected keyword argument 'to'
 ```
 
-Use keyword arguments when a value's meaning is not clear from its position. `resize(800, 600)` makes the reader guess; `resize(width=800, height=600)` does not.
+Use keyword arguments when a value's meaning is not obvious from its position. `resize(800, 600)` leaves the reader to guess which number is which; `resize(width=800, height=600)` does not. Library functions you will use later, such as `pd.read_csv()` and `requests.get()`, are almost always called with keyword arguments for their options.
 
 ---
 
 ## 7. Default Parameter Values
 
-A parameter can have a **default value**, written with `=` in the definition. If the caller passes nothing for it, the default is used.
+A **default parameter value** is a value written with `=` in the definition. If a call supplies no argument for that parameter, the default is used, which makes the parameter optional.
 
 ![book_ticket("Riya", "Delhi") fills passenger and destination from the call. seat_class and meal are not passed, so their defaults "Sleeper" and False are used, giving Riya to Delhi, Sleeper, no meal.](images/default-values.svg)
 
-Example: a train booking where most passengers choose a sleeper berth and no meal.
+Example: a train booking in which most passengers choose a sleeper berth and no meal.
 
 ```python
 def book_ticket(passenger, destination, seat_class="Sleeper", meal=False):
@@ -616,10 +615,10 @@ Kabir to Jaipur, AC 2-tier, with meal
 How it works:
 
 - `passenger` and `destination` are required. `seat_class` and `meal` are optional, because they have defaults.
-- `"with meal" if meal else "no meal"` picks the first text when `meal` is `True`, otherwise the second (Day 3).
-- The third call skips `seat_class` and sets only `meal`. This needs a keyword argument. By position, `True` would go to `seat_class`.
+- `"with meal" if meal else "no meal"` is a conditional expression (Day 3): it evaluates to the first string when `meal` is `True`, otherwise to the second.
+- The third call skips `seat_class` and sets only `meal`. That requires a keyword argument; passed by position, `True` would be bound to `seat_class`.
 
-You have used defaults before: `print()` has `sep=" "` and `end="\n"`. That is why it puts a space between values and ends with a new line.
+Built-in functions use defaults extensively. `print()` has `sep=" "` and `end="\n"`, which is why it separates values with a space and ends with a newline unless told otherwise.
 
 ### Defaults must come after required parameters
 
@@ -634,9 +633,9 @@ Output (last line of the error):
 SyntaxError: parameter without a default follows parameter with a default
 ```
 
-With this definition, Python could not tell whether `book_ticket("Riya")` means `seat_class` or `passenger`. So it rejects the definition.
+If this were allowed, a call such as `book_ticket("Riya")` would be ambiguous: `"Riya"` could be meant for `seat_class` or for `passenger`. Python therefore rejects the definition.
 
-Use only unchangeable values as defaults: numbers, strings, `True`, `False` and `None`. A list as a default causes a bug, which Day 9 explains.
+Use only immutable values as defaults: numbers, strings, `True`, `False` and `None`. A default value is created once, when the `def` statement executes, so a mutable default such as a list is shared by every call. Day 9 shows the bug this causes.
 
 ---
 
@@ -648,11 +647,11 @@ Use only unchangeable values as defaults: numbers, strings, `True`, `False` and 
 
 ![Three moments of cart_total([120, 80, 40]). Before the call, the names prices and total do not exist. During the call, a fresh local scope holds prices = [120, 80, 40] and total = 240. After the call returns, the local names are gone: the result 240 came out through return, and print(total) outside raises NameError.](images/local-lifetime.svg)
 
-**Scope** is the part of a program where a name can be used. Every function has its own scope.
+**Scope** is the region of a program in which a name is visible. Python keeps names in **namespaces**, which map names to objects. A file has one global namespace, and each function call creates a new local namespace that is discarded when the call returns.
 
 ### Local variables
 
-A **local variable** is created inside a function. Parameters are local too. Each call gets fresh local variables, and they disappear when the call ends.
+A **local variable** is a name assigned inside a function; parameters are local variables too. Each call gets its own fresh set of local variables, and they cease to exist when the call ends.
 
 ```python
 def cart_total(prices):
@@ -673,13 +672,13 @@ Output (the printed value, then the last line of the error):
 NameError: name 'total' is not defined
 ```
 
-`total` existed only while `cart_total()` was running. The only way to get the result out is `return`.
+`total` existed only while `cart_total()` was running. The result leaves the function only through `return`.
 
-This is useful: two functions can each have a variable called `total`, and they never affect each other.
+This isolation is what makes functions safe to combine: two functions can each use a variable called `total` without affecting each other.
 
 ### Global variables and constants
 
-A **global variable** is created at the top level of the file, outside every function. A function can **read** it:
+A **global variable** is a name assigned at the top level of a file, outside every function. A function can **read** a global variable:
 
 ```python
 GST_RATE = 0.18
@@ -698,7 +697,7 @@ Output:
 1180.0
 ```
 
-`GST_RATE` is a **constant**: a value that should not change while the program runs. The `UPPER_CASE` name tells other programmers not to change it. Reading constants inside functions is good practice: the value is set once, at the top of the file.
+`GST_RATE` is a **constant**: a value that should not change while the program runs. Python does not enforce this; the `UPPER_CASE` name is a convention that tells other programmers not to reassign it. Reading constants inside functions is standard practice. Tax rates, file paths and API addresses are typically defined once, at the top of a file, and used by the functions below.
 
 ### Assigning inside a function creates a local variable
 
@@ -722,9 +721,9 @@ Inside: 0
 Outside: 500
 ```
 
-`balance = 0` inside the function creates a **new local variable** with the same name. The global `balance` does not change.
+`balance = 0` inside the function creates a **new local variable** with the same name. The global `balance` is not affected.
 
-If a name is assigned **anywhere** in a function, Python treats it as local in the **whole** function. This causes a confusing error:
+Python decides which names are local when it compiles the function: a name assigned **anywhere** in the body is local in the **whole** body. This rule produces an error whose cause is not obvious from the message:
 
 ```python
 visits = 0
@@ -743,9 +742,9 @@ Output (last line of the error):
 UnboundLocalError: cannot access local variable 'visits' where it is not associated with a value
 ```
 
-`visits += 1` means `visits = visits + 1`. Because `visits` is assigned in the function, it is local. Python tries to read the local `visits`, but it has no value yet.
+`visits += 1` means `visits = visits + 1`. Because `visits` is assigned in the function, it is local throughout the function, so Python tries to read the local `visits`, which has no value yet.
 
-The fix: pass the value in and return the new value.
+The correct approach is to pass the value in as an argument and return the new value:
 
 ```python
 def record_visit(visits):
@@ -764,7 +763,7 @@ Output:
 2
 ```
 
-Python also has a `global` statement that lets a function change a global variable. Day 9 covers it, and why it is best avoided.
+Python also has a `global` statement that lets a function reassign a global variable. Day 9 covers it, and explains why it is best avoided.
 
 | | Local variable | Global variable |
 |---|---|---|
@@ -772,13 +771,13 @@ Python also has a `global` statement that lets a function change a global variab
 | Visible in | that function only | the whole file |
 | Exists until | the function call ends | the program ends |
 
-The rule to remember: **data goes in through parameters, results come out through `return`**.
+The general principle: **data goes in through parameters, and results come out through `return`**.
 
 ---
 
 ## 9. Mutable Arguments and Side Effects
 
-When you pass a list or a dictionary to a function, the parameter refers to the **same object** as the caller's variable (aliasing, Day 5). Changes made inside the function are visible outside.
+Passing an argument binds the parameter to the **same object** the caller's variable refers to; Python does not copy it. For immutable objects such as numbers and strings this makes no visible difference. For **mutable** objects such as lists and dictionaries, changes made through the parameter are visible to the caller (aliasing, Day 5).
 
 ![my_cart in the caller and the parameter cart inside add_item point to the same list, so appending dal and ghee through cart changes my_cart to ['rice', 'dal', 'ghee'].](images/shared-list.svg)
 
@@ -799,9 +798,9 @@ Output:
 ['rice', 'dal', 'ghee']
 ```
 
-Changing an object you received is a **side effect**: a change other than the return value. Printing is a side effect too. Here the side effect is the function's purpose. Side effects cause bugs when the caller does not expect them.
+A **side effect** is any change a function makes other than returning a value: modifying an object it received, printing, or writing a file. Here the side effect is the purpose of the function, and its name says so. Side effects cause bugs when the caller does not expect them.
 
-The wrong way: this function changes the caller's list without saying so.
+The wrong way: this function modifies the caller's list, although its name and return value suggest it produces a new one.
 
 ```python
 def apply_discount(prices):
@@ -823,9 +822,9 @@ Output:
 [90.0, 180.0]
 ```
 
-The caller wanted a new list, but the original prices were overwritten.
+The caller expected a new list, but the original prices were overwritten.
 
-The right way: build and return a new list.
+The right way: build a new list and return it.
 
 ```python
 def apply_discount(prices):
@@ -848,7 +847,7 @@ Output:
 [100, 200]
 ```
 
-This is a **pure function**: its result depends only on its arguments, and it changes nothing else. The same arguments always give the same result, so pure functions are easy to test.
+This is a **pure function**: its result depends only on its arguments, and it has no side effects. The same arguments always produce the same result, which makes pure functions straightforward to test and safe to reuse. Data-processing code is usually written this way: a function receives data and returns a new, transformed version, leaving the input unchanged.
 
 ### Reassigning a parameter does not affect the caller
 
@@ -868,15 +867,15 @@ Output:
 ['rice']
 ```
 
-`cart = []` points the local name `cart` at a new empty list. The caller's `items` still points at the original list. Only changes made to the shared list itself, such as `append()`, `remove()` or `cart[0] = ...`, reach the caller.
+`cart = []` rebinds the local name `cart` to a new empty list. The caller's `items` still refers to the original list. Only operations that modify the shared object itself, such as `append()`, `remove()` or `cart[0] = ...`, are visible to the caller.
 
 ---
 
 ## 10. Docstrings
 
-A **docstring** is a string on the first line of a function body. It says what the function does.
+A **docstring** is a string literal placed as the first statement of a function body. It documents what the function does. Python stores it on the function object, so editors, `help()` and documentation tools can display it.
 
-Example: the monthly instalment (EMI) of a loan.
+Example: the equated monthly instalment (EMI) of a loan.
 
 ```python
 def emi(principal, annual_rate, months):
@@ -904,7 +903,7 @@ How to write a one-line docstring (from PEP 257, Python's docstring guide):
 - Write it as a command: "Return the monthly instalment", not "Returns" or "This function returns".
 - End with a full stop.
 
-Python stores the docstring in `emi.__doc__`. Editors show it when you hover over a call, and `help(emi)` prints it. Longer docstrings come on Day 16.
+The docstring is stored in `emi.__doc__`. Editors show it when you hover over a call, and `help(emi)` prints it. Multi-line docstrings are covered on Day 16.
 
 | Comment | Docstring |
 |---|---|
@@ -917,7 +916,7 @@ Python stores the docstring in `emi.__doc__`. Editors show it when you hover ove
 
 ## 11. Designing Good Functions
 
-A good function works, and it is also easy to use, read and change.
+Beyond producing the correct result, a well-designed function has a clear interface and is straightforward to read and change. These guidelines are widely followed in professional code:
 
 | Guideline | Example |
 |---|---|
@@ -925,19 +924,19 @@ A good function works, and it is also easy to use, read and change.
 | Name functions with a verb | `calculate_total`, `format_contact`, `send_reminder` |
 | Name functions that return `True`/`False` as questions | `is_valid_phone(number)`, `has_discount(order)` |
 | Return results; print only in display functions | `return total`, not `print(total)` |
-| Keep `input()` out of calculation functions | then the function also works with data from a file |
+| Keep `input()` out of calculation functions | the same function then works with data from a file, a database or an API |
 | Pass data in through parameters | do not read or change global variables (constants are fine) |
 | Keep functions short | if a function does not fit on one screen, split it |
 
 ### The `main()` function
 
-A program made of functions usually has a **`main()` function**. It holds the main steps: get the data, call the other functions in order, show the results. The file ends with one call: `main()`. Reading `main()` shows the whole program at a glance. On Day 12 you will add one more line around that call.
+A program made of functions usually has a **`main()` function** that holds its top-level steps: obtain the data, call the other functions in order, and display the results. The file ends with a single call, `main()`, so reading `main()` gives an overview of the whole program. Day 12 adds one more line around that call.
 
 ---
 
 ## 12. Combined Example: Electricity Bill Calculator
 
-Electricity is charged in slabs: the price per unit rises as you use more. This example uses this simple tariff:
+Electricity is billed in slabs: the price per unit rises with consumption. This example uses the following tariff:
 
 | Units consumed | Rate per unit |
 |---|---|
@@ -1020,14 +1019,14 @@ Total    : Rs.  2281.25
 How it works:
 
 1. `energy_charge()` is a pure function with one early return per slab. For 410 units it returns `300 + 1000 + 110 * 7.5 = 2125.0`.
-2. `bill_amount()` calls `energy_charge()` and returns three values. Functions often call other functions; this keeps each one small.
+2. `bill_amount()` calls `energy_charge()` and returns three values. Building larger functions out of smaller ones keeps each function short and focused.
 3. `print_bill()` is the only function that prints. `:>8.2f` right-aligns each amount in 8 characters with 2 decimal places, so the amounts line up.
 4. `main()` holds the program's steps and is called once, on the last line.
 5. The two constants are at the top. If the duty rate changes, you edit one line.
 
-You can check each function on its own. For example, `energy_charge(100)` must return `300.0` and `energy_charge(101)` must return `305.0`. On Day 16 you will turn checks like these into automated tests.
+Each function can be checked on its own. For example, `energy_charge(100)` must return `300.0` and `energy_charge(101)` must return `305.0`, which tests the slab boundary. Day 16 turns checks like these into automated tests.
 
-Reorganising code like this without changing its output is called **refactoring**. Today's project is to refactor the Week 1 contact book in the same way.
+Restructuring code like this without changing its behaviour is called **refactoring**. Today's project applies it to the Week 1 contact book.
 
 ---
 

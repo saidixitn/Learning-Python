@@ -3,11 +3,11 @@
 ## Instructions
 
 - Type every line yourself. Do not copy and paste.
-- Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 4 review`.
+- Work on each exercise for at least 20 minutes before opening a hint.
+- The page gives hints, not solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 4 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
-- Before coding, write a comment with: the problem in your own words, two examples (one of them an edge case such as an empty list), and the simplest slow idea. After coding, add a comment with the time and space complexity.
-- Draw the input on paper first: boxes for list items, arrows for the steps.
+- Before coding, write a comment that states the problem in your own words, gives two examples (one of them an edge case such as an empty list) and describes the brute-force approach. After coding, add a comment with the time and space complexity.
+- Sketch the input on paper first: one cell per element, with the pointer positions marked at each step.
 
 ---
 
@@ -15,7 +15,7 @@
 
 ### Exercise 1: Sorted squares
 
-Write `squares_sorted(nums)`. The input `nums` is sorted from lowest to highest, and some numbers may be negative. Return a new list with the square of every number, sorted from smallest to largest. Do it in O(n) time, without calling `sorted()`.
+Write `squares_sorted(nums)`. The input `nums` is sorted in ascending order and may contain negative numbers. Return a new list containing the square of every number, sorted in ascending order. The solution must run in O(n) time without calling `sorted()`.
 
 ```python
 print(squares_sorted([-4, -1, 0, 3, 10]))
@@ -33,19 +33,19 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-The largest square is always at one of the two ends: either the most negative number or the most positive one. Put one pointer at each end.
+The largest square always comes from one of the two ends: the most negative number or the most positive one. Place one pointer at each end.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Create a result list of the right length filled with zeros. Fill it from the **back**: each step, compare the absolute values at the two pointers, write the bigger square into the last free slot, and move that pointer inward.
+Create a result list of the same length filled with zeros and fill it from the **back**. At each step, compare the absolute values at the two pointers, write the larger square into the last free slot, and move that pointer inward.
 </details>
 
 ---
 
 ### Exercise 2: Remove a value in place
 
-Write `remove_value(nums, value)`. It removes every copy of `value` from `nums` **in place** and returns the number of items kept. The first slots of `nums`, up to that number, must hold the kept items in their original order. What is left after them does not matter. Do not create a new list and do not call `remove()`.
+Write `remove_value(nums, value)`. It removes every occurrence of `value` from `nums` **in place** and returns the number of elements kept. The first slots of `nums`, up to that number, must hold the kept elements in their original order; the contents after them do not matter. Do not create a new list and do not call `remove()`.
 
 ```python
 for nums, value in (([3, 2, 2, 3], 3), ([0, 1, 2, 2, 3, 0, 4, 2], 2), ([], 1)):
@@ -63,19 +63,19 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-This is the read and write pattern from lesson Section 5. The reader visits every item. The writer starts at 0.
+This is the read-write pattern from lesson Section 5. The read pointer visits every element; the write pointer starts at 0.
 </details>
 
 <details><summary>Hint 2</summary>
 
-When the item at the reader is not `value`, copy it to the writer's slot and move the writer one step. At the end, the writer's position is the number of items kept.
+When the element at the read pointer is not `value`, copy it to the write slot and advance the write pointer. At the end, the write pointer equals the number of elements kept.
 </details>
 
 ---
 
 ### Exercise 3: Best average of k readings
 
-A weather station records one temperature per hour. Write `max_average(temps, k)`. It returns the highest average of any `k` readings in a row, rounded to 2 decimal places with `round()`. You can assume `1 <= k <= len(temps)`. Use a sliding window, O(n) time.
+A weather station records one temperature per hour. Write `max_average(temps, k)`, which returns the highest average of any `k` consecutive readings, rounded to 2 decimal places with `round()`. Assume `1 <= k <= len(temps)`. Use a sliding window and O(n) time.
 
 ```python
 print(max_average([1, 12, -5, -6, 50, 3], 4))
@@ -93,12 +93,12 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-The best average belongs to the window with the best total, because every window has the same size `k`. Track the best total and divide only once at the end.
+Every window has the same size `k`, so the window with the highest total also has the highest average. Track the best total and divide once at the end.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Start with the total of the first `k` readings. For each new reading, add it and subtract the one that is now `k` places behind. Watch out: the best total can be negative, so start `best` from the first window, not from 0.
+Start with the total of the first `k` readings. For each new reading, add it and subtract the reading `k` positions behind it. The best total can be negative, so initialise `best` from the first window, not from 0.
 </details>
 
 ---
@@ -107,7 +107,7 @@ Start with the total of the first `k` readings. For each new reading, add it and
 
 ### Exercise 4: Letters in order
 
-A search box accepts shortcuts: typing `"pto"` matches `"python"`, because p, t and o appear in that order, with gaps allowed. Write `is_subsequence(small, big)`. It returns `True` if every character of `small` appears in `big` in the same order, and `False` otherwise.
+A command palette matches abbreviations: typing `"pto"` matches `"python"`, because p, t and o appear in that order, with gaps allowed. A string with this property is a **subsequence** of the other. Write `is_subsequence(small, big)`, which returns `True` if every character of `small` appears in `big` in the same order, and `False` otherwise.
 
 ```python
 print(is_subsequence("abc", "ahbgdc"))
@@ -127,7 +127,7 @@ True
 
 <details><summary>Hint 1</summary>
 
-Use one pointer in each string, both moving left to right. The pointer in `big` moves every step; the pointer in `small` moves only when the two characters match.
+Use one pointer in each string, both moving left to right. The pointer in `big` advances every step; the pointer in `small` advances only when the two characters match.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -139,7 +139,7 @@ The answer is `True` when the pointer in `small` reaches the end of `small`. Wha
 
 ### Exercise 5: Two kinds of fruit
 
-Write `longest_k_distinct(items, k)`. It returns the length of the longest run of neighbouring items that holds at most `k` different values. It must work for strings and for lists. Example: picking fruit along a row of trees with two baskets, where each basket holds one kind of fruit, is this problem with `k = 2`.
+Write `longest_k_distinct(items, k)`. It returns the length of the longest contiguous run of elements that contains at most `k` distinct values, and it must work for both strings and lists. For example, given a shop's sales log of fruit in the order they were sold, `k = 2` gives the longest stretch of consecutive sales involving only two kinds of fruit.
 
 ```python
 print(longest_k_distinct("eceba", 2))
@@ -159,19 +159,19 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-This is a variable-size window. Grow on the right. The window is invalid when it holds more than `k` different kinds. Keep a `Counter` of the kinds inside the window, so `len(counter)` tells you how many kinds there are.
+This is a variable-size window that grows on the right. The window is invalid when it contains more than `k` distinct values. Keep a `Counter` of the values inside the window, so `len(counter)` gives the number of distinct values.
 </details>
 
 <details><summary>Hint 2</summary>
 
-While the window is invalid, lower the count of the item at `left` and move `left` one step. When a count reaches 0, delete that key, otherwise `len()` still counts it.
+While the window is invalid, decrement the count of the element at `left` and advance `left`. When a count reaches 0, delete the key; otherwise `len()` still counts it.
 </details>
 
 ---
 
 ### Exercise 6: Merge from the back
 
-Write `merge_into(main, main_count, extra, extra_count)`. The list `main` has room for `main_count + extra_count` numbers. Its first `main_count` slots hold sorted numbers, and the rest are zeros. The list `extra` holds `extra_count` sorted numbers. Merge `extra` into `main` **in place**, so `main` ends up fully sorted. The function returns nothing. Use O(1) extra space.
+Write `merge_into(main, main_count, extra, extra_count)`. The list `main` has room for `main_count + extra_count` numbers: its first `main_count` slots hold sorted numbers and the remaining slots hold zeros. The list `extra` holds `extra_count` sorted numbers. Merge `extra` into `main` **in place** so that `main` ends up fully sorted. The function returns `None` and uses O(1) extra space.
 
 ```python
 main = [1, 2, 3, 0, 0, 0]
@@ -195,12 +195,12 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Merging from the front would overwrite numbers of `main` you have not used yet. The empty slots are at the **back**, so fill from the back. Compare the largest remaining numbers of `main` and `extra`, and write the larger one into the last free slot.
+Merging from the front would overwrite numbers in `main` that have not been placed yet. The free slots are at the **back**, so fill from the back: compare the largest remaining numbers of `main` and `extra`, and write the larger one into the last free slot.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Use three pointers: `i = main_count - 1`, `j = extra_count - 1` and `write = main_count + extra_count - 1`. Loop while `j >= 0`. If `main` runs out first, keep copying from `extra`. If `extra` runs out first, the rest of `main` is already in place.
+Use three pointers: `i = main_count - 1`, `j = extra_count - 1` and `write = main_count + extra_count - 1`, and loop while `j >= 0`. If `main` is exhausted first, keep copying from `extra`. If `extra` is exhausted first, the remaining numbers of `main` are already in place.
 </details>
 
 ---
@@ -209,7 +209,7 @@ Use three pointers: `i = main_count - 1`, `j = extra_count - 1` and `write = mai
 
 ### Exercise 7: Minimum window containing all letters
 
-Write `min_window(text, chars)`. It returns the shortest substring of `text` that contains every character of `chars`, including repeats. If several are equally short, return the leftmost. If there is none, return `""`. Aim for O(len(text) + len(chars)) time.
+Write `min_window(text, chars)`. It returns the shortest substring of `text` that contains every character of `chars`, including repeated characters. If several substrings are equally short, return the leftmost; if none exists, return `""`. Target O(len(text) + len(chars)) time.
 
 ```python
 print(repr(min_window("ADOBECODEBANC", "ABC")))
@@ -229,19 +229,19 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Keep `need = Counter(chars)` and a number `missing = len(chars)`. When the character entering on the right is still needed (its count is above 0), `missing` goes down by 1. Lower its count in `need` either way.
+Keep `need = Counter(chars)` and an integer `missing = len(chars)`. When the character entering on the right is still needed (its count is above 0), decrement `missing`. Decrement its count in `need` in either case.
 </details>
 
 <details><summary>Hint 2</summary>
 
-When `missing` is 0, the window is valid: record it if it is the shortest so far, then shrink from the left. Give the leaving character back to `need`; if its count rises above 0, the window is missing it again, so add 1 to `missing`. Store the best window as start and end indexes, and slice only once at the end.
+When `missing` is 0 the window is valid: record it if it is the shortest so far, then shrink from the left. Increment the count of the leaving character in `need`; if the count rises above 0, the window no longer contains enough of that character, so increment `missing`. Store the best window as start and end indices and slice once at the end.
 </details>
 
 ---
 
 ### Exercise 8: Trapping rain water
 
-After a storm, rain collects between walls of different heights. Each wall is 1 unit wide. Write `trap_rain(heights)`, which returns the total units of water trapped. Aim for O(n) time and O(1) extra space.
+A list of non-negative integers describes an elevation profile: `heights[i]` is the height of a bar of width 1 at position `i`. Write `trap_rain(heights)`, which returns the total units of rain water trapped between the bars. Target O(n) time and O(1) extra space.
 
 ```python
 print(trap_rain([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]))
@@ -261,27 +261,27 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-The water above one wall is `min(tallest wall to its left, tallest wall to its right) - its own height`, if that is positive. An O(n) solution with O(n) space stores the tallest-to-the-left and tallest-to-the-right values in two lists. Start there.
+The water above bar `i` is `min(tallest bar to its left, tallest bar to its right) - heights[i]`, if that value is positive. An O(n) time, O(n) space solution stores the running maximum from the left and from the right in two lists. Start there.
 </details>
 
 <details><summary>Hint 2</summary>
 
-For O(1) space, use opposite-end pointers and keep `left_max` and `right_max`. Move the side whose wall is lower: on that side, the smaller of the two maximums is already known, so the water above that wall can be added right away. This is the same "the shorter side decides" idea as container with most water.
+For O(1) space, use opposite-end pointers and keep `left_max` and `right_max`. Advance the side with the lower bar: on that side the limiting maximum is already known, so the water above that bar can be added immediately. This is the same "the shorter side decides" argument as in container with most water.
 </details>
 
 ---
 
 ## Project: Website Traffic Monitor
 
-Build a tool that studies the request times of a small website and protects it from bursts, using only two pointers and sliding windows. Create `my-code/traffic_monitor.py`.
+Build a tool that analyses the request timestamps of a small web service and limits bursts of traffic, using only two pointers and sliding windows. This is the same logic that API gateways use for rate limiting. Create `my-code/traffic_monitor.py`.
 
 **Requirements**
 
 - [ ] `busiest_window(times, seconds)` takes a sorted list of request times in whole seconds and returns `(start, count)`. `count` is the most requests that fall within any window of `seconds` seconds, and `start` is the time of the first request in that window. If two windows tie, keep the earlier one. A window of 5 seconds ending at time 34 covers the times 30 to 34.
-- [ ] `rate_limit(times, limit, seconds)` returns a list of `"allow"` or `"block"`, one per request. A request is allowed when fewer than `limit` **allowed** requests happened in the `seconds`-second window that ends at it. Blocked requests do not count.
+- [ ] `rate_limit(times, limit, seconds)` returns a list of `"allow"` or `"block"`, one per request. A request is allowed when fewer than `limit` **allowed** requests occurred in the `seconds`-second window that ends at it. Blocked requests do not count toward the limit.
 - [ ] `per_bucket(times, size, end)` returns how many requests fall in each block of `size` seconds from 0 up to, but not including, `end`. The report uses `size=10` and `end=60`, so the blocks are 0 to 9, 10 to 19, and so on up to 50 to 59.
-- [ ] `moving_average(values, k)` returns the average of each `k` neighbouring values, rounded to 1 decimal place, using a running total. The report applies it to the per-bucket counts with `k=3`.
-- [ ] Every function is O(n) or better. Write the complexity above each one.
+- [ ] `moving_average(values, k)` returns the average of each `k` consecutive values, rounded to 1 decimal place, using a running total. The report applies it to the per-bucket counts with `k=3`.
+- [ ] Every function runs in O(n) time or better. State the complexity in a comment above each one.
 - [ ] A report prints the results for the times below.
 
 ```python
@@ -301,27 +301,27 @@ Moving average (3 buckets): [3.3, 2.7, 2.0, 2.7]
 
 <details><summary>Hint 1</summary>
 
-For `busiest_window`, move `right` over every request. While `times[left]` is too old for a window ending at `times[right]`, move `left` forward. The window size is `right - left + 1`.
+For `busiest_window`, advance `right` over every request. While `times[left]` falls outside a window ending at `times[right]`, advance `left`. The number of requests in the window is `right - left + 1`.
 </details>
 
 <details><summary>Hint 2</summary>
 
-For `rate_limit`, keep a separate list of the allowed times and a `left` index into that list. Skip old allowed times by moving `left`, never by deleting from the front of the list (that would be O(n) each time). The number of recent allowed requests is `len(allowed) - left`.
+For `rate_limit`, keep a separate list of allowed times and a `left` index into that list. Skip expired allowed times by advancing `left`, never by deleting from the front of the list, which is O(n) per deletion. The number of recent allowed requests is `len(allowed) - left`.
 </details>
 
 **Extensions**
 
-- Add `longest_quiet(times, max_gap)`: the longest stretch of requests in which no two neighbouring requests are more than `max_gap` seconds apart.
+- Add `longest_quiet(times, max_gap)`: the length of the longest run of requests in which no two consecutive requests are more than `max_gap` seconds apart.
 - Read the times from a log file, one per line, and plot the per-bucket counts with Matplotlib (Day 22), marking the blocked requests in red.
 
 ---
 
 ## Completion Checklist
 
-- [ ] All 8 exercises completed (or attempted for 20 minutes with hints)
+- [ ] All 8 exercises completed, or attempted for 20 minutes with hints
 - [ ] Time and space complexity written in a comment for every exercise
 - [ ] Traffic Monitor prints the report for the given times
-- [ ] Explained the pattern decision table from lesson Section 13 aloud without notes
+- [ ] Explained the pattern decision table from lesson Section 13 without notes
 - [ ] Self-check score of 4/5 or higher
 - [ ] Code committed and pushed to GitHub
 

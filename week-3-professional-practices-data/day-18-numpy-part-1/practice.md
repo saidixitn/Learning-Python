@@ -3,11 +3,11 @@
 ## Instructions
 
 - Activate your virtual environment before you start (see Section 1 of the lesson). Every script begins with `import numpy as np`.
-- Type every line yourself. Do not copy and paste.
-- Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 18 review`.
-- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
-- Do not use a `for` loop unless the exercise asks for one. Today's goal is to work with whole arrays.
+- Type the code yourself rather than copying it; writing it out is how the syntax becomes familiar.
+- Work on each exercise for at least 20 minutes before opening a hint.
+- Only hints are provided, not full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 18 review`.
+- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one from the repository folder, for example `python my-code/ex1.py`.
+- Do not use a `for` loop unless the exercise asks for one. The aim today is to express every calculation as an operation on whole arrays.
 
 ---
 
@@ -39,7 +39,7 @@ Memory    : 96 bytes
 
 <details><summary>Hint</summary>
 
-Each value is an attribute of the array: `ndim`, `shape`, `size`, `dtype` and `nbytes`. Attributes are written without parentheses.
+Each value is an attribute of the array: `ndim`, `shape`, `size`, `dtype` and `nbytes`. Attributes are accessed without parentheses, because they are values, not methods.
 </details>
 
 ---
@@ -72,7 +72,7 @@ Expected output:
 
 <details><summary>Hint 2</summary>
 
-`np.zeros()` creates floats by default. Pass `dtype=int` to get integers. Remember that a shape with two dimensions is one tuple.
+`np.zeros()` creates floats by default. Pass `dtype=int` to get integers. A two-dimensional shape is passed as one tuple.
 </details>
 
 ---
@@ -197,7 +197,7 @@ A humidity sensor (percent) records `-1` when it fails, and sometimes reports im
 humidity = np.array([45, 52, -1, 48, 130, 50, 47, -1, 55, 49])
 ```
 
-A valid reading is from 0 to 100. Count the invalid readings, work out the mean of the valid readings, and replace every invalid reading with that mean, rounded to the nearest whole number.
+A valid reading is between 0 and 100 inclusive. Count the invalid readings, work out the mean of the valid readings, and replace every invalid reading with that mean, rounded to the nearest whole number.
 
 Expected output:
 
@@ -223,7 +223,7 @@ Select the valid readings with the mask before calling `mean()`. To replace valu
 
 ### Exercise 7: The sale that changed the price list
 
-This program should show sale prices (10 percent off the items at positions 1 to 3) without changing the original price list. It has **two** bugs.
+This program is meant to show sale prices (10 percent off the items at positions 1 to 3) without changing the original price list. It has **two** bugs.
 
 ```python
 import numpy as np
@@ -254,12 +254,12 @@ Change only the line that creates `sale_items`.
 
 <details><summary>Hint 1</summary>
 
-First bug: the original changed. What does slicing an array return, and how is that different from slicing a list?
+First bug: the original array changed. What does slicing an array return, and how does that differ from slicing a list?
 </details>
 
 <details><summary>Hint 2</summary>
 
-Second bug: `364.5` became `364`. Check the dtype of `original`. Putting floats into an integer array cuts off the decimals. One method both creates an independent array and changes the dtype.
+Second bug: `364.5` became `364`. Check the dtype of `original`. Assigning floats into an integer array truncates them. One method both creates an independent array and changes the dtype.
 </details>
 
 ---
@@ -298,14 +298,14 @@ The vectorised version is a single expression using `/` and `**`. Count with a m
 
 <details><summary>Hint 2</summary>
 
-Floats from two methods may differ in the last digit, so do not compare them with `==`. `np.allclose(first, second)` returns `True` when two sequences are equal within a tiny tolerance. It accepts a list and an array.
+Floats computed by two different methods can differ in the last digit, so do not compare them with `==`. `np.allclose(first, second)` returns `True` when two sequences are equal within a tiny tolerance. It accepts a list and an array.
 </details>
 
 ---
 
 ## Project: Air Quality Statistics
 
-Create `my-code/air_quality.py`. It analyses one day of hourly air quality index (AQI) readings for a city. A reading of `-1` means the monitor was offline. Use these readings (hour 0 to hour 23):
+Create `my-code/air_quality.py`. It analyses one day of hourly air quality index (AQI) readings for a city, the kind of summary a monitoring dashboard produces. A reading of `-1` means the monitor was offline. Use these readings (hour 0 to hour 23):
 
 ```python
 readings = np.array([62, 58, 55, 51, 49, 53, 71, 98, 135, 160, 148, 122,
@@ -346,7 +346,7 @@ Share of day on alert  : 17%
 
 1. Create an array of category labels for all 24 hours with nested `np.where()` calls, and print the labels for the alert hours.
 2. Find the largest rise in AQI from one hour to the next. Hint: subtract a slice of the cleaned array from another slice of the same array that is shifted by one position.
-3. Print a text bar chart with one line per hour, one `#` per 10 AQI points. A loop is fine here, because it is display code, not calculation.
+3. Print a text bar chart with one line per hour, one `#` per 10 AQI points. A loop is acceptable here, because it produces output rather than performing calculation.
 
 ---
 
@@ -355,7 +355,7 @@ Share of day on alert  : 17%
 - [ ] All 8 exercises completed (or attempted for 20 minutes with hints)
 - [ ] Air quality project completed
 - [ ] Self-check score of 4/5 or higher
-- [ ] You can explain the difference between a view and a copy without looking at the notes
+- [ ] You can explain the difference between a view and a copy without referring to the notes
 - [ ] Code committed and pushed to GitHub
 
 Next: [Day 19: NumPy, Part 2](../day-19-numpy-part-2/lesson.md)

@@ -7,7 +7,7 @@
 - Only hints are given, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 22 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py` from inside your activated virtual environment.
 - For exercises that use the dataset, build the path as in Section 5 of the lesson: `Path(__file__).resolve().parents[3] / "datasets" / "student_performance.csv"`.
-- Most exercises produce a chart. Compare yours with the description: chart type, title, axis labels, legend and the pattern you should see.
+- Most exercises produce a chart. Check it against the description: chart type, title, axis labels, legend and the expected pattern.
 
 ---
 
@@ -94,7 +94,7 @@ Female: 209 points
 Male: 194 points
 ```
 
-Both colours form the same upward-sloping cloud. Students with a higher previous score tend to have a higher final score, and the two genders overlap almost completely.
+Both colours form the same upward-sloping cloud: students with a higher previous score tend to have a higher final score, and the two groups overlap almost completely.
 
 <details><summary>Hint</summary>
 
@@ -200,7 +200,7 @@ The bottom-left chart uses fewer points than the others. Find out why with `stud
 
 ### Exercise 8: Fix the chart
 
-The script below has **four** errors. Two raise an exception. Two give no error but a wrong result. Fix them one at a time, and run the script after each fix.
+The script below contains **four** errors. Two raise an exception; the other two run without an error but produce a wrong result. Fix them one at a time and run the script after each fix.
 
 ```python
 import matplotlib.pyplot as plt
@@ -230,7 +230,7 @@ Check how to select one axes in a 2D array, the method name for an axes title, w
 
 ## Project: Class Report Chart
 
-Create `my-code/class_report.py`. It loads `student_performance.csv`, prints a short summary and saves one figure that a teacher could read in under a minute.
+Create `my-code/class_report.py`. It loads `student_performance.csv`, prints a short summary and saves one figure that gives a teacher an overview of the class in under a minute.
 
 **Requirements**
 

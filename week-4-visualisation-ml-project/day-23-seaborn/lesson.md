@@ -1,6 +1,8 @@
 # Day 23: Statistical Visualisation with Seaborn
 
-Yesterday you built each chart piece by piece. Seaborn, a library built on Matplotlib, does that work for you. You give it a DataFrame and column names, and one call groups, summarises, colours and labels the chart. It answers **statistical** questions: how values are spread, how groups differ and how strongly two columns are related. You will draw these charts at the start of most machine learning projects, to understand the data before training a model.
+Seaborn is a statistical visualisation library built on Matplotlib. You pass it a DataFrame and column names, and a single call groups the rows, computes the statistics (counts, means, confidence intervals, density estimates, regression lines) and draws a labelled chart. On Day 22 you built each chart element by hand; seaborn automates that work for the charts used most often in analysis.
+
+These charts answer statistical questions: how the values of a column are distributed, how groups differ, and which columns are related. In data and machine learning projects they form the first pass over a new dataset, before any model is trained.
 
 **Time:** about 3 hours
 
@@ -23,31 +25,31 @@ By the end of this lesson you will be able to:
 
 | Term | Meaning | Example |
 |---|---|---|
-| **Seaborn** | A chart library built on Matplotlib that plots straight from DataFrames | `import seaborn as sns` |
+| **Seaborn** | A statistical visualisation library built on Matplotlib that plots directly from DataFrames | `import seaborn as sns` |
 | **Long-form data** | One row per observation and one column per variable; also called **tidy data** | one row per student |
 | **Wide-form data** | One variable spread across several columns | one column per month |
-| **Semantic mapping** | Linking a column to a visual property such as colour, marker shape or size | `hue="gender"` |
-| **Hue** | The parameter that links a column to colour | `hue="internet_access"` |
+| **Semantic mapping** | Assigning a column to a visual property of the marks, such as colour, marker shape or size | `hue="gender"` |
+| **Hue** | The parameter that maps a column to colour | `hue="internet_access"` |
 | **Theme** | Default styles for background, grid, fonts and colours | `sns.set_theme(style="whitegrid")` |
 | **Colour palette** | The list of colours seaborn uses for groups | `palette="colorblind"` |
 | **Axes-level function** | Draws on one Matplotlib axes and returns it | `sns.histplot()` |
 | **Figure-level function** | Creates its own whole figure, possibly with several axes | `sns.displot()` |
 | **Facet** | One of several small charts that show the same plot for different subsets of the data | one histogram per gender |
-| **Kernel density estimate (KDE)** | A smooth curve that shows the shape of a distribution | `kde=True` |
-| **Density** | A histogram scale where the bars' total area is 1, so groups of different sizes can be compared | `stat="density"` |
+| **Kernel density estimate (KDE)** | A smooth estimate of a variable's probability density, built by summing a small curve placed on each value | `kde=True` |
+| **Density** | A histogram scale on which the bars' total area is 1, so groups of different sizes can be compared | `stat="density"` |
 | **Count plot** | A bar chart of how many rows are in each category | `sns.countplot()` |
-| **Estimator** | The function that turns each group into one number; the mean by default | `estimator="median"` |
-| **Error bar** | A line on a bar or point that shows how uncertain the value is | the black line on a bar |
-| **Confidence interval** | A range that probably contains the true value; seaborn shows 95% by default | the error bar on a bar plot |
-| **Box plot** | A chart that shows a distribution's median, quartiles and outliers | `sns.boxplot()` |
+| **Estimator** | The function that reduces each group to one number; the mean by default | `estimator="median"` |
+| **Error bar** | A line on a bar or point that shows the uncertainty or spread of the value | the black line on a bar |
+| **Confidence interval** | A range computed from a sample that, at the stated level (95% by default in seaborn), is expected to contain the true value | the error bar on a bar plot |
+| **Box plot** | A chart that summarises a distribution by its median, quartiles, whiskers and outliers | `sns.boxplot()` |
 | **Interquartile range (IQR)** | Q3 minus Q1: the range of the middle 50% of the values | 71 - 56 = 15 |
 | **1.5 x IQR rule** | The standard outlier rule: a value more than 1.5 x IQR below Q1 or above Q3 is an outlier | limits 33.5 and 93.5 |
 | **Whisker** | The line from the box to the furthest value that is not an outlier | the lines above and below the box |
-| **Violin plot** | A box plot combined with a KDE curve, showing the full shape of the distribution | `sns.violinplot()` |
-| **Strip plot** | A chart that draws every value as a dot in its category | `sns.stripplot()` |
-| **Regression line** | The straight line that best fits the points of a scatter plot | `sns.regplot()` |
+| **Violin plot** | A mirrored KDE curve for each category, showing the full shape of the distribution | `sns.violinplot()` |
+| **Strip plot** | A chart that draws every individual value as a dot in its category | `sns.stripplot()` |
+| **Regression line** | The straight line that best fits the points of a scatter plot (least squares) | `sns.regplot()` |
 | **Correlation matrix** | A table of the correlation for every pair of numeric columns | `df.corr()` |
-| **Heatmap** | A grid of cells whose colour shows the value | correlation heatmap |
+| **Heatmap** | A grid of cells in which colour encodes each value | correlation heatmap |
 | **Colormap** | A mapping from numbers to colours | `cmap="coolwarm"` |
 | **Pair plot** | A grid of charts showing every pair of several columns | `sns.pairplot()` |
 | **`FutureWarning`** | A warning that a feature will change or be removed in a future version | passing `palette` without `hue` |
@@ -71,19 +73,19 @@ By the end of this lesson you will be able to:
 
 ## 1. What Seaborn Adds to Matplotlib
 
-On Day 22, colouring a scatter plot by group took a loop over `groupby()`, one `scatter()` call and label per group, and a `legend()` call. In seaborn it is one call:
+Seaborn is a high-level interface to Matplotlib: each function produces a complete statistical chart from a DataFrame. On Day 22, colouring a scatter plot by group took a loop over `groupby()`, one `scatter()` call and label per group, and a `legend()` call. In seaborn the same chart is one call:
 
 ```python
 sns.scatterplot(data=students, x="study_hours_per_week", y="final_score", hue="internet_access")
 ```
 
-**Seaborn** adds three things to Matplotlib:
+Seaborn adds three things to Matplotlib:
 
-1. **It reads DataFrames.** You pass the DataFrame as `data=` and name the columns.
-2. **It does the statistics.** It groups rows and calculates means, counts, confidence intervals, density curves and regression lines.
-3. **It has good defaults.** Themes, colours, axis labels and legends are set for you.
+1. **DataFrame input.** You pass the DataFrame as `data=` and refer to columns by name.
+2. **Built-in statistics.** It groups rows and computes counts, means, confidence intervals, density curves and regression lines.
+3. **Sensible defaults.** Themes, colour palettes, axis labels and legends are set automatically.
 
-Seaborn does not replace Matplotlib. It draws on Matplotlib figures and axes, so `ax.set_title()`, `fig.tight_layout()` and `fig.savefig()` still work.
+Seaborn does not replace Matplotlib. It draws on Matplotlib figures and axes, so `ax.set_title()`, `fig.tight_layout()` and `fig.savefig()` work on its charts as before.
 
 ### Installing seaborn
 
@@ -113,14 +115,14 @@ Output:
 
 ## 2. Long-Form Data and the Basic Call
 
-Seaborn expects **long-form data**, also called **tidy data**: one row per observation and one column per variable. `student_performance.csv` is already in this form: one row per student, one column per property.
+**Long-form data**, also called **tidy data**, is a table layout with one row per observation and one column per variable. Seaborn expects this layout. `student_performance.csv` already follows it: one row per student, one column per measured property.
 
 | student_id | gender | study_hours_per_week | final_score |
 |---|---|---|---|
 | S001 | Female | 15.1 | 70 |
 | S002 | Male | 11.0 | 61 |
 
-The opposite is **wide-form data**, where one variable is spread across several columns, such as a sales table with one column per month (`jan`, `feb`, `mar`). Most seaborn features need long-form data. `df.melt()` converts wide-form to long-form.
+**Wide-form data** spreads one variable across several columns, for example a sales table with one column per month (`jan`, `feb`, `mar`). Most seaborn features require long-form data; `df.melt()` converts a wide-form table to long form.
 
 Every seaborn plotting function follows the same pattern (`function_name` stands for any function, such as `histplot`):
 
@@ -135,7 +137,7 @@ sns.function_name(data=dataframe, x="column", y="column", hue="column", ax=ax)
 | `hue=` | a column whose values decide the colour |
 | `ax=` | the Matplotlib axes to draw on; if left out, the current axes is used |
 
-Linking a column to a visual property is called **semantic mapping**. `hue=` sets colour, `style=` sets marker shape and `size=` sets marker size.
+**Semantic mapping** is the assignment of a column to a visual property of the plotted marks. `hue=` maps a column to colour, `style=` to marker shape and `size=` to marker size. Seaborn chooses the colours or shapes and builds the legend.
 
 ### The first chart
 
@@ -201,7 +203,7 @@ Guidance:
 - `"whitegrid"` suits most analysis charts, because grid lines help the reader estimate values.
 - `"white"` or `"ticks"` suit printed reports.
 - `context="talk"` suits slides, because the text is larger.
-- A **colour palette** is the list of colours used for groups. Many people have some colour blindness. The `"colorblind"` palette keeps groups easy to tell apart for them, so it is a good default for charts others will read.
+- A **colour palette** is the list of colours assigned to groups. Roughly 1 in 12 men and 1 in 200 women have some form of colour vision deficiency. The `"colorblind"` palette uses colours that stay distinguishable for them, which makes it a sensible default for charts that other people will read.
 
 To return to Matplotlib's own defaults, call `sns.reset_defaults()`.
 
@@ -209,13 +211,13 @@ To return to Matplotlib's own defaults, call `sns.reset_defaults()`.
 
 ## 4. Distribution Plots
 
-A distribution plot answers the question: how are the values of one variable spread?
+A distribution plot shows how the values of one variable are spread: where they cluster, how wide the range is, and whether the shape is symmetric or skewed.
 
 ### Kernel density estimate
 
-A histogram depends on the number of bins (Day 22). A **kernel density estimate (KDE)** is a smooth curve that shows the shape of the distribution without bins. Seaborn places a small bump on every data point and adds the bumps together. Where many points are close together, the bumps pile up and the curve is high.
+A **kernel density estimate (KDE)** is a smooth curve that estimates the probability density of a variable. Seaborn places a small bell-shaped curve, the kernel, on every data point and sums them, so the curve is high where many values lie close together. A histogram depends on the choice of bins (Day 22); a KDE has no bins, but it depends on the bandwidth, the width of each kernel, which `bw_adjust=` scales.
 
-The KDE in the first chart has the same shape as the bars: one peak near 65, with values from about 35 to 90. A KDE is a smoothed view, not exact data: at the edges it can reach a little past the real minimum and maximum.
+The KDE in the first chart has the same shape as the bars: one peak near 65, with values from about 35 to 90. Because it is an estimate, the curve can extend slightly beyond the real minimum and maximum.
 
 ### Comparing groups of different sizes
 
@@ -240,7 +242,7 @@ Output:
 
 ![Two step histograms: the No group is centred lower than the Yes group](images/03-hist-hue.png)
 
-The groups have very different sizes: 346 students with access and 57 without. With plain counts, the small group would look tiny and be hard to compare. These parameters fix this:
+The groups have very different sizes: 346 students with access and 57 without. With raw counts, the smaller group's bars would be too short to compare shapes. Three parameters address this:
 
 - `stat="density"` scales the bars so that each histogram's total area is 1. The y-axis shows a **density** instead of a count, so the shapes can be compared.
 - `common_norm=False` scales each group separately. With the default `True`, both groups together would have an area of 1, and the small group would still look small.
@@ -263,7 +265,7 @@ Reading the chart: the curve for students without internet access sits about 6 p
 
 ### Axes-level and figure-level functions
 
-Seaborn has two kinds of function:
+Seaborn functions come in two kinds. An **axes-level function** draws on one Matplotlib axes and returns it. A **figure-level function** creates its own figure, which can contain several axes, and returns a seaborn grid object.
 
 | | Axes-level function | Figure-level function |
 |---|---|---|
@@ -289,21 +291,21 @@ Output:
 
 ![Two histograms side by side, one for Female and one for Male students, with similar shapes](images/05-displot-col.png)
 
-`col="gender"` creates one chart per gender. Both facets use the same axis ranges, so they are easy to compare. The two distributions look very similar.
+`col="gender"` creates one chart per gender. Both facets share the same axis ranges, so their shapes can be compared directly; here the two distributions are very similar.
 
 A figure-level function creates its own figure, so it does not accept `ax=`. It returns a grid, not an axes, so axes methods such as `set_xlabel()` do not exist on it. Use the grid's own methods: `g.set_axis_labels("Final score", "Students")`, `g.set_titles("{col_name}")` and `g.savefig(path)`.
 
-Rule of thumb: use an axes-level function when you build your own layout with `plt.subplots()`. Use a figure-level function when you want seaborn to split the data into facets.
+In practice, use an axes-level function when you build your own layout with `plt.subplots()`, and a figure-level function when you want seaborn to split the data into facets.
 
 ---
 
 ## 5. Categorical Plots: Comparing Groups
 
-Categorical plots put a category on one axis and a number on the other.
+A categorical plot places the values of a categorical column on one axis and shows a row count or a numeric column for each category on the other. These are the charts used to compare groups, for example customers by region or orders by payment method.
 
 ### Count plot
 
-A **count plot** is a bar chart of how many rows are in each category. It counts for you, so you do not need `value_counts()` first.
+A **count plot** is a bar chart of the number of rows in each category. Seaborn does the counting, so no `value_counts()` call is needed first.
 
 ```python
 print(students["internet_access"].value_counts())
@@ -329,7 +331,7 @@ Name: count, dtype: int64
 
 ### Bar plot: an estimate with an error bar
 
-`sns.barplot()` does not count rows. It calculates one number per category with an **estimator** (the mean by default) and draws an **error bar** on each bar.
+`sns.barplot()` does not count rows. It reduces each category to one number with an **estimator**, the mean by default, and draws an **error bar** that shows the uncertainty of that number.
 
 ```python
 print(students.groupby("gender")["final_score"].mean().round(2))
@@ -351,9 +353,9 @@ Name: final_score, dtype: float64
 
 ![Two bars of almost equal height, about 64, with overlapping black error bars](images/07-barplot.png)
 
-The bar heights are the two printed means. The black line on each bar is a 95% **confidence interval**: a range that probably contains the true average for that group. The data is only a sample of students, and another sample would give slightly different means. The interval shows how much the mean could vary.
+The bar heights are the two printed means. The black line on each bar is a 95% **confidence interval**: a range constructed so that, across repeated samples, 95% of such ranges contain the true mean. The data is a sample of students, and a different sample would give slightly different means; the interval shows how much the estimate could vary.
 
-How to read it: the two intervals overlap almost completely. The 0.86-point difference is too small, compared with the uncertainty, to say that gender affects the score in this data.
+Interpretation: the two intervals overlap almost completely. The 0.86-point difference is small relative to the uncertainty, so this data gives no evidence that gender is related to the final score.
 
 Useful options:
 
@@ -364,11 +366,11 @@ Useful options:
 | `errorbar="sd"` | shows one standard deviation, the typical spread of single values |
 | `errorbar=None` | no error bar |
 
-Seaborn calculates the interval by resampling the data many times at random (called bootstrapping). Because of this, the error bars can differ slightly between runs.
+Seaborn computes the interval by **bootstrapping**: it resamples the data with replacement many times and recomputes the mean each time. Because the resampling is random, the error bars can differ slightly between runs; pass `seed=0` to make them reproducible.
 
 ### Box plot
 
-A **box plot** sums up a distribution in five numbers. It is the standard chart for comparing the spread of a numeric column across groups.
+A **box plot** summarises a distribution with five values: the lower whisker end, Q1, the median, Q3 and the upper whisker end, plus any outliers as separate points. It is the standard chart for comparing the spread of a numeric column across groups.
 
 ```python
 summary = students.groupby("internet_access")["final_score"].describe()
@@ -444,7 +446,7 @@ Reading the box plot: the median without internet access (59) is 6 points lower 
 
 ### Violin plot and strip plot
 
-A box plot hides the shape of the data. A **violin plot** draws a KDE curve on both sides of a centre line, so the width shows where values are common. A **strip plot** draws every value as a dot. Together they show the shape and how much data there is:
+A box plot does not show the shape of a distribution or the number of values behind it. A **violin plot** draws a mirrored KDE curve around a centre line, so its width shows where values are common. A **strip plot** draws every individual value as a dot. Drawn together, they show both the shape and the sample size:
 
 ```python
 fig, ax = plt.subplots(figsize=(8, 4.5))
@@ -474,7 +476,7 @@ Output:
 
 ### Scatter plot with semantic mapping
 
-![Semantic mapping links columns to visual properties. study_hours_per_week goes to x, the horizontal position. final_score goes to y, the vertical position. internet_access goes to hue and style, so each group gets its own colour and marker shape, and seaborn adds the legend.](images/semantic-mapping.svg)
+![Semantic mapping assigns columns to visual properties. study_hours_per_week is mapped to x, the horizontal position; final_score to y, the vertical position; internet_access to both hue and style, so each group gets its own colour and marker shape. Seaborn builds the legend from the mapped column.](images/semantic-mapping.svg)
 
 ```python
 fig, ax = plt.subplots(figsize=(8, 4.5))
@@ -495,11 +497,11 @@ Output:
 
 ![Scatter plot with two colours and two marker shapes for internet access](images/10-scatter-hue.png)
 
-This is the chart from Day 22, Section 5, without a loop, labels or a `legend()` call. `style=` gives each group its own marker shape, so the chart still works in black and white.
+This is the chart from Day 22, Section 5, without the loop, per-group labels or `legend()` call. `style=` gives each group its own marker shape, so the groups remain distinguishable when the chart is printed in black and white.
 
 ### Regression line
 
-A **regression line** is the straight line that best fits the points. `sns.regplot()` draws the scatter plot and the line together:
+A **regression line** is the straight line that best fits the points, in the sense that it minimises the sum of squared vertical distances from the points to the line. `sns.regplot()` draws the scatter plot and the fitted line together:
 
 ```python
 fig, ax = plt.subplots(figsize=(8, 4.5))
@@ -523,11 +525,11 @@ Output:
 - The shaded band is the 95% confidence interval for the line. It is wider at the ends, where there are fewer points.
 - `scatter_kws` and `line_kws` are dictionaries of options that seaborn passes to Matplotlib for the points and the line.
 
-This line is a simple machine learning model: it predicts `final_score` from `previous_score`. On Day 25 you will fit this kind of line with scikit-learn.
+This line is a simple predictive model: given a `previous_score`, it returns an estimated `final_score`. On Day 25 you will fit the same kind of model with scikit-learn.
 
 ### Line plot with aggregation
 
-When many rows share an x value, `sns.lineplot()` draws the mean y value for each x value, with a confidence band. `sleep_hours` has one decimal place, so first round it to whole hours to make groups:
+When many rows share an x value, `sns.lineplot()` aggregates them: it draws the mean y value for each x value, with a 95% confidence band. `sleep_hours` has one decimal place, so round it to whole hours first to form groups:
 
 ```python
 students["sleep_rounded"] = students["sleep_hours"].round()
@@ -557,7 +559,7 @@ sleep_rounded
 
 ![Line rising to a peak at 7 hours of sleep and falling after it, with a wide band at the ends](images/12-lineplot-sleep.png)
 
-Reading the chart: the average score is highest around 7 hours of sleep and lower at 9 or 10 hours. The band is very wide at 4, 5 and 10 hours, because only 1, 6 and 2 students sleep that long. Trust only the part of the line with enough data. The 7 students with no `sleep_hours` value are left out automatically.
+Reading the chart: the average score is highest around 7 hours of sleep and lower at 9 or 10 hours. The band is very wide at 4, 5 and 10 hours, because only 1, 6 and 2 students are in those groups; draw conclusions only from the part of the line backed by enough data. The 7 students with a missing `sleep_hours` value are excluded automatically.
 
 ---
 
@@ -565,7 +567,7 @@ Reading the chart: the average score is highest around 7 hours of sleep and lowe
 
 ### The correlation coefficient
 
-You met the correlation coefficient (Pearson's r) on Day 19. It is a number from -1 to 1 that measures how closely two numeric columns follow a straight-line pattern.
+The **Pearson correlation coefficient** (r), introduced on Day 19, is a number from -1 to 1 that measures how closely two numeric columns follow a straight-line relationship.
 
 | Value of r | Meaning | Scatter plot looks like |
 |---|---|---|
@@ -573,11 +575,11 @@ You met the correlation coefficient (Pearson's r) on Day 19. It is a number from
 | close to 0 | no straight-line relationship | a shapeless cloud |
 | close to -1 | strong negative relationship: when one rises, the other falls | points close to a downward line |
 
-A rough guide to strength, ignoring the sign: below 0.1 is negligible, 0.1 to 0.3 is weak, 0.3 to 0.5 is moderate, and above 0.5 is strong. These are habits, not fixed rules.
+A common guide to strength, ignoring the sign: below 0.1 is negligible, 0.1 to 0.3 is weak, 0.3 to 0.5 is moderate, and above 0.5 is strong. These are conventions, not fixed thresholds; what counts as strong depends on the field.
 
 ### The correlation matrix
 
-A **correlation matrix** lists the correlation for every pair of numeric columns. pandas calculates it with `corr()`. Select the numeric columns first, because text columns have no correlation:
+A **correlation matrix** is a table of the correlation between every pair of numeric columns. pandas computes it with `corr()`. Select the numeric columns first, because correlation is not defined for text columns:
 
 ```python
 numeric_cols = ["study_hours_per_week", "attendance_pct", "previous_score", "sleep_hours", "final_score"]
@@ -600,7 +602,7 @@ Name: final_score, dtype: float64
 
 ### Drawing the matrix as a heatmap
 
-A **heatmap** is a grid of cells whose colour shows the value. It is the standard way to show a correlation matrix:
+A **heatmap** is a grid of cells in which colour encodes each cell's value. It is the standard way to display a correlation matrix:
 
 ```python
 fig, ax = plt.subplots(figsize=(8, 6))
@@ -628,14 +630,14 @@ The diagonal is always 1.00, and the two triangles are mirror images: (A, B) equ
 
 1. **The strongest links with the final score** are the previous score (0.63), study hours (0.56) and attendance (0.42). These are the first input columns to try in a model that predicts the final score.
 2. **Correlations between inputs matter too.** Study hours and attendance correlate at 0.58: students who study more also attend more. When two inputs move together, it is hard to separate their effects.
-3. **Correlation is not causation.** A correlation shows that two values move together, not that one causes the other. Motivated students may both study more and attend more. Everyday example: ice cream sales and sunscreen sales both rise in summer because of hot weather; neither causes the other.
-4. **Correlation only measures straight-line patterns.** Sleep and score correlate at only -0.11. Yet the line plot in Section 6 showed a clear pattern: scores rise up to 7 hours of sleep and then fall. A rise followed by a fall cancels out in r. Always look at the chart as well as the number.
+3. **Correlation is not causation.** A correlation shows that two values move together, not that one causes the other. A third variable can drive both: motivated students may both study more and attend more, so neither habit alone explains the score. A variable of this kind is called a confounder; Day 24 shows how to check for one.
+4. **Correlation only measures straight-line patterns.** Sleep and score correlate at only -0.11, yet the line plot in Section 6 showed a clear pattern: scores rise up to 7 hours of sleep and then fall. A rise followed by a fall largely cancels out in r, so always check the chart as well as the coefficient.
 
 ---
 
 ## 8. Pair Plot
 
-A **pair plot** draws a grid of charts, one for every pair of several columns. It shows many relationships at once, so it is often the first chart drawn for a new dataset.
+A **pair plot** is a grid of charts with one cell for every pair of the selected columns: scatter plots off the diagonal and each column's distribution on the diagonal. It shows many relationships at once, which is why it is often one of the first charts drawn for a new dataset.
 
 ```python
 g = sns.pairplot(
@@ -673,7 +675,7 @@ Compare the bottom row with the correlation matrix: the clearer the upward patte
 
 ## 9. Combining Seaborn with Matplotlib, and Saving
 
-Axes-level functions accept `ax=`, so you can place them in any subplot grid:
+Axes-level functions accept `ax=`, so they can be placed in any Matplotlib subplot grid and mixed with Matplotlib calls:
 
 ```python
 fig, axes = plt.subplots(1, 2, figsize=(10, 4))
@@ -695,7 +697,7 @@ Output:
 
 - `ax.set(title=..., xlabel=..., ylabel=...)` sets several labels in one call, like `set_title()`, `set_xlabel()` and `set_ylabel()` together.
 - `xlabel=""` removes the label `gender`, because the category names already explain the axis.
-- `hue="gender", legend=False` gives each box its own colour with no legend. This is the seaborn 0.13 way to colour categories. Passing `palette=` without `hue=` still works but shows a `FutureWarning`: a warning that a feature will change or be removed in a future version. Fix these warnings when you see them, before the change breaks your code.
+- `hue="gender", legend=False` gives each box its own colour with no legend; this is how seaborn 0.13 colours categories. Passing `palette=` without `hue=` still works but raises a `FutureWarning`, a warning that a feature will change or be removed in a future version. Fix such warnings when they appear, before an upgrade turns them into errors.
 
 ### Saving seaborn charts
 

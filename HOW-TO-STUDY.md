@@ -1,6 +1,6 @@
 # How to Study
 
-How you study matters more than talent. This page explains what to do each day, and what to do when you are stuck.
+This page describes the daily routine the course is designed around, how to use the website, and what to do when you are stuck.
 
 ---
 
@@ -35,7 +35,7 @@ You do not have to finish a day in one sitting. You can stop at the end of any s
 
 ## When You Are Stuck
 
-Everyone gets stuck. It is a normal part of programming. Try these steps in order.
+Getting stuck is a normal part of programming, at every level of experience. Work through these steps in order.
 
 1. **Read the error from the bottom up.** The last line gives the error type and cause, for example `NameError: name 'totl' is not defined`. The lines above show which line failed.
 2. **Check the lesson's Common Errors table.** It lists the usual errors for that day, with the fix.
@@ -51,10 +51,10 @@ Everyone gets stuck. It is a normal part of programming. Try these steps in orde
 ## Study Rules
 
 1. **Type the code; do not copy and paste.** Typing makes you notice every colon, bracket and quote.
-2. **Predict before you run.** Say what you expect the output to be. If you are wrong, you have found something to learn.
-3. **Make errors on purpose.** Remove a bracket or misspell a name, run the code, and read the message. Then you will recognise it later.
-4. **Explain your code aloud.** If you cannot explain a line, you do not understand it yet.
-5. **Do not skip two days in a row.** On a busy day, study for 30 minutes. Studying a little every day matters more than long sessions.
+2. **Predict before you run.** State the output you expect. A wrong prediction shows exactly which part you have not yet understood.
+3. **Make errors on purpose.** Remove a bracket or misspell a name, run the code, and read the message, so that you recognise it when it appears in your own code.
+4. **Explain your code aloud.** If you cannot explain what a line does and why, you do not understand it yet.
+5. **Do not skip two days in a row.** On a busy day, study for 30 minutes. Regular short sessions are more effective than occasional long ones.
 
 ---
 
@@ -64,10 +64,10 @@ Everyone gets stuck. It is a normal part of programming. Try these steps in orde
 |---|---|
 | Reading notes without typing the examples | Type and run every example. |
 | Asking an AI tool to write the code | Ask for a hint or an explanation, not the full solution. |
-| Treating error messages as failure | An error message tells you what went wrong and where. Read it. |
+| Treating error messages as failure | An error message states what went wrong and where. Read it before changing the code. |
 | Restarting from Day 1 when confused | Repeat only the day or section that is unclear. |
-| Thinking slow progress means you are not good at this | Everyone is slow at first. Speed comes with practice. |
-| Stopping during Days 8–14 (functions and classes) | These topics are hard for everyone. Keep going; later topics build on them. |
+| Judging your ability by early speed | Early progress is slow for everyone. Speed comes from practice. |
+| Stopping during Days 8–14 (functions and classes) | These topics take longer to absorb. Continue: later days use them constantly, which reinforces them. |
 | Moving to AI libraries too early | NumPy and pandas are easier once lists, loops and dictionaries are solid. |
 | Starting a large project too soon | A small program that works teaches more than a large one that does not. |
 | Comparing your progress with others | Compare with your own progress last week. The People board is not a race. |
@@ -94,9 +94,9 @@ If you see a full solution, do not copy it. Close it, wait ten minutes, and writ
 
 ## When Progress Feels Slow
 
-- Feeling confused is normal when you learn something new. It means you are learning.
-- Take a five-minute break. Problems often look clearer afterwards.
-- Look at your commits on GitHub, or the days marked complete on the website, to see how far you have come.
-- Remember your goal: Python is the first step towards a data or AI role.
+- Confusion is expected when a topic is new. It usually clears once you have written a few programs that use the idea.
+- Take a five-minute break. A problem is often easier to see after a pause.
+- Review your commits on GitHub, or the days marked complete on the website, to see what you have already covered.
+- If a whole topic is unclear, repeat that day's lesson and self-check rather than moving on.
 
 Next: [Day 1](week-1-basics/day-01-hello-python/lesson.md)

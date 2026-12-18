@@ -2,12 +2,12 @@
 
 ## Instructions
 
-- Type every line yourself. Do not copy and paste.
-- Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 12 review`.
+- Type the code yourself rather than pasting it; writing it out is what builds fluency.
+- Work on each exercise for at least 20 minutes before opening a hint.
+- Only hints are provided, not full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 12 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
-- Before coding, write a comment with the problem in your own words, two examples (one an edge case) and the simplest idea that would work. After coding, add a comment with the time and space complexity.
-- Draw the input on paper first: circles for vertices, lines or arrows for edges, and the queue or stack after every step.
+- Before coding, write a comment that restates the problem, gives two examples (one of them an edge case) and outlines the simplest approach that would work. After coding, add a comment with the time and space complexity.
+- Sketch each input on paper first: vertices as circles, edges as lines or arrows, and the contents of the queue or stack after every step.
 
 ---
 
@@ -15,7 +15,7 @@
 
 ### Exercise 1: Build the graph
 
-Write `build_graph(n, edges)`. It takes the number of vertices `n` and a list of `[first, second]` pairs. It returns an adjacency list (a dictionary) for an undirected graph with vertices `0` to `n - 1`. Every vertex must appear, even with no edges. Neighbours keep the order of the edge list.
+Write `build_graph(n, edges)`. It takes the number of vertices `n` and a list of `[first, second]` pairs. It returns an adjacency list (a dictionary) for an undirected graph with vertices `0` to `n - 1`. Every vertex must appear, including vertices with no edges. Neighbours keep the order of the edge list.
 
 Then write `degrees(graph)`. It returns a dictionary from each vertex to its degree.
 
@@ -36,12 +36,12 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Start with a dictionary comprehension that gives every vertex an empty list. Then loop over the edges once. An undirected edge must be written at both ends.
+Start with a dictionary comprehension that gives every vertex an empty list, then loop over the edges once. An undirected edge must be stored at both ends.
 </details>
 
 <details><summary>Hint 2</summary>
 
-The degree is the length of the neighbour list. Check your answer: the degrees must add up to twice the number of edges.
+The degree is the length of the neighbour list. As a check, the degrees must sum to twice the number of edges.
 </details>
 
 ---
@@ -74,7 +74,7 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Instead of a queue, you can keep the current layer as a list. Build the next layer from the unvisited neighbours of everything in the current one, then swap. Stop when the next layer is empty.
+Instead of a queue, you can keep the current layer as a list. Build the next layer from the unvisited neighbours of every airport in the current one, then replace the current layer with it. Stop when the next layer is empty.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -86,7 +86,7 @@ Mark an airport as visited when you add it to the next layer, not when you proce
 
 ### Exercise 3: One-way streets
 
-A town has one-way streets, stored as a directed graph. Write `can_reach(graph, start, goal)`. It returns `True` if you can drive from `start` to `goal`, and `False` otherwise. Use DFS with an explicit stack. A place can always reach itself.
+A town's one-way streets are stored as a directed graph. Write `can_reach(graph, start, goal)`. It returns `True` if there is a route from `start` to `goal`, and `False` otherwise. Use DFS with an explicit stack. A place can always reach itself.
 
 ```python
 streets = {"A": ["B"], "B": ["C"], "C": ["A", "D"], "D": [], "E": ["A"]}
@@ -107,12 +107,12 @@ True
 
 <details><summary>Hint 1</summary>
 
-A, B and C form a loop, so without a visited set the search would go round forever. Add a place to the visited set when you push it.
+A, B and C form a cycle, so without a visited set the search never terminates. Add a place to the visited set when you push it.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Return `True` as soon as you pop `goal`. If the stack runs empty first, `goal` cannot be reached. What is the cost in the worst case, in terms of V and E?
+Return `True` as soon as you pop `goal`. If the stack empties first, `goal` is unreachable. What is the worst-case cost in terms of V and E?
 </details>
 
 ---
@@ -121,7 +121,7 @@ Return `True` as soon as you pop `goal`. If the stack runs empty first, `goal` c
 
 ### Exercise 4: Knight moves
 
-A chess knight moves in an L shape: 2 squares one way and 1 square the other, so it has up to 8 moves. Write `knight_moves(start, goal, size=8)`. Squares are `(row, column)` tuples, starting at `(0, 0)`, on a `size` x `size` board. Return the fewest moves the knight needs to get from `start` to `goal`, or `-1` if it cannot get there. No graph is given: each square is a vertex and each legal move is an edge.
+A chess knight moves in an L shape: 2 squares one way and 1 square the other, so it has up to 8 moves. Write `knight_moves(start, goal, size=8)`. Squares are `(row, column)` tuples, starting at `(0, 0)`, on a `size` x `size` board. Return the fewest moves the knight needs to get from `start` to `goal`, or `-1` if it cannot get there. The graph is implicit: each square is a vertex and each legal move is an edge.
 
 ```python
 print(knight_moves((0, 0), (0, 0)))
@@ -143,12 +143,12 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-"Fewest moves" with every move costing the same means BFS. Store `(square, moves so far)` in the queue, and write the 8 moves as a tuple of `(row change, column change)` pairs.
+"Fewest moves" with every move costing the same is an unweighted shortest path, so use BFS. Store `(square, moves so far)` in the queue, and write the 8 moves as a tuple of `(row change, column change)` pairs.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Generate the neighbours as you go, and skip any square outside the board. On a 3 x 3 board, the centre square has no legal knight move into or out of it.
+Generate the neighbours as you go and skip any square outside the board. On a 3 x 3 board, no legal knight move enters or leaves the centre square.
 </details>
 
 ---
@@ -180,7 +180,7 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Loop over every cell. When you find land that is not in your `seen` set, a new island starts: count it and flood it with DFS or BFS, counting the cells as you go.
+Loop over every cell. Land that is not in your `seen` set starts a new island: count it, then flood it with DFS or BFS and count its cells as you go.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -214,12 +214,12 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Check the direction: the arrow goes from `before` to `course`, so the in-degree of `course` goes up by 1.
+Check the direction: the edge goes from `before` to `course`, so each pair increases the in-degree of `course` by 1.
 </details>
 
 <details><summary>Hint 2</summary>
 
-If fewer than `n` courses come out of the queue, the rest are waiting on each other in a cycle. That is the second test.
+If fewer than `n` courses come out of the queue, the remaining courses depend on each other in a cycle. The second test checks this case.
 </details>
 
 ---
@@ -228,7 +228,7 @@ If fewer than `n` courses come out of the queue, the rest are waiting on each ot
 
 ### Exercise 7: Rotting fruit
 
-A crate is a grid (a list of lists): `0` is empty, `1` is a fresh orange and `2` is a rotten orange. Every minute, each rotten orange makes the fresh oranges next to it (up, down, left, right) rotten. Write `rotting_minutes(grid)`. It returns the number of minutes until no fresh orange is left, or `-1` if some orange can never rot. Do not change the caller's grid.
+This is the multi-source BFS problem usually called Rotting Oranges. A crate is a grid (a list of lists): `0` is empty, `1` is a fresh orange and `2` is a rotten orange. Every minute, each rotten orange makes the fresh oranges next to it (up, down, left, right) rotten. Write `rotting_minutes(grid)`. It returns the number of minutes until no fresh orange is left, or `-1` if some orange can never rot. Do not change the caller's grid.
 
 ```python
 print(rotting_minutes([[2, 1, 1], [1, 1, 0], [0, 1, 1]]))
@@ -248,12 +248,12 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-This is BFS with **many starting points**. Put every rotten orange in the queue at the start, each with time 0. Each BFS layer is one minute.
+Use BFS with **multiple sources**: put every rotten orange in the queue at the start, each with time 0. Each BFS layer is one minute.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Count the fresh oranges before you start and subtract 1 each time one rots. At the end, a count above 0 means `-1`. Copy the grid with `[row[:] for row in grid]` before you change cells.
+Count the fresh oranges before you start and subtract 1 each time one rots. A count above 0 at the end means the answer is `-1`. Copy the grid with `[row[:] for row in grid]` before you change cells.
 </details>
 
 ---
@@ -280,19 +280,19 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-The edges have weights, so this is Dijkstra's algorithm. The answer is the largest of the shortest times, because the last computer to hear the message decides when everyone has it.
+The edges have non-negative weights, so use Dijkstra's algorithm. The answer is the largest of the shortest times, because the last computer to receive the message determines when every computer has it.
 </details>
 
 <details><summary>Hint 2</summary>
 
-In the last test the direct link from 1 to 2 takes 9, but 1 to 3 to 2 takes only 5. Only accept a computer's time when it comes off the heap for the first time; skip later, older entries. Say the complexity with V and E.
+In the last test the direct link from 1 to 2 takes 9, but the route 1, 3, 2 takes 5. Accept a computer's time only when it first comes off the heap, and skip later stale entries. State the complexity in terms of V and E.
 </details>
 
 ---
 
 ## Project: Metro Journey Planner
 
-Build a journey planner for a small metro. Create `my-code/metro_planner.py`.
+Build a journey planner for a small metro network. Create `my-code/metro_planner.py`.
 
 ```python
 LINES = {
@@ -304,7 +304,7 @@ LINES = {
 
 **Requirements**
 
-- [ ] `build(lines)` returns a weighted, undirected adjacency list `{station: {neighbour: minutes}}`. Each pair of stations next to each other on a line is one track. If two lines share a track, keep the smaller time. Add the tracks line by line in the order given. Then, when two routes tie, BFS picks the same one as the example report.
+- [ ] `build(lines)` returns a weighted, undirected adjacency list `{station: {neighbour: minutes}}`. Each pair of stations next to each other on a line is one track. If two lines share a track, keep the smaller time. Add the tracks line by line in the order given. This order makes BFS choose the same route as the example report when two routes tie.
 - [ ] `fewest_stops(graph, start, goal)` returns the route with the fewest stops as a list, using BFS and a parent dictionary, or `None` if there is no route
 - [ ] `fastest(graph, start, goal)` returns `(route, minutes)` using Dijkstra's algorithm and `heapq`
 - [ ] `within(graph, station, max_stops)` returns the sorted list of stations at most `max_stops` stops from `station`, not counting `station` itself
@@ -329,12 +329,12 @@ Within 2 stops of Mall: Bay, Dock, Fort, Hill, Park, Zoo
 
 <details><summary>Hint 2</summary>
 
-For `within`, run BFS with a distance dictionary, and do not expand a station whose distance is already `max_stops`. For `fastest`, you can stop as soon as `goal` comes off the heap: its time is final.
+For `within`, run BFS with a distance dictionary, and do not expand a station whose distance is already `max_stops`. For `fastest`, you can stop as soon as `goal` comes off the heap, because its time is final at that point.
 </details>
 
 **Extensions**
 
-- Add a change penalty: switching from one line to another costs 5 extra minutes. Hint: make each vertex a `(station, line)` pair.
+- Add an interchange penalty: switching from one line to another costs 5 extra minutes. Hint: make each vertex a `(station, line)` pair.
 - Read the lines from a CSV file with the `csv` module (Day 11) instead of a dictionary.
 
 ---

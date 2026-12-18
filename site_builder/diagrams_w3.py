@@ -174,8 +174,8 @@ def reshape():
 
 @diagram("day-19-*", "## 4. Broadcasting")
 def broadcasting():
-    d = D("broadcasting", 720, 280, "Broadcasting. Adding a row of three numbers, 10, 20 and 30, to a 3 by 3 array. NumPy stretches the row down to match the array, without copying it, then adds element by element.")
-    d.title("Broadcasting stretches the smaller array")
+    d = D("broadcasting", 720, 280, "Broadcasting. Adding a row of three numbers, 10, 20 and 30, to a 3 by 3 array. NumPy reuses the same row for each of the three rows (the dashed cells), without copying it, then adds element by element. The result has shape (3, 3).")
+    d.title("Broadcasting reuses the smaller array")
     m = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
     d.grid(30, 80, [[f"`{v}`" for v in r] for r in m], 50, 44)
     d.text(205, 146, "+", size=26)
@@ -187,7 +187,7 @@ def broadcasting():
     d.text(425, 146, "=", size=26)
     res = [[11, 22, 33], [14, 25, 36], [17, 28, 39]]
     d.grid(460, 80, [[f"`{v}`" for v in r] for r in res], 56, 44, tones={(r, c): "green" for r in range(3) for c in range(3)})
-    d.text(315, 236, "Dashed: stretched, not copied", size=13)
+    d.text(315, 236, "Dashed: reused, not copied", size=13)
     d.text(544, 236, "Shape (3, 3)", size=13)
     return d
 
@@ -273,8 +273,8 @@ def series():
     d.hbracket(x0, x0 + 70, y0 - 6, "index", down=False, size=14)
     d.hbracket(x0 + 70, x0 + 190, y0 - 6, "values", down=False, size=14)
     d.box(x0 + 60, y0 + 5 * ch + 14, 140, 32, "`dtype: int64`", r=16, tone="purple", size=14)
-    d.text(470, 150, "No index given,\nso pandas numbers\nthe rows 0, 1, 2 ...", anchor="start", size=14)
-    d.text(470, 232, "Labels on the left,\ndata on the right", anchor="start", size=14)
+    d.text(470, 150, "No index given,\nso pandas creates\na RangeIndex 0, 1, 2 ...", anchor="start", size=14)
+    d.text(470, 232, "Each value has\nan index label", anchor="start", size=14)
     return d
 
 
@@ -503,8 +503,8 @@ def eda_flow():
 
 @diagram("day-25-*", "## 1. What Machine Learning Is")
 def ml_vs_rules():
-    d = D("ml-vs-rules", 720, 290, "Traditional programming: you write the rules, give data, and get answers. Machine learning: you give data and the answers, and training produces the rules, called a model.")
-    d.title("Rules you write, or rules it learns")
+    d = D("ml-vs-rules", 720, 290, "Traditional programming: hand-written rules and input data go into a program, which produces answers. Machine learning: input data and the known answers go into training, which produces the rules in the form of a model.")
+    d.title("Hand-written rules versus learned rules")
     d.text(20, 90, "Traditional", anchor="start", size=14)
     d.box(150, 70, 130, 44, "Rules", tone="blue")
     d.box(150, 122, 130, 44, "Data", tone="blue")
@@ -674,17 +674,25 @@ def scaling():
 
 @diagram("day-26-*", "## 5. Pipelines")
 def ml_pipeline():
-    d = D("ml-pipeline", 720, 240, "A pipeline chains steps into one object. Raw data goes through a scaler, then into the model. Calling fit or predict on the pipeline runs every step in order.")
-    d.title("A pipeline is one object with many steps")
-    d.box(190, 76, 370, 108, None, dashed=True)
-    d.box(20, 100, 120, 60, "Raw data", tone="blue")
-    d.box(210, 100, 140, 60, "`StandardScaler`", tone="orange")
-    d.box(400, 100, 140, 60, "`Ridge`", tone="orange")
-    d.box(596, 100, 114, 60, "Prediction", tone="green", size=13)
-    d.arrow((142, 130), (207, 130))
-    d.arrow((352, 130), (397, 130))
-    d.arrow((542, 130), (593, 130))
-    d.text(375, 210, "`pipe.fit(X, y)`   `pipe.predict(X_new)`", size=14)
+    d = D("ml-pipeline", 720, 340, "The pipeline cancer_model holds StandardScaler followed by LogisticRegression. During fit, the scaler runs fit_transform on X_train and the classifier is fitted on the scaled result with y_train. During predict, the scaler runs transform on X_test with the stored training mean and standard deviation, and the classifier predicts from the scaled data.")
+    d.title("What `cancer_model` runs on `fit` and `predict`")
+    d.box(186, 62, 378, 236, None, dashed=True)
+    d.text(285, 84, "`StandardScaler`", size=14)
+    d.text(470, 84, "`LogisticRegression`", size=14)
+    rows = [
+        (106, "`fit(Xc_train,`\n`yc_train)`", "`fit_transform`\nlearns mean, std", "`fit`\nlearns weights", "Fitted\npipeline"),
+        (214, "`predict(Xc_test)`", "`transform`\nstored mean, std", "`predict`\nfrom scaled data", "`yc_pred`"),
+    ]
+    for y, call, scale, model, out in rows:
+        cy = y + 35
+        d.box(16, y, 150, 70, call, tone="blue", size=13)
+        d.box(202, y, 166, 70, scale, tone="orange", size=13)
+        d.box(388, y, 164, 70, model, tone="orange", size=13)
+        d.box(592, y, 112, 70, out, tone="green", size=13)
+        d.arrow((168, cy), (199, cy))
+        d.arrow((370, cy), (385, cy))
+        d.arrow((554, cy), (589, cy))
+    d.text(375, 318, "`Pipeline`: every step is fitted on training data only", size=13)
     return d
 
 
@@ -728,7 +736,7 @@ def column_transformer():
 
 @diagram("day-26-*", "## 8. Cross-Validation")
 def cross_val():
-    d = D("cross-val", 720, 330, "Five-fold cross-validation. The data is cut into five folds. Each round, a different fold is the test set and the other four train the model. The five scores are averaged.")
+    d = D("cross-val", 720, 330, "Five-fold cross-validation. The training data is split into five folds. In each round, a different fold is used for scoring and the other four train the model. The five scores are averaged.")
     d.title("5-fold cross-validation")
     for r in range(5):
         y = 70 + r * 46
@@ -739,7 +747,7 @@ def cross_val():
         d.text(552, y + 19, f"Score {r + 1}", anchor="start", size=13)
     d.bracket(640, 70, 292, label="", size=13)
     d.box(468, 298, 230, 28, "Average = final score", r=14, tone="green", size=14)
-    d.text(315, 312, "Highlighted: the test fold", size=13)
+    d.text(140, 312, "Highlighted: the scoring fold", anchor="start", size=13)
     return d
 
 
@@ -764,21 +772,26 @@ def joblib_save():
 
 @diagram("day-27-*", "## 1. What an API Server Does")
 def api_server():
-    d = D("api-server", 720, 330, "A prediction API. The client sends JSON to POST /predict. FastAPI checks it with a Pydantic model, sends bad input back as a 422 error, passes good input to the trained model, and returns the prediction as JSON.")
-    d.title("What your API does with a request")
-    d.circle(95, 150, 65, "Client", tone="blue")
-    d.box(250, 70, 220, 170, None)
-    d.text(360, 92, "FastAPI app", size=15)
-    d.box(270, 112, 180, 50, "Pydantic:\ncheck input", size=13)
-    d.box(270, 175, 180, 50, "`POST /predict`", size=13)
-    d.hexagon(600, 150, 56, "Model", tone="orange")
-    d.arrow((162, 130), (247, 130))
-    d.text(205, 112, "JSON", size=12)
-    d.arrow((472, 150), (540, 150))
-    d.arrow((247, 200), (162, 172))
-    d.text(205, 210, "result", size=12)
-    d.line((360, 242), (360, 266))
-    d.box(210, 268, 300, 36, "Bad input: 422 error, explained", r=18, tone="red", size=13)
+    d = D("api-server", 720, 330, "One request through a FastAPI prediction API. The client sends an HTTP request, and Uvicorn, the server, passes it to the FastAPI application. FastAPI matches POST /predict to its function, validates the JSON body with a Pydantic model, calls the function, which runs the model, and converts the return value to JSON. The client receives 200 OK with the prediction. If validation fails, FastAPI sends a 422 error and the function is not called.")
+    d.title("One request through a FastAPI application")
+    d.box(20, 110, 110, 64, "Client", tone="blue", size=14)
+    d.arrow((132, 142), (162, 142))
+    d.box(166, 110, 100, 64, "Uvicorn\nserver", size=13)
+    d.arrow((268, 142), (296, 142))
+    d.box(300, 60, 270, 212, None, dashed=True)
+    d.text(435, 77, "FastAPI application", size=13)
+    steps = (("1. Match `POST /predict`", None), ("2. Validate body (Pydantic)", "purple"),
+             ("3. Call `predict()`: model runs", "orange"), ("4. Return value -> JSON", "green"))
+    for i, (label, tone) in enumerate(steps):
+        y = 90 + i * 46
+        d.box(314, y, 242, 32, label, tone=tone, size=13)
+        if i < 3:
+            d.arrow((435, y + 33), (435, y + 45))
+    d.arrow((558, 152), (586, 152))
+    d.box(590, 136, 110, 32, "`422` error", tone="red", size=13)
+    d.text(645, 204, "invalid input;\nfunction is\nnot called", size=11)
+    d.arrow((435, 274), (435, 302), (75, 302), (75, 177))
+    d.text(255, 290, "`200 OK` + JSON response", size=12)
     return d
 
 
@@ -982,25 +995,25 @@ def debug_method():
 
 @diagram("day-29-30-*", "## 3. Project Structure")
 def capstone():
-    d = D("capstone", 720, 470, "How the capstone fits together. used_cars.csv feeds train.py, which cleans the data, builds features and trains a pipeline. It saves model.joblib. app.py loads that file and serves predictions at POST /predict. Tests check both the model and the API.")
-    d.title("Used car price estimator")
-    d.text(30, 94, "Where people use it", anchor="start", size=13)
-    d.circle(320, 94, 36, "`curl`", tone="blue", size=13)
-    d.box(394, 60, 70, 70, "`docs`", tone="blue", size=13)
-    d.triangle(540, 104, 80, "app", tone="blue", size=12)
-    for x in (320, 429, 540):
-        d.arrow((x, 134 if x != 320 else 132), (x, 168))
-    d.box(260, 170, 330, 56, "`app.py`  FastAPI  `POST /predict`", tone="orange")
-    d.arrow((425, 284), (425, 230))
-    d.text(437, 257, "loads", anchor="start", size=12)
-    d.box(260, 286, 330, 44, "`models/model.joblib`", tone="yellow")
-    d.arrow((425, 386), (425, 334))
-    d.text(437, 360, "saves", anchor="start", size=12)
-    d.box(260, 388, 330, 56, "`train.py`  clean, features, pipeline", tone="orange")
-    d.text(30, 416, "Data", anchor="start", size=13)
-    d.box(90, 396, 130, 40, "`used_cars.csv`", size=12)
-    d.arrow((222, 416), (257, 416))
-    d.bracket(606, 170, 444, label="`tests/`\nchecks\nboth", size=13)
+    d = D("capstone", 720, 430, "How the capstone fits together. Training, run once: src/train.py reads data/used_cars.csv, calls clean_data() and add_features(), fits the pipeline and saves models/car_price_model.joblib. Serving, on every request: src/api.py loads that file once at startup; a client such as curl, the /docs page or a mobile app sends JSON to POST /predict, and the API validates it, calls the same add_features(), predicts and returns a JSON estimate. tests/test_cleaning.py checks the cleaning code and tests/test_api.py checks the endpoints.")
+    d.title("Training and serving the price model")
+    d.text(140, 70, "Training: run once", size=14)
+    d.text(565, 70, "Serving: every request", size=14)
+    d.box(40, 86, 200, 44, "`data/used_cars.csv`", tone="blue", size=12)
+    d.arrow((140, 132), (140, 160))
+    d.box(40, 164, 200, 80, "`src/train.py`\n`clean_data()`, `add_features()`,\nfit the pipeline", tone="orange", size=12)
+    d.arrow((140, 246), (140, 274))
+    d.text(152, 260, "saves", anchor="start", size=12)
+    d.box(20, 278, 240, 44, "`models/car_price_model.joblib`", tone="yellow", size=12)
+    d.box(440, 86, 250, 44, "Client: `curl`, `/docs`, mobile app", tone="blue", size=12)
+    d.arrow((520, 132), (520, 160))
+    d.text(512, 146, "request", anchor="end", size=12)
+    d.arrow((610, 160), (610, 132))
+    d.text(618, 146, "response", anchor="start", size=12)
+    d.box(440, 164, 250, 80, "`src/api.py`  `POST /predict`\nvalidate, `add_features()`,\npredict", tone="orange", size=12)
+    d.arrow((262, 300), (565, 300), (565, 248))
+    d.text(413, 284, "loaded once at startup", size=12)
+    d.box(20, 356, 670, 50, "`tests/test_cleaning.py` checks the cleaning code;  `tests/test_api.py` checks the endpoints", tone="gray", size=12)
     return d
 
 

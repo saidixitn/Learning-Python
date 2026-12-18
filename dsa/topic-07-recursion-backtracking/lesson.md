@@ -1,6 +1,6 @@
 # Topic 7: Recursion and Backtracking
 
-**Recursion** means a function solves a problem by calling itself on a smaller copy of the same problem, until the problem is so small that the answer is obvious. **Backtracking** uses recursion to search through choices, like finding your way out of a maze: follow a path, and at a dead end, step back and try the next one. This topic shows how to write recursive functions, draw the call stack and the recursion tree, and use one backtracking template for subsets, permutations, combinations, combination sum, N-Queens and word search. Trees (Topic 10), graphs (Topic 12) and dynamic programming (Topic 13) all build on it.
+**Recursion** is a technique in which a function solves a problem by calling itself on a smaller instance of the same problem, until it reaches an instance small enough to answer directly. **Backtracking** is a search technique built on recursion: it constructs a solution one choice at a time and undoes the most recent choice as soon as it cannot lead to a valid solution. This topic covers how to write recursive functions, how to trace them with the call stack and the recursion tree, and one backtracking template that solves subsets, permutations, combinations, combination sum, N-Queens and word search. Trees (Topic 10), graphs (Topic 12) and dynamic programming (Topic 13) all depend on it.
 
 **Time:** about 3 hours
 
@@ -9,39 +9,39 @@
 By the end of this topic you will be able to:
 
 - Write a recursive function with a correct base case and recursive case
-- Draw the call stack of a recursive function, frame by frame
-- Draw a recursion tree and explain why naive Fibonacci is slow
+- Trace the call stack of a recursive function, frame by frame
+- Draw a recursion tree and explain why naive Fibonacci takes exponential time
 - Write recursive solutions for strings, fast power and the Tower of Hanoi
 - Explain the recursion depth limit and when to use a loop instead
-- Use the choose, explore, un-choose template for backtracking
+- Apply the choose, explore, un-choose template for backtracking
 - Generate all subsets, permutations and combinations of a list
 - Solve combination sum, N-Queens and word search with pruning
-- Estimate the time and space complexity of a recursive function as branches to the power of depth
+- Estimate the time of a recursive function from its branching factor and depth, and its space from its depth
 
 ## Key Terms
 
 | Term | Meaning | Example |
 |---|---|---|
-| **Recursion** | A function solving a problem by calling itself on a smaller version of the same problem | `factorial(n)` calls `factorial(n - 1)` |
-| **Base case** | The smallest input, answered directly without another call. It stops the recursion | `if n == 0: return 1` |
-| **Recursive case** | The part that calls the function again on a smaller input | `return n * factorial(n - 1)` |
-| **Call stack** | The stack of function calls that have started but not finished yet | `f(3)` waiting for `f(2)` |
-| **Stack frame** | One entry on the call stack: a call's local variables and where to return to | the frame of `f(2)` with `n = 2` |
-| **Recursion depth** | How many frames are on the stack at the deepest point | `countdown(500)` reaches depth 501 |
-| **`RecursionError`** | The error Python raises when the depth passes its limit, about 1,000 | a missing base case |
-| **Recursion tree** | A drawing of every call as a node, with its own calls as children | the tree of `fib(5)` |
-| **Root and leaf** | The root is the first call at the top of a recursion tree; a leaf is a call that makes no further calls | `fib(5)` is the root, `fib(1)` a leaf |
-| **Palindrome** | A word that reads the same forwards and backwards | `"racecar"` |
-| **Memoisation** | Remembering the answer to each call so it is never computed twice | `@lru_cache` |
-| **Divide and conquer** | Splitting a problem into smaller parts, solving each recursively, and combining the answers | fast power, merge sort |
-| **Backtracking** | Building a solution one choice at a time and undoing a choice when it leads nowhere | solving a maze |
-| **Choose, explore, un-choose** | The three steps of every backtracking loop | `append`, recurse, `pop` |
-| **Decision tree** | The tree of all choices a backtracking search can make | take or skip each item |
-| **Subset** | Any selection of items where order does not matter, including none of them | `[1, 3]` from `[1, 2, 3]` |
+| **Recursion** | A function solving a problem by calling itself on a smaller instance of the same problem | `factorial(n)` calls `factorial(n - 1)` |
+| **Base case** | An input small enough to answer directly, without a further call. It ends the recursion | `if n == 0: return 1` |
+| **Recursive case** | The branch that calls the function again on a smaller input and combines the result | `return n * factorial(n - 1)` |
+| **Call stack** | The stack of function calls that have started but not yet returned | `f(3)` waiting for `f(2)` |
+| **Stack frame** | One entry on the call stack: a call's local variables and the point to return to | the frame of `f(2)` with `n = 2` |
+| **Recursion depth** | The largest number of frames of the function on the stack at one time | `countdown(500)` reaches depth 501 |
+| **`RecursionError`** | The exception Python raises when the depth exceeds its limit, 1,000 by default | a missing base case |
+| **Recursion tree** | A tree with one node per call, whose children are the calls that call makes | the tree of `fib(5)` |
+| **Root and leaf** | The root is the first call; a leaf is a call that makes no further calls | `fib(5)` is the root, `fib(1)` a leaf |
+| **Palindrome** | A string that reads the same forwards and backwards | `"racecar"` |
+| **Memoisation** | Storing the result of each call so that a repeated call with the same arguments is a lookup | `@lru_cache` |
+| **Divide and conquer** | Splitting a problem into smaller subproblems, solving each recursively, and combining the results | fast power, merge sort |
+| **Backtracking** | A depth-first search over choices that undoes a choice when it cannot lead to a solution | N-Queens |
+| **Choose, explore, un-choose** | The three steps inside every backtracking loop | `append`, recurse, `pop` |
+| **Decision tree** | The tree of every sequence of choices a backtracking search can make | take or skip each item |
+| **Subset** | Any selection of items where order does not matter, including the empty selection | `[1, 3]` from `[1, 2, 3]` |
 | **Permutation** | An ordering of all the items | `[2, 1, 3]` |
-| **Combination** | A selection of exactly k items where order does not matter | 2 players out of 4 |
-| **Pruning** | Skipping a branch of the search as soon as it is clear it cannot lead to an answer | stop when the total is too big |
-| **Branching factor** | How many recursive calls each call makes | 2 for subsets |
+| **Combination** | A selection of exactly k items where order does not matter | 2 reviewers out of 4 |
+| **Pruning** | Abandoning a branch of the search as soon as it is known that it cannot produce a solution | stop when the total exceeds the target |
+| **Branching factor** | The number of recursive calls each call makes | 2 for subsets |
 
 Terms used from earlier: scope (Day 8); nested functions and the `global` and `nonlocal` statements (Day 9); decorators (Day 17); copying a list with `[:]` (Day 5); the call stack and O(n) stack space (Topic 1, Section 12); a stack is last in, first out (Topic 5); reversing a linked list with recursion (Topic 6).
 
@@ -54,80 +54,67 @@ Terms used from earlier: scope (Day 8); nested functions and the `global` and `n
 <details>
 <summary>Answers</summary>
 
-1. The item added most recently is the first one removed, like a pile of plates: you put plates on top and take them from the top (Topic 5).
-2. Every call that has not finished keeps a frame on the call stack. `factorial(n)` waits for `factorial(n - 1)`, and so on, so n frames are on the stack at once (Topic 1).
-3. It lets the nested function change the variable `count` of the enclosing function, instead of creating a new local variable (Day 9).
+1. The item added most recently is the first one removed. `push` and `pop` both work at the same end, the top (Topic 5).
+2. Every call that has not returned keeps a frame on the call stack. `factorial(n)` waits for `factorial(n - 1)`, which waits for `factorial(n - 2)`, and so on, so n frames are on the stack at the deepest point (Topic 1).
+3. It lets the nested function rebind the variable `count` of the enclosing function, instead of creating a new local variable (Day 9).
 
 </details>
 
 ---
 
-## 1. Russian Dolls: What Recursion Is
+## 1. What Recursion Is
 
-You are given a set of Russian dolls and asked "how many dolls are there?" You cannot see inside. So you open the outer doll and find a smaller doll. Now the question is the same, just smaller: "how many dolls are inside this one?" You keep opening until you reach the smallest doll, which does not open. That one is easy: it is 1 doll. Then you count back out: 1, plus 1, plus 1, plus 1.
+A function is **recursive** when it calls itself. Each call works on a smaller instance of the same problem, and the smallest instances are answered directly. A set of Russian dolls has this shape: each doll contains a smaller doll of the same kind, down to one that contains nothing.
 
-![Four Russian dolls of sizes 4, 3, 2 and 1. Opening each doll reveals a smaller copy: count_dolls(4) calls count_dolls(3), then 2, then 1. The smallest doll does not open; it is the base case and returns 1. On the way back out each doll adds 1, returning 2, 3 and finally 4.](images/rec-dolls.svg)
+![Nested calls of folder_size on a folder tree. The call for project contains a call for data and a call for src, and the call for src contains a call for utils. data and utils have no subfolders, so they are base cases and return 370 and 9. src returns 12 + 9 = 21, and project returns 6 + 370 + 21 = 397.](images/rec-dolls.svg)
 
-That is recursion. A recursive function:
-
-1. answers the smallest version of the problem directly (the smallest doll), and
-2. answers a bigger version by calling itself on a smaller version, then adding its own small piece of work.
+Recursion is the natural way to process data that contains smaller copies of its own structure. A folder contains files and other folders; a JSON document contains objects that contain objects; a comment thread contains replies that have replies. The size of a folder, for example, is the size of its own files plus the size of each subfolder, and each subfolder is measured in exactly the same way:
 
 ```python
-def open_doll(size):
-    if size == 1:
-        print("Size 1: the smallest doll. It does not open.")
-        return
-    print(f"Size {size}: open it")
-    open_doll(size - 1)              # the same problem, one doll smaller
+project = {
+    "name": "project",
+    "files": {"README.md": 4, "setup.py": 2},                      # sizes in KB
+    "folders": [
+        {"name": "data", "files": {"sales.csv": 250, "users.csv": 120}, "folders": []},
+        {"name": "src", "files": {"main.py": 12},
+         "folders": [{"name": "utils", "files": {"io.py": 6, "dates.py": 3}, "folders": []}]},
+    ],
+}
 
-open_doll(4)
+def folder_size(folder):
+    """Total size in KB of a folder's files, including every subfolder."""
+    size = sum(folder["files"].values())         # this folder's own files
+    for subfolder in folder["folders"]:
+        size += folder_size(subfolder)           # the same problem on a smaller folder
+    return size
+
+print(folder_size(project))
 ```
 
 Output:
 
 ```
-Size 4: open it
-Size 3: open it
-Size 2: open it
-Size 1: the smallest doll. It does not open.
+397
 ```
 
-A recursive function can also return a value that each level builds on:
-
-```python
-def count_dolls(size):
-    if size == 1:
-        return 1                     # the smallest doll counts as one
-    return 1 + count_dolls(size - 1) # this doll plus all the dolls inside
-
-print(count_dolls(4))
-```
-
-Output:
-
-```
-4
-```
-
-You could write both with a loop. Recursion fits best when the data has the same shape inside itself: folders inside folders, replies to replies, or menus with submenus.
+A folder with no subfolders is the **base case**: the loop runs zero times and the function returns the size of its own files. Every other call is a **recursive case**: it delegates each subfolder to another call of `folder_size` and adds the results. The calls nest in the same way the folders do, and the function works for any depth of nesting without knowing that depth in advance. A loop alone cannot do that without an explicit stack.
 
 ---
 
 ## 2. Base Case and Recursive Case
 
-Every recursive function has two parts. The **base case** is the input so small that you know the answer without calling again. The **recursive case** calls the function on a smaller input. Three rules keep recursion correct:
+Every recursive function has two parts. The **base case** is an input small enough to answer without calling again. The **recursive case** calls the function on a smaller input and uses the result. Three rules keep a recursive function correct:
 
 ![count_up(3) calls count_up(2), which calls count_up(1), which calls count_up(0), the base case, which returns at once. On the way back up, count_up(1) prints 1 first, then count_up(2) prints 2, then count_up(3) prints 3.](images/rec-countdown.svg)
 
 1. There is a base case, and it is checked **first**.
 2. Every recursive call moves **closer** to the base case: `n - 1`, half the list, one character shorter.
-3. You **trust** the recursive call. When you write `countdown(n - 1)`, assume it works for `n - 1`; only think about what this one call must do.
+3. You **assume the recursive call is correct**. When you write `countdown(n - 1)`, take it as given that it handles `n - 1` correctly, and reason only about what the current call must add. This is the same reasoning as a proof by induction.
 
 ```python
 def countdown(n):
     if n == 0:                       # base case
-        print("Liftoff")
+        print("done")
         return
     print(n)
     countdown(n - 1)                 # recursive case: a smaller problem
@@ -141,17 +128,17 @@ Output:
 3
 2
 1
-Liftoff
+done
 ```
 
-Where you put the work matters. Code **before** the recursive call runs on the way down, as the calls start. Code **after** the call runs on the way back up, as the calls finish, in reverse order:
+The position of the work relative to the recursive call determines the order of the output. Code **before** the call runs on the way down, as the calls start. Code **after** the call runs on the way back up, as the calls return, and therefore in reverse order:
 
 ```python
 def count_up(n):
     if n == 0:
         return
-    count_up(n - 1)                  # go all the way down first
-    print(n)                         # then print on the way back up
+    count_up(n - 1)                  # recurse to the base case first
+    print(n)                         # then print as each call returns
 
 count_up(3)
 ```
@@ -164,11 +151,11 @@ Output:
 3
 ```
 
-`count_up(3)` cannot print 3 until `count_up(2)` has finished, and so on, so 1 is printed first. This "work on the way back" idea appears again in merge sort (Topic 8) and tree traversals (Topic 10).
+`count_up(3)` cannot print 3 until `count_up(2)` has returned, so 1 is printed first. Doing the work after the recursive calls return is the basis of merge sort (Topic 8) and post-order tree traversal (Topic 10).
 
 ### The Recursion Depth Limit
 
-Each unfinished call uses a stack frame, and Python allows only about 1,000 of them by default. Going deeper raises `RecursionError`. This stops a function with a missing base case from calling itself forever.
+Each call that has not returned occupies a stack frame, and CPython allows 1,000 frames by default. Exceeding the limit raises `RecursionError`. The limit exists so that a function with a missing base case fails quickly instead of exhausting memory.
 
 ```python
 import sys
@@ -195,17 +182,17 @@ Output (the limit may differ on your system):
 RecursionError: too deep
 ```
 
-A function that recurses once per item of a 100,000-item list will fail, so write it as a loop instead. `sys.setrecursionlimit()` raises the limit, but very deep recursion can still crash Python, so avoid relying on it. Recursion is the right tool when the depth stays small: about log n for halving problems, the height of a tree, or the length of a word.
+A function that recurses once per element of a 100,000-element list will therefore fail; write it as a loop. `sys.setrecursionlimit()` raises the limit, but very deep recursion can still crash the interpreter, so production code should not depend on it. Recursion is appropriate when the depth stays small: about log n for halving problems, the height of a balanced tree, or the length of a word.
 
 ---
 
 ## 3. The Call Stack, Frame by Frame
 
-When a function calls another function, Python pauses the caller and remembers where it was. It uses the **call stack** for this: each call pushes a **frame** with its local variables, and each return pops the top frame and hands the result to the frame below. Last in, first out, like the stack of Topic 5.
+When a function calls another function, Python suspends the caller and records where it stopped. The **call stack** holds these records: each call pushes a **frame** containing its local variables and its return point, and each `return` pops the top frame and passes the result to the frame below. The order is last in, first out, exactly as for the stack in Topic 5.
 
 ![Seven snapshots of the call stack for factorial(4), written f. Frames are pushed one at a time: f(4), then f(3), f(2) and f(1) on top. Then they are popped: f(1) returns 1, f(2) returns 2, f(3) returns 6, leaving f(4), which returns 24. The top frame is the one running.](images/rec-factorial-stack.svg)
 
-Watch `factorial(4)`, which computes `4 x 3 x 2 x 1`. The indentation shows how deep the stack is:
+The trace below follows `factorial(4)`, which computes `4 x 3 x 2 x 1`. The indentation shows the depth of the stack:
 
 ```python
 def factorial(n, depth=0):
@@ -214,7 +201,7 @@ def factorial(n, depth=0):
     if n == 1:
         print(f"{pad}factorial(1) returns 1")
         return 1
-    result = n * factorial(n - 1, depth + 1)   # pause here until the call below returns
+    result = n * factorial(n - 1, depth + 1)   # suspended here until the call below returns
     print(f"{pad}factorial({n}) returns {result}")
     return result
 
@@ -234,13 +221,13 @@ factorial(4) starts
 factorial(4) returns 24
 ```
 
-Four frames are pushed on the way down. `factorial(1)` is the base case, so it returns at once. Then each frame wakes up in turn, multiplies, and returns. Time O(n): one call per number. Space O(n): n frames on the stack at the deepest point.
+Four frames are pushed on the way down. `factorial(1)` is the base case and returns immediately. Each suspended frame then resumes in turn, multiplies, and returns. Time is O(n), one call per number; space is O(n), because n frames are on the stack at the deepest point.
 
-Every frame has its **own** `n`. While `factorial(3)` runs, `factorial(4)` still has `n = 4` saved in its frame.
+Each frame has its **own** local variables. While `factorial(3)` runs, the frame of `factorial(4)` still holds `n = 4`.
 
 ### Summing a List
 
-Recursion works on lists too. The sum of a list is its first item plus the sum of the rest. The base case is the empty list, whose sum is 0.
+Recursion applies to sequences as well. The sum of a list is its first element plus the sum of the remaining elements, and the base case is the empty list, whose sum is 0.
 
 ![total([3, 1, 4]) becomes 3 plus total([1, 4]), which becomes 1 plus total([4]), which becomes 4 plus total([]). total([]) is the base case and returns 0. The answers flow back up: 4, then 5, then 8.](images/rec-sum-list.svg)
 
@@ -248,7 +235,7 @@ Recursion works on lists too. The sum of a list is its first item plus the sum o
 def total(nums):
     if not nums:                     # base case: an empty list sums to 0
         return 0
-    return nums[0] + total(nums[1:]) # first item + the sum of the rest
+    return nums[0] + total(nums[1:]) # first element + the sum of the rest
 
 print(total([3, 1, 4]))
 ```
@@ -259,11 +246,11 @@ Output:
 8
 ```
 
-This is correct but slow: `nums[1:]` copies the rest of the list on every call. Copying n - 1 items, then n - 2, and so on adds up to O(n^2) time and O(n^2) memory. Pass an index instead of slicing, and the cost drops to O(n) time and O(n) stack space:
+This is correct but inefficient: `nums[1:]` copies the rest of the list on every call. Copying n - 1 elements, then n - 2, and so on totals about n^2 / 2 element copies, so the function takes O(n^2) time and, because every frame keeps its slice alive until it returns, O(n^2) memory. Passing an index instead of a slice reduces this to O(n) time and O(n) stack space:
 
 ```python
 def total_from(nums, i=0):
-    if i == len(nums):               # base case: past the last item
+    if i == len(nums):               # base case: past the last element
         return 0
     return nums[i] + total_from(nums, i + 1)
 
@@ -282,7 +269,7 @@ In recursive code, pass an index rather than a slice.
 
 ## 4. Recursion Trees and Repeated Work
 
-Some functions call themselves **more than once**. Then the calls form a tree, called the **recursion tree**. The first call is the **root** at the top, and a call that makes no further calls (a base case) is a **leaf**. The Fibonacci numbers are the usual example: each number is the sum of the two before it, `0, 1, 1, 2, 3, 5, 8, 13, ...`.
+When a function calls itself **more than once**, its calls form a tree, the **recursion tree**. The first call is the **root**, and a call that makes no further calls (a base case) is a **leaf**. The standard example is the Fibonacci sequence, in which each number is the sum of the two before it: `0, 1, 1, 2, 3, 5, 8, 13, ...`.
 
 ![The recursion tree of fib(5), written f. f(5) calls f(4) and f(3); every call below 2 is a leaf. f(3) is computed twice and f(2) three times, highlighted. The tree has 15 calls in all, and it roughly doubles with every extra level.](images/rec-fib-tree.svg)
 
@@ -311,20 +298,20 @@ fib(15) =   610   calls:  1,973
 fib(20) =  6765   calls: 21,891
 ```
 
-The code is short and correct, but the number of calls grows very fast. Each call makes two more calls, so the tree roughly doubles with every extra level: the time is about O(2^n). `fib(50)` would make tens of billions of calls.
+The code is short and correct, but the number of calls grows exponentially. It is exactly `2 x fib(n + 1) - 1`, which grows by a factor of about 1.6 for each increase of n by one. The usual upper bound is O(2^n), since each call makes at most two calls and the depth is n. `fib(50)` would make about 40 billion calls.
 
-The reason is that **the same work is done again and again**: `fib(5)` computes `fib(3)` twice and `fib(2)` three times. The space is only O(n), because the stack holds one path from the root to a leaf at a time.
+The cause is **repeated work**: `fib(5)` computes `fib(3)` twice and `fib(2)` three times, and the repetition multiplies as n grows. The space is only O(n), because the stack holds a single path from the root to a leaf at any moment.
 
 ### A Preview of Memoisation
 
-The fix is to **remember** each answer the first time you compute it, so every later call for the same `n` is a quick lookup. This is called **memoisation**. Python's `functools.lru_cache` decorator does it for you by storing the results in a dictionary.
+The remedy is **memoisation**: storing the result of each call the first time it is computed, so that every later call with the same argument is a dictionary lookup. The `functools.lru_cache` decorator adds this to any function whose arguments are hashable.
 
 ![fib(5) with memoisation. The calls go straight down the left side: f(5), f(4), f(3), f(2), f(1) and f(0) are each computed once and stored in a memo table. The right-hand calls f(3) and f(2) become instant lookups, shown in green. 9 calls instead of 15; for fib(20), 39 calls instead of 21,891.](images/rec-fib-memo.svg)
 
 ```python
 from functools import lru_cache
 
-@lru_cache(maxsize=None)            # remember every result
+@lru_cache(maxsize=None)            # cache every result
 def fib_memo(n):
     if n < 2:
         return n
@@ -341,13 +328,13 @@ Output:
 CacheInfo(hits=78, misses=81, maxsize=None, currsize=81)
 ```
 
-Only 81 real computations, one for each `n` from 0 to 80, plus 78 lookups. The time drops from O(2^n) to O(n). Recursion plus remembering is the core of dynamic programming (Topic 13). The rule for now: **if your recursion tree repeats the same calls, memoise it.**
+There are 81 computations, one for each `n` from 0 to 80, and 78 cache hits. Time drops from exponential to O(n), and space is O(n) for the cache and the stack. Recursion combined with memoisation is the core of dynamic programming (Topic 13). The working rule: **if the recursion tree repeats the same calls, memoise.**
 
 ---
 
 ## 5. Recursion on Strings
 
-A string is a sequence, so it can be split into "the first character" and "the rest". To reverse a string, reverse the rest and put the first character at the end. To check a **palindrome**, a word that reads the same both ways, compare the outer two characters and then check the inside.
+A string is a sequence, so it can be split into its first character and the rest. To reverse a string, reverse the rest and append the first character. To test whether a string is a **palindrome**, one that reads the same in both directions, compare the outer two characters and then test the substring between them.
 
 ![Checking racecar. The outer letters r and r match, so check aceca. a and a match, so check cec. c and c match, leaving e, one letter, the base case, which is True. For python, p and n differ, so the answer is False at once.](images/rec-palindrome.svg)
 
@@ -362,7 +349,7 @@ def is_palindrome(text):
         return True
     if text[0] != text[-1]:          # outer characters differ: stop early
         return False
-    return is_palindrome(text[1:-1]) # peel off both ends
+    return is_palindrome(text[1:-1]) # remove both ends
 
 print(reverse("stressed"))
 print(is_palindrome("racecar"), is_palindrome("rotor"), is_palindrome("python"))
@@ -375,13 +362,13 @@ desserts
 True True False
 ```
 
-Both versions slice, so they copy the string on every call: O(n^2) time in total. A better version passes two indexes that move inward, like the two pointers of Topic 4. It is O(n) time and O(n) stack space (a loop would be O(1) space):
+Both functions slice, which copies the string on every call, so each takes O(n^2) time in total. The version below passes two indexes that move inward, as with the two pointers of Topic 4. It runs in O(n) time with O(n) stack space; an equivalent loop would use O(1) space.
 
 ```python
 def is_palindrome_fast(text, i=0, j=None):
     if j is None:
         j = len(text) - 1
-    if i >= j:                       # pointers met in the middle
+    if i >= j:                       # the indexes have met in the middle
         return True
     if text[i] != text[j]:
         return False
@@ -400,22 +387,23 @@ True False True
 
 ## 6. Fast Power by Halving
 
-How do you compute `2^10`? Multiplying 2 by itself ten times takes 10 steps, and a power of a million would take a million steps. There is a faster way. `2^10 = 2^5 x 2^5`, so you compute `2^5` once and square it. And `2^5 = 2^2 x 2^2 x 2`. Each step **halves** the power, so the number of steps is about `log2(n)`. This is **divide and conquer**: split the problem in half, solve the half once, combine.
+Computing `base^n` by repeated multiplication takes n - 1 multiplications, which is impractical when n is in the millions. **Divide and conquer** reduces this: split the problem into a smaller one, solve it once, and combine. Since `2^10 = 2^5 x 2^5` and `2^5 = 2^2 x 2^2 x 2`, each step halves the exponent, so the number of steps is about `log2(n)`.
 
 ![power(2, 10) calls power(2, 5), which calls power(2, 2), then power(2, 1), then power(2, 0), the base case, which returns 1. On the way back: 1 times 1 times 2 is 2, 2 times 2 is 4, 4 times 4 times 2 is 32, and 32 times 32 is 1024. Five calls instead of ten multiplications.](images/rec-power.svg)
 
 ```python
 def power(base, n):
     if n == 0:
-        return 1                     # anything to the power 0 is 1
-    half = power(base, n // 2)       # solve the half-size problem ONCE
+        return 1                     # any number to the power 0 is 1
+    half = power(base, n // 2)       # solve the half-size problem once
     if n % 2 == 0:
         return half * half
-    return half * half * base        # odd power: one extra base
+    return half * half * base        # odd exponent: one extra factor
 
 print(power(2, 10), power(3, 5), power(7, 0))
 
 def count_calls(n):
+    """How many times power() halves n before reaching the base case."""
     return 0 if n == 0 else 1 + count_calls(n // 2)
 
 print(count_calls(10), count_calls(1_000_000))
@@ -428,9 +416,9 @@ Output:
 4 20
 ```
 
-Time O(log n), space O(log n) for the stack. A million becomes 20 steps. The common mistake is writing `power(base, n // 2) * power(base, n // 2)`: two calls instead of one, which brings back the repeated work and makes it O(n) again.
+The function makes `floor(log2 n) + 2` calls, so it performs O(log n) multiplications and uses O(log n) stack space. An exponent of one million needs only 20 halvings. A common mistake is to write `power(base, n // 2) * power(base, n // 2)`: two calls instead of one, which reintroduces the repeated work and makes the function O(n) again.
 
-Python's built-in `pow(base, n, mod)` uses this method. The encryption behind secure websites (HTTPS) raises huge numbers to huge powers, which is only practical because each step halves the power.
+Python's built-in `pow(base, n, mod)` uses this method and reduces modulo `mod` at each step. Public-key cryptography such as RSA, used in HTTPS, depends on exactly this operation on very large numbers.
 
 ```python
 print(pow(3, 200, 1000))             # the last 3 digits of 3^200, computed by halving
@@ -446,25 +434,25 @@ Output:
 
 ## 7. The Tower of Hanoi
 
-Three pegs, A, B and C. Peg A holds a tower of disks, the biggest at the bottom. Move the whole tower to peg C. You may move one disk at a time, and you may never put a bigger disk on a smaller one.
+The Tower of Hanoi is a puzzle with three pegs, A, B and C. Peg A holds n disks of decreasing size, the largest at the bottom. The goal is to move the whole tower to peg C, moving one disk at a time and never placing a larger disk on a smaller one. It is the standard example of a problem whose recursive solution is far shorter than any iterative description.
 
 ![Four snapshots of the Tower of Hanoi with 3 disks. Start: all three disks on peg A. After moves 1 to 3: the two small disks are on peg B, out of the way. After move 4: the biggest disk is on peg C. After moves 5 to 7: the two small disks are back on top of it on peg C.](images/rec-hanoi.svg)
 
-The recursive idea is short. To move `n` disks from A to C:
+To move `n` disks from A to C:
 
-1. Move the top `n - 1` disks from A to B, out of the way (a smaller version of the same puzzle).
-2. Move the biggest disk from A to C.
-3. Move the `n - 1` disks from B onto it at C (the same smaller puzzle again).
+1. Move the top `n - 1` disks from A to B, using C as the spare peg. This is a smaller instance of the same problem.
+2. Move the largest disk from A to C.
+3. Move the `n - 1` disks from B to C, using A as the spare peg. This is the same smaller instance again.
 
-Trust the recursion for steps 1 and 3. The base case is 0 disks: do nothing.
+Steps 1 and 3 are recursive calls whose correctness you assume. The base case is 0 disks, which requires no moves.
 
 ```python
 def hanoi(n, source, target, spare, moves):
     if n == 0:
         return
-    hanoi(n - 1, source, spare, target, moves)    # 1. small disks out of the way
-    moves.append((n, source, target))             # 2. the biggest disk
-    hanoi(n - 1, spare, target, source, moves)    # 3. small disks back on top
+    hanoi(n - 1, source, spare, target, moves)    # 1. smaller disks to the spare peg
+    moves.append((n, source, target))             # 2. the largest disk
+    hanoi(n - 1, spare, target, source, moves)    # 3. smaller disks onto the target
 
 moves = []
 hanoi(3, "A", "C", "B", moves)
@@ -486,17 +474,19 @@ disk 1: A -> C
 7 moves
 ```
 
-Each call makes two calls on `n - 1` disks, so each extra disk doubles the moves and adds one: `2^n - 1` moves in total. For 3 disks that is 7; for 20 disks it is over a million. Time O(2^n), space O(n) for the stack. No method can do it in fewer moves, so the time cannot be improved.
+The number of moves satisfies `M(n) = 2 x M(n - 1) + 1` with `M(0) = 0`, which gives `2^n - 1`: 7 for 3 disks, more than a million for 20. Time is O(2^n) and space is O(n) for the stack. It can be proved that no solution uses fewer moves, so the exponential time is inherent to the problem, not to the method.
 
 ---
 
 ## 8. Backtracking: Try, Step Back, Try Again
 
-You are in a maze. At each junction you pick a path. At a dead end, you walk **back** to the last junction and try a path you have not tried yet. If every path from that junction fails, you walk back further. In the end you find the exit, or you know there is none. This is **backtracking**: build a solution one choice at a time, and undo the last choice when it leads nowhere.
+A **backtracking** algorithm builds a solution incrementally, one choice at a time, and abandons a partial solution as soon as it cannot be completed. Abandoning means undoing the most recent choice and trying the next alternative at that point. Formally, it is a depth-first search of the **decision tree**: each node is a partial solution, each edge is one choice, and each leaf is either a complete solution or a dead end.
 
 ![A 4 by 4 maze with walls. Starting at S in the top-left corner, the search first goes right along the top row and down into a dead end at row 1, column 3, shown in red. It steps back to S, goes down the left side, then right along the bottom to the exit E, shown in green.](images/rec-maze.svg)
 
-Recursion does the "walking back" for you. When a call returns `False`, you are back in the caller's frame, at the previous junction, with its loop ready to try the next direction.
+Backtracking is used whenever a problem asks for all solutions, or any valid solution, among a combinatorial number of candidates: scheduling, puzzle solvers, constraint satisfaction, and generating test cases. Recursion supplies the undo mechanism. When a call returns `False`, control is back in the caller's frame, at the previous decision point, and its loop continues with the next alternative.
+
+The example finds a path through a grid from `S` to `E`, where `#` marks a blocked cell and moves go one cell up, down, left or right:
 
 ```python
 maze = ["S...",
@@ -510,17 +500,17 @@ def solve(maze):
 
     def explore(row, col):
         if not (0 <= row < rows and 0 <= col < cols):
-            return False                     # off the map
+            return False                     # outside the grid
         if maze[row][col] == "#" or (row, col) in visited:
-            return False                     # a wall, or a cell already tried
+            return False                     # blocked, or already tried
         visited.add((row, col))
         path.append((row, col))              # choose: step into this cell
         if maze[row][col] == "E":
-            return True                      # the exit
+            return True                      # reached the target
         for row_step, col_step in ((0, 1), (1, 0), (0, -1), (-1, 0)):   # right, down, left, up
             if explore(row + row_step, col + col_step):                 # explore
                 return True
-        path.pop()                           # un-choose: a dead end, step back
+        path.pop()                           # un-choose: dead end, step back
         print("dead end at", (row, col), "- step back")
         return False
 
@@ -540,13 +530,13 @@ dead end at (0, 1) - step back
 [(0, 0), (1, 0), (2, 0), (2, 1), (3, 1), (3, 2), (3, 3)]
 ```
 
-The search first runs along the top row, because "right" is tried first. It reaches a dead end at `(1, 3)` and steps back four times, all the way to the start. Then it tries "down" and finds the exit. The `path` list always holds exactly the route from the start to the current cell, because every `append` is matched by a `pop` when that cell fails.
+Because "right" is tried first, the search runs along the top row, reaches a dead end at `(1, 3)` and steps back four times, to the start. It then tries "down" and reaches the target. The `path` list always holds exactly the route from the start to the current cell, because every `append` is matched by a `pop` when that cell fails.
 
-Here `visited` is never undone: a cell that failed once will fail again. In the problems that follow, the "used" marks **are** undone, because the same item may be needed again on a different path.
+Here `visited` is never undone, because a cell that has failed once will fail again from any route. In the problems that follow, the "used" marks **are** undone, because the same item may be needed again on a different branch.
 
 ### The Backtracking Template
 
-Almost every backtracking problem fits one template. The state is the partial solution you are building. At each call you either record a complete solution, or loop over the possible next choices.
+Almost every backtracking problem fits one template. The state is the partial solution being built. Each call either records a complete solution or loops over the possible next choices.
 
 ![The backtracking template as a flow chart. Call backtrack(state). If the state is complete, record a copy and return. If not, for each choice: 1, choose by appending it; 2, explore by calling backtrack again; 3, un-choose by popping it; then move on to the next choice.](images/rec-template.svg)
 
@@ -563,66 +553,66 @@ def backtrack(state):
         undo(choice, state)          # 3. un-choose
 ```
 
-To solve a new problem, answer four questions: what is the state, when is it complete, what are the choices at each step, and which choices are invalid. The next four sections answer them for subsets, permutations, combinations and combination sum.
+To apply it to a new problem, define four things: the state, the condition for a complete solution, the choices available at each step, and the rule that makes a choice invalid. Sections 9 to 11 define them for subsets, permutations, combinations and combination sum.
 
 ---
 
 ## 9. Subsets
 
-You are ordering a pizza and can add any of three toppings: cheese, olives and basil. How many different pizzas are possible? For each topping you make one yes-or-no decision: take it or skip it. Three decisions with two options each give `2 x 2 x 2 = 8` pizzas, including the plain one with no toppings. Each pizza is a **subset** of the toppings.
+A **subset** of a collection is any selection of its elements, in any number from none to all, where order does not matter. A set of n elements has `2^n` subsets, because each element is independently either included or excluded. Generating subsets is required for feature selection in machine learning (trying every combination of input columns on a small model), for testing every combination of configuration flags, and as the brute-force baseline for many optimisation problems.
 
-![The decision tree for subsets of cheese, olives and basil, written C, O and B. At each level the left branch takes the item and the right branch skips it. The 8 leaves are the 8 subsets: COB, CO, CB, C, OB, O, B and the empty set.](images/rec-subsets.svg)
+![The decision tree for subsets of the features age, income and city, written A, I and C. At each level the left branch takes the item and the right branch skips it. The 8 leaves are the 8 subsets: AIC, AI, AC, A, IC, I, C and the empty set.](images/rec-subsets.svg)
 
-The **decision tree**, the tree of every choice the search can make, has one level per item. At level `i`, the left branch takes item `i` and the right branch skips it. Every leaf, after all decisions, is one subset.
+The decision tree has one level per element. At level `i`, the left branch includes element `i` and the right branch excludes it. Each leaf, reached after a decision for every element, is one subset.
 
 ```python
 def subsets(items):
     result, current = [], []
 
     def explore(i):
-        if i == len(items):              # decided for every item
+        if i == len(items):              # a decision has been made for every item
             result.append(current[:])    # record a COPY
             return
-        current.append(items[i])         # choice 1: take items[i]
+        current.append(items[i])         # choice 1: include items[i]
         explore(i + 1)
         current.pop()                    # undo the choice
-        explore(i + 1)                   # choice 2: skip items[i]
+        explore(i + 1)                   # choice 2: exclude items[i]
 
     explore(0)
     return result
 
-for pizza in subsets(["cheese", "olives", "basil"]):
-    print(pizza)
+for features in subsets(["age", "income", "city"]):
+    print(features)
 print(len(subsets(list(range(10)))))
 ```
 
 Output:
 
 ```
-['cheese', 'olives', 'basil']
-['cheese', 'olives']
-['cheese', 'basil']
-['cheese']
-['olives', 'basil']
-['olives']
-['basil']
+['age', 'income', 'city']
+['age', 'income']
+['age', 'city']
+['age']
+['income', 'city']
+['income']
+['city']
 []
 1024
 ```
 
-Why `current[:]` and not `current`? There is only **one** `current` list, and it keeps changing. Appending `current` itself would store eight references to the same list, which is empty at the end. `current[:]` saves a copy (Day 5).
+The code records `current[:]` rather than `current` because there is only **one** `current` list, and it keeps changing. Appending `current` itself would store eight references to the same list object, which is empty when the search ends. `current[:]` stores a copy (Day 5).
 
-Time O(n x 2^n): there are 2^n subsets and copying each takes up to n steps. Space O(n) for the stack and `current`, plus the output. Ten items give 1,024 subsets; twenty give over a million. That is why "all subsets" problems have small inputs, `n <= 20` (Topic 1, Section 14).
+Time is O(n x 2^n): there are `2^n` leaves, and copying each subset takes up to n steps. The decision tree has `2^(n+1) - 1` nodes in total, which is also O(2^n). Space is O(n) for the stack and `current`, excluding the output, which itself holds O(n x 2^n) elements. Ten elements give 1,024 subsets and twenty give over a million, which is why problems that ask for all subsets limit the input to about `n <= 20` (Topic 1, Section 14).
 
 ---
 
 ## 10. Permutations
 
-Three friends, A, B and C, line up for a photo. How many different orders are possible? Anyone can stand first (3 choices), then anyone of the two left (2 choices), then the last one (1 choice): `3 x 2 x 1 = 6`. Each order is a **permutation**. With `n` people there are `n!` (n factorial) orders.
+A **permutation** is an ordering of all the elements of a collection. n distinct elements have `n!` (n factorial) permutations: n choices for the first position, n - 1 for the second, and so on down to 1. Permutations appear wherever order matters and every order must be considered, for example the brute-force solution to finding the shortest route through a few delivery stops, or generating every ordering of test steps.
 
-![The decision tree for ordering A, B and C. The first level chooses who stands first: A, B or C. The second level chooses from the two people left, and the third level takes the last one. The 6 leaves are ABC, ACB, BAC, BCA, CAB and CBA.](images/rec-perms.svg)
+![The decision tree for ordering A, B and C. The first level chooses the first item: A, B or C. The second level chooses from the two items left, and the third level takes the last one. The 6 leaves are ABC, ACB, BAC, BCA, CAB and CBA.](images/rec-perms.svg)
 
-In the decision tree, level 1 chooses who stands first, level 2 chooses who stands second from the people not yet used, and so on. A `used` list marks who is already in the line, and the mark is undone when you step back.
+In the decision tree, level 1 chooses the first element, level 2 chooses the second from the elements not yet used, and so on. A `used` list records which elements are already placed; the mark is cleared when the search steps back.
 
 ```python
 def permutations(items):
@@ -630,12 +620,12 @@ def permutations(items):
     used = [False] * len(items)
 
     def explore():
-        if len(current) == len(items):   # everyone is placed
+        if len(current) == len(items):   # every item is placed
             result.append(current[:])
             return
         for i, item in enumerate(items):
             if used[i]:
-                continue                 # already in the line
+                continue                 # already placed
             used[i] = True
             current.append(item)         # choose
             explore()                    # explore
@@ -662,36 +652,36 @@ CBA
 720
 ```
 
-Time O(n x n!): n! orders, each copied in O(n). Space O(n). `n!` grows even faster than `2^n`: 10 items have 3,628,800 orders, so permutation problems have tiny inputs, `n <= 10`.
+Time is O(n x n!): there are `n!` leaves, each copied in O(n), and the internal nodes of the tree number fewer than `2 x n!`. Space is O(n), excluding the output. `n!` grows faster than `2^n`: 10 elements have 3,628,800 permutations, so permutation problems limit the input to about `n <= 10`.
 
-Python's `itertools.permutations` produces the same orders. In an interview, write the backtracking version first, then mention the library.
+The standard library function `itertools.permutations` produces the same orderings. In an interview, write the backtracking version first and then mention the library.
 
 ---
 
 ## 11. Combinations
 
-A coach must pick a team of 2 players from Asha, Ben, Chen and Dev. Order does not matter: "Asha and Ben" is the same team as "Ben and Asha". These selections are **combinations**. To avoid counting a team twice, only ever pick players that come **after** the last one picked. A `start` index enforces this.
+A **combination** is a selection of exactly k elements from n, where order does not matter: choosing Asha and Ben as the two reviewers of a pull request is the same selection as choosing Ben and Asha. To generate each selection once, only ever add elements that come **after** the last element added. A `start` index enforces this.
 
-![The decision tree for teams of 2 from Asha, Ben, Chen and Dev, written A, B, C and D. After picking a player, only later players can be added: A pairs with B, C or D; B with C or D; C with D; D has nobody after it, a dead end. The 6 teams are AB, AC, AD, BC, BD and CD.](images/rec-combos.svg)
+![The decision tree for choosing 2 of Asha, Ben, Chen and Dev, written A, B, C and D. After a person is chosen, only people later in the list can be added: A pairs with B, C or D; B with C or D; C with D; D has nobody after it, a dead end. The 6 pairs are AB, AC, AD, BC, BD and CD.](images/rec-combos.svg)
 
 ```python
 def combinations(items, k):
     result, current = [], []
 
     def explore(start):
-        if len(current) == k:            # the team is full
+        if len(current) == k:            # the selection is complete
             result.append(current[:])
             return
         for i in range(start, len(items)):
             current.append(items[i])     # choose
-            explore(i + 1)               # only players after i
+            explore(i + 1)               # only items after i
             current.pop()                # un-choose
 
     explore(0)
     return result
 
-for team in combinations(["Asha", "Ben", "Chen", "Dev"], 2):
-    print(" + ".join(team))
+for pair in combinations(["Asha", "Ben", "Chen", "Dev"], 2):
+    print(" + ".join(pair))
 ```
 
 Output:
@@ -705,30 +695,30 @@ Ben + Dev
 Chen + Dev
 ```
 
-There are `C(n, k) = n! / (k! (n - k)!)` combinations: here `C(4, 2) = 6`. Time O(k x C(n, k)), space O(k). The only difference from permutations is the `start` index instead of a `used` list, which turns "orders" into "selections".
+There are `C(n, k) = n! / (k! (n - k)!)` combinations; here `C(4, 2) = 6`. Time is O(k x C(n, k)) to build and copy them, and space is O(k), excluding the output. The only difference from permutations is the `start` index in place of the `used` list, which turns orderings into selections.
 
 ### Combination Sum
 
-A shop sells snacks priced 2, 3 and 5 coins. You have exactly 7 coins and want to spend all of them. You may buy the same snack more than once. Which baskets work? This is **combination sum**.
+The **combination sum** problem asks for every combination of values from a list, each value usable any number of times, that adds up exactly to a target. The best-known instance is making change: with coins of 2, 3 and 5 rupees, list every way to pay exactly 7.
 
-![The search tree for spending exactly 7 with prices 2, 3 and 5. Each node shows the money left. Starting from 7, buying 2 leaves 5, 3 leaves 4, 5 leaves 2. Branches that reach 0 are answers, shown in green: 2, 2, 3 and 2, 5. Branches that go below 0, or reach 1 where every price is too big, are dead ends, shown in red.](images/rec-combo-sum.svg)
+![The search tree for making exactly 7 from coin values 2, 3 and 5. Each node shows the amount remaining. Starting from 7, taking 2 leaves 5, 3 leaves 4, 5 leaves 2. Branches that reach 0 are answers, shown in green: 2, 2, 3 and 2, 5. Branches that go below 0, or reach 1 where every coin is too big, are dead ends, shown in red.](images/rec-combo-sum.svg)
 
-The state is the basket so far and the money **remaining**. The base cases: remaining is 0, so record the basket; remaining is below 0, so this branch overshot and is a dead end. To allow repeats, the recursive call passes `i`, not `i + 1`: the same snack may be chosen again, but never an earlier one, so no basket is found twice in a different order.
+The state is the list of coins chosen so far and the amount **remaining**. There are two base cases: a remaining amount of 0 means the selection is a solution, and a negative remaining amount means the branch overshot. To allow repeats, the recursive call passes `i` rather than `i + 1`: the same coin may be chosen again, but never an earlier one, so no selection is generated twice in a different order.
 
 ```python
-def combination_sum(prices, target):
-    result, basket = [], []
+def combination_sum(coins, target):
+    result, chosen = [], []
 
     def explore(start, remaining):
         if remaining == 0:
-            result.append(basket[:])     # spent exactly the target
+            result.append(chosen[:])     # exactly the target
             return
         if remaining < 0:
             return                       # overshot: dead end
-        for i in range(start, len(prices)):
-            basket.append(prices[i])
-            explore(i, remaining - prices[i])   # i again: repeats allowed
-            basket.pop()
+        for i in range(start, len(coins)):
+            chosen.append(coins[i])
+            explore(i, remaining - coins[i])    # i again: repeats allowed
+            chosen.pop()
 
     explore(0, target)
     return result
@@ -744,19 +734,19 @@ Output:
 [[2, 2, 2, 2], [2, 3, 3], [3, 5]]
 ```
 
-The same search finds every way to make change with coins.
+The depth of the search is at most `target / smallest coin`, and each call loops over at most `c` coins, so the number of calls is bounded by `c^(target / smallest coin)`: exponential in the target. Section 12 shows how to cut the tree down in practice.
 
 ---
 
 ## 12. Pruning: Cut Dead Branches Early
 
-A backtracking search can be huge. **Pruning** means stopping a branch as soon as you know it cannot lead to an answer, instead of walking it to the end. In the combination sum above, the search still calls `explore` with a negative `remaining` and only then notices. If the prices are **sorted**, you can do better: as soon as one price is bigger than the money left, every later price is bigger too, so `break` out of the loop.
+In a backtracking search, **pruning** means abandoning a branch as soon as it is known that the branch cannot produce a solution, instead of following it to its leaves. It is what makes backtracking practical. In the combination sum above, the search still calls `explore` with a negative `remaining` and only then detects the overshoot. If the coins are **sorted**, the search can stop earlier: once one coin exceeds the remaining amount, every later coin does too, so the loop can `break`.
 
 ![How many positions are looked at for 8 queens. Trying any column in every row means 16,777,216 boards, a full-length red bar. Using each column once means 40,320, and backtracking that skips attacked squares makes only 2,057 calls; both bars are tiny slivers on the same scale. Below, a 4 by 4 board with a queen in the corner and the squares it attacks marked red, which are skipped without being tried.](images/rec-pruning.svg)
 
 ```python
-def count_calls(prices, target, prune):
-    prices = sorted(prices)
+def count_calls(coins, target, prune):
+    coins = sorted(coins)
     calls = 0
 
     def explore(start, remaining):
@@ -764,10 +754,10 @@ def count_calls(prices, target, prune):
         calls += 1
         if remaining <= 0:
             return
-        for i in range(start, len(prices)):
-            if prune and prices[i] > remaining:
-                break                    # too big, and so is every later price
-            explore(i, remaining - prices[i])
+        for i in range(start, len(coins)):
+            if prune and coins[i] > remaining:
+                break                    # too large, and so is every later coin
+            explore(i, remaining - coins[i])
 
     explore(0, target)
     return calls
@@ -785,31 +775,31 @@ target 20:  131 calls without pruning,   91 with
 target 40:  655 calls without pruning,  521 with
 ```
 
-Pruning does not change the worst-case Big O, but in practice it can make the search much smaller. The best prunes come from the rules of the problem:
+Pruning usually does not change the worst-case Big O, but it can reduce the actual number of calls by orders of magnitude. The most effective prunes come from the constraints of the problem:
 
 | Problem | Prune when |
 |---|---|
-| Combination sum | the next price is bigger than the money left (sorted input) |
+| Combination sum | the next value exceeds the remaining amount (sorted input) |
 | N-Queens | the square is attacked by a queen already placed |
 | Word search | the letter in the cell does not match the next letter of the word |
 | Sudoku | the digit already appears in the row, column or box |
-| Subsets with a budget | the total so far is already over the budget |
+| Subsets with a budget | the total so far already exceeds the budget |
 
-First get a correct backtracking solution, then add the prunes and explain why each one is safe.
+Write a correct backtracking solution first, then add prunes, and be able to explain why each prune cannot discard a valid solution.
 
 ---
 
 ## 13. N-Queens
 
-Place `n` queens on an `n x n` chessboard so that no two attack each other. A queen attacks along its row, its column and both diagonals. For a 4 x 4 board there are two solutions; for the normal 8 x 8 board there are 92.
+The N-Queens problem is to place `n` queens on an `n x n` chessboard so that no two attack each other. A queen attacks along its row, its column and both diagonals. A 4 x 4 board has two solutions and the standard 8 x 8 board has 92. It is the standard example of a constraint satisfaction problem, the same class as timetabling and Sudoku.
 
 ![Eight snapshots of solving 4 queens. 1: a queen in row 0, column 0. 2: row 1, column 2. 3: every square in row 2 is attacked, so step back. 4: row 1 moves to column 3 and row 2 takes column 1. 5: every square in row 3 is attacked, so step back all the way to row 0. 6: row 0 moves to column 1. 7: row 1 takes column 3 and row 2 column 0. 8: row 3 takes column 2, and the board is solved.](images/rec-queens.svg)
 
-There are billions of ways to put 8 queens on 64 squares. Backtracking makes the search fast with two ideas. First, put exactly **one queen per row**, so the only choice in each row is the column. Second, **prune**: skip any square that is already attacked. Three sets make that check O(1):
+There are over four billion ways to place 8 queens on 64 squares. Two decisions reduce the search to a few thousand calls. First, place exactly **one queen per row**, so the only choice in each row is the column. Second, **prune** any square that is already attacked. Three sets make that check O(1):
 
-- `cols`: columns that already have a queen
-- `diag1`: the value `row - col` is the same along every down-right diagonal
-- `diag2`: the value `row + col` is the same along every down-left diagonal
+- `cols`: the columns that already contain a queen
+- `diag1`: the values of `row - col`, which are constant along each down-right diagonal
+- `diag2`: the values of `row + col`, which are constant along each down-left diagonal
 
 ```python
 def solve_queens(n):
@@ -860,19 +850,17 @@ Q . . .
 92 solutions for 8 queens
 ```
 
-For 8 queens, the search makes only 2,057 calls, against 16,777,216 boards if you tried 8 columns in every row without checking. The time is at most O(n!), because each row has fewer free columns than the row before. The space is O(n).
-
-Exam timetables and Sudoku solvers use the same "place, check, step back" search.
+For 8 queens the search makes 2,057 calls, compared with 16,777,216 boards (`8^8`) for trying every column in every row without checking. Time is O(n!) as an upper bound, because row k has at most n - k free columns once the k queens above it are placed; space is O(n) for the stack and the three sets.
 
 ---
 
 ## 14. Word Search in a Grid
 
-In a word game you look for a word in a grid of letters, moving one cell up, down, left or right each step and never using the same cell twice in one word. Is the word in the grid?
+The word search problem asks whether a word can be traced in a grid of letters by moving one cell up, down, left or right at each step, without using the same cell twice. It is a backtracking search on a grid graph, and the same pattern applies to flood fill, finding connected regions in an image, and path finding on maps.
 
 ![A 3 by 4 letter grid: CATS, ORAP, DEMS. The path for CORE goes from C down to O, right to R, and down to E, shown in green with arrows. A second copy of the grid shows the search in progress: C, O and R are marked with a hash so they cannot be reused, and E is being checked.](images/rec-word-search.svg)
 
-Start from every cell. From a matching cell, explore the four neighbours for the next letter. Mark the cell as used before exploring (choose), and unmark it afterwards (un-choose), so that a different path can still use it. Prune as soon as a cell's letter does not match.
+Start a search from every cell. From a matching cell, search the four neighbours for the next letter. Mark the cell as used before exploring (choose) and restore it afterwards (un-choose), so that a different path can still use it. Prune as soon as a cell's letter does not match.
 
 ```python
 def exists(board, word):
@@ -882,12 +870,12 @@ def exists(board, word):
         if i == len(word):
             return True                          # every letter matched
         if not (0 <= row < rows and 0 <= col < cols) or board[row][col] != word[i]:
-            return False                         # off the grid or wrong letter: prune
+            return False                         # outside the grid or wrong letter: prune
         saved = board[row][col]
         board[row][col] = "#"                    # choose: mark the cell as used
         found = (explore(row + 1, col, i + 1) or explore(row - 1, col, i + 1) or
                  explore(row, col + 1, i + 1) or explore(row, col - 1, i + 1))
-        board[row][col] = saved                  # un-choose: unmark it
+        board[row][col] = saved                  # un-choose: restore it
         return found
 
     return any(explore(row, col, 0) for row in range(rows) for col in range(cols))
@@ -906,15 +894,15 @@ True True False
 ['C', 'A', 'T', 'S']
 ```
 
-"CORE" goes down from C to O, right to R, down to E. "TAPS" goes T, A below it, P to the right, then S. "CATAT" would need the T cell twice, which the `#` mark prevents. The last line shows that every cell was restored after the search.
+"CORE" runs down from C to O, right to R, and down to E. "TAPS" runs from T down to A, right to P, and up to S. "CATAT" would need the T cell twice, which the `#` mark prevents. The last line confirms that every cell was restored after the search.
 
-Time: from each of the `R x C` start cells, the first step has 4 directions and every later step at most 3 (it cannot go back the way it came), so O(R x C x 3^L) for a word of length L. Space O(L) for the stack. Marking cells in the board itself, instead of keeping a `visited` set, saves memory.
+From each of the `R x C` start cells, the first step has 4 directions and every later step at most 3, because it cannot return to the cell it came from. Time is therefore O(R x C x 3^L) for a word of length L, and space is O(L) for the stack. Marking cells in the board itself, instead of keeping a `visited` set, avoids the extra memory.
 
 ---
 
 ## 15. Big O of Recursion
 
-For any recursive function, draw the recursion tree and ask two questions: how many calls does each call make (the **branching factor**, b), and how deep does it go (the **depth**, d)? The number of calls is about `b^d`. Multiply by the work done inside one call to get the time. The space is the depth, because only one path of the tree is on the stack at a time.
+To estimate the cost of a recursive function, draw its recursion tree and determine two quantities: the number of calls each call makes, the **branching factor** b, and the maximum depth d. The tree has at most about `b^d` nodes. Multiply by the work done inside one call to get the time. The space is proportional to the depth, because only one root-to-leaf path is on the stack at a time.
 
 ![A recursion tree with 2 branches per call and depth 3. Level 0 has 1 call, level 1 has 2, level 2 has 4 and level 3 has 8: about 2 to the power d calls in total. One path from the root to a leaf is highlighted; only that path is on the stack at once, so the space is d frames. A side box lists examples: fib is 2 to the n, subsets 2 to the n, permutations n factorial, fast power log n.](images/rec-complexity.svg)
 
@@ -932,7 +920,7 @@ For any recursive function, draw the recursion tree and ask two questions: how m
 | N-Queens | up to n | n | O(n!) | O(n) |
 | Word search | 4, then 3 | L | O(R x C x 3^L) | O(L) |
 
-Exponential and factorial searches only work for small `n`. So when a problem says `n <= 15` or "return all possible...", think backtracking. When the recursion tree repeats the same calls, think memoisation (Topic 13).
+The space column excludes the output. Exponential and factorial searches are only feasible for small inputs, so a constraint such as `n <= 15`, or a request to "return all possible ...", points to backtracking. A recursion tree that repeats the same calls points to memoisation (Topic 13).
 
 ---
 
@@ -940,17 +928,17 @@ Exponential and factorial searches only work for small `n`. So when a problem sa
 
 | Where | What it does | Technique |
 |---|---|---|
-| File explorers and `os.walk` | list every file in folders inside folders | recursion on a tree |
-| Web browsers | build the page from HTML tags nested inside tags | recursion on a tree |
-| Comment threads | show replies to replies, indented | recursion with depth |
+| File explorers and `os.walk` | list every file in nested folders | recursion on a tree |
+| Web browsers | build the page from HTML elements nested inside elements | recursion on a tree |
+| Comment threads | display replies to replies, indented | recursion with depth |
 | JSON tools | pretty-print or search nested dicts and lists | recursion on nested data |
-| Encryption (HTTPS) | raise huge numbers to huge powers | fast power by halving |
-| Sudoku and puzzle solvers | fill a cell, check the rules, step back on a clash | backtracking with pruning |
-| Timetables and exam scheduling | assign slots with no clashes | backtracking with pruning |
-| Regular expressions | try one way to match a pattern, back up and try another | backtracking |
-| Compilers and calculators | read nested expressions such as `(2 + (3 * 4))` | recursion on nested brackets (called recursive descent) |
+| Cryptography (HTTPS) | raise very large numbers to very large powers modulo n | fast power by halving |
+| Sudoku and puzzle solvers | fill a cell, check the rules, step back on a conflict | backtracking with pruning |
+| Timetabling and exam scheduling | assign time slots with no conflicts | backtracking with pruning |
+| Regular expression engines | try one way to match a pattern, back up and try another | backtracking |
+| Compilers and calculators | parse nested expressions such as `(2 + (3 * 4))` | recursive descent parsing |
 
-Use recursion when data contains smaller copies of itself. Use backtracking when you must **search** through choices and can tell early that a choice is wrong.
+Use recursion when the data contains smaller instances of its own structure. Use backtracking when you must **search** a space of choices and can detect early that a partial choice is invalid.
 
 ---
 
@@ -958,14 +946,14 @@ Use recursion when data contains smaller copies of itself. Use backtracking when
 
 | Code | Error | Cause | Fix |
 |---|---|---|---|
-| `def factorial(n): return n * factorial(n - 1)` | `RecursionError: maximum recursion depth exceeded` | no base case, so it never stops | check the base case first: `if n <= 1: return 1` |
+| `def factorial(n): return n * factorial(n - 1)` | `RecursionError: maximum recursion depth exceeded` | no base case, so the recursion never ends | check the base case first: `if n <= 1: return 1` |
 | `return factorial(n)` inside `factorial` | `RecursionError` | the input never gets smaller | pass a smaller input: `factorial(n - 1)` |
-| `result.append(current)` | every saved answer is the same, often `[]` | all answers are one shared list that keeps changing | save a copy: `result.append(current[:])` |
-| `current.append(item)` with no `current.pop()` | wrong answers, items pile up | the choice was never undone | every choose needs a matching un-choose |
-| `power(base, n // 2) * power(base, n // 2)` | slow: O(n) instead of O(log n) | the same half is computed twice | `half = power(base, n // 2)`, then `half * half` |
-| `total(nums[1:])` on a long list | slow, uses a lot of memory | each slice copies the rest of the list | pass an index: `total(nums, i + 1)` |
-| word search without unmarking the cell | `False` for words that exist | the cell stays blocked for other paths | restore it: `board[row][col] = saved` |
-| a deep recursion over 100,000 items | `RecursionError` | Python's limit is about 1,000 frames | write a loop or use an explicit stack |
+| `result.append(current)` | every recorded answer is the same, often `[]` | every entry refers to one shared list that keeps changing | record a copy: `result.append(current[:])` |
+| `current.append(item)` with no `current.pop()` | wrong answers; items accumulate | the choice was never undone | every choose needs a matching un-choose |
+| `power(base, n // 2) * power(base, n // 2)` | O(n) instead of O(log n) | the same half is computed twice | `half = power(base, n // 2)`, then `half * half` |
+| `total(nums[1:])` on a long list | O(n^2) time and memory | each slice copies the rest of the list | pass an index: `total_from(nums, i + 1)` |
+| word search without restoring the cell | `False` for words that exist | the cell stays blocked for other paths | restore it: `board[row][col] = saved` |
+| deep recursion over 100,000 items | `RecursionError` | CPython's default limit is 1,000 frames | write a loop or use an explicit stack |
 
 ---
 
@@ -975,30 +963,30 @@ Use recursion when data contains smaller copies of itself. Use backtracking when
 def sum_to(n):
     if n == 0:                    # base case first
         return 0
-    return n + sum_to(n - 1)      # smaller input every call; trust it
+    return n + sum_to(n - 1)      # a smaller input on every call
 
 # Work before the call runs on the way down; after the call, on the way back up.
-# Space = depth of recursion (stack frames). Python's limit is about 1,000.
-# Time is about branches ** depth x work per call.
-# Repeated calls in the recursion tree? Memoise: @functools.lru_cache(maxsize=None)
+# Space = recursion depth (stack frames). CPython's default limit is 1,000.
+# Time is at most about branches ** depth x work per call.
+# Repeated calls in the recursion tree: memoise with @functools.lru_cache(maxsize=None)
 # Halve the problem and solve the half once: O(log n) (fast power).
 # Pass indexes, not slices: slices copy.
 
 def backtrack(start, state):      # the backtracking template
     if complete(state):
-        result.append(state[:])   # save a COPY
+        result.append(state[:])   # record a COPY
         return
     for i in range(start, len(items)):
         if not valid(items[i]):
             continue              # prune
         state.append(items[i])    # choose
-        backtrack(i + 1, state)   # explore: pass i + 1 for combinations, or i if repeats are allowed
+        backtrack(i + 1, state)   # explore: i + 1 for combinations, i if repeats are allowed
         state.pop()               # un-choose
 
-# Subsets: take or skip each item, 2^n.  Permutations: used[] marks, n!.
+# Subsets: include or exclude each item, 2^n.  Permutations: used[] marks, n!.
 # Combinations: start index, C(n, k).  Combination sum: pass i, stop at remaining 0.
 # N-Queens: one queen per row, sets for cols, row - col and row + col.
-# Grid search: mark the cell, explore 4 neighbours, unmark.
+# Grid search: mark the cell, explore 4 neighbours, restore it.
 ```
 
 ---
@@ -1020,7 +1008,7 @@ def mystery(n):
 mystery(3)
 ```
 
-**2.** Why is the naive recursive `fib(n)` so slow, and how does `@lru_cache` fix it?
+**2.** Why does the naive recursive `fib(n)` take exponential time, and how does `@lru_cache` reduce it to O(n)?
 
 **3.** What are the time and space complexity of `power(base, n)` by halving, and what one-line mistake makes it O(n)?
 
@@ -1032,10 +1020,10 @@ mystery(3)
 <summary>Answers</summary>
 
 1. `3 2 1 1 2 3`. The first `print` runs on the way down, the second on the way back up, in reverse order.
-2. Each call makes two calls, so the recursion tree has about 2^n nodes, and the same values such as `fib(3)` are computed many times. `@lru_cache` remembers each result, so each `n` is computed only once: O(n) time.
-3. O(log n) time and O(log n) space, because each call halves `n`. Writing `power(base, n // 2) * power(base, n // 2)` makes two calls per level, which brings back the repeated work and makes it O(n).
-4. Every entry of `result` is the same list object as `current`. Later changes to `current` change all of them, and at the end they are all empty: `[[], [], [], ...]`.
-5. Passing `i` lets the same price be chosen again, because repeats are allowed. Starting at `start` means you never pick a price that comes earlier in the list, so each basket is built in only one order and no basket appears twice.
+2. Each call makes two calls, so the recursion tree grows exponentially with n, and the same values, such as `fib(3)`, are computed many times. `@lru_cache` stores each result, so each `n` from 0 to n is computed once and every repeat is a lookup: O(n) time.
+3. O(log n) time and O(log n) space, because each call halves `n`. Writing `power(base, n // 2) * power(base, n // 2)` makes two calls per level, which reintroduces the repeated work and makes it O(n).
+4. Every entry of `result` is the same list object as `current`. Later changes to `current` appear in all of them, and at the end they are all empty: `[[], [], [], ...]`.
+5. Passing `i` allows the same coin to be chosen again, because repeats are allowed. Starting at `start` means a coin earlier in the list is never chosen, so each combination is built in only one order and none appears twice.
 
 </details>
 

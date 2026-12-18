@@ -1,6 +1,6 @@
 # Topic 14: Greedy Algorithms and Intervals
 
-A **greedy algorithm** makes the choice that looks best right now and never changes it later. A cashier giving change works this way: take the biggest note that fits, then the next, until nothing is left. Greedy code is short and fast, usually one sort and one loop. But it gives the right answer only for some problems. This topic shows where greedy works, where it fails, and how to tell the difference. Most problems here are about **intervals**: meetings, bookings and shifts that have a start and an end.
+A **greedy algorithm** builds a solution one step at a time and, at each step, commits to the option that is best by a fixed local rule. It never revisits a choice once made. Greedy solutions are usually a sort followed by a single pass, so they run in O(n log n) or O(n), but they are correct only for problems with the right structure. This topic covers how to recognise that structure, how to prove a greedy rule correct, and how to find a counterexample when it is not. Most of the problems involve **intervals**, pairs of `(start, end)` values such as meetings, bookings, shifts and time windows.
 
 **Time:** about 3 hours
 
@@ -8,35 +8,37 @@ A **greedy algorithm** makes the choice that looks best right now and never chan
 
 By the end of this topic you will be able to:
 
-- Explain what makes an algorithm greedy, and show with a counterexample when greedy fails
-- Test whether two intervals overlap with one line of code
-- Merge overlapping intervals and insert a new interval into a sorted list
-- Pick the most non-overlapping meetings, and explain why sorting by end time is the right choice
-- Find the fewest meeting rooms with a sweep line or a heap of end times
+- Define a greedy algorithm, the greedy-choice property and optimal substructure, and disprove a greedy rule with a counterexample
+- Test whether two intervals overlap with a single expression
+- Merge overlapping intervals and insert a new interval into a sorted, non-overlapping list
+- Select the largest set of non-overlapping intervals, and justify sorting by end time
+- Compute the minimum number of meeting rooms with a sweep line or a heap of end times
 - Solve fewest removals, fewest arrows, jump game, gas station, assign cookies and task scheduler
-- Tell fractional knapsack (greedy works) apart from 0/1 knapsack (greedy fails)
-- Give the exchange argument for a greedy choice, and decide between greedy and DP
+- Explain why greedy is correct for fractional knapsack and incorrect for 0/1 knapsack
+- Prove a greedy choice with an exchange argument, and decide between greedy and dynamic programming
 
 ## Key Terms
 
 | Term | Meaning | Example |
 |---|---|---|
-| **Greedy algorithm** | An algorithm that makes the best-looking choice at each step and never undoes it | always hand over the biggest coin that fits |
-| **Greedy choice** | The rule a greedy algorithm uses to pick the next step | "the meeting that ends first" |
-| **Local best vs overall best** | The best choice for this step, compared with the best answer for the whole problem | a 4 coin first is locally best, but 3 + 3 is the overall best for 6 |
-| **Counterexample** | One input on which an idea gives the wrong answer | coins 1, 3, 4 and amount 6 |
-| **Interval** | A range with a start and an end | a meeting `(9, 11)` |
-| **Overlap** | Two intervals share some time | `(9, 11)` and `(10, 12)` |
-| **Half-open interval** | Includes the start but not the end, so touching intervals do not overlap | `[9, 10)` and `[10, 11)` |
-| **Merge** | Joining overlapping intervals into one | `(9, 11)` and `(10, 12)` become `(9, 12)` |
-| **Sweep line** | Moving along time from left to right and handling each start or end event in order | counting rooms in use at each moment |
-| **Event** | A single moment where something starts or ends | `(10, +1)` means a meeting starts at 10 |
-| **Activity selection** | Choosing the most intervals with no two overlapping | the most meetings in one room |
-| **Farthest reach** | The furthest position you can get to from everything seen so far | jump game |
-| **Cooldown** | A gap that must pass before the same kind of task can run again | a printer that rests between colour jobs |
-| **Fractional knapsack** | A knapsack where you may take part of an item | scooping 2 kg out of a 4 kg sack of rice |
-| **Exchange argument** | A proof that swaps a part of any best answer for the greedy choice without making it worse | swapping in the meeting that ends first |
-| **Canonical coin system** | A set of coins where grabbing the biggest coin always gives the fewest coins | 1, 2, 5, 10, 20, 50 |
+| **Greedy algorithm** | An algorithm that commits at each step to the locally best option by a fixed rule and never undoes a choice | change-making: take the largest coin not exceeding the remaining amount |
+| **Greedy choice** | The rule that selects the next step | "the interval with the earliest end" |
+| **Greedy-choice property** | Some optimal solution contains the greedy choice, so committing to it never rules out the optimum | the earliest-ending meeting belongs to some maximum schedule |
+| **Optimal substructure** | After a choice is made, the rest of an optimal solution is an optimal solution of the remaining subproblem | the meetings after the first chosen one form a maximum schedule of what is left |
+| **Local optimum vs global optimum** | The best option for the current step, compared with the best solution for the whole input | coin 4 first is locally best for 6, but 3 + 3 is the global optimum |
+| **Counterexample** | A single input on which an algorithm returns a wrong answer | coins 1, 3, 4 and amount 6 |
+| **Interval** | A pair `(start, end)` with `start < end` | a meeting `(9, 11)` |
+| **Overlap** | Two intervals share a non-empty range | `(9, 11)` and `(10, 12)` share `(10, 11)` |
+| **Half-open interval** | An interval that includes its start but not its end, so adjacent intervals do not overlap | `[9, 10)` and `[10, 11)` |
+| **Merge** | Replacing a group of overlapping intervals by the single interval that covers them | `(9, 11)` and `(10, 12)` become `(9, 12)` |
+| **Sweep line** | A technique that processes start and end events in time order while maintaining a running state | the number of rooms in use at each moment |
+| **Event** | A single time point at which something starts or ends | `(10, +1)`: a meeting starts at 10 |
+| **Activity selection** | Choosing the maximum number of pairwise non-overlapping intervals | the most meetings in one room |
+| **Farthest reach** | The largest index reachable from any index processed so far | jump game |
+| **Cooldown** | The minimum number of slots that must pass before a task of the same type can run again | cooldown 2: `A _ _ A` |
+| **Fractional knapsack** | A knapsack variant in which any fraction of an item may be taken | 2 kg taken from a 4 kg item |
+| **Exchange argument** | A proof that replaces part of an arbitrary optimal solution with the greedy choice without making it worse | swapping in the earliest-ending meeting |
+| **Canonical coin system** | A set of denominations for which taking the largest coin first always gives the fewest coins | 1, 2, 5, 10, 20, 50 |
 
 Terms used from earlier: Big O (Topic 1), two pointers (Topic 4), sorting with a `key` (Topic 8), heaps and `heapq` (Topic 11), Dijkstra (Topic 12), coin change and 0/1 knapsack with DP (Topic 13).
 
@@ -50,7 +52,7 @@ Terms used from earlier: Big O (Topic 1), two pointers (Topic 4), sorting with a
 <summary>Answers</summary>
 
 1. It returns a new list of the pairs sorted by their second item, in O(n log n) time (Topic 8).
-2. The smallest item in the heap, which it removes. It takes O(log n) time (Topic 11).
+2. It removes and returns the smallest item in the heap, in O(log n) time (Topic 11).
 3. Two coins: 3 + 3 (Topic 13).
 
 </details>
@@ -59,20 +61,22 @@ Terms used from earlier: Big O (Topic 1), two pointers (Topic 4), sorting with a
 
 ## 1. What Is a Greedy Algorithm?
 
-A cashier owes a customer 289 rupees. The cashier takes the biggest note that is not more than what is still owed (200), then the biggest that fits the 89 left (50), then 20, 10, 5, 2 and 2. That is seven pieces of money, with no planning ahead.
+A greedy algorithm solves an optimisation problem by making a sequence of choices, where each choice is the best available option by a fixed local rule and is never reconsidered. It does not explore alternatives or look ahead.
 
-![A cashier's till with notes and coins of 500, 200, 100, 50, 20, 10, 5, 2 and 1. To give 289 she takes the biggest that fits each time: 200 leaves 89, 50 leaves 39, 20 leaves 19, 10 leaves 9, 5 leaves 4, 2 leaves 2, and 2 leaves 0. Seven pieces, and no choice is ever undone.](images/gr-cashier.svg)
+![Greedy change-making for 289. Top: the greedy loop. Read the remaining amount, choose the largest denomination that does not exceed it, commit to that coin permanently, and repeat until the remainder is 0. Middle: the denominations 500, 200, 100, 50, 20, 10, 5, 2 and 1 in descending order, with 200, 50, 20, 10, 5 and 2 highlighted as used (2 used twice). Bottom: the remainder after each choice: 289, 89, 39, 19, 9, 4, 2, 0. Seven coins and notes, and no choice is revisited.](images/gr-cashier.svg)
 
-Every greedy algorithm has this shape:
+Every greedy algorithm has the same three parts:
 
-1. Pick a **greedy choice**: a simple rule for the best next step.
-2. Make that choice, and **never undo it**.
-3. Repeat on what is left until the problem is solved.
+1. A **greedy choice**: a rule that selects the next step, such as "the largest coin that fits" or "the meeting that ends first".
+2. **Commitment**: the choice is added to the solution permanently.
+3. **Reduction**: the remaining problem is a smaller instance of the same problem, and the rule is applied again until it is solved.
+
+The standard first example is change-making: pay an amount using the fewest coins and notes. The greedy rule is to take the largest denomination that does not exceed the amount still owed. For 289 rupees with Indian denominations, that gives 200, 50, 20, 10, 5, 2 and 2.
 
 ```python
 def give_change(amount, coins=(500, 200, 100, 50, 20, 10, 5, 2, 1)):
     given = []
-    for coin in coins:                         # biggest first
+    for coin in coins:                         # largest denomination first
         while amount >= coin:
             amount -= coin
             given.append(coin)
@@ -89,17 +93,22 @@ Output:
 7 9
 ```
 
-Time: O(k + c), where `k` is the number of coin types and `c` the number of coins handed over. Space: O(c) for the result. The DP table in Topic 13 needs O(amount x k) time, so greedy is much faster when it is correct.
+Time: O(k + c), where `k` is the number of denominations and `c` the number of coins returned. Space: O(c) for the result. The DP solution from Topic 13 needs O(amount x k) time, so when greedy is correct it is much faster.
 
-DP tries **every** choice at each step and keeps the best. Greedy tries **one** choice per step and trusts it. When that trust is justified, greedy is simpler and faster. When it is not, greedy gives the wrong answer.
+The difference from dynamic programming is in how many options are examined. DP evaluates every choice at each step and keeps the best; greedy evaluates one choice per step and relies on it being safe. A greedy algorithm is correct only when the problem has two properties:
+
+- **Greedy-choice property**: there is an optimal solution that contains the greedy choice.
+- **Optimal substructure**: once the choice is made, combining it with an optimal solution of the remaining subproblem gives an optimal solution of the whole problem.
+
+When both hold, greedy is simpler and faster than DP. When the greedy-choice property fails, greedy returns a wrong answer without any error.
 
 ---
 
 ## 2. When Greedy Works and When It Fails
 
-Real money is designed so that grabbing the biggest coin is always best. Such a coin set is called **canonical**. Change the coins and the rule breaks. With coins 1, 3 and 4 and an amount of 6, greedy takes a 4, then 1 + 1: three coins. The best answer is 3 + 3: two coins.
+Largest-coin-first is correct only for **canonical** coin systems. Real currencies are designed to be canonical, but an arbitrary set of denominations need not be. With coins 1, 3 and 4 and an amount of 6, greedy takes 4 and then 1 + 1, which is three coins. The optimum is 3 + 3, two coins.
 
-![Coins 1, 3 and 4, amount 6, solved two ways. Greedy grabs 4, leaving 2, then 1 and 1: three coins, shown in red. DP compares every first coin and finds 3 then 3: two coins, in green. Below, with only coins 3 and 4, greedy grabs 4 and is stuck at 2, while 3 + 3 works.](images/gr-coin-fail.svg)
+![Coins 1, 3 and 4, amount 6, solved two ways. Greedy takes 4, leaving 2, then 1 and 1: three coins, in red. DP compares every first coin and finds 3 then 3: two coins, in green. Below, with only coins 3 and 4, greedy takes 4 and cannot pay the remaining 2, while 3 + 3 is valid.](images/gr-coin-fail.svg)
 
 ```python
 def greedy_coins(coins, amount):
@@ -108,7 +117,7 @@ def greedy_coins(coins, amount):
         while amount >= coin:
             amount -= coin
             given.append(coin)
-    return given if amount == 0 else None      # None: greedy got stuck
+    return given if amount == 0 else None      # None: greedy could not finish
 
 def dp_coins(coins, amount):                   # fewest coins, from Topic 13
     fewest = [0] + [float("inf")] * amount     # fewest[total]: fewest coins that make total
@@ -137,9 +146,9 @@ Output:
 None [3, 3]
 ```
 
-In the second line, greedy takes a 4, is left with 2, and cannot finish at all.
+In the second case greedy takes 4, is left with 2, and has no coin that fits, even though 3 + 3 is a valid answer.
 
-One counterexample is enough to prove a greedy idea wrong. A quick way to find one is to compare greedy with DP for many small amounts:
+A single counterexample is enough to show that a greedy rule is wrong. The quickest way to find one is to compare the greedy result with an exact method (DP or brute force) on many small inputs:
 
 ```python
 def first_failure(coins, limit=100):
@@ -164,29 +173,29 @@ None
 (30, [25, 1, 1, 1, 1, 1], [10, 10, 10])
 ```
 
-The real coin sets (the first two) never fail. A set with no 5 fails at 30: greedy gives six coins, DP gives three. **Before you code a greedy idea, spend a minute trying to break it with a small input.** If you cannot, look for a reason it is correct (Section 14).
+The two real currency systems never fail. The set 1, 10, 25 (no 5) fails at 30, where greedy uses six coins and DP uses three. Before implementing a greedy idea, try to break it with small inputs. If no counterexample appears, look for a proof (Section 14).
 
 ---
 
 ## 3. Intervals: Start, End and Overlap
 
-An **interval** is a pair `(start, end)`: a meeting from 9 to 11, or a hotel stay from the 3rd to the 7th. Most interval problems start with one test: **do these two overlap?**
+An **interval** is a pair `(start, end)` with `start < end`: a meeting from 9 to 11, a hotel stay from the 3rd to the 7th, or the time window in which a sensor was offline. Almost every interval algorithm depends on one test: whether two intervals overlap.
 
-![Four pairs of meetings on a timeline from 8 to 15. (9, 11) and (10, 12) overlap from 10 to 11, shaded yellow. (9, 13) contains (10, 11). (9, 10) and (10, 11) only touch at 10, which is not an overlap. (9, 10) and (14, 15) are far apart. The rule: a starts before b ends and b starts before a ends.](images/gr-overlap.svg)
+![Four pairs of meetings on a timeline from 8 to 15. (9, 11) and (10, 12) overlap from 10 to 11, shaded yellow. (9, 13) contains (10, 11). (9, 10) and (10, 11) are adjacent at 10, which is not an overlap for half-open intervals. (9, 10) and (14, 15) are disjoint. The rule: a starts before b ends and b starts before a ends.](images/gr-overlap.svg)
 
-`a` and `b` overlap when `a` starts before `b` ends **and** `b` starts before `a` ends.
+Two intervals `a` and `b` overlap when `a` starts before `b` ends **and** `b` starts before `a` ends.
 
-Here intervals are half-open: a meeting from 9 to 10 and one from 10 to 11 only touch, so one room can host both. If touching counts as overlap in your problem, use `<=` instead of `<`.
+This topic treats intervals as half-open, `[start, end)`. A meeting from 9 to 10 and one from 10 to 11 are adjacent, not overlapping, so one room can hold both. If a problem counts touching endpoints as an overlap (closed intervals), use `<=` instead of `<`.
 
 ```python
 def overlaps(a, b):
     return a[0] < b[1] and b[0] < a[1]
 
-print(overlaps((9, 11), (10, 12)))             # partly overlap
+print(overlaps((9, 11), (10, 12)))             # partial overlap
 print(overlaps((9, 13), (10, 11)))             # one inside the other
-print(overlaps((9, 10), (10, 11)))             # only touch at 10
-print(overlaps((9, 10), (14, 15)))             # far apart
-print(overlaps((14, 15), (9, 10)))             # order does not matter
+print(overlaps((9, 10), (10, 11)))             # adjacent at 10
+print(overlaps((9, 10), (14, 15)))             # disjoint
+print(overlaps((14, 15), (9, 10)))             # argument order does not matter
 ```
 
 Output:
@@ -199,7 +208,7 @@ False
 False
 ```
 
-When two intervals overlap, the shared part runs from the later start to the earlier end:
+When two intervals overlap, their intersection runs from the later start to the earlier end:
 
 ```python
 def shared(a, b):
@@ -215,17 +224,17 @@ Output:
 (10, 11) (10, 11) None
 ```
 
-Time: O(1) for both. Most interval algorithms in this topic are "sort the intervals, then walk through them once, using this test".
+Time: O(1) for both functions. Most interval algorithms in this topic follow the same pattern: sort the intervals, then make one pass that applies this test.
 
 ---
 
 ## 4. Merge Overlapping Intervals
 
-A calendar app shows your busy times for the day. The meetings are stored in any order, and some overlap. The app wants a clean list of busy blocks. For example, `(9, 10)`, `(9, 12)`, `(13, 15)`, `(14, 16)` and `(16, 17)` become two blocks: 9 to 12 and 13 to 17.
+Merging replaces every group of overlapping intervals with the single interval that covers the group. A calendar application uses it to turn a day's meetings, stored in any order and possibly overlapping, into a list of busy blocks. For example, `(9, 10)`, `(9, 12)`, `(13, 15)`, `(14, 16)` and `(16, 17)` become two blocks: 9 to 12 and 13 to 17.
 
 ![Merging busy times on a timeline from 9 to 17. The intervals sorted by start are (9, 10), (9, 12), (13, 15), (14, 16) and (16, 17). Frame by frame: (9, 10) starts a block; (9, 12) stretches it to 9 to 12; (13, 15) starts a new block; (14, 16) stretches it to 16; (16, 17) touches it and stretches it to 17. The result is two blocks, 9 to 12 and 13 to 17.](images/gr-merge.svg)
 
-The idea: **sort by start time**. Then you only need to compare each interval with the **last** block. If it starts before (or exactly when) the last block ends, stretch the block. Otherwise start a new block.
+The algorithm sorts by start time. After sorting, an interval can only overlap the **last** block built so far, so each interval needs one comparison. If it starts at or before the end of the last block, extend that block; otherwise, start a new block.
 
 ```python
 def merge(intervals):
@@ -254,24 +263,24 @@ Output:
 
 Two details matter:
 
-- `max(merged[-1][1], end)`: when one interval sits inside another, such as `(1, 10)` then `(2, 3)`, the end must not shrink.
-- Blocks are lists, not tuples, because a tuple cannot be changed.
+- `max(merged[-1][1], end)`: when one interval lies inside another, such as `(1, 10)` followed by `(2, 3)`, the block's end must not shrink.
+- Blocks are lists rather than tuples, because their end is updated in place.
 
-Here `<=` joins blocks that only touch, which is what a calendar wants: 13 to 16 and 16 to 17 are one busy afternoon.
+The comparison uses `<=`, so blocks that only touch are joined. That is the right behaviour for a calendar: 13 to 16 and 16 to 17 form one continuous busy period.
 
-Time: O(n log n) for the sort, then O(n) for the loop. Space: O(n) for the result.
+Time: O(n log n) for the sort plus O(n) for the pass. Space: O(n) for the sorted copy and the result.
 
 ---
 
 ## 5. Insert an Interval
 
-Your calendar is already a sorted list of busy blocks that do not overlap. A new meeting is booked. Because the list is sorted, you do not need to sort again. Walk through it in three phases:
+Inserting an interval adds a new interval to a list of intervals that is already sorted and non-overlapping, merging where necessary so the result keeps both properties. Because the input is sorted, no new sort is needed; one pass in three phases is enough:
 
 ![Inserting the meeting (4, 8) into the sorted blocks (1, 2), (3, 5), (6, 7), (8, 10) and (12, 16). Phase 1 keeps (1, 2) because it ends before 4. Phase 2 absorbs (3, 5), (6, 7) and (8, 10) because each starts by 8, stretching the new block to (3, 10). Phase 3 copies (12, 16). The result is (1, 2), (3, 10), (12, 16).](images/gr-insert.svg)
 
-1. Copy every block that **ends before** the new one starts.
-2. **Absorb** every block that starts before (or when) the new one ends: stretch the new block to cover it.
-3. Add the stretched new block, then copy everything left.
+1. Copy every block that **ends before** the new interval starts.
+2. **Absorb** every block that starts at or before the new interval's end, extending the new interval to cover it.
+3. Append the extended interval, then copy the remaining blocks.
 
 ```python
 def insert_interval(blocks, new):
@@ -305,19 +314,19 @@ Output:
 [(5, 7)]
 ```
 
-The new meeting `(4, 8)` overlaps `(3, 5)`, `(6, 7)` and `(8, 10)`, so all four become `(3, 10)`. In the third example, `(0, 1)` touches `(1, 2)`, so they are joined.
+The new interval `(4, 8)` overlaps `(3, 5)`, `(6, 7)` and `(8, 10)`, so all four become `(3, 10)`. In the third call, `(0, 1)` touches `(1, 2)`, and the two are joined.
 
-Time: O(n), one pass with no sort. Space: O(n) for the new list. Adding the interval and calling `merge` also works, but costs O(n log n) because it ignores that the list is already sorted.
+Time: O(n), one pass with no sort. Space: O(n) for the new list. Appending the interval and calling `merge` also works, but costs O(n log n) because it discards the fact that the input is already sorted.
 
 ---
 
 ## 6. Activity Selection: Most Meetings in One Room
 
-An office has one meeting room and a list of requested bookings. Which bookings should be accepted so that the **most meetings** happen, with no two overlapping?
-
 ![Eleven meeting requests drawn on a timeline from 0 to 16, sorted by end time. The greedy choice takes the meeting that ends first, (1, 4), then the next that starts after 4, (5, 7), then (8, 11), then (12, 16). Those four are green; the others are gray because they clash with a chosen meeting.](images/gr-activity.svg)
 
-The greedy choice: **pick the meeting that ends first**. It frees the room as early as possible, which leaves the most time for the rest. Then pick the next meeting that starts after it ends, and repeat.
+**Activity selection** is the problem of choosing the largest set of pairwise non-overlapping intervals. The usual setting is one meeting room and a list of booking requests: accept as many as possible without any two clashing.
+
+The greedy choice is to **take the interval that ends first**, then the next interval that starts at or after its end, and so on. Ending first leaves the room free as early as possible, which leaves the most time for the remaining requests.
 
 ```python
 def max_meetings(meetings):
@@ -340,13 +349,13 @@ Output:
 4 [(1, 4), (5, 7), (8, 11), (12, 16)]
 ```
 
-Out of 11 requests, at most 4 can happen. Time: O(n log n) for the sort plus O(n) for the loop. Space: O(n) for the sorted copy.
+Of the 11 requests, at most 4 can be accepted. Time: O(n log n) for the sort plus O(n) for the pass. Space: O(n) for the sorted copy.
 
 ### Why sort by end time?
 
-Three rules sound reasonable: earliest start, shortest meeting, and earliest end. Only one is always right. This code tries all three. The first two rules do not visit meetings in time order, so it checks each meeting against **every** chosen meeting with `overlaps` from Section 3:
+Three sort keys look reasonable: earliest start, shortest duration and earliest end. Only earliest end is always correct. The code below tries all three. Because the first two keys do not process intervals in time order, it checks each candidate against **every** chosen interval using `overlaps` from Section 3:
 
-![Three greedy rules on small examples. Earliest start on (0, 10), (1, 3), (4, 6), (7, 9) takes the long (0, 10) meeting and gets 1, with the three short meetings blocked in red. Shortest first on (1, 5), (4, 7), (6, 10) takes (4, 7) and blocks both others. Earliest end gets 3 and 2 meetings, the best answers.](images/gr-sort-rules.svg)
+![Three greedy sort keys on small examples. Earliest start on (0, 10), (1, 3), (4, 6), (7, 9) takes the long (0, 10) meeting and gets 1, with the three short meetings blocked in red. Shortest first on (1, 5), (4, 7), (6, 10) takes (4, 7) and blocks both others. Earliest end gets 3 and 2 meetings, the best answers.](images/gr-sort-rules.svg)
 
 ```python
 def pick_by(meetings, rule):
@@ -375,17 +384,17 @@ shortest        [(1, 3), (4, 6), (7, 9)] [(4, 7)]
 earliest end    [(1, 3), (4, 6), (7, 9)] [(1, 5), (6, 10)]
 ```
 
-"Earliest start" takes the long `(0, 10)` meeting and blocks three short ones. "Shortest" takes `(4, 7)`, which clashes with both others. "Earliest end" gets the best answer both times. Section 14 shows why it is always right.
+Earliest start selects the long `(0, 10)` interval, which blocks three short ones. Shortest first selects `(4, 7)`, which overlaps both of the others. Earliest end is optimal on both inputs. Section 14 proves that it is optimal on every input.
 
 ---
 
 ## 7. Minimum Meeting Rooms
 
-Now every meeting must happen. How many rooms does the office need? The answer is the largest number of meetings running **at the same moment**.
+The minimum number of rooms needed to hold every meeting equals the maximum number of meetings in progress at the same moment. Unlike activity selection, no meeting may be dropped; the question is how much capacity the schedule requires.
 
 ![Six meetings from 9 to 13 drawn as bars, and a sweep line moving left to right. Below, the number of rooms in use in each hour: 2 from 9 to 10, 3 from 10 to 11, 2 from 11 to 12 and 2 from 12 to 13. The peak of 3, between 10 and 11, is the number of rooms needed.](images/gr-rooms-sweep.svg)
 
-A **sweep line** finds it. Picture a vertical line moving across the day from left to right. Each start takes a room (+1). Each end frees a room (-1). Sort all these events by time and keep a running count. The highest count is the answer.
+A **sweep line** computes this maximum. Convert each meeting into two events: a start, which adds 1 to the number of rooms in use, and an end, which subtracts 1. Sort the events by time and keep a running total; its peak is the answer.
 
 ```python
 def min_rooms(meetings):
@@ -420,13 +429,13 @@ time 13: end   -> 0 in use
 rooms needed: 3
 ```
 
-Sorting puts `-1` before `+1` at the same time. So a meeting ending at 10 frees its room before a meeting starting at 10 takes one. Between 10 and 11, three meetings run at once, so 3 rooms are needed.
+Tuples compare element by element, so at equal times `(10, -1)` sorts before `(10, +1)`. A meeting ending at 10 therefore releases its room before a meeting starting at 10 claims one, which matches the half-open convention. Between 10 and 11 three meetings run at once, so 3 rooms are needed.
 
 Time: O(n log n) for the sort. Space: O(n) for the events.
 
 ### A heap of end times
 
-The sweep line says **how many** rooms, but not **which** room each meeting gets. A min-heap of end times (Topic 11) gives both. Go through meetings by start time. The heap holds the rooms in use, ordered by when they become free. If the room that frees up first is free when this meeting starts, reuse it. Otherwise open a new room.
+The sweep line returns **how many** rooms are needed but not **which** room each meeting uses. A min-heap of end times (Topic 11) produces an actual assignment. Process meetings in order of start time; the heap holds the occupied rooms, keyed by when each becomes free. If the room at the top of the heap is free by the time the current meeting starts, reuse it; otherwise, open a new room.
 
 ![Meetings assigned to rooms, drawn as three lanes. Room 1 holds (9, 10), (10, 11) and (11, 13). Room 2 holds (9, 11) and (12, 13). Room 3 holds (10, 12). On the right, the heap just before (10, 12) arrives holds rooms free at 11, 11: its top frees at 11, later than 10, so every room is busy and room 3 is opened.](images/gr-rooms-heap.svg)
 
@@ -461,17 +470,17 @@ Output:
 rooms needed: 3
 ```
 
-Time: O(n log n): the sort, plus one push and at most one pop per meeting. Space: O(n) for the heap when all meetings overlap. A real booking system needs this version, because it gives the actual plan.
+Time: O(n log n): the sort, plus one push and at most one pop per meeting. Space: O(n) for the heap in the worst case, when all meetings overlap. A booking system needs this version, because it produces the plan as well as the count.
 
 ---
 
 ## 8. Fewest Removals and Fewest Arrows
 
-These two problems are activity selection in a different form.
+Both problems reduce to activity selection: sort by end time and make one pass.
 
-![Top: talks (1, 2), (2, 3), (3, 4) and (1, 3). Keeping the most non-overlapping talks keeps three, so only (1, 3), in red, is cancelled. Bottom: four balloons covering 1 to 6, 2 to 8, 7 to 12 and 10 to 16. Sorted by end, the first arrow is shot at 6, the end of the first balloon, bursting the first two. The next arrow at 12 bursts the other two. Two arrows.](images/gr-arrows.svg)
+![Top: intervals (1, 2), (2, 3), (3, 4) and (1, 3). Activity selection keeps three of them, so only (1, 3), in red, is removed. Bottom: closed intervals [1, 6], [2, 8], [7, 12] and [10, 16], sorted by end. The first arrow (a point) is placed at 6, the end of the first interval, and covers the first two intervals. The second arrow at 12 covers the other two. Two arrows.](images/gr-arrows.svg)
 
-**Fewest removals.** A conference has talks that clash. What is the fewest talks to cancel so that none overlap? Cancelling the fewest is the same as **keeping the most**, which is activity selection. So the answer is `n - (most you can keep)`.
+**Fewest removals.** Given a set of intervals, find the minimum number to remove so that the rest do not overlap, for example the fewest conference talks to cancel. Removing the fewest is equivalent to keeping the most, which is activity selection, so the answer is `n - (maximum number kept)`.
 
 ```python
 def min_removals(intervals):
@@ -495,15 +504,15 @@ Output:
 0
 ```
 
-**Fewest arrows.** Balloons are taped along a wall. Each covers positions from `start` to `end`. An arrow shot straight up at position `x` bursts every balloon whose range includes `x`, ends included. What is the fewest arrows that burst them all?
+**Fewest arrows.** Given closed intervals `[start, end]`, find the minimum number of points such that every interval contains at least one of them. This is known as interval stabbing; the common problem statement describes balloons spread along an x-axis and arrows fired vertically, where an arrow at `x` bursts every balloon whose range contains `x`. The same computation answers questions such as the fewest times a batch job must run so that every request's time window includes a run.
 
-The greedy choice: sort by end. Shoot the first arrow at the **end** of the first balloon. That is as far right as it can go while still hitting it, so it hits as many other balloons as possible. Skip every balloon that arrow hits. Shoot the next arrow at the end of the first balloon it missed.
+The greedy choice: sort by end and place the first point at the **end** of the first interval. That is the rightmost position that still covers it, so it covers as many later intervals as possible. Skip every interval that contains this point, and place the next point at the end of the first interval that does not.
 
 ```python
-def min_arrows(balloons):
+def min_arrows(intervals):
     arrows, last_shot = [], float("-inf")
-    for start, end in sorted(balloons, key=lambda balloon: balloon[1]):
-        if start > last_shot:                  # the last arrow missed this balloon
+    for start, end in sorted(intervals, key=lambda interval: interval[1]):
+        if start > last_shot:                  # the last point does not cover this interval
             last_shot = end
             arrows.append(end)
     return arrows
@@ -521,30 +530,30 @@ Output:
 [2, 4]
 ```
 
-Note `>` here but `>=` in `min_removals`. A balloon ending at 2 and one starting at 2 can share an arrow at 2, so here touching counts as overlap. Read each problem's wording carefully. Time for both: O(n log n). Space: O(n) for the sorted copy.
+The comparison is `>` here and `>=` in `min_removals`. The intervals in this problem are closed, so `(1, 2)` and `(2, 3)` share the point 2 and one arrow covers both. Read each problem's definition of overlap before choosing the operator. Time for both: O(n log n). Space: O(n) for the sorted copy.
 
 ---
 
 ## 9. Jump Game
 
-Stepping stones cross a river. Each stone has a number: from that stone, you can jump forward up to that many stones. Starting on the first stone, can you reach the last one?
+![Two input lists with their index above each cell. For nums = [2, 3, 1, 1, 4] the farthest reach after each index is 2, 4, 4, 4, 8, so the last index, 4, is reachable: True, in green. For nums = [3, 2, 1, 0, 4] the farthest reach is 3, 3, 3, 3, and index 4 lies beyond it, so it is red and the result is False.](images/gr-jump.svg)
 
-![Two rows of stepping stones. For 2, 3, 1, 1, 4 the farthest reach after each stone is 2, 4, 4, 4, 8, so the last stone, index 4, is reachable: green. For 3, 2, 1, 0, 4 the farthest reach is 3, 3, 3, 3, and stone 4 lies beyond it, so it is red and cannot be reached.](images/gr-jump.svg)
+**Jump game** is the following problem: given a list `nums` of non-negative integers, where `nums[i]` is the maximum jump length from index `i`, decide whether the last index is reachable from index 0. It is a reachability question on an implicit graph, and the greedy solution answers it in one pass without building that graph.
 
-`[2, 3, 1, 1, 4]`: jump from stone 0 to stone 1, then 3 stones to the end. Yes. `[3, 2, 1, 0, 4]`: every route lands on stone 3, which has 0, so you are stuck. No.
+For `[2, 3, 1, 1, 4]` the answer is yes: jump from index 0 to index 1, then 3 positions to the end. For `[3, 2, 1, 0, 4]` the answer is no: every path reaches index 3, where `nums[3]` is 0.
 
-The greedy idea: walk left to right and keep the **farthest reach**, the furthest stone you could get to from any stone so far. If the current stone is beyond the farthest reach, you could never have got there.
+The greedy idea: scan left to right and maintain the **farthest reach**, the largest index reachable from any index seen so far. If the current index is beyond the farthest reach, it is unreachable, and so is everything after it.
 
 ```python
-def can_cross(stones):
+def can_reach_end(nums):
     farthest = 0
-    for i, jump in enumerate(stones):
-        if i > farthest:                       # this stone cannot be reached
+    for i, jump in enumerate(nums):
+        if i > farthest:                       # index i cannot be reached
             return False
         farthest = max(farthest, i + jump)
     return True
 
-print(can_cross([2, 3, 1, 1, 4]), can_cross([3, 2, 1, 0, 4]), can_cross([0]))
+print(can_reach_end([2, 3, 1, 1, 4]), can_reach_end([3, 2, 1, 0, 4]), can_reach_end([0]))
 ```
 
 Output:
@@ -553,20 +562,20 @@ Output:
 True False True
 ```
 
-Time: O(n). Space: O(1). A DP that marks every reachable stone would take O(n^2).
+Time: O(n). Space: O(1). A DP that marks every reachable index takes O(n^2) in the worst case.
 
 ### Fewest jumps
 
-The follow-up: what is the **fewest** jumps to reach the end? Think of it as breadth-first search (Topic 12) in layers. The stones you can reach with 1 jump are layer 1. The farthest reach from layer 1 is the end of layer 2, and so on. Each time you walk past the end of the current layer, you need one more jump.
+The follow-up asks for the **minimum number of jumps** to reach the last index. This is breadth-first search (Topic 12) on the same implicit graph, done without a queue. The indices reachable in exactly one jump form layer 1; the farthest reach from layer 1 marks the end of layer 2, and so on. Each time the scan passes the end of the current layer, one more jump is needed.
 
-![Fewest jumps on stones 2, 3, 1, 1, 4, grouped into layers like breadth-first search. Layer 0 is stone 0. One jump reaches stones 1 and 2, layer 1. A second jump from stone 1 reaches stones 3 and 4, layer 2. The last stone is in layer 2, so 2 jumps.](images/gr-jump-layers.svg)
+![Fewest jumps for nums = [2, 3, 1, 1, 4], with indices grouped into breadth-first search layers. Layer 0 is index 0. One jump reaches indices 1 and 2, layer 1. A second jump, from index 1, reaches indices 3 and 4, layer 2. The last index is in layer 2, so the answer is 2 jumps.](images/gr-jump-layers.svg)
 
 ```python
-def fewest_jumps(stones):
+def fewest_jumps(nums):
     jumps, layer_end, farthest = 0, 0, 0
-    for i in range(len(stones) - 1):           # no jump needed from the last stone
-        farthest = max(farthest, i + stones[i])
-        if i == layer_end:                     # end of this layer: jump again
+    for i in range(len(nums) - 1):             # no jump is needed from the last index
+        farthest = max(farthest, i + nums[i])
+        if i == layer_end:                     # end of this layer: one more jump
             jumps += 1
             layer_end = farthest
     return jumps
@@ -580,20 +589,18 @@ Output:
 2 2 3
 ```
 
-Time: O(n). Space: O(1). This assumes the end can be reached, so check with `can_cross` first.
+Time: O(n). Space: O(1). The function assumes the last index is reachable, so check with `can_reach_end` first.
 
 ---
 
 ## 10. Gas Station
 
-A delivery van drives around a ring road with petrol stations. At station `i` it can fill up `gas[i]` litres. Driving from station `i` to the next one uses `cost[i]` litres. The tank starts empty. From which station can it start and drive the whole circle once? If none, return -1.
+The gas station problem: `n` stations lie on a circular route. Station `i` supplies `gas[i]` litres, and driving from station `i` to station `i + 1` (wrapping round to 0) uses `cost[i]` litres. The tank starts empty. Return the index of the station from which a vehicle can complete one full circuit, or -1 if no such station exists. Trying every start costs O(n^2); two facts reduce it to one pass.
 
-![Five petrol stations on a ring road. Each shows gas to fill and cost to the next station: station 0 gives 1 and costs 3, station 1 gives 2 and costs 4, station 2 gives 3 and costs 5, station 3 gives 4 and costs 1, station 4 gives 5 and costs 2. Starting at station 3, highlighted, the tank after each leg is 3, 6, 4, 2 and 0, never below zero.](images/gr-gas.svg)
+![Five stations on a circular route. Each is labelled with the gas it supplies and the cost of the leg to the next station: station 0 supplies 1 and costs 3, station 1 supplies 2 and costs 4, station 2 supplies 3 and costs 5, station 3 supplies 4 and costs 1, station 4 supplies 5 and costs 2. Starting at station 3, highlighted, the tank after each leg is 3, 6, 4, 2 and 0, never negative.](images/gr-gas.svg)
 
-Two facts make this one pass:
-
-1. If the total gas is less than the total cost, no start works. Otherwise a start exists (this problem says there is exactly one).
-2. If you start at station `s` and the tank goes below zero after station `i`, then **no station from `s` to `i`** can be the start. Each of them would reach `i` with no more petrol than you had. So move the start to `i + 1` and empty the tank.
+1. If the total gas is less than the total cost, no start works. Otherwise a valid start exists, and this problem guarantees it is unique.
+2. If a run that starts at station `s` first has a negative tank after leaving station `i`, then **no station from `s` to `i`** can be a valid start. Each of them would arrive at `i` with no more fuel than this run had. So the next candidate is `i + 1`, with an empty tank.
 
 ```python
 def start_station(gas, cost):
@@ -603,7 +610,7 @@ def start_station(gas, cost):
     for i in range(len(gas)):
         tank += gas[i] - cost[i]
         print(f"station {i}: tank {tank}")
-        if tank < 0:                           # stuck: no start up to i works
+        if tank < 0:                           # no start from `start` to i works
             start, tank = i + 1, 0
     return start
 
@@ -623,32 +630,32 @@ start at 3
 start at -1
 ```
 
-Starting at station 3, the tank after each leg is 3, 6, 4, 2 and 0. It never goes below zero, so the van gets all the way round. Time: O(n). Space: O(1). Trying every start would be O(n^2).
+Starting at station 3, the tank after each leg is 3, 6, 4, 2 and 0. It never becomes negative, so the circuit is completed. Time: O(n). Space: O(1).
 
 ---
 
 ## 11. Assign Cookies: Matching Two Sorted Lists
 
-A parent has cookies of different sizes and children with different appetites. A child is happy if their cookie is at least as big as their appetite. Each child gets at most one cookie. How many children can be made happy? The same shape appears in real tasks, such as matching orders to vans by capacity.
+This problem matches items from one list to requirements from another. Each requirement can be satisfied by one item whose size is at least the requirement, and each item is used at most once; the goal is to maximise the number of satisfied requirements. It is published as "Assign Cookies" (children with minimum cookie sizes), and the same structure appears when placing jobs on machines by memory or orders on vehicles by capacity. The examples below use jobs that need a minimum amount of memory in GB and machines that each run one job.
 
-![Children with appetites 2, 5, 9, 9, 10 and 15 sorted in one row, and cookies of size 1, 3, 6, 8 and 20 sorted in another. Lines match appetite 2 with cookie 3, appetite 5 with cookie 6, and appetite 9 with cookie 20. Cookies 1 and 8 are too small for the next child and are red. Three children are happy.](images/gr-cookies.svg)
+![Jobs needing 2, 5, 9, 9, 10 and 15 GB of memory, sorted in one row, and machines with 1, 3, 6, 8 and 20 GB, sorted in another. Lines match the 2 GB job with the 3 GB machine, the 5 GB job with the 6 GB machine, and a 9 GB job with the 20 GB machine. Machines 1 and 8 are too small for the next job in line and are red. Three jobs are placed.](images/gr-cookies.svg)
 
-The greedy choice: give the **smallest cookie that is big enough** to the **least hungry child**. Giving a big cookie to a child with a small appetite could leave a hungrier child with nothing. Sort both lists, then walk them with two pointers (Topic 4).
+The greedy choice: give the **smallest machine that is large enough** to the **job with the smallest requirement**. Using a large machine for a small job could leave a larger job with nothing that fits. Sort both lists and walk them with two pointers (Topic 4).
 
 ```python
-def assign_cookies(appetites, cookies):
-    appetites, cookies = sorted(appetites), sorted(cookies)
-    child = 0
+def match_jobs(needs, machines):
+    needs, machines = sorted(needs), sorted(machines)
+    job = 0
     pairs = []
-    for size in cookies:                       # smallest cookie first
-        if child < len(appetites) and size >= appetites[child]:
-            pairs.append((appetites[child], size))
-            child += 1                         # this child is happy; next child
+    for size in machines:                      # smallest machine first
+        if job < len(needs) and size >= needs[job]:
+            pairs.append((needs[job], size))
+            job += 1                           # this job is placed; move to the next
     return pairs
 
-matches = assign_cookies([1, 2, 3], [1, 1])
+matches = match_jobs([1, 2, 3], [1, 1])
 print(len(matches), matches)
-matches = assign_cookies([5, 10, 2, 9, 15, 9], [6, 1, 20, 3, 8])
+matches = match_jobs([5, 10, 2, 9, 15, 9], [6, 1, 20, 3, 8])
 print(len(matches), matches)
 ```
 
@@ -659,17 +666,17 @@ Output:
 3 [(2, 3), (5, 6), (9, 20)]
 ```
 
-In the second example, the cookie of size 1 is too small for anyone, and 8 is too small for a 9. Time: O(n log n + m log m) for the two sorts, then O(n + m). Space: O(n + m) for the sorted copies.
+In the second call, the 1 GB machine is too small for any job, and the 8 GB machine is too small for the 9 GB job that is next in line. Time: O(n log n + m log m) for the two sorts, then O(n + m) for the pass. Space: O(n + m) for the sorted copies.
 
 ---
 
 ## 12. Task Scheduler with Cooldown
 
-A CPU runs tasks, one per time slot. Each task has a type, written as a letter. After a task runs, the same type must wait `cooldown` slots before it runs again. The CPU can sit idle. What is the fewest slots needed to finish everything?
+A CPU runs one task per time slot. Each task has a type, written as a letter, and after a task runs, the same type must wait `cooldown` slots before it can run again. The CPU may be idle. The problem asks for the minimum number of slots needed to run every task.
 
 ![Tasks A A A B B B with a cooldown of 2. The schedule is three frames of 3 slots: A B idle, A B idle, A B. That is 8 slots, matching the formula (3 minus 1) times 3 plus 2. A second row for six A tasks and six others shows A B C, A D E, A F G, then A with two idles, twice, then A: 16 slots.](images/gr-tasks.svg)
 
-The key idea: the **most frequent** task decides the shape. If `A` appears 3 times and the cooldown is 2, the A's must be at least 3 slots apart: `A _ _ A _ _ A`. That makes `(3 - 1)` full frames of `cooldown + 1` slots. Then add one final slot for each task type tied for most frequent. Other tasks fill the gaps. If there are more tasks than gaps, no idle time is needed, and the answer is just the number of tasks.
+The most frequent type determines the shape of the schedule. If `A` occurs 3 times and the cooldown is 2, consecutive `A`s must be at least 3 slots apart: `A _ _ A _ _ A`. That gives `(3 - 1)` complete frames of `cooldown + 1` slots, plus one final slot for each type tied for the highest count. Other tasks fill the gaps. If there are more tasks than gaps, no idle slot is needed and the answer is the number of tasks.
 
 ```python
 from collections import Counter
@@ -695,7 +702,7 @@ Output:
 6
 ```
 
-To see an actual schedule, simulate it with a heap (Topic 11). In each frame of `cooldown + 1` slots, run the task types with the most copies left, then put them back with one fewer.
+To produce an actual schedule, simulate it with a heap (Topic 11). In each frame of `cooldown + 1` slots, run the types with the most remaining copies, then return them to the heap with one fewer.
 
 ```python
 def schedule(tasks, cooldown):
@@ -708,10 +715,10 @@ def schedule(tasks, cooldown):
             if heap:
                 negative_count, task = heapq.heappop(heap)
                 order.append(task)
-                if negative_count + 1 < 0:     # copies of this task are left
+                if negative_count + 1 < 0:     # copies of this task remain
                     waiting.append((negative_count + 1, task))
             elif waiting:
-                order.append("_")              # idle: nothing is allowed to run
+                order.append("_")              # idle: no task is allowed to run
         for item in waiting:
             heapq.heappush(heap, item)
     return " ".join(order)
@@ -727,20 +734,22 @@ A B _ A B _ A B
 A B C A D E A F G A _ _ A _ _ A
 ```
 
-Both schedules have the lengths the formula gave: 8 and 16 slots. Time: O(t) for the formula, where `t` is the number of tasks. The simulation is O(t log k) for `k` task types, plus the idle slots.
+Both schedules match the formula: 8 and 16 slots. Time: O(t) for the formula, where `t` is the number of tasks. The simulation is O(t log k) for `k` task types, plus the idle slots.
 
 ---
 
 ## 13. Fractional Knapsack vs 0/1 Knapsack
 
-At a spice market you fill a bag that holds 6 kg. Spices are sold loose, so you can scoop any amount. Each sack has a total weight and a total value. To get the most value, scoop the spice with the **highest value per kilogram** first, then the next, until the bag is full. With loose goods this greedy rule is always right. This is the **fractional knapsack**.
+The **fractional knapsack** problem gives a capacity and a set of items, each with a weight and a value, and allows any fraction of an item to be taken. The goal is to maximise total value. Sorting by **value per unit of weight** and taking items in that order, splitting the last one if necessary, is always optimal. It applies to divisible quantities: goods sold by weight, a budget spread across activities, bandwidth shared across streams.
 
-![Left: a 6 kg spice bag filled greedily by value per kilogram: 1 kg saffron worth 10, 3 kg pepper worth 9 and 2 kg of a 4 kg cumin sack worth 4, total 23. Right: the 7 kg backpack with whole items. Greedy by ratio takes the tent and the map, scoring 8 and leaving 1 kg of wasted space in red. DP takes the jacket and stove, scoring 9 with no space wasted.](images/gr-fractional.svg)
+![Left: fractional knapsack with capacity 6 kg, filled in order of value per kilogram: 1 kg of saffron worth 10, 3 kg of pepper worth 9 and 2 kg of a 4 kg cumin item worth 4, total 23. Right: 0/1 knapsack with capacity 7 kg and whole items. Greedy by ratio takes the tent and the map, for a value of 8, leaving 1 kg unused, in red. DP takes the jacket and the stove, for a value of 9 with no unused capacity.](images/gr-fractional.svg)
+
+The example uses spices sold by weight, with a 6 kg capacity. Each item is `(name, total weight in kg, total value)`, with value in hundreds of rupees.
 
 ```python
-def fractional_knapsack(sacks, capacity):
+def fractional_knapsack(items, capacity):
     total = 0.0
-    for name, weight, value in sorted(sacks, key=lambda sack: sack[2] / sack[1], reverse=True):
+    for name, weight, value in sorted(items, key=lambda item: item[2] / item[1], reverse=True):
         if capacity == 0:
             break
         take = min(weight, capacity)           # all of it, or what still fits
@@ -749,8 +758,8 @@ def fractional_knapsack(sacks, capacity):
         print(f"take {take} kg of {name} ({value / weight:.1f} per kg)")
     return total
 
-sacks = [("salt", 5, 2), ("cumin", 4, 8), ("saffron", 1, 10), ("pepper", 3, 9)]
-print(fractional_knapsack(sacks, 6))
+spices = [("salt", 5, 2), ("cumin", 4, 8), ("saffron", 1, 10), ("pepper", 3, 9)]
+print(fractional_knapsack(spices, 6))
 ```
 
 Output:
@@ -764,7 +773,7 @@ take 2 kg of cumin (2.0 per kg)
 
 Time: O(n log n) for the sort. Space: O(n).
 
-Now use the same rule on the hiking backpack from Topic 13, where items must be taken **whole**:
+The **0/1 knapsack** problem is identical except that each item is taken whole or not at all. Applying the same rule to the hiking items from Topic 13 gives a wrong answer:
 
 ```python
 def greedy_whole(items, capacity):
@@ -797,58 +806,58 @@ take 2 kg of jacket (1.3 per kg)
 9.666666666666666
 ```
 
-Greedy packs the tent first (best value per kg). Then the jacket and stove no longer fit, so it gets 8. The DP finds jacket + stove for 9. If you could cut the jacket, greedy would get 9.67. The difference: with whole items, a good-looking choice can leave **wasted space** that nothing else fills. With loose goods, no space is ever wasted.
+Greedy takes the tent first, as it has the best value per kg. The jacket and stove then no longer fit, so greedy scores 8, while the DP finds jacket + stove for 9. If the jacket could be split, the fractional answer would be 9.67. The reason is unused capacity: with indivisible items, a high-ratio choice can leave space that no remaining item fits. With divisible items, the capacity is always filled completely by the best remaining ratio, so the greedy-choice property holds.
 
 | | Fractional knapsack | 0/1 knapsack |
 |---|---|---|
 | Can take part of an item? | yes | no |
 | Greedy by value per kg | always correct | can be wrong |
 | Correct method | greedy, O(n log n) | DP, O(n x W) |
-| Real-world example | buying loose rice, filling a fuel budget | packing a backpack, choosing projects |
+| Real-world example | bulk goods sold by weight, splitting a budget | selecting whole projects or shipments |
 
 ---
 
 ## 14. Greedy or DP?
 
-Both solve "make a series of choices to get the best answer". The question is whether one simple rule can safely make each choice.
+Both greedy algorithms and DP solve problems by making a sequence of choices. The difference is whether a single rule can safely make each choice, or whether every option must be compared.
 
 ![A tree of choices for paying 6 with coins 1, 3 and 4. From 6 the first coin can leave 5, 3 or 2. Greedy follows only the coin-4 branch: 6, 2, 1, 0, three coins, in red. DP looks at every branch and finds 6, 3, 0 through the coin-3 branch, two coins, in green. The coin-1 branch is gray.](images/gr-choice-tree.svg)
 
 | Look at | Greedy | Dynamic programming |
 |---|---|---|
-| Choices per step | one, chosen by a rule | all of them, compared |
-| Goes back on a choice? | never | effectively, by comparing every option |
-| Typical shape | sort, then one loop | a table of subproblems |
+| Choices per step | one, selected by a rule | all of them, compared |
+| Revisits a choice? | never | in effect, by comparing every option |
+| Typical shape | sort, then one pass | a table of subproblems |
 | Typical time | O(n) or O(n log n) | O(n^2), O(n x W), O(m x n) |
-| Proof needed | yes: an exchange argument | the recurrence is the proof |
-| Coin change, real coins | works | works, but slower |
-| Coin change, any coins | fails | works |
-| Intervals, scheduling | usually works | rarely needed |
-| Knapsack | only the fractional kind | the 0/1 kind |
+| Proof needed | yes: usually an exchange argument | the recurrence is the proof |
+| Coin change, canonical coins | correct | correct, but slower |
+| Coin change, arbitrary coins | can be wrong | correct |
+| Intervals, scheduling | usually correct | rarely needed |
+| Knapsack | fractional only | 0/1 |
 
-A good routine: suggest the greedy idea and try to break it with two or three small inputs. If you can break it, switch to DP. If you cannot, explain why it works.
+A practical routine: state the greedy rule, then try to break it with two or three small inputs or a brute-force comparison. If it breaks, use DP. If it does not, prove it.
 
 ### The exchange argument
 
-How do you know "pick the meeting that ends first" is always right? The **exchange argument** shows it in plain steps:
+An **exchange argument** proves the greedy-choice property. It takes an arbitrary optimal solution and shows that replacing one of its choices with the greedy choice produces a solution that is still valid and no worse. For activity selection with "earliest end first":
 
 ![The exchange argument for activity selection. Top row: any best schedule with meetings B1, B2 and B3. Middle row: the greedy first meeting G1 ends no later than B1. Bottom row: swapping B1 for G1 gives G1, B2, B3: still no clash and still three meetings, so a best schedule can always start with the greedy choice.](images/gr-exchange.svg)
 
-1. Take any best schedule: one with the most meetings possible.
-2. Look at its first meeting. The greedy first meeting ends at the same time or **earlier**, because greedy picked the earliest end of all.
-3. Swap the best schedule's first meeting for the greedy one. Nothing breaks: the greedy meeting ends no later, so it cannot clash with the second meeting. The count is the same, so the schedule is still a best one.
-4. Now both agree on the first meeting. Repeat the same swap for the second meeting, the third, and so on.
+1. Let `OPT` be any optimal schedule, sorted by end time, and let `B1` be its first meeting.
+2. Let `G1` be the greedy first meeting. Greedy chose the earliest end overall, so `G1` ends no later than `B1`.
+3. Replace `B1` with `G1`. Every other meeting in `OPT` starts at or after `B1` ends, so it also starts at or after `G1` ends: no overlap is created. The count is unchanged, so the new schedule is still optimal.
+4. The new schedule agrees with greedy on the first meeting. The meetings after `G1` form an optimal schedule for the remaining requests (optimal substructure), so the same argument applies to the second meeting, the third and so on.
 
-At the end, the greedy schedule **is** a best schedule. The same steps fail for "shortest first": swapping in the shortest meeting can create a clash, as `short_trap` showed in Section 6.
+By induction, the greedy schedule has as many meetings as `OPT`, so it is optimal. The same argument fails for "shortest first": substituting the shortest meeting can create an overlap, as `short_trap` showed in Section 6.
 
-You can also test a greedy idea against brute force on many small random inputs:
+A proof is the standard; a randomised comparison against brute force is a quick check that catches wrong rules early:
 
 ```python
 import random
 from itertools import combinations
 
 def brute_max_meetings(meetings):
-    for size in range(len(meetings), 0, -1):            # biggest group first
+    for size in range(len(meetings), 0, -1):            # largest group first
         for group in combinations(meetings, size):
             if all(not overlaps(first, second) for first, second in combinations(group, 2)):
                 return size
@@ -877,47 +886,49 @@ activity selection mismatches: 0
 greedy coin mismatches for amounts 1 to 30: 7
 ```
 
-No mismatch in 100 random tests is not a proof. But one mismatch is a disproof, and it takes seconds to find.
+Zero mismatches in 100 random tests is evidence, not proof. A single mismatch, however, is a disproof, and this kind of test finds one in seconds.
 
 ---
 
 ## 15. Big O of Greedy Algorithms
 
-Most greedy solutions cost the same: a sort, then one pass. The sort usually takes the most time.
+Most greedy solutions have the same cost profile: a sort, then one pass. The sort dominates, so the typical bound is O(n log n) time.
 
 | Problem | Main work | Time | Extra space |
 |---|---|---|---|
-| Give change, canonical coins | one pass over coin types | O(k + coins given) | O(1) besides the answer |
+| Change-making, canonical coins | one pass over denominations | O(k + coins returned) | O(1) besides the answer |
 | Merge intervals | sort by start + one pass | O(n log n) | O(n) |
 | Insert an interval (already sorted) | one pass | O(n) | O(n) |
 | Most meetings, fewest removals, fewest arrows | sort by end + one pass | O(n log n) | O(n) for the sorted copy |
 | Minimum meeting rooms | sort events, or sort + heap | O(n log n) | O(n) |
 | Jump game, fewest jumps | one pass, farthest reach | O(n) | O(1) |
 | Gas station | one pass | O(n) | O(1) |
-| Assign cookies | two sorts + two pointers | O(n log n + m log m) | O(n + m) |
+| Assign cookies (match two sorted lists) | two sorts + two pointers | O(n log n + m log m) | O(n + m) |
 | Task scheduler (formula) | count with `Counter` | O(t) | O(k) task types |
 | Fractional knapsack | sort by value per kg | O(n log n) | O(n) |
 
-If the input is already sorted, the sort is not needed, and many of these become O(n).
+If the input arrives already sorted, the sort can be skipped and many of these become O(n).
 
 ---
 
 ## 16. Greedy in Real Software
 
+Greedy algorithms appear wherever a system must make fast scheduling or allocation decisions, and several well-known algorithms are greedy with a proof of correctness.
+
 ![A calendar app finds a free slot for two people between 9 and 17. Asha is busy 9 to 10, 11 to 12 and 14 to 15. Ben is busy 9:30 to 11, 13 to 14 and 16 to 17, drawn in half hours. Merging both lists gives busy blocks 9 to 12, 13 to 15 and 16 to 17. The gaps, 12 to 13 and 15 to 16, are green: free for both.](images/gr-calendar.svg)
 
 | Where | Problem | Greedy idea |
 |---|---|---|
-| Calendar apps | show busy blocks, find a free slot for everyone | merge intervals, then look at the gaps |
+| Calendar applications | show busy blocks, find a slot free for everyone | merge intervals, then read the gaps |
 | Room and desk booking | how many rooms, and which room each meeting gets | sweep line, heap of end times |
-| CPU scheduling in an operating system | which program runs next | shortest job first, round robin with time slices |
-| File compression (zip, PNG, JPEG) | short codes for common symbols | Huffman coding: always join the two rarest symbols |
-| Maps and network routing | shortest route | Dijkstra: always settle the closest unvisited place (Topic 12) |
-| Laying cables or roads | connect every town with the least cable | Kruskal (Topic 15) and Prim: always add the cheapest safe link |
-| Delivery routes | an order for many stops | nearest stop next: fast, good, but not always the best |
-| Shops and ATMs | notes and coins for change | biggest note first, safe because real currency is canonical |
+| Operating system schedulers | which process runs next | shortest job first, round robin with time slices |
+| File compression (zip, PNG, JPEG) | short codes for common symbols | Huffman coding: repeatedly join the two least frequent symbols |
+| Maps and network routing | shortest route | Dijkstra: settle the closest unvisited node next (Topic 12) |
+| Network and cable design | connect every site with the least total cable | Kruskal (Topic 15) and Prim: add the cheapest safe edge |
+| Delivery routing | an order in which to visit many stops | nearest stop next: fast and usually reasonable, but not optimal |
+| Payments and ATMs | notes and coins for an amount | largest denomination first, correct because the currency is canonical |
 
-The delivery row is a warning. "Nearest stop next" is fast, but it can give a route that is clearly too long. Companies use it as a quick first plan and then improve it. Always be clear whether your greedy answer is **always** the best, or only a good, fast guess.
+The delivery row is the exception. Nearest-neighbour routing has no exchange argument and can produce routes far longer than optimal, so it is used as a quick initial plan that other methods then improve. When you present a greedy solution, state whether it is provably optimal or a heuristic that is only usually good.
 
 ---
 
@@ -925,38 +936,39 @@ The delivery row is a warning. "Nearest stop next" is fast, but it can give a ro
 
 | Code | Error | Cause | Fix |
 |---|---|---|---|
-| `sorted(meetings)` for the most meetings | too few meetings chosen | sorting by start lets a long early meeting block many short ones | `sorted(meetings, key=lambda meeting: meeting[1])` |
-| `merged[-1][1] = end` on a list of tuples | `TypeError: 'tuple' object does not support item assignment` | tuples cannot change | store blocks as lists: `merged.append([start, end])` |
+| `sorted(meetings)` for the most meetings | too few meetings chosen | sorting by start lets one long early meeting block many short ones | `sorted(meetings, key=lambda meeting: meeting[1])` |
+| `merged[-1][1] = end` on a list of tuples | `TypeError: 'tuple' object does not support item assignment` | tuples are immutable | store blocks as lists: `merged.append([start, end])` |
 | `merged[-1][1] = end` in merge | a block shrinks when one interval is inside another | `(1, 10)` then `(2, 3)` sets the end to 3 | `merged[-1][1] = max(merged[-1][1], end)` |
 | merging without sorting first | overlapping blocks left unmerged | the loop only compares with the last block | `for start, end in sorted(intervals):` |
-| `<` where the problem counts touching as overlap | off by one: one arrow or room too many | `(1, 2)` and `(2, 3)` share the point 2 | read the wording, then choose `<` or `<=` |
-| events sorted with `+1` before `-1` at the same time | one room too many | a room is taken before the meeting ending then frees it | use `(time, -1)` for ends so they sort first |
-| greedy coin change on any coin set | wrong count, or `None` when an answer exists | the coin set is not canonical | test against DP, or use DP (Topic 13) |
-| gas station without the total check | returns a start even when the trip is impossible | the one-pass loop only finds a candidate | `if sum(gas) < sum(cost): return -1` first |
-| `value // weight` in fractional knapsack | wrong order of items | `//` rounds the ratio down, so 1.4 and 1.3 both become 1 | use `/` for the ratio |
+| `<` where the problem counts touching as overlap | off by one: one arrow or room too many or too few | `(1, 2)` and `(2, 3)` share the point 2 | check whether intervals are closed or half-open, then choose `<` or `<=` |
+| events sorted with `+1` before `-1` at the same time | one room too many | a room is claimed before the meeting ending at that time releases it | use `(time, -1)` for ends so they sort first |
+| greedy coin change on an arbitrary coin set | wrong count, or `None` when an answer exists | the coin set is not canonical | test against DP, or use DP (Topic 13) |
+| gas station without the total check | returns a start when the circuit is impossible | the one-pass loop only finds a candidate | `if sum(gas) < sum(cost): return -1` first |
+| `value // weight` in fractional knapsack | items taken in the wrong order | `//` truncates the ratio, so 1.4 and 1.3 both become 1 | use `/` for the ratio |
 
 ---
 
 ## Summary
 
 ```python
-# Greedy: one simple rule picks each step, and no step is undone. Fast, but check it.
-# Break it: compare with brute force or DP on small inputs. One counterexample means it is wrong.
-# Prove it: exchange argument. Swap the greedy choice into any best answer; it gets no worse.
+# Greedy: a fixed rule makes each choice, and no choice is undone. Fast, but must be justified.
+# Correct when: greedy-choice property + optimal substructure.
+# Disprove: compare with brute force or DP on small inputs; one counterexample is enough.
+# Prove: exchange argument. Swap the greedy choice into any optimal solution; it gets no worse.
 
-def overlaps(a, b):                            # use <= if touching counts
+def overlaps(a, b):                            # half-open; use <= for closed intervals
     return a[0] < b[1] and b[0] < a[1]
 
-# Shared part of two intervals: (max of starts, min of ends), only if start < end.
+# Intersection: (max of starts, min of ends), only if start < end.
 # Merge: sort by START, compare each interval with the last block only.
-# Most meetings: sort by END, take each meeting that starts after the last one ends.
-#   Fewest removals = n - most meetings. Fewest arrows: same idea, touching counts.
-# Meeting rooms: the peak of a running count over sorted (time, +1 or -1) events,
-#   or a heap of end times to say which room each meeting gets.
-# Jump game: track the farthest reach; you are stuck if i > farthest.
-# Gas station: no start if sum(gas) < sum(cost); if the tank drops below 0 at i, start at i + 1.
+# Activity selection: sort by END, take each interval that starts after the last one ends.
+#   Fewest removals = n - most kept. Fewest arrows: same idea, closed intervals.
+# Meeting rooms: peak of a running count over sorted (time, +1 or -1) events,
+#   or a heap of end times to assign each meeting a room.
+# Jump game: track the farthest reach; index i is unreachable if i > farthest.
+# Gas station: -1 if sum(gas) < sum(cost); if the tank goes negative at i, restart at i + 1.
 # Task cooldown: max(len(tasks), (most - 1) * (cooldown + 1) + tied)
-# Value per kg: right for fractional knapsack, wrong for 0/1 knapsack (use DP).
+# Value per kg: optimal for fractional knapsack, wrong for 0/1 knapsack (use DP).
 # Cost: usually a sort, O(n log n), plus one pass, O(n).
 ```
 
@@ -966,9 +978,9 @@ def overlaps(a, b):                            # use <= if touching counts
 
 Answer each question before opening the answers.
 
-**1.** Coins are 1, 6 and 10. Does grabbing the biggest coin always give the fewest coins? Give a counterexample if not.
+**1.** Coins are 1, 6 and 10. Does taking the largest coin first always give the fewest coins? Give a counterexample if not.
 
-**2.** Why does activity selection sort meetings by **end** time and not by start time? Give a small input where sorting by start time gives the wrong answer.
+**2.** Why does activity selection sort intervals by **end** time rather than start time? Give a small input on which sorting by start time gives the wrong answer.
 
 **3.** What does this return, and why?
 
@@ -978,16 +990,16 @@ print(merge([(1, 10), (2, 3), (4, 5)]))
 
 **4.** Meetings `(1, 5)`, `(2, 6)`, `(5, 8)`, `(6, 9)`, `(8, 10)`. How many rooms are needed? Use the sweep line.
 
-**5.** Why is greedy by value per kilogram correct for fractional knapsack but not for 0/1 knapsack?
+**5.** Why is greedy by value per kilogram optimal for fractional knapsack but not for 0/1 knapsack?
 
 <details>
 <summary>Answers</summary>
 
-1. No. For 12, greedy gives 10 + 1 + 1 (three coins), but 6 + 6 is two coins.
-2. The meeting that ends first frees the room as early as possible, so it never blocks more later meetings than another choice would. Sorting by start fails on `[(0, 10), (1, 3), (4, 6), (7, 9)]`: it takes `(0, 10)` and gets 1 meeting instead of 3.
-3. It returns `[[1, 10]]`, after printing one trace line per interval. After sorting, `(2, 3)` and `(4, 5)` both start before 10, and `max` keeps the end at 10, so everything is one block.
-4. 2 rooms. At most two meetings run at the same moment: `(1, 5)` and `(2, 6)`, then `(2, 6)` and `(5, 8)`, then `(5, 8)` and `(6, 9)`, then `(6, 9)` and `(8, 10)`. The ends at 5, 6 and 8 free a room before the meeting starting at the same time takes one.
-5. With loose goods you can always fill the bag completely with the best-value spice left, so no space is wasted. With whole items, taking the best-ratio item can leave a gap that no remaining item fits, as with the tent in Section 13.
+1. No. For 12, greedy gives 10 + 1 + 1 (three coins), but 6 + 6 uses two.
+2. The interval that ends first frees the room as early as possible, so it never blocks more later intervals than any other first choice would (the exchange argument in Section 14). Sorting by start fails on `[(0, 10), (1, 3), (4, 6), (7, 9)]`: it takes `(0, 10)` and gets 1 meeting instead of 3.
+3. It returns `[[1, 10]]`, after printing one trace line per interval. After sorting, `(2, 3)` and `(4, 5)` both start before 10, and `max` keeps the end at 10, so everything becomes one block.
+4. 2 rooms. At most two meetings are in progress at any moment: `(1, 5)` and `(2, 6)`, then `(2, 6)` and `(5, 8)`, then `(5, 8)` and `(6, 9)`, then `(6, 9)` and `(8, 10)`. The ends at 5, 6 and 8 release a room before the meeting starting at the same time claims one.
+5. With divisible items, the remaining capacity can always be filled completely with the best remaining ratio, so no capacity is wasted and the greedy-choice property holds. With indivisible items, taking the best-ratio item can leave a gap that no remaining item fits, as with the tent in Section 13.
 
 </details>
 

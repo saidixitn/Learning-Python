@@ -2,7 +2,7 @@
 
 ## Instructions
 
-- Type every line yourself. Do not copy and paste.
+- Type the code yourself rather than copying it. Typing it builds familiarity with the syntax and with the error messages.
 - Attempt each exercise for at least 20 minutes before opening a hint.
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 20 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
@@ -56,7 +56,7 @@ Longest session: Wed
 
 <details><summary>Hint 1</summary>
 
-Each key of the dictionary becomes a column name, and each list holds that column's values. All lists must have the same length.
+Each dictionary key becomes a column name, and each list holds that column's values. All lists must have the same length.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -86,7 +86,7 @@ Missing payment_method: 7
 
 <details><summary>Hint 2</summary>
 
-`count()` returns the number of values in a column that are **not** missing. Missing values = number of rows minus that count.
+`count()` returns the number of values in a column that are **not** missing. The number of missing values is the number of rows minus that count.
 </details>
 
 ---
@@ -104,7 +104,7 @@ Distinct cuisines  : 7
 Average items      : 2.63
 ```
 
-Then answer in a comment: why is the mean so much higher than the median?
+Then explain in a comment why the mean is so much higher than the median.
 
 <details><summary>Hint 1</summary>
 
@@ -143,7 +143,7 @@ Combine the two conditions with `&`, and wrap each condition in its own parenthe
 
 <details><summary>Hint 2</summary>
 
-Filter first, then sort the result by `delivery_minutes` in descending order, then select the columns, then take `head()`.
+Filter first, sort the result by `delivery_minutes` in descending order, select the columns, and then take `head()`.
 </details>
 
 ---
@@ -167,7 +167,7 @@ Inside the loop, create a subset with `orders[orders["cuisine"] == name]`, then 
 
 <details><summary>Hint 2</summary>
 
-Use format widths to line up the columns: `{name:<13}`, `{count:>3}` and `{value:>7.2f}`. `mean()` skips missing ratings for you.
+Use format widths to align the columns: `{name:<13}`, `{count:>3}` and `{value:>7.2f}`. `mean()` skips missing ratings by default.
 </details>
 
 ---
@@ -257,7 +257,7 @@ To count and average per band, loop over the four band names and filter on each 
 
 ### Exercise 8: Fix the errors
 
-The script below should print the number of premium orders (more than Rs. 800 **and** rated 5) and the three **largest** of them. It has four errors that stop it from running, and one logic error that gives the wrong rows. Fix them one at a time. Run the script after each fix and read the error message.
+The script below should print the number of premium orders (more than Rs. 800 **and** rated 5) and the three **largest** of them. It has four errors that stop it from running and one logic error that selects the wrong rows. Fix them one at a time, running the script after each fix and reading the error message.
 
 ```python
 from pathlib import Path
@@ -298,7 +298,7 @@ The logic error is in the sort direction. "The three largest" needs the largest 
 
 ## Project: Cuisine Snapshot Tool
 
-Create `my-code/cuisine_snapshot.py`. The program asks the user for a cuisine and prints a snapshot of its orders.
+Create `my-code/cuisine_snapshot.py`. The program asks the user for a cuisine and prints a summary of that cuisine's orders.
 
 **Requirements**
 
@@ -336,7 +336,7 @@ Largest orders:
 
 <details><summary>Hint</summary>
 
-Build a dictionary that maps each lowercase cuisine name to its correct spelling, for example `{"biryani": "Biryani", ...}`, from `orders["cuisine"].unique()`. Look up the user's input after converting it with `.strip().lower()`.
+Build a dictionary that maps each lowercase cuisine name to its canonical spelling, for example `{"biryani": "Biryani", ...}`, from `orders["cuisine"].unique()`. Look up the user's input after converting it with `.strip().lower()`.
 </details>
 
 **Extensions**

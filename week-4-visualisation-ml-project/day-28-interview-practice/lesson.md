@@ -1,6 +1,6 @@
 # Day 28: Interview Practice and Debugging
 
-A Python interview checks three things: do you understand the language, can you solve a new problem while explaining your thinking, and can you find bugs in someone else's code? Today you learn a step-by-step way to solve problems, Big O notation for talking about speed, four common problem patterns, the usual concept questions, and a clear way to debug. These skills also help in everyday work: picking a set over a list can turn minutes into milliseconds.
+A Python technical interview assesses three abilities: knowledge of the language, solving an unfamiliar problem while explaining your reasoning, and finding bugs in code you did not write. This lesson covers a repeatable method for solving coding problems, Big O notation for describing performance, four common algorithm patterns, the standard concept questions, and a systematic approach to debugging. The same skills apply in everyday work: replacing a list lookup with a set lookup can reduce a job that takes minutes to one that takes milliseconds.
 
 **Time:** about 3 hours
 
@@ -68,7 +68,7 @@ Terms used from earlier days: debugging, bug, logic error, print debugging, mini
 
 ## 1. How Python Interviews Are Structured
 
-Most companies hiring for Python, data or junior AI roles use some of these stages:
+Interviews for Python, data and junior AI roles usually combine several of these stages:
 
 | Stage | What happens | What is assessed |
 |---|---|---|
@@ -78,15 +78,15 @@ Most companies hiring for Python, data or junior AI roles use some of these stag
 | Data and ML questions | questions on pandas, NumPy, model evaluation | applied knowledge |
 | Project discussion | you explain a project from your portfolio | depth and honesty |
 
-In a live coding round, the interviewer checks more than whether your code works. They also watch **how** you get there. Explaining each step, testing with examples and fixing your own mistakes usually scores better than a correct answer written in silence. Think aloud, as in rubber duck debugging (Day 7).
+In a live coding round, the interviewer assesses the process as well as the result. Explaining each step, testing with examples and correcting your own mistakes usually scores better than a correct answer written in silence. Describe your reasoning aloud as you work, the same practice as rubber duck debugging (Day 7).
 
-You will discuss your Days 29 and 30 capstone in the project stage. Build it so you can explain every decision.
+In the project stage you are asked about portfolio work, such as the Days 29 and 30 capstone. Build it so that you can justify every design decision.
 
 ---
 
 ## 2. A Method for Solving Coding Problems
 
-A fixed method keeps you calm and organised when a problem is new. Use these six steps every time.
+A problem-solving method is a fixed sequence of steps you apply to any unfamiliar problem. It prevents two common failures: writing code before the problem is understood, and stopping at the first working solution without considering its cost. Apply these six steps each time.
 
 ![Six steps for a coding problem: understand it and ask questions, write examples with edge cases, describe a brute force, improve it with a better data structure, write clean code, and test it and state the Big O.](images/solve-steps.svg)
 
@@ -99,7 +99,7 @@ A fixed method keeps you calm and organised when a problem is new. Use these six
 | 5. Code | Write clean code with clear names. | see Section 6 |
 | 6. Test | Run your examples, including edge cases. State the time and space complexity. | O(n) time, O(n) space |
 
-A **brute-force solution** tries every possibility. It is often too slow for large inputs, but it is still useful. It shows you understand the problem, it works, and it gives correct answers to check a faster version against. Always mention it before optimising.
+A **brute-force solution** tries every possibility. It is often too slow for large inputs, but it is still worth stating: it shows that you understand the problem, it is usually correct, and it provides reference answers against which to check a faster version. Mention it before you optimise.
 
 Edge cases to check in almost every problem:
 
@@ -115,7 +115,7 @@ Edge cases to check in almost every problem:
 
 ![How running time grows as input size n grows. O(1) stays flat. O(log n) grows slowly. O(n) grows in a straight line. O(n squared) climbs steeply.](images/big-o.svg)
 
-**Time complexity** describes how the running time of an **algorithm** (a precise list of steps that solves a problem) grows as the input grows. **Big O notation** is the standard way to write it. It answers one question: if the input becomes ten times larger, roughly how much longer does the program take?
+**Time complexity** describes how the running time of an **algorithm** (a precise list of steps that solves a problem) grows as the input grows. **Big O notation** is the standard way to write it. It answers one question: if the input becomes ten times larger, roughly how much longer does the program take? Big O describes the rate of growth, not the absolute time, so it ignores constant factors and the speed of the machine.
 
 | Big O | Name | Ten times more input means | Example |
 |---|---|---|---|
@@ -152,7 +152,7 @@ Costs of common Python operations:
 
 ## 4. Measuring Complexity
 
-You can measure Big O. This script checks membership in a list and in a set, using the last item, which is the worst case for the list:
+Big O predictions can be checked by timing code. This script measures membership tests on a list and on a set, using the last item as the target, which is the worst case for the list:
 
 ![Searching for the last item. target in numbers_list checks the items one by one, 0, 1, 2 and so on up to the end: O(n), 682.420 milliseconds for 100 checks at n = 1,000,000 in the sample run. target in numbers_set hashes the target and jumps straight to its slot: O(1), 0.010 milliseconds.](images/list-vs-set.svg)
 
@@ -231,13 +231,13 @@ n =  2000   nested loops:     57.7 ms   set:  0.15 ms
 n =  4000   nested loops:    248.9 ms   set:  0.23 ms
 ```
 
-When `n` doubles, the nested-loop version takes about four times longer (2 x 2): that is O(n^2). The set version takes about twice as long: O(n). At one million items, the nested loops would take hours; the set takes well under a second. The fast version uses O(n) extra memory for the set. Trading memory for speed like this is the most common optimisation, in interviews and in real code.
+When `n` doubles, the nested-loop version takes about four times longer (2 x 2): that is O(n^2). The set version takes about twice as long: O(n). At one million items, the nested loops would take hours; the set takes well under a second. The fast version uses O(n) extra memory for the set. Using extra memory to save time in this way is one of the most frequent optimisations, both in interview problems and in production code.
 
 ---
 
 ## 5. Choosing the Right Data Structure
 
-Most optimisations in interview problems come from replacing a slow operation with a fast one:
+Choosing a data structure determines the cost of the operations your code performs most often. Most optimisations in interview problems replace a repeated slow operation with a fast one:
 
 | If your code repeatedly... | Use instead | Effect |
 |---|---|---|
@@ -247,7 +247,7 @@ Most optimisations in interview problems come from replacing a slow operation wi
 | inserts or removes at the front of a list | `collections.deque` | O(n) becomes O(1) |
 | re-sums a range that moved by one position | a running total (sliding window) | O(n x k) becomes O(n) |
 
-One more structure appears often: a **stack**, where the last item added is the first one removed (last in, first out), like a pile of plates. A Python list works as a stack: `append()` puts an item on top and `pop()` removes the top item, both in O(1) time. Stacks solve problems such as checking that brackets match, which you will do in today's practice project.
+A **stack** is a collection in which the last item added is the first one removed: last in, first out (LIFO). A Python list works as a stack: `append()` pushes an item onto the top and `pop()` removes the top item, both in O(1) time. Stacks are used to match brackets, evaluate expressions and track nested structures such as HTML tags; the practice project uses one to validate brackets.
 
 The next four sections show the patterns behind these replacements.
 
@@ -259,7 +259,7 @@ The **hash map pattern** stores items in a dictionary or set as you go, so that 
 
 ![two_sum walks the prices 450, 1200, 799, 350, 2100 and 650 with a budget of 1000, storing each price and its index in the dictionary seen. At index 5 the price is 650, so it needs 350. 350 is already in seen at index 3, so it returns (3, 5).](images/two-sum.svg)
 
-Real-world example: a shopping app has a Rs. 1000 gift card and suggests two products whose prices add up exactly to that value. This is the well-known interview problem "Two Sum".
+Example: a shopping app suggests two products whose prices add up exactly to the value of a Rs. 1000 gift card. This is the standard interview problem known as Two Sum.
 
 ```python
 def two_sum_brute_force(prices, budget):
@@ -305,7 +305,7 @@ How it works:
 3. It stores the current price only after the check. This stops the same item being used twice.
 4. The result is O(n) time and O(n) space.
 
-How to explain it: "Instead of searching for the partner every time, I keep the prices I have seen in a dictionary, so each search is a constant-time lookup."
+A concise explanation for an interviewer: "Instead of searching for the partner every time, I keep the prices I have seen in a dictionary, so each search is a constant-time lookup."
 
 ---
 
@@ -337,7 +337,7 @@ Counter({'to': 2, 'be': 2, 'or': 1, 'not': 1, 'that': 1, 'is': 1, 'the': 1, 'que
 - A missing key returns `0` instead of raising `KeyError`.
 - `most_common(k)` returns the `k` most frequent items as `(item, count)` pairs.
 
-Real-world example: a delivery system receives order IDs from several sources. Find the first ID that appears exactly once.
+Example: a delivery system receives order IDs from several sources, and you need the first ID that appears exactly once.
 
 ```python
 from collections import Counter
@@ -362,7 +362,7 @@ Output:
 None
 ```
 
-Two passes over the list, each O(n), give O(n) in total. The simple version that calls `order_ids.count(order_id)` inside the loop is O(n^2), because `count()` scans the whole list each time. You may be asked to count with a plain dictionary instead of `Counter`, so practise both.
+Two passes over the list, each O(n), give O(n) in total. The naive version that calls `order_ids.count(order_id)` inside the loop is O(n^2), because `count()` scans the whole list each time. You may be asked to count with a plain dictionary instead of `Counter`, so practise both.
 
 ---
 
@@ -419,7 +419,7 @@ A **sliding window** keeps a running result over a fixed-size range of a sequenc
 
 ![A sliding window of 3 days over ten daily step counts. The first window, days 0 to 2, totals 18,800. Sliding one day adds 12,000 and subtracts 4,200, giving 26,600. The best window, days 5 to 7, shaded, totals 28,500.](images/sliding-window.svg)
 
-Real-world example: a fitness app shows a user's best total step count over any `k` consecutive days.
+Example: a fitness app reports a user's highest total step count over any `k` consecutive days.
 
 ```python
 def best_streak_slow(daily_steps, k):
@@ -460,7 +460,7 @@ None
 
 How it works:
 
-- The slow version re-sums `k` items for every starting position: O(n x k). For a 30-day window over years of data, that is a lot of repeated work.
+- The slow version re-sums `k` items for every starting position: O(n x k). For a 30-day window over several years of data, most of that work is repeated.
 - The fast version sums the first window once. Then, for each new day `i`, it adds `daily_steps[i]` (the day entering) and subtracts `daily_steps[i - k]` (the day leaving). Each step is O(1), so the whole function is O(n).
 - The best window here is days 5 to 7 (9900 + 11000 + 7600 = 28500).
 - The check `if k > len(daily_steps)` handles an edge case: a window larger than the data.
@@ -475,7 +475,7 @@ These questions come up in most Python interviews. Practise answering each one a
 
 ### What is a mutable default argument, and why is it a problem?
 
-The first function below has the bug on purpose. The second shows the fix.
+The first function below contains the bug deliberately. The second shows the fix.
 
 ```python
 def add_item(item, cart=[]):          # wrong: one list shared by every call
@@ -617,7 +617,7 @@ Data leakage (Day 26) comes up often, because it produces models that look excel
 
 ## 12. A Systematic Debugging Method
 
-Changing random lines until the error goes away wastes time and often adds new bugs. Follow these steps instead:
+Debugging by changing lines until the error disappears is slow and often introduces new bugs. A systematic method narrows down the cause with evidence at each step:
 
 ![Seven debugging steps: reproduce the bug, read the traceback, isolate it, form a hypothesis, test it and go back if it was wrong, fix it, and protect the fix with a test.](images/debug-method.svg)
 
@@ -631,17 +631,17 @@ Changing random lines until the error goes away wastes time and often adds new b
 | 6. Fix | Change only what the evidence points to. |
 | 7. Protect | Add a test (Day 16) that fails with the bug and passes with the fix, so the bug can never return unnoticed. |
 
-Step 7 is the one most often skipped. In an interview, saying "I would add a test for this case" shows good habits.
+Step 7 is the step most often skipped. In an interview, stating that you would add a test for the failing case shows that you think about preventing the bug from returning, not only about the immediate fix.
 
 ---
 
 ## 13. Using the Debugger
 
-Print debugging works, but you must decide in advance what to print and remove the prints afterwards. A **debugger** pauses the running program so you can look at any variable and run the code one line at a time. Python's built-in debugger is **`pdb`**.
+Print debugging requires you to decide in advance what to print, and to remove the `print()` calls afterwards. A **debugger** is a tool that pauses a running program so you can inspect any variable and execute the code one line at a time. Python's standard debugger is **`pdb`**.
 
 To start it, call the built-in function `breakpoint()` where you want the program to pause. That line becomes a **breakpoint**.
 
-This function should return `80.0` for `[80, 90, 70]`, but it returns `53.333333333333336`. The bug is there on purpose. Create `avg_bug.py`:
+This function should return `80.0` for `[80, 90, 70]`, but it returns `53.333333333333336`. The bug is deliberate. Create `avg_bug.py`:
 
 ```python
 def average(marks):
@@ -679,7 +679,7 @@ Quitting pdb will kill the process. Quit anyway? [y/n] y
 
 The first pass already shows the bug: `i` is `1`, so the first value used is `90`, and `80` at index 0 is never added. The loop has an **off-by-one error**: it starts one place too late. The fix is `range(len(marks))`, or better, `for mark in marks:`, which cannot be off by one.
 
-When you type `q`, pdb asks you to confirm. Type `y` to stop the program. (Older Python versions skip this question and may print a traceback ending in `bdb.BdbQuit`. That is normal too.)
+When you type `q`, pdb asks you to confirm. Type `y` to stop the program. (Older Python versions skip this question and may print a traceback ending in `bdb.BdbQuit`. This is expected.)
 
 The essential `pdb` commands:
 
@@ -699,7 +699,7 @@ Remove `breakpoint()` calls before committing code. Editors such as VS Code offe
 
 ## 14. Bugs That Appear Most Often
 
-A small set of bugs appears again and again, in interviews and in real code. Learn to spot them quickly.
+A small set of bugs accounts for a large share of the errors in interview code and in production code. Recognising them on sight saves debugging time.
 
 | Bug | Symptom | Fix |
 |---|---|---|

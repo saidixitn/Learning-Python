@@ -2,8 +2,8 @@
 
 ## Instructions
 
-- Type every line yourself. Do not copy and paste.
-- Attempt each exercise for at least 20 minutes before opening a hint.
+- Type every line yourself rather than copying it; typing is how the syntax becomes familiar.
+- Work on each exercise for at least 20 minutes before opening a hint.
 - You get hints, not full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 13 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py` (on macOS, `python3 ex1.py` if the course environment is not active).
 - Check every class you write against the checklist at the end of Section 9 of the lesson.
@@ -25,7 +25,7 @@ Code and Coffee by Arjun Rao, 198 pages
 
 <details><summary>Hint</summary>
 
-`__init__` takes `self` and then three parameters. Store each one on the object, for example `self.title = title`. Otherwise it is lost when `__init__` ends.
+`__init__` takes `self` and then three parameters. Store each one on the instance, for example `self.title = title`; a value left only in the parameter is discarded when `__init__` returns.
 </details>
 
 ---
@@ -50,7 +50,7 @@ Book('The Silent River', 'Meera Nair', 312)
 
 <details><summary>Hint 1</summary>
 
-Both methods must **return** a string, not print it.
+Both methods must **return** a string. A special method that prints instead of returning causes a `TypeError`.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -76,7 +76,7 @@ Error: Width and height must be positive
 
 <details><summary>Hint</summary>
 
-`is_square()` can return the comparison itself, which is already `True` or `False`. You do not need an `if` inside it.
+`is_square()` can return the comparison itself, which already evaluates to `True` or `False`. No `if` statement is needed.
 </details>
 
 ---
@@ -85,7 +85,7 @@ Error: Width and height must be positive
 
 ### Exercise 4: Step tracker
 
-Fitness apps count your steps towards a daily goal. Write a class `StepTracker`:
+Fitness apps record step counts against a daily goal. Write a class `StepTracker`:
 
 - `__init__(self, owner, daily_goal=10000)` stores the owner, the goal and a step count that starts at 0
 - `add_steps(steps)` adds to the count; it raises `ValueError` if `steps` is zero or negative
@@ -149,7 +149,7 @@ For `__str__`, build a list of strings such as `"Maths 92"` with a list comprehe
 
 ### Exercise 6: Support tickets
 
-A customer support system gives every ticket a unique ID. Write a class `Ticket`:
+A customer support system assigns every ticket a unique, sequential ID. Write a class `Ticket`:
 
 - Class attributes: `PREFIX = "TKT"` and a counter `issued = 0`
 - `__init__(self, customer, issue)` increases the counter and builds an ID such as `TKT-0001`; every new ticket has `status = "open"`
@@ -184,7 +184,7 @@ Update the counter through the class name, `Ticket.issued += 1`, not through `se
 
 ### Exercise 7: Fix the wallet
 
-This code has **five** bugs. Some raise errors and some give wrong results without any error. Type it as shown, run it, and fix one bug at a time. For each bug, add a comment like `# BUG: ... | FIX: ...`. When fixed, `__str__` must return text such as `Riya: Rs. 550`.
+This code has **five** bugs. Some raise exceptions and some produce wrong results silently. Type it as shown, run it, and fix one bug at a time. For each bug, add a comment like `# BUG: ... | FIX: ...`. When fixed, `__str__` must return text such as `Riya: Rs. 550`.
 
 ```python
 class Wallet:
@@ -243,7 +243,7 @@ Three bugs raise errors: a method without `self`, an attribute that is never sto
 
 <details><summary>Hint 2</summary>
 
-Two bugs give wrong results without an error. One is a list that every wallet shares. The other is the order of "check" and "change" in `pay()`: what is the balance after a rejected payment?
+Two bugs produce wrong results without an error. One is a list that every wallet shares. The other is the order of the check and the change in `pay()`: what is the balance after a rejected payment?
 </details>
 
 ---
@@ -288,7 +288,7 @@ In `sell()`, check both error conditions before changing the quantity, so that a
 
 ## Project: Bank Account System
 
-Build `my-code/bank.py`, a banking program with a menu. A bank account is a good example of encapsulation: the balance changes only through methods that check the rules, and every change is recorded.
+Build `my-code/bank.py`, a menu-driven banking program. A bank account is a standard example of encapsulation: the balance changes only through methods that enforce the rules, and every change is recorded in a transaction history.
 
 ### Requirements
 
@@ -383,7 +383,7 @@ Goodbye.
 
 <details><summary>Hint 1: structure</summary>
 
-Write and test the classes first, without a menu. Create two accounts at the bottom of the file, call each method, and print the results. Add the menu only when every method works, including the rejected cases.
+Write and test the classes first, without a menu. Create two accounts at the bottom of the file, call each method, and print the results. Add the menu only when every method works, including the cases that must be rejected.
 </details>
 
 <details><summary>Hint 2: recording history</summary>

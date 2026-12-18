@@ -2,10 +2,10 @@
 
 ## Instructions
 
-- This practice file is the work plan for the capstone. Each exercise is one milestone from the lesson. Complete them in order; each one depends on the previous one.
+- This practice file is the work plan for the capstone. Each exercise corresponds to one milestone in the lesson. Complete them in order, because each one builds on the code from the previous one.
 - Build the project in a **new folder outside the course repository**, named `used-car-price-estimator`, with its own virtual environment and its own Git repository (lesson Section 3). Keep short notes of your decisions in `my-code/capstone-notes.md` in the course repository.
-- Only hints and checkpoints are provided, never solution code. Checkpoints are values your code should reproduce. If one does not match, find out why before moving on; a small difference early becomes a large one later.
-- Attempt each milestone for at least 20 minutes before opening a hint. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Capstone review` and the milestone number.
+- The file gives hints and checkpoints, not solution code. A checkpoint is a value your code should reproduce. If one does not match, find the cause before moving on: a small difference in an early milestone grows into a large one in the model scores.
+- Work on each milestone for at least 20 minutes before opening a hint. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Capstone review` and the milestone number.
 - Commit after every milestone.
 - Day 29: Exercises 1 to 5. Day 30: Exercises 6 to 8 and the Project.
 
@@ -33,19 +33,19 @@ and `git status` reports `nothing to commit, working tree clean` after the first
 
 <details><summary>Hint 1</summary>
 
-Create `.gitignore` **before** `git add`. If you already committed `.venv`, and this is your only commit, it is simplest to delete the `.git` folder and run `git init` again.
+Create `.gitignore` **before** `git add`. If you already committed `.venv` and this is your only commit, the quickest fix is to delete the `.git` folder and run `git init` again.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Git does not track empty folders. `models/` and `reports/figures/` will be filled by your scripts; create them from code with `path.mkdir(parents=True, exist_ok=True)` before saving into them.
+Git does not track empty folders. Your scripts write into `models/` and `reports/figures/`, so create these folders from code with `path.mkdir(parents=True, exist_ok=True)` before saving into them.
 </details>
 
 ---
 
 ### Exercise 2: Load and inspect (Milestone 2)
 
-In `src/cleaning.py`, write `load_data()`, which returns the raw DataFrame from a path built with `Path(__file__)`. Then, in a temporary script or the Python prompt, inspect the data and write down what you find in your notes.
+In `src/cleaning.py`, write `load_data()`, which returns the raw DataFrame read from a path built with `Path(__file__)`. Then inspect the data in a temporary script or at the Python prompt, and record what you find in your notes.
 
 Checkpoints:
 
@@ -66,7 +66,7 @@ Checkpoints:
 
 <details><summary>Hint 2</summary>
 
-`km_driven` and `engine_cc` are read as `float64`, not integers, even though every value present is a whole number. Why? (Day 21: what type does a column with missing numbers need?)
+`km_driven` and `engine_cc` are read as `float64`, not integers, although every value present is a whole number. Work out why before continuing (Day 21: which type can represent a missing number?).
 </details>
 
 <details><summary>Hint 3</summary>
@@ -94,7 +94,7 @@ Checkpoints after `clean_data(load_data())`:
 
 <details><summary>Hint 1</summary>
 
-Chain the string methods: first remove the surrounding spaces, then make the case consistent. Check the result with `value_counts(dropna=False)`.
+Chain the string methods: first remove the surrounding spaces, then make the case consistent. Check the result with `value_counts(dropna=False)`, which also counts missing values.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -109,7 +109,7 @@ To replace values that meet a condition, use `df.loc[mask, "km_driven"] = np.nan
 
 <details><summary>Hint 4</summary>
 
-Start the function with `df = df.drop_duplicates().copy()`. Every later change then applies to the copy, not to the caller's DataFrame. End it with `reset_index(drop=True)` so the row labels run from 0 again.
+Start the function with `df = df.drop_duplicates().copy()`. Every later change then applies to the copy, not to the caller's DataFrame. End it with `reset_index(drop=True)` so the row labels are consecutive again from 0.
 </details>
 
 ---
@@ -135,7 +135,7 @@ Checkpoints to compare your findings with:
 
 <details><summary>Hint 1</summary>
 
-Use the matplotlib "Agg" backend at the top of `eda.py` (`matplotlib.use("Agg")`, before importing `pyplot`) so the script saves files without opening windows. Close each figure with `plt.close(fig)` after saving.
+Select the matplotlib "Agg" backend at the top of `eda.py` (`matplotlib.use("Agg")`, before importing `pyplot`), so the script writes files without opening windows. Close each figure with `plt.close(fig)` after saving it to free its memory.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -145,7 +145,7 @@ For the correlation heatmap, select only numeric columns first: `df[["price_lakh
 
 <details><summary>Hint 3</summary>
 
-Write one small function per chart, each taking the DataFrame and the output folder. A `main()` function calls them in order, and `if __name__ == "__main__": main()` runs it (Day 12).
+Write one small function per chart, each taking the DataFrame and the output folder. A `main()` function calls them in order, and `if __name__ == "__main__": main()` runs it only when the module is executed directly (Day 12).
 </details>
 
 ---
@@ -207,7 +207,7 @@ Below 3 lakh : 42 cars, MAE 0.21
 Above 10 lakh: 13 cars, MAE 2.69
 ```
 
-Write in your notes what the error analysis shows and why.
+Record in your notes what the error analysis shows and the reason for it.
 
 <details><summary>Hint 1</summary>
 
@@ -221,7 +221,7 @@ Compute the absolute errors once as a Series: `(y_test - predictions).abs()`. Th
 
 <details><summary>Hint 3</summary>
 
-Only 54 of the 594 cars cost more than 10 lakh. How many examples did the model have to learn expensive cars from? This is a limitation for your README.
+Only 54 of the 594 cars cost more than 10 lakh, and about 80% of those are in the training set. Consider how few examples the model had for expensive cars; this is a limitation to state in your README.
 </details>
 
 ---
@@ -245,7 +245,7 @@ The second line is the status code and the `msg` of the response when `fuel_type
 
 <details><summary>Hint 1</summary>
 
-Import `add_features` from `src.cleaning` and the model path constant from `src.train`, so that no path or feature logic is written twice.
+Import `add_features` from `src.cleaning` and the model path constant from `src.train`, so that no path or feature logic is defined twice.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -260,7 +260,7 @@ Build the input with `pd.DataFrame([car.model_dump()])`, pass it through `add_fe
 
 <details><summary>Hint 4</summary>
 
-Load the bundle at module level, once (Day 27). If `uvicorn` reports `FileNotFoundError`, run `python -m src.train` first.
+Load the bundle once, at module level, not inside the endpoint (Day 27). If `uvicorn` reports `FileNotFoundError`, run `python -m src.train` first.
 </details>
 
 ---
@@ -284,19 +284,19 @@ For the behavioural test, define one valid car as a dictionary constant at the t
 
 <details><summary>Hint 2</summary>
 
-To test `add_features()` without the dataset, build a tiny DataFrame by hand: `pd.DataFrame({"model_year": [2025, 2015]})`. Small, hand-made inputs make tests fast and their expected values obvious.
+To test `add_features()` without the dataset, build a small DataFrame by hand: `pd.DataFrame({"model_year": [2025, 2015]})`. Hand-made inputs keep tests fast and make the expected values obvious.
 </details>
 
 <details><summary>Hint 3</summary>
 
-Break one cleaning step on purpose, for example comment out the duplicate removal, and run the tests. A good test now fails. Restore the code and confirm the tests pass again.
+Break one cleaning step on purpose, for example by commenting out the duplicate removal, and run the tests. A useful test now fails. Restore the code and confirm the tests pass again.
 </details>
 
 ---
 
 ## Project: Publish the Used Car Price Estimator (Milestone 10)
 
-Turn the working code into a public portfolio project.
+Turn the working code into a public portfolio project that a stranger can understand, install and run.
 
 **Requirements**
 
@@ -331,7 +331,7 @@ INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
 
 <details><summary>Hint 1</summary>
 
-Write the README last but plan it first: copy the outline headings into `README.md` on Day 29 and fill each section as the matching milestone is finished.
+Plan the README first and finish it last: copy the outline headings into `README.md` on Day 29, and fill in each section as the matching milestone is completed.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -346,11 +346,11 @@ Ask someone else, or Claude with `Capstone review README`, to read only the READ
 
 **Extensions**
 
-- Train a linear regression on the logarithm of the price with `TransformedTargetRegressor(regressor=..., func=np.log, inverse_func=np.exp)`. Car values fall by a percentage per year, and the logarithm turns that curve into a straight line. A reference attempt reached a test R2 of about 0.98 and an MAE of about 0.40 lakh. Explain in the README why this works.
+- Train a linear regression on the logarithm of the price with `TransformedTargetRegressor(regressor=..., func=np.log, inverse_func=np.exp)`. Car values fall by a roughly constant percentage per year, and the logarithm turns that curve into a straight line. A reference attempt reached a test R2 of about 0.98 and an MAE of about 0.40 lakh. Explain in the README why this works.
 - Add `POST /predict-batch` that accepts up to 50 cars and returns a list of estimates.
 - Add a `GET /model-info` endpoint that returns the model name, the feature list and the test metrics from the bundle.
 - Show the five most important features of the random forest (`feature_importances_` of the final step, matched with `get_feature_names_out()` of the preprocessing step) as a bar chart.
-- Add a `Dockerfile` so the API can run in a container. This is the first step of the deployment topic in the next phase.
+- Add a `Dockerfile` so the API can run in a container. Containers are the starting point of the deployment topic in the next phase.
 
 ---
 
@@ -360,6 +360,6 @@ Ask someone else, or Claude with `Capstone review README`, to read only the READ
 - [ ] Publish project completed: the repository is public and its README works for a stranger
 - [ ] Self-check in the lesson scored 4/5 or higher
 - [ ] You can present the project in two minutes, following lesson Section 15, and answer its five interview questions
-- [ ] Course Completion checklist in the lesson reviewed honestly
+- [ ] Course Completion checklist in the lesson reviewed, with any gaps noted
 
 Next: read [What Comes Next](lesson.md#what-comes-next) in the lesson, then return to the [course overview](../../README.md).

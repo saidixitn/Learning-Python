@@ -1,6 +1,6 @@
 # Week 2: Structured Programs
 
-Week 1 taught the building blocks. This week teaches how to organise them. You split programs into functions, handle errors without crashing, save data to files, split code into modules, and model real things with classes. These habits make programs easier to fix, test and share.
+Week 1 taught the building blocks of a program. This week teaches how to organise them: you split programs into functions, handle errors without crashing, save data to files, split code into modules, and model domain objects, such as bank accounts and expenses, with classes. These practices make programs easier to fix, test and share.
 
 ## Objectives
 

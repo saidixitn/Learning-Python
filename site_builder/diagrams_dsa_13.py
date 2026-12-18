@@ -4,36 +4,37 @@ from site_builder.diagrams import D, diagram
 T = "topic-13-*"
 
 
-def _house(d, x, y, w, h, label, tone):
-    """A house: a roof triangle on a box."""
-    d.path(f"M{x - 6} {y} L{x + w / 2} {y - 28} L{x + w + 6} {y} Z", paper=True, tone=tone)
-    d.box(x, y, w, h, label, r=0, tone=tone, size=15)
-
-
 @diagram(T, "## 1. What Is Dynamic Programming?")
 def shop_notebook():
-    d = D("dp-shop-notebook", 720, 340, "A shopkeeper owes 6 rupees in coins of 1, 3 and 4. Giving a 1 leaves 5, giving a 3 leaves 3 and giving a 4 leaves 2. Each smaller amount is looked up in a notebook that lists the fewest coins for 0 to 6: 0, 1, 2, 1, 1, 2 and 2. So 6 needs 2 coins, and no amount is worked out twice.")
-    d.title("Fewest coins for 6: ask smaller questions")
-    d.text(40, 72, "Coins:", anchor="start", size=14)
-    for i, c in enumerate((1, 3, 4)):
-        d.circle(124 + i * 40, 72, 16, f"`{c}`", tone="blue", size=14)
-    d.box(40, 144, 120, 50, "Owe `6`", tone="yellow")
-    subs = [(4, 2), (3, 3), (1, 5)]
-    for r, (coin, left) in enumerate(subs):
-        y = 102 + r * 70
-        d.arrow((162, 169), (226, y + 21))
-        d.box(230, y, 190, 42, f"give `{coin}`, owe `{left}`", tone="orange", size=14)
+    d = D("dp-shop-notebook", 720, 380, "The subproblem graph for the fewest coins that make 6 with coins 1, 3 and 4. The states 6, 5, 4, 3, 2, 1 and 0 are drawn in a row. An arrow from amount n to amount n minus c means that coin c was used last: straight arrows for coin 1, arrows above the row for coin 3 and arrows below it for coin 4. States 3, 2 and 1 are orange because two or three larger states depend on each of them, and 0 is the green base case. Beside the graph, the DP table stores one answer per state: 0, 1, 2, 1, 1, 2, 2, so dp[6] = 2 and each state is computed once.")
+    d.title("Fewest coins for `6`: states and dependencies")
+    y, r = 190, 22
+    x = {n: 60 + (6 - n) * 72 for n in range(7)}
+    tone = {6: "yellow", 5: "blue", 4: "blue", 3: "orange", 2: "orange", 1: "orange", 0: "green"}
+    for n in range(7):
+        d.circle(x[n], y, r, f"`{n}`", tone=tone[n], size=15)
+    for n in range(6, 0, -1):                       # coin 1: next state to the right
+        d.arrow((x[n] + r, y), (x[n - 1] - r - 2, y))
+    for k, (a, b) in enumerate(((6, 3), (5, 2), (4, 1), (3, 0))):   # coin 3: above
+        lv = 150 - k * 22
+        d.arrow((x[a] - 8, y - r + 1), (x[a] - 8, lv), (x[b] + 8, lv), (x[b] + 8, y - r - 2))
+    for k, (a, b) in enumerate(((6, 2), (5, 1), (4, 0))):            # coin 4: below
+        lv = 230 + k * 22
+        d.arrow((x[a] - 8, y + r - 1), (x[a] - 8, lv), (x[b] + 8, lv), (x[b] + 8, y + r + 2))
+    d.text(40, 312, "Arrow `n -> n - c`: coin `c` used last", anchor="start", size=13)
+    d.text(40, 336, "straight: `c = 1`   above: `c = 3`   below: `c = 4`", anchor="start", size=13)
+    d.text(40, 360, "Orange: shared states, needed by several larger ones", anchor="start", size=13)
     answers = [0, 1, 2, 1, 1, 2, 2]
-    d.box(480, 56, 210, 258, None, tone="gray")
-    d.text(585, 76, "Notebook", size=15)
+    tx = 560
+    d.text(tx + 70, 62, "DP table", size=15)
+    d.box(tx, 80, 70, 28, "state", r=0, tone="gray", size=12)
+    d.box(tx + 70, 80, 70, 28, "`dp`", r=0, tone="gray", size=13)
     for a, v in enumerate(answers):
-        y = 96 + a * 30
-        tone = "green" if a == 6 else "yellow" if a in (2, 3, 5) else "blue"
-        d.box(510, y, 70, 26, f"`{a}`", r=0, tone=tone, size=13)
-        d.box(580, y, 80, 26, f"`{v}` coin{'s' if v != 1 else ''}", r=0, tone=tone, size=13)
-    for r, (coin, left) in enumerate(subs):
-        d.arrow((422, 123 + r * 70), (506, 109 + left * 30))
-    d.text(230, 316, "Solve each amount once, then look it up", size=14)
+        ty = 108 + a * 28
+        t = tone[a] if a != 6 else "yellow"
+        d.box(tx, ty, 70, 28, f"`{a}`", r=0, tone=t, size=13)
+        d.box(tx + 70, ty, 70, 28, f"`{v}`", r=0, tone="green" if a == 6 else None, size=13)
+    d.text(tx + 70, 320, "one entry per state", size=12)
     return d
 
 
@@ -60,7 +61,7 @@ def _fib_layout(n):
 
 @diagram(T, "## 2. Fibonacci the Slow Way")
 def fib_tree():
-    d = D("dp-fib-tree", 720, 400, "The recursion tree of fib(5). fib(5) calls fib(4) and fib(3); fib(4) calls fib(3) and fib(2); and so on down to fib(1) and fib(0). Of the 15 calls, 9 are red because the same call was already worked out earlier in the tree, such as the whole right-hand fib(3) branch.")
+    d = D("dp-fib-tree", 720, 400, "The recursion tree of fib(5). fib(5) calls fib(4) and fib(3); fib(4) calls fib(3) and fib(2); and so on down to fib(1) and fib(0). Of the 15 calls, 9 are red because the same call was already computed elsewhere in the tree, such as the whole right-hand fib(3) branch.")
     d.title("`fib(5)`: 15 calls, 9 of them repeats")
     nodes = _fib_layout(5)
     pos = []
@@ -159,7 +160,7 @@ def fib_table():
 
 @diagram(T, "### Two variables instead of a table")
 def two_vars():
-    d = D("dp-two-vars", 720, 370, "Two variables slide along the Fibonacci numbers. At the start prev is 0 and curr is 1. After step 1 they hold 1 and 1, after step 2 they hold 1 and 2, and after step 5 they hold 5 and 8. Older numbers are dashed because they are forgotten: only two values are ever kept, so the space is O(1).")
+    d = D("dp-two-vars", 720, 370, "Two variables move along the Fibonacci numbers. At the start prev is 0 and curr is 1. After step 1 they hold 1 and 1, after step 2 they hold 1 and 2, and after step 5 they hold 5 and 8. Older numbers are dashed because they have been dropped: only two values are kept at any time, so the extra space is O(1).")
     d.title("Keep only the last two values")
     vals = [0, 1, 1, 2, 3, 5, 8, 13]
     x0, cw = 160, 54
@@ -181,16 +182,16 @@ def two_vars():
                 d.box(x, y, cw, 34, None, r=0, tone="gray")
     lx = x0 + 8 * cw + 8
     d.box(lx, 137, 22, 18, None, r=0, dashed=True)
-    d.text(lx + 28, 146, "forgotten", anchor="start", size=13)
+    d.text(lx + 28, 146, "dropped", anchor="start", size=13)
     d.box(lx, 201, 22, 18, None, r=0, tone="gray")
     d.text(lx + 28, 210, "not yet", anchor="start", size=13)
     d.box(150, 320, 420, 38, "`prev, curr = curr, prev + curr`", tone="blue", size=14)
     return d
 
 
-@diagram(T, "## 5. The 5-Step DP Recipe")
+@diagram(T, "## 5. A Five-Step Method for DP Problems")
 def recipe():
-    d = D("dp-recipe", 720, 330, "The five steps of the DP recipe, with climbing stairs as the example. 1 State: dp[i] is the number of ways to reach stair i. 2 Choice: the last move was 1 step or 2 steps. 3 Recurrence: dp[i] = dp[i-1] + dp[i-2]. 4 Base cases: dp[0] = 1 and dp[1] = 1. 5 Order: i from 2 up to n, and the answer is dp[n].")
+    d = D("dp-recipe", 720, 330, "The five steps of a DP solution, with climbing stairs as the example. 1 State: dp[i] is the number of ways to reach stair i. 2 Choice: the last move was 1 step or 2 steps. 3 Recurrence: dp[i] = dp[i-1] + dp[i-2]. 4 Base cases: dp[0] = 1 and dp[1] = 1. 5 Order: i from 2 up to n, and the answer is dp[n].")
     d.title("Five questions before any code")
     steps = [("State", "`dp[i]` = ways to reach stair `i`"),
              ("Choice", "last move: `1` step or `2` steps"),
@@ -205,7 +206,7 @@ def recipe():
         d.box(104, y - 18, 160, 36, name, tone="purple", size=14)
         d.arrow((268, y), (300, y))
         d.text(310, y, ex, anchor="start", size=14)
-    d.text(360, 314, "A fuzzy step 1 is the most common DP mistake", size=13)
+    d.text(360, 314, "An imprecise state (step 1) causes most incorrect DP solutions", size=13)
     return d
 
 
@@ -234,14 +235,16 @@ def stairs():
 
 @diagram(T, "## 6. House Robber")
 def house_robber():
-    d = D("dp-house-robber", 720, 350, "A street of five houses holding 2, 7, 9, 3 and 1. Houses 0, 2 and 4 are green: taking them gives 12, the best total with no two neighbours. Below, the dp row reads 2, 7, 11, 11, 12. The cell for house 2 is the larger of skipping it, 7, and taking it, 2 + 9 = 11.")
-    d.title("Never take two neighbours")
+    d = D("dp-house-robber", 720, 350, "The amounts 2, 7, 9, 3 and 1 in a row, at indexes 0 to 4. Indexes 0, 2 and 4 are green: choosing them gives 12, the best total with no two adjacent elements. Below, the dp row reads 2, 7, 11, 11, 12. The cell for index 2 is the larger of skipping it, 7, and taking it, 2 + 9 = 11.")
+    d.title("Maximum sum with no two adjacent elements")
     money = [2, 7, 9, 3, 1]
     dp = [2, 7, 11, 11, 12]
     x0, sp, w = 120, 110, 80
     for i, m in enumerate(money):
-        _house(d, x0 + i * sp, 96, w, 50, f"`{m}`", "green" if i in (0, 2, 4) else "gray")
-    d.text(x0 - 16, 121, "money", anchor="end", size=14)
+        d.text(x0 + i * sp + w / 2, 80, f"`{i}`", size=13)
+        d.box(x0 + i * sp, 96, w, 50, f"`{m}`", r=0, tone="green" if i in (0, 2, 4) else "gray", size=15)
+    d.text(x0 - 16, 80, "index", anchor="end", size=13)
+    d.text(x0 - 16, 121, "`money`", anchor="end", size=15)
     d.text(x0 - 16, 220, "`dp`", anchor="end", size=15)
     for i, v in enumerate(dp):
         tone = "yellow" if i == 2 else "orange" if i in (0, 1) else "green" if i == 4 else "blue"
@@ -249,9 +252,9 @@ def house_robber():
     c0, c1, c2 = x0 + 40, x0 + sp + 40, x0 + 2 * sp + 40
     d.arrow((c1, 242), (c1, 262), (c2 - 10, 262), (c2 - 10, 244))
     d.arrow((c0, 242), (c0, 284), (c2 + 10, 284), (c2 + 10, 244))
-    d.text(c2 + 50, 262, "skip house `2`: `7`", anchor="start", size=13)
-    d.text(c2 + 50, 286, "take house `2`: `2 + 9 = 11`", anchor="start", size=13)
-    d.text(360, 326, "Best: houses `0`, `2`, `4` = `12`", size=14)
+    d.text(c2 + 50, 262, "skip index `2`: `7`", anchor="start", size=13)
+    d.text(c2 + 50, 286, "take index `2`: `2 + 9 = 11`", anchor="start", size=13)
+    d.text(360, 326, "Best: indexes `0`, `2`, `4` = `12`", size=14)
     return d
 
 
@@ -293,12 +296,12 @@ def coin_table():
 
 @diagram(T, "### One cell up close")
 def coin_cell():
-    d = D("dp-coin-cell", 720, 330, "How dp[6] is decided. Giving coin 1 leaves 5, which needs 2 coins, so 3 in total. Giving coin 3 leaves 3, which needs 1 coin, so 2 in total. Giving coin 4 leaves 2, which needs 2 coins, so 3 in total. The smallest is 2, so dp[6] = 2, using coin 3; walking back gives 3 + 3.")
+    d = D("dp-coin-cell", 720, 330, "How dp[6] is decided. Using coin 1 leaves 5, which needs 2 coins, so 3 in total. Using coin 3 leaves 3, which needs 1 coin, so 2 in total. Using coin 4 leaves 2, which needs 2 coins, so 3 in total. The smallest is 2, so dp[6] = 2 with coin 3 last; walking back gives 3 + 3.")
     d.title("How `dp[6]` picks the best coin")
     rows = [(1, 5, 2), (3, 3, 1), (4, 2, 2)]
     for r, (c, left, need) in enumerate(rows):
         y = 70 + r * 70
-        d.box(30, y, 150, 44, f"give coin `{c}`", tone="orange", size=14)
+        d.box(30, y, 150, 44, f"use coin `{c}`", tone="orange", size=14)
         d.arrow((182, y + 22), (208, y + 22))
         d.box(212, y, 196, 44, f"owe `{left}`: `dp[{left}] = {need}`", tone="blue", size=14)
         d.arrow((410, y + 22), (436, y + 22))
@@ -313,7 +316,7 @@ def coin_cell():
 
 @diagram(T, "## 8. Coin Change: Counting the Ways")
 def coin_ways():
-    d = D("dp-coin-ways", 720, 340, "The ways table for coins 1, 2 and 5 and amounts 0 to 5. At the start only ways[0] = 1. After coin 1 every amount has 1 way. After coin 2 the row is 1, 1, 2, 2, 3, 3. After coin 5 the last cell becomes 4. Changed cells are yellow. The four ways to pay 5 are listed: 5, 2+2+1, 2+1+1+1 and 1+1+1+1+1.")
+    d = D("dp-coin-ways", 720, 340, "The ways table for coins 1, 2 and 5 and amounts 0 to 5. At the start only ways[0] = 1. After coin 1 every amount has 1 way. After coin 2 the row is 1, 1, 2, 2, 3, 3. After coin 5 the last cell becomes 4. Changed cells are yellow. The four ways to make 5 are listed: 5, 2+2+1, 2+1+1+1 and 1+1+1+1+1.")
     d.title("Add one coin type at a time")
     rows = [("Start", [1, 0, 0, 0, 0, 0]), ("Coin `1`", [1, 1, 1, 1, 1, 1]),
             ("Coin `2`", [1, 1, 2, 2, 3, 3]), ("Coin `5`", [1, 1, 2, 2, 3, 4])]
@@ -336,38 +339,48 @@ def coin_ways():
 
 @diagram(T, "## 9. 0/1 Knapsack")
 def backpack():
-    d = D("dp-backpack", 720, 340, "Packing a backpack with a 7 kg limit. The items are a map, 1 kg and score 1; a jacket, 3 kg and score 4; a stove, 4 kg and score 5; and a tent, 5 kg and score 7. Three choices are compared: the tent alone, 5 kg and score 7; the tent and map, 6 kg and score 8; the jacket and stove, 7 kg and score 9, the best. The jacket and stove are drawn inside the backpack.")
-    d.title("A `7` kg backpack: take it whole or leave it")
-    items = [("Map", 1, 1), ("Jacket", 3, 4), ("Stove", 4, 5), ("Tent", 5, 7)]
-    for i, (name, w, s) in enumerate(items):
-        d.box(30 + i * 118, 62, 106, 58, f"{name}\n`{w} kg`, `+{s}`", tone="green" if name in ("Jacket", "Stove") else "blue", size=14)
-    combos = [("Tent", "`5 kg`, score `7`", "gray"), ("Tent + map", "`6 kg`, score `8`", "gray"),
-              ("Jacket + stove", "`7 kg`, score `9`", "green")]
-    for r, (name, info, tone) in enumerate(combos):
-        y = 150 + r * 50
-        d.box(30, y, 230, 38, name, tone=tone, size=14)
-        d.text(276, y + 19, info, anchor="start", size=14)
-    # the backpack
-    d.path("M548 112 Q548 92 568 92 L652 92 Q672 92 672 112 L676 292 Q676 306 662 306 L558 306 Q544 306 544 292 Z", paper=True, tone="gray")
-    d.path("M578 92 Q578 66 610 66 Q642 66 642 92", paper=False)
-    d.box(560, 104, 100, 42, None, r=8, tone="gray")
-    d.box(566, 162, 88, 50, "Jacket\n`3 kg`", tone="green", size=13)
-    d.box(566, 222, 88, 50, "Stove\n`4 kg`", tone="green", size=13)
-    d.text(610, 125, "`7 kg` max", size=12)
-    d.arrow((396, 269), (536, 250))
-    d.text(260, 316, "Best: score `9` in exactly `7 kg`", size=14)
+    d = D("dp-backpack", 720, 380, "A 0/1 knapsack instance with a capacity of 7 days. The items are export, 1 day and value 1; search, 3 days and value 4; alerts, 4 days and value 5; and billing, 5 days and value 7. Each item has a take bit, 0 or 1. Four candidate subsets are compared: billing alone, 5 days and value 7; billing and export, 6 days and value 8; search and billing, 8 days, red because it exceeds the capacity; search and alerts, 7 days and value 9, green, the best. The best choice is the bit vector 0 1 1 0.")
+    d.title("0/1 knapsack: capacity `7` days")
+    items = [("export", 1, 1), ("search", 3, 4), ("alerts", 4, 5), ("billing", 5, 7)]
+    best = (0, 1, 1, 0)
+    x0, y0 = 30, 60
+    cols = [("item", 100), ("days", 64), ("value", 70), ("take", 64)]
+    cx = x0
+    for name, w in cols:
+        d.box(cx, y0, w, 32, name, r=0, tone="gray", size=13)
+        cx += w
+    for r, (name, wt, val) in enumerate(items):
+        y = y0 + 32 + r * 36
+        tone = "green" if best[r] else None
+        cells = [f"`{name}`", f"`{wt}`", f"`{val}`", f"`{best[r]}`"]
+        cx = x0
+        for (_, w), label in zip(cols, cells):
+            d.box(cx, y, w, 36, label, r=0, tone=tone, size=13)
+            cx += w
+    d.text(x0 + 149, y0 + 32 + 4 * 36 + 24, "take bits of the best subset: `0 1 1 0`", size=13)
+    combos = [("`billing`", "`5` days", "value `7`", "gray"),
+              ("`billing + export`", "`6` days", "value `8`", "gray"),
+              ("`search + billing`", "`8` days > `7`", "not allowed", "red"),
+              ("`search + alerts`", "`7` days", "value `9`, best", "green")]
+    d.text(545, y0 + 16, "Candidate subsets", size=14)
+    for r, (name, wt, val, tone) in enumerate(combos):
+        y = y0 + 36 + r * 62
+        d.box(380, y, 330, 50, None, r=3, tone=tone)
+        d.text(395, y + 15, name, anchor="start", size=13)
+        d.text(395, y + 36, f"{wt}, {val}", anchor="start", size=13)
+    d.text(360, 362, "Brute force checks all `2^n` subsets; the DP table does `O(n x W)` work", size=13)
     return d
 
 
 @diagram(T, "### Filling the knapsack table")
 def knap_table():
-    d = D("dp-knap-table", 720, 340, "The knapsack table with one row per item and one column per weight limit from 0 to 7 kg. The stove row at 7 kg is highlighted: leaving the stove gives 5, the cell above; taking it gives 5 plus the jacket row at 3 kg, which is 4, so 9. The bottom-right cell, 9, is the answer.")
+    d = D("dp-knap-table", 720, 340, "The knapsack table with one row per item and one column per capacity from 0 to 7 days. The alerts row at 7 days is highlighted: leaving alerts gives 5, the cell above; taking it gives 5 plus the search row at 3 days, which is 4, so 9. The bottom-right cell, 9, is the answer.")
     d.title("Each row adds one item")
     table = [[0] * 8, [0, 1, 1, 1, 1, 1, 1, 1], [0, 1, 1, 4, 5, 5, 5, 5],
              [0, 1, 1, 4, 5, 6, 6, 9], [0, 1, 1, 4, 5, 7, 8, 9]]
-    names = ["none", "map `1`", "jacket `3`", "stove `4`", "tent `5`"]
+    names = ["none", "export `1`", "search `3`", "alerts `4`", "billing `5`"]
     x0, y0, cw, ch = 140, 60, 46, 38
-    d.box(x0 - 110, y0, 110, ch, "kg", r=0, tone="gray", size=13)
+    d.box(x0 - 110, y0, 110, ch, "days", r=0, tone="gray", size=13)
     for c in range(8):
         d.box(x0 + c * cw, y0, cw, ch, f"`{c}`", r=0, tone="gray", size=13)
     for r, row in enumerate(table):
@@ -383,12 +396,12 @@ def knap_table():
                 tone = "green"
             d.box(x0 + c * cw, y, cw, ch, f"`{v}`", r=0, tone=tone, size=13)
     nx = x0 + 8 * cw + 20
-    d.text(nx, 100, "Stove row, `7` kg:", anchor="start", size=13)
+    d.text(nx, 100, "Alerts row, `7` days:", anchor="start", size=13)
     d.text(nx, 130, "leave it: `5`", anchor="start", size=13)
     d.text(nx, 152, "(the cell above)", anchor="start", size=13)
     d.text(nx, 182, "take it: `5 + 4 = 9`", anchor="start", size=13)
     d.text(nx, 204, "(row above, `7 - 4`", anchor="start", size=13)
-    d.text(nx, 226, "= `3` kg)", anchor="start", size=13)
+    d.text(nx, 226, "= `3` days)", anchor="start", size=13)
     d.text(360, 316, "Bottom-right cell = answer: `9`", size=14)
     return d
 
@@ -468,27 +481,25 @@ def _robot_grid(d, x0, y0, counts, blocked=(), cw=80, ch=60, hot=None, feed=()):
         for c, v in enumerate(row):
             x, y = x0 + c * cw, y0 + r * ch
             if (r, c) in blocked:
-                d.box(x, y, cw, ch, "pallet", r=0, tone="red", size=13)
+                d.box(x, y, cw, ch, "blocked", r=0, tone="red", size=13)
                 continue
             tone = "yellow" if (r, c) == hot else "orange" if (r, c) in feed else "blue"
             d.box(x, y, cw, ch, f"`{v}`", r=0, tone=tone, size=16)
 
 
-def _robot(d, cx, cy):
-    d.line((cx, cy - 34), (cx, cy - 24))
-    d.circle(cx, cy - 38, 4)
-    d.box(cx - 24, cy - 24, 48, 34, None, r=6, tone="purple")
-    d.circle(cx - 10, cy - 8, 5, tone="yellow")
-    d.circle(cx + 10, cy - 8, 5, tone="yellow")
-    d.box(cx - 18, cy + 12, 36, 26, None, r=3, tone="purple")
-    d.circle(cx - 12, cy + 44, 6)
-    d.circle(cx + 12, cy + 44, 6)
+def _moves(d, cx, cy):
+    """The two allowed moves: one cell right, one cell down."""
+    d.box(cx - 30, cy - 30, 60, 60, "cell", r=0, tone="gray", size=12)
+    d.arrow((cx + 32, cy), (cx + 82, cy))
+    d.text(cx + 92, cy, "right", anchor="start", size=13)
+    d.arrow((cx, cy + 32), (cx, cy + 74))
+    d.text(cx, cy + 90, "down", size=13)
 
 
 @diagram(T, "## 12. Grid Paths")
 def robot_grid():
-    d = D("dp-robot-grid", 720, 320, "A 3 by 4 warehouse grid. A robot starts at the top-left and may move only right or down. Each cell shows the number of routes to it: the top row and left column are all 1, then 2, 3, 4 in the middle row and 3, 6, 10 in the bottom row. The bottom-right cell, 10, is the sum of the cell above it, 4, and the cell to its left, 6.")
-    d.title("Routes = from above + from the left")
+    d = D("dp-robot-grid", 720, 320, "A 3 by 4 grid of cells. Paths start at the top-left cell and may move only right or down; the two allowed moves are shown as arrows beside the grid. Each cell shows the number of paths that reach it: the top row and left column are all 1, then 2, 3, 4 in the middle row and 3, 6, 10 in the bottom row. The bottom-right cell, 10, is the sum of the cell above it, 4, and the cell to its left, 6.")
+    d.title("Paths = from above + from the left")
     counts = [[1, 1, 1, 1], [1, 2, 3, 4], [1, 3, 6, 10]]
     x0, y0 = 60, 66
     _robot_grid(d, x0, y0, counts, hot=(2, 3), feed=((1, 3), (2, 2)))
@@ -496,31 +507,31 @@ def robot_grid():
     d.arrow((x0 + 3 * 80 - 14, y0 + 2 * 60 + 30), (x0 + 3 * 80 + 12, y0 + 2 * 60 + 30))
     d.text(x0 + 40, y0 + 48, "start", size=11)
     d.text(x0 + 280, y0 + 168, "end", size=11)
-    _robot(d, 520, 120)
-    d.text(560, 196, "moves: right or down", size=13)
-    d.text(560, 226, "`10 = 4 + 6`", size=15)
-    d.text(220, 270, "Top row and left column: `1` route each", size=13)
-    d.text(220, 294, "`3 x 4` grid: `10` routes", size=13)
+    d.text(560, 70, "Allowed moves", size=13)
+    _moves(d, 500, 118)
+    d.text(560, 254, "`10 = 4 + 6`", size=15)
+    d.text(220, 270, "Top row and left column: `1` path each", size=13)
+    d.text(220, 294, "`3 x 4` grid: `10` paths", size=13)
     return d
 
 
 @diagram(T, "### Blocked aisles")
 def blocked_grid():
-    d = D("dp-blocked-grid", 720, 300, "The same 3 by 4 grid with a pallet blocking the middle-row, second-column cell. The pallet cell has 0 routes. The counts become 1, 1, 1, 1 on the top row, 1, pallet, 1, 2 in the middle row and 1, 1, 2, 4 on the bottom row. The pallet cuts the routes from 10 to 4.")
-    d.title("A pallet means `0` routes through it")
+    d = D("dp-blocked-grid", 720, 300, "The same 3 by 4 grid with the cell in the middle row, second column blocked. The blocked cell has 0 paths. The counts become 1, 1, 1, 1 on the top row, 1, blocked, 1, 2 in the middle row and 1, 1, 2, 4 on the bottom row. The obstacle reduces the paths to the bottom-right cell from 10 to 4.")
+    d.title("A blocked cell has `0` paths through it")
     counts = [[1, 1, 1, 1], [1, 0, 1, 2], [1, 1, 2, 4]]
     _robot_grid(d, 60, 62, counts, blocked=((1, 1),), hot=(2, 3))
-    d.text(410, 100, "Blocked cell: skip it, it stays `0`", anchor="start", size=13)
-    d.text(410, 136, "Cells after it add a `0`", anchor="start", size=13)
-    d.text(410, 172, "Routes to the end: `4`", anchor="start", size=13)
-    d.text(410, 196, "(was `10` with no pallet)", anchor="start", size=13)
+    d.text(410, 100, "Blocked cell: skipped, stays `0`", anchor="start", size=13)
+    d.text(410, 136, "Its neighbours add `0` from it", anchor="start", size=13)
+    d.text(410, 172, "Paths to the end: `4`", anchor="start", size=13)
+    d.text(410, 196, "(`10` without the obstacle)", anchor="start", size=13)
     d.text(220, 270, "Still `O(rows x cols)`", size=14)
     return d
 
 
 @diagram(T, "## 13. Longest Increasing Subsequence")
 def lis_diagram():
-    d = D("dp-lis", 720, 340, "The list 10, 9, 2, 5, 3, 7, 101, 18 with its dp values below: 1, 1, 1, 2, 2, 3, 4, 4. dp[i] is the longest increasing run that ends at item i. Arrows link 2, 5, 7 and 101, an increasing subsequence of length 4. For item 7 the function looks back at the smaller earlier items 2, 5 and 3 and takes 1 plus the best, 2, to get 3.")
+    d = D("dp-lis", 720, 340, "The list 10, 9, 2, 5, 3, 7, 101, 18 with its dp values below: 1, 1, 1, 2, 2, 3, 4, 4. dp[i] is the length of the longest increasing subsequence that ends at item i. Arrows link 2, 5, 7 and 101, an increasing subsequence of length 4. For item 7 the function looks back at the smaller earlier items 2, 5 and 3 and takes 1 plus the best, 2, to get 3.")
     d.title("`dp[i]` = longest run ending at `i`")
     nums = [10, 9, 2, 5, 3, 7, 101, 18]
     dp = [1, 1, 1, 2, 2, 3, 4, 4]
@@ -566,7 +577,7 @@ def spot_dp():
 
 @diagram(T, "### Top-down or bottom-up?")
 def two_ways():
-    d = D("dp-two-ways", 720, 360, "Top-down starts at f(5) and asks for f(4), then f(3), down to the base case, and the answers come back up. Bottom-up starts at the base cases f(0) and f(1) and fills f(2), f(3), f(4), f(5) left to right with a loop. Both compute each state once.")
+    d = D("dp-two-ways", 720, 360, "Top-down starts at f(5) and requests f(4), then f(3), down to the base case, and the results return up the call chain. Bottom-up starts at the base cases f(0) and f(1) and fills f(2), f(3), f(4), f(5) left to right with a loop. Both compute each state once.")
     d.title("Same states, opposite directions")
     d.text(170, 66, "Top-down: ask, then return", size=14)
     for k, n in enumerate(range(5, 0, -1)):

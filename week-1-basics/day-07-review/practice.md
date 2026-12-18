@@ -2,26 +2,26 @@
 
 ## Instructions
 
-- Type every line yourself. Do not copy and paste.
-- Try each exercise for 20 minutes before opening a hint.
-- There are hints, not full solutions.
-- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each file with `python ex1.py`.
+- Type every line yourself rather than copying and pasting; typing builds familiarity with the syntax.
+- Work on each exercise for about 20 minutes before opening a hint.
+- Hints are provided, not full solutions.
+- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on, and run it with `python ex1.py`.
 
-Today's exercises are **broken programs**. Type each one exactly as shown and run it. Read the traceback or the output, then fix it. Fix one bug at a time and run the program again after each fix.
+Today's exercises are **programs that contain bugs**. Type each one exactly as shown and run it. Read the traceback or the output, identify the cause, and fix it. Fix one bug at a time and rerun the program after each change, so you can confirm what each change did.
 
-For every bug, add a comment like this:
+For every bug, add a comment in this format:
 
 ```python
 # BUG: <what was wrong> | FIX: <what you changed and why>
 ```
 
-Explaining a bug in one sentence is as important as fixing it.
+Stating the cause in one sentence confirms that you understood the bug rather than removed the symptom. The same habit applies to commit messages and bug reports in a team.
 
 ---
 
 ## Level 1: Crash Bugs
 
-Here almost every bug stops the program with a traceback, so Python shows you where to look. Read the last line of each traceback first.
+Each bug in this level raises an exception, so the traceback tells you where to look. Read the last line of each traceback first.
 
 ### Exercise 1: Greeting (3 bugs)
 
@@ -43,7 +43,7 @@ Hello Riya.
 <details>
 <summary>Hint</summary>
 
-Look for a missing symbol at the end of a line, a line that is not indented, and a name with the wrong capital letter. Python finds the first two before it runs anything, so nothing runs until both are fixed.
+Look for a missing symbol at the end of a line, a line that is not indented, and a name with the wrong capitalisation. The first two are syntax errors, found during parsing, so nothing runs until both are fixed.
 
 </details>
 
@@ -67,7 +67,7 @@ You are 240 months old
 <details>
 <summary>Hint</summary>
 
-`age` is text. What happens when you multiply text by 12? Then think about what `+` needs on both sides when one side is text. An f-string avoids the second problem.
+`age` is a string. Consider what multiplying a string by 12 produces. Then consider what `+` requires on both sides when one operand is a string. An f-string avoids the second problem.
 
 </details>
 
@@ -94,7 +94,7 @@ Last person: Chirag
 <details>
 <summary>Hint</summary>
 
-The list has three items. What is the largest index? `remove()` fails if the item is not in the list, so check with `in` first.
+The list has three items, so what is the largest valid index? `remove()` raises `ValueError` if the item is not in the list, so test membership with `in` first.
 
 </details>
 
@@ -120,7 +120,7 @@ No email
 <details>
 <summary>Hint</summary>
 
-One key has the wrong capital letter. For the other, use the dictionary method that gives a default value when the key is missing.
+One key has the wrong capitalisation. For the other, use the dictionary method that returns a default value when the key is missing.
 
 </details>
 
@@ -128,7 +128,7 @@ One key has the wrong capital letter. For the other, use the dictionary method t
 
 ## Level 2: Logic Bugs
 
-Here no traceback appears. The programs run but give wrong results, or never finish. Use print debugging to compare what the variables really hold with what you expect.
+These programs raise no exception. They run but produce wrong results, or never finish. Use print debugging to compare the actual values of the variables with the values you expect.
 
 ### Exercise 5: The wrong total
 
@@ -151,7 +151,7 @@ Total: 600
 <details>
 <summary>Hint</summary>
 
-Add `print(total)` inside the loop to see its value on each pass. Where should `total = 0` go?
+Add `print(total)` inside the loop to see its value on each iteration. Where should `total = 0` be placed?
 
 </details>
 
@@ -183,7 +183,7 @@ Test it with 95, 80 and 65. You should see `A`, `B` and `C`.
 <details>
 <summary>Hint</summary>
 
-Conditions are checked in order, and only the first true one runs. Is `95 >= 60` true?
+Conditions are evaluated in order, and only the first true branch runs. Is `95 >= 60` true?
 
 </details>
 
@@ -213,7 +213,7 @@ Sum: 10
 <details>
 <summary>Hint</summary>
 
-Does `num` ever change inside the loop? If not, the condition stays true forever. Press `Ctrl + C` to stop the program.
+Does `num` change inside the loop body? If not, the condition stays true and the loop never ends. Press `Ctrl + C` to stop the program.
 
 </details>
 
@@ -240,7 +240,7 @@ Expected output:
 <details>
 <summary>Hint</summary>
 
-Each pass sets the count back to `1`. Use the counting pattern from Day 6.
+Each iteration overwrites the count with `1`. Use the counting pattern from Day 6.
 
 </details>
 
@@ -248,7 +248,7 @@ Each pass sets the count back to `1`. Use the counting pattern from Day 6.
 
 ## Project: Python Quiz Game
 
-Build `my-code/quiz_game.py`, a quiz game that uses every Week 1 topic.
+Build `my-code/quiz_game.py`, a command-line quiz that uses every Week 1 topic. The program must validate input, keep state across questions, and summarise the results, which are the same requirements as any small interactive tool.
 
 Store the questions as a list of dictionaries:
 
@@ -266,7 +266,7 @@ questions = [
 
 ### Requirements
 
-- [ ] At least **9 questions** about Python, written by you (writing them is good revision)
+- [ ] At least **9 questions** about Python, written by you (writing them is also a review of the week)
 - [ ] Show each question with numbered options (`1. int`, `2. str`, and so on)
 - [ ] The player answers with a **number** from 1 to 4. Any other input prints `Type a number from 1 to 4` and asks **again**. The program must not crash.
 - [ ] After each answer, print `Correct.` or `Wrong.`. If wrong, also show the correct answer.
@@ -310,13 +310,13 @@ Week 1 complete. Week 2 starts next.
 <details>
 <summary>Hint</summary>
 
-To check the answer without crashing, keep it as text and test `answer in ["1", "2", "3", "4"]` inside a `while` loop. Convert it with `int()` only after it passes.
+To validate the answer without raising an exception, keep it as a string and test `answer in ["1", "2", "3", "4"]` inside a `while` loop. Convert it with `int()` only after it passes the check.
 
 </details>
 
 ### Extensions
 
-1. Shuffle the questions at the start of each game. Add `import random` at the top of the file and look up `random.shuffle()` in the Python documentation.
+1. Shuffle the questions at the start of each game. Add `import random` at the top of the file and read the documentation for `random.shuffle()`.
 2. Print a message such as `3 correct in a row` when the player gets three right in a row.
 3. Keep a high score across rounds and print `New high score` when it is beaten.
 
@@ -340,8 +340,6 @@ You are ready for Week 2 when you can do all of these without help:
 - [ ] Put `if` / `elif` / `else` conditions in the right order
 - [ ] Score 8 or more out of 10 on the Week 1 test
 - [ ] Have all Week 1 code on GitHub
-
-At the start of the week you could not write a line of Python. Now you can write, read and fix complete programs.
 
 For a code review, send `Day 7 review` together with your quiz game.
 

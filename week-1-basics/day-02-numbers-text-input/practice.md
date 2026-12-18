@@ -2,10 +2,10 @@
 
 ## Instructions
 
-- Type every program yourself. Do not copy and paste.
-- Try each exercise for at least 20 minutes before you open a hint.
-- There are hints, not full solutions. The code is yours to write.
-- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run it with `python ex1.py`.
+- Type every program yourself rather than copying it. Typing the code is how the syntax becomes familiar.
+- Work on each exercise for at least 20 minutes before opening a hint.
+- The hints point to the relevant tool or idea; they are not solutions.
+- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on, and run it with `python ex1.py`.
 - In the sample runs, the text after a prompt (for example `Sana` after `What is your name? `) is what the user types.
 
 ---
@@ -14,7 +14,7 @@
 
 ### Exercise 1: Identify the type
 
-Without running any code, write down the data type of each value below. Then check each answer with `print(type(...))`.
+Without running any code, write down the data type of each value below. Then verify each answer with `print(type(...))`.
 
 ```
 42      "42"     42.0     True     "True"     7 / 7     7 // 7
@@ -22,14 +22,14 @@ Without running any code, write down the data type of each value below. Then che
 
 <details><summary>Hint</summary>
 
-A value in quotes is always a `str`, whatever is inside. `/` always gives a `float`, even when the answer is whole, as in `7 / 7`.
+A value in quotes is always a `str`, whatever characters it contains. `/` always returns a `float`, even when the result is whole, as in `7 / 7`.
 </details>
 
 ---
 
 ### Exercise 2: Greeting program
 
-Ask the user for their name and their favourite food. Show a reply like this:
+Ask the user for their name and their favourite food, and print a reply in this format:
 
 ```
 What is your name? Sana
@@ -37,18 +37,18 @@ Favourite food? momos
 Hello Sana. Momos is a good choice.
 ```
 
-The food starts with a capital letter, even though the user typed it in lowercase.
+The food name must start with a capital letter, even when the user types it in lowercase.
 
 <details><summary>Hint</summary>
 
-One string method from the lesson gives a copy with the first letter of each word in capitals.
+One string method from the lesson returns a copy with the first letter of each word in uppercase.
 </details>
 
 ---
 
 ### Exercise 3: Minutes to hours
 
-Ask the user for a whole number of minutes. Show it as hours and minutes.
+Ask the user for a whole number of minutes and display it as hours and minutes.
 
 ```
 Minutes: 200
@@ -57,7 +57,7 @@ Minutes: 200
 
 <details><summary>Hint</summary>
 
-`// 60` gives the whole hours. `% 60` gives the minutes left over.
+`// 60` gives the complete hours, and `% 60` gives the remaining minutes.
 </details>
 
 ---
@@ -66,7 +66,7 @@ Minutes: 200
 
 ### Exercise 4: Email normaliser
 
-Ask the user for an email address. Remove the spaces at both ends, make it lowercase, and show the result. Then show `True` or `False`: does it contain `@`?
+Ask the user for an email address. Remove the whitespace at both ends, convert it to lowercase and print the result. Then print `True` or `False` depending on whether it contains `@`. This is the kind of normalisation a sign-up form performs before checking whether an account already exists.
 
 ```
 Email:    Arjun.M@GMAIL.com  
@@ -76,14 +76,14 @@ Contains @? True
 
 <details><summary>Hint</summary>
 
-Chain the methods: `text.strip().lower()`. `"@" in text` gives `True` or `False`.
+Chain the methods: `text.strip().lower()`. The expression `"@" in text` evaluates to `True` or `False`.
 </details>
 
 ---
 
 ### Exercise 5: Age in days
 
-Ask the user for their age in whole years. Show roughly how many days, hours and minutes they have lived (use 365 days in a year). Put commas between thousands.
+Ask the user for their age in whole years. Print the approximate number of days, hours and minutes they have lived, using 365 days per year, with commas as thousands separators.
 
 ```
 Your age: 24
@@ -95,19 +95,19 @@ You have lived about:
 
 <details><summary>Hint 1</summary>
 
-`input()` gives a string. Turn it into an integer with `int()` before you calculate.
+`input()` returns a string. Convert it with `int()` before calculating.
 </details>
 
 <details><summary>Hint 2</summary>
 
-`{number:,}` in an f-string adds the commas.
+The format specifier `{number:,}` in an f-string adds the thousands separators.
 </details>
 
 ---
 
 ### Exercise 6: Discount calculator
 
-Ask the user for a price and a discount percentage. Show the amount saved and the final price, each with two decimal places and commas.
+Ask the user for a price and a discount percentage. Print the amount saved and the final price, each with two decimal places and thousands separators.
 
 ```
 Price (Rs.): 2499
@@ -118,7 +118,7 @@ You pay : Rs. 1,624.35
 
 <details><summary>Hint</summary>
 
-Amount saved = price times discount, divided by 100. Prices can have decimals, so use `float()` on the input.
+Amount saved = price × discount ÷ 100. Prices can have a fractional part, so convert the input with `float()`.
 </details>
 
 ---
@@ -127,11 +127,11 @@ Amount saved = price times discount, divided by 100. Prices can have decimals, s
 
 ### Exercise 7: Password check
 
-Ask the user for a password. Show:
+Ask the user for a password and print:
 
 - the number of characters in it
 - `True` or `False`: does it have at least 8 characters?
-- `True` or `False`: does it contain the word "password", in any mix of capital and small letters (for example `PassWord`)?
+- `True` or `False`: does it contain the word "password" in any combination of upper and lower case (for example `PassWord`)?
 
 ```
 Password: MyPassWord99
@@ -142,19 +142,19 @@ Contains 'password'? True
 
 <details><summary>Hint 1</summary>
 
-`len(text) >= 8` gives `True` or `False`. `>=` means "greater than or equal to". You will learn more about it on Day 3.
+`len(text) >= 8` evaluates to `True` or `False`. `>=` is the "greater than or equal to" comparison operator, covered in detail on Day 3.
 </details>
 
 <details><summary>Hint 2</summary>
 
-`in` cares about capital letters. Make the password lowercase before you check for `"password"`.
+`in` is case-sensitive. Convert the password to lowercase before testing for `"password"`.
 </details>
 
 ---
 
 ### Exercise 8: Initials
 
-Ask the user for a first name and a last name. Show the initials in capitals, each followed by a full stop.
+Ask the user for a first name and a last name. Print the initials in uppercase, each followed by a full stop.
 
 ```
 First name: virat
@@ -164,19 +164,19 @@ Initials: V.K.
 
 <details><summary>Hint 1</summary>
 
-`name[0]` gives the first character of a string. Positions start at `0`, not `1`. You will learn more about this (indexing) on Day 5.
+`name[0]` returns the first character of a string, because positions are counted from `0`. This is called indexing, and Day 5 covers it in detail.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Take the first character, then make it a capital with a string method.
+Take the first character, then convert it to uppercase with a string method.
 </details>
 
 ---
 
 ## Project: Bill Splitter
 
-You and your friends ordered food and want to split the bill. Write `my-code/bill_splitter.py`.
+Write `my-code/bill_splitter.py`, a script that splits a restaurant bill between several people after adding GST and a tip.
 
 **Requirements:**
 
@@ -203,7 +203,7 @@ Each pays   : Rs. 534.19
 =============================
 ```
 
-**Optional extension:** Also show each person's share rounded **up** to the next whole rupee (Rs. 535). `round()` cannot do this. Look up `math.ceil` in the Python documentation. Finding the right function in the documentation is a useful skill.
+**Optional extension:** Also show each person's share rounded **up** to the next whole rupee (Rs. 535). `round()` cannot do this. Look up `math.ceil` in the official Python documentation; finding the right function in the documentation is a routine part of professional work.
 
 ---
 
@@ -214,6 +214,6 @@ Each pays   : Rs. 534.19
 - [ ] Self-Check in the lesson scored 4 out of 5 or better
 - [ ] Code committed and pushed to GitHub
 
-To get feedback, ask [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) for a "Day 2 review" and paste your code.
+For feedback, ask [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) for a "Day 2 review" and paste your code.
 
 Next: [Day 3: Making Decisions](../day-03-decisions/lesson.md)

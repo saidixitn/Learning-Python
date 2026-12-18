@@ -82,7 +82,7 @@ If VS Code has GitHub Copilot or any other AI completion tool installed, turn it
 
 ## 5. Install Git and Create a GitHub Account
 
-**Git** records the history of your files. **GitHub** is a website that keeps a copy of that history online. You save your work to GitHub at the end of each day. Day 12 explains Git; for now, just follow the steps.
+**Git** records the history of your files. **GitHub** is a website that keeps a copy of that history online. You save your work to GitHub at the end of each day. Day 12 explains Git in detail; for now, follow the steps below.
 
 **Install Git**
 
@@ -97,7 +97,7 @@ git --version
 
 **Success looks like** `git version 2.` followed by more numbers.
 
-**Create a GitHub account.** Go to github.com and select **Sign up**. The free plan is all you need.
+**Create a GitHub account.** Go to github.com and select **Sign up**. The free plan is sufficient for this course.
 
 **Tell Git who you are.** Type these two commands, with your own name and the email address of your GitHub account inside the quotes:
 

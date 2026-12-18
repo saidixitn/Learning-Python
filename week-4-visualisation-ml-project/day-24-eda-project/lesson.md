@@ -1,6 +1,8 @@
 # Day 24: Exploratory Data Analysis Project
 
-Exploratory data analysis (EDA) is the work you do on a dataset before you build anything with it. You load the data, check and clean it, study each column, study how the columns relate, and write down what you found. Every machine learning project starts with EDA. A model trained on data you do not understand learns its errors along with its patterns. Today puts Days 20 to 23 together into one repeatable method. The lesson walks through a full EDA of the student dataset from Days 22 and 23. In the practice you do your own EDA of a dataset of Indian data and AI job postings.
+Exploratory data analysis (EDA) is the systematic study of a dataset before it is used for reporting or modelling: you load the data, check and clean it, describe each column, examine how the columns relate, and record what you found. It is the first stage of any machine learning project, because a model trained on data you have not examined learns its errors along with its patterns.
+
+This lesson combines the tools from Days 20 to 23 into one repeatable method and applies it to the student dataset from Days 22 and 23. In the practice you run your own EDA on a dataset of data and AI job postings in Indian cities.
 
 **Time:** about 3 hours
 
@@ -22,9 +24,9 @@ By the end of this lesson you will be able to:
 
 | Term | Meaning | Example |
 |---|---|---|
-| **Exploratory data analysis (EDA)** | Studying a dataset with summaries and charts before modelling | today's workflow |
+| **Exploratory data analysis (EDA)** | The study of a dataset's structure, quality and patterns with summary statistics and charts, before modelling | the eight-step workflow in this lesson |
 | **Analysis question** | A specific question the data can answer, written before you start | "Do students with internet access score higher, and by how much?" |
-| **Target variable** | The column you want to explain or later predict | `final_score` |
+| **Target variable** | The column the analysis aims to explain, and that a model will later predict | `final_score` |
 | **Data quality check** | A test for missing, duplicated, invalid or inconsistent values | `students.isna().sum()` |
 | **Validity rule** | A condition every value in a column must meet to be possible | attendance from 0 to 100 |
 | **Cleaning log** | A record of every cleaning step, its reason and the rows affected | "Removed 3 duplicate rows" |
@@ -59,7 +61,7 @@ Terms used today that were defined earlier: data cleaning, imputation, duplicate
 
 ## 1. What EDA Is and Why It Comes First
 
-**Exploratory data analysis (EDA)** means studying a dataset with summary numbers and charts to understand its structure, quality and patterns before you use it.
+**Exploratory data analysis (EDA)** is the study of a dataset with summary statistics and charts to understand its structure, quality and patterns before the data is used for decisions or models.
 
 EDA answers three groups of questions:
 
@@ -69,19 +71,19 @@ EDA answers three groups of questions:
 | Quality | Are values missing? Are rows duplicated? Are there impossible values or mixed spellings? |
 | Patterns | How is each column distributed? Which columns are related to the target? Do groups differ? |
 
-Skipping EDA is a common and costly mistake. Examples of problems EDA catches:
+Skipping EDA is a common and expensive mistake. Typical problems it catches:
 
 - A loan model is trained on income entered in rupees for some applicants and in thousands of rupees for others. Without EDA, the model believes some applicants earn a thousand times more than they do.
 - A food delivery company finds one city's average delivery time far higher than the rest. EDA shows that 40 orders were exported twice, and a few have a time of 9,999 minutes, a code for "not delivered".
 - A model predicts exam results well in testing and badly in real use. EDA would have shown that one input column was filled in after the exam, so it contained the answer.
 
-A model cannot be better than the data it learns from. On Day 25 you train your first models; today's work is what makes them trustworthy.
+A model cannot be better than the data it learns from. On Day 25 you train your first models, and the checks you learn today are what make their results trustworthy.
 
 ---
 
 ## 2. The EDA Workflow
 
-An EDA follows a fixed order. Each step depends on the one before it.
+An EDA follows a fixed sequence of steps, and each step depends on the output of the one before it.
 
 ![The eight EDA steps: write the questions, first look, quality checks, clean and log, univariate analysis, bivariate analysis, segments, and write the findings.](images/eda-flow.svg)
 
@@ -96,11 +98,11 @@ An EDA follows a fixed order. Each step depends on the one before it.
 | 7. Segments and multivariate analysis | Compare groups and check for confounding variables | `pd.cut()`, `pivot_table()`, `hue=` |
 | 8. Write findings | State what you learned, with numbers and caveats | a `findings.md` file |
 
-The order matters. If you look for patterns before cleaning, duplicate rows and impossible values distort every average.
+The order matters: if you look for patterns before cleaning, duplicate rows and impossible values distort every average you compute.
 
 ### Project layout
 
-An EDA produces a script anyone can run again, a folder of charts and a written summary.
+An EDA produces three things: a script that anyone can run again, a folder of charts and a written summary.
 
 ```
 my-code/
@@ -109,13 +111,13 @@ my-code/
     findings.md          <- questions, cleaning log and findings, in plain sentences
 ```
 
-The script is the evidence. The findings file is what a manager or teammate reads. You need both.
+The script is the evidence and makes the analysis reproducible; the findings file is what a manager or teammate actually reads. A complete EDA needs both.
 
 ---
 
 ## 3. Step 1: Write the Questions
 
-"Analyse the student data" is not a question. Without specific questions, an EDA becomes a long list of charts with no conclusion. An **analysis question** is a specific question the data can answer, written before you start.
+An **analysis question** is a specific question the data can answer, written down before the analysis starts. "Analyse the student data" is a task, not a question; without specific questions, an EDA turns into a long list of charts with no conclusion.
 
 Start from the goal: "A college wants to know which study habits are linked to better final exam results, so that it can advise students." The **target variable**, the column you want to explain, is `final_score`.
 
@@ -126,13 +128,13 @@ The questions for this EDA:
 3. Do students without internet access score lower, and by how much?
 4. Does the internet access gap remain when students with similar study hours are compared?
 
-Good questions are specific ("by how much?"), make a comparison ("than whom?") and can be answered with the columns you have. "Does family income affect the score?" cannot be answered, because there is no income column. Note such questions as limits of the data instead of guessing.
+Good questions are specific ("by how much?"), make a comparison ("than whom?") and can be answered with the columns available. "Does family income affect the score?" cannot be answered, because the dataset has no income column; record such questions as limitations of the data rather than guessing.
 
 ---
 
 ## 4. Step 2: First Look
 
-Create `my-code/eda_students.py`. Load the data with the path pattern from Day 22 and look at its structure:
+Create `my-code/eda_students.py`, load the data with the path pattern from Day 22 and inspect its structure:
 
 ```python
 from pathlib import Path
@@ -172,18 +174,18 @@ memory usage: 25.3 KB
 
 What the first look tells you:
 
-- **One row is one student**, identified by `student_id`. Always state what a row represents; every count depends on it.
+- **One row is one student**, identified by `student_id`. Always state what a row represents, because every count in the analysis depends on it.
 - There are 403 rows and 8 columns.
 - The types are as expected: IDs and categories are `str`, measurements are `float64` or `int64`. A numeric column stored as `str` would be the first thing to fix (Day 21).
 - `sleep_hours` has 396 non-null values out of 403, so 7 are missing.
 
-Also read `datasets/README.md`, which describes every column. It tells you, for example, that `attendance_pct` is a percentage and `study_hours_per_week` is a weekly total.
+Also read `datasets/README.md`, the data dictionary that describes every column. It states, for example, that `attendance_pct` is a percentage and `study_hours_per_week` is a weekly total.
 
 ---
 
 ## 5. Step 3: Data Quality Checks
 
-A **data quality check** tests a dataset for missing, duplicated, invalid or inconsistent values. Run all four checks every time, even when the data looks clean.
+A **data quality check** tests a dataset for missing, duplicated, invalid or inconsistent values. Run all four checks on every dataset, including ones that look clean: most data problems are not visible in `head()`.
 
 ![The four data quality checks and what each found in the student data. Missing values with isna().sum(): 7 in sleep_hours, which is 1.7 percent. Duplicates with duplicated().sum(): 3 extra rows. Valid ranges with between(): 0 violations. Category consistency with value_counts(): every spelling consistent.](images/quality-checks.svg)
 
@@ -203,7 +205,7 @@ dtype: int64
 Missing sleep_hours: 1.7%
 ```
 
-`missing[missing > 0]` keeps only the columns with missing values, so the report stays short. Give a percentage as well as a count: 7 missing values matter little in 403 rows, but a lot in 20.
+`missing[missing > 0]` keeps only the columns that have missing values, which keeps the report short on wide datasets. Report a percentage as well as a count: 7 missing values matter little in 403 rows, but a great deal in 20.
 
 ### Check 2: Duplicates
 
@@ -233,15 +235,15 @@ Duplicate student IDs: 3
 
 How it works:
 
-- `duplicated()` marks every repeat of an earlier row as `True`; the first copy is `False`. Its sum is the number of extra copies.
-- Check the ID column separately. If there were more duplicate IDs than duplicate rows, some students would have two **different** records. That is a bigger problem than an exact copy.
+- `duplicated()` marks every repeat of an earlier row as `True` and the first occurrence as `False`, so its sum is the number of extra copies.
+- Check the ID column separately. If there were more duplicate IDs than duplicate rows, some students would have two **different** records, which is a more serious problem than an exact copy because you cannot tell which record is correct.
 - `keep=False` marks every copy, including the first, so you can see the copies side by side.
 
-The three repeats sit at the end of the file (index 400 to 402). They are exact copies, so a record was most likely entered or exported twice.
+The three repeats are at the end of the file (index 400 to 402) and are exact copies, which suggests the records were entered or exported twice.
 
 ### Check 3: Valid ranges
 
-Start with `describe()`. Adding `.T` (transpose) puts one column per row, which is easier to read:
+Start with `describe()`. Adding `.T` (transpose) shows one column of the data per row, which is easier to read when there are many columns:
 
 ```python
 print(students.describe().round(1).T)
@@ -258,7 +260,7 @@ sleep_hours           396.0   7.1   0.9   4.4   6.5   7.2   7.7    9.8
 final_score           403.0  63.9  10.5  33.0  56.0  64.0  71.0   91.0
 ```
 
-Read the `min` and `max` columns first. Then write a **validity rule** for each column: a condition every value must meet to be possible. Checking the rules in code makes the check repeatable:
+Read the `min` and `max` columns first. Then write a **validity rule** for each column: a condition every value must meet to be possible. Expressing the rules in code makes the check repeatable on the next version of the file:
 
 ```python
 rules = {
@@ -289,7 +291,7 @@ How it works:
 - `~` means NOT for a boolean Series: it swaps `True` and `False`. So `(~passed).sum()` counts the rows that fail the rule.
 - 168 is the number of hours in a week, the most anyone could study.
 
-No value is impossible. An **impossible** value is different from an **unusual** one. Studying 35 hours a week is unusual (Day 23 flagged it as an outlier), but possible. Impossible values are errors and must be fixed. Unusual values stay unless there is evidence they are wrong.
+No value is impossible. Distinguish **impossible** values from **unusual** ones: studying 35 hours a week is unusual (Day 23 flagged it as an outlier) but possible. Impossible values are errors and must be fixed; unusual values stay in the data unless there is evidence that they are wrong.
 
 ### Check 4: Category consistency
 
@@ -311,7 +313,7 @@ No      57
 Name: count, dtype: int64
 ```
 
-Each category column has only the expected values, spelled the same way every time. `dropna=False` also counts missing values, so nothing is hidden. On Day 21 you saw an inconsistent column: `Pune`, `pune` and ` Pune` counted as three cities. You will meet the same problem in today's practice dataset.
+Each category column contains only the expected values, spelled consistently. `dropna=False` includes missing values in the counts, so none are hidden. On Day 21 you saw an inconsistent column, where `Pune`, `pune` and ` Pune` were counted as three cities; today's practice dataset has the same problem.
 
 ---
 
@@ -330,11 +332,11 @@ Output:
 (400, 8)
 ```
 
-`reset_index(drop=True)` renumbers the rows from 0 to 399, so the index has no gaps. From here on every result uses 400 students, so some numbers differ slightly from Day 23, which used all 403 rows.
+`reset_index(drop=True)` renumbers the rows from 0 to 399 so the index has no gaps. From here on every result uses 400 students, so some numbers differ slightly from Day 23, which used all 403 rows.
 
 ### Decide how to handle missing values
 
-Seven students have no `sleep_hours` value. There are three options:
+Seven students have no `sleep_hours` value. There are three standard options:
 
 ![Students with exactly 7.2 hours of sleep: 17 before filling, 24 after filling the 7 missing values with the median 7.2. The 7 invented values form an artificial spike, so the decision is to keep them missing.](images/impute-spike.svg)
 
@@ -344,7 +346,7 @@ Seven students have no `sleep_hours` value. There are three options:
 | Impute the median | `students["sleep_hours"].fillna(median)` | keeps all rows | invents 7 values; the column looks less varied than it is |
 | Keep them missing | no change | pandas and seaborn skip `NaN` in each calculation | each analysis that uses sleep has 7 fewer rows |
 
-You can see the risk of imputation (filling in values) directly:
+The risk of **imputation** (replacing missing values with estimates) can be measured directly:
 
 ```python
 median_sleep = students["sleep_hours"].median()
@@ -362,11 +364,11 @@ Students at exactly 7.2 hours before filling: 17
 Students at exactly 7.2 hours after filling: 24
 ```
 
-Filling would create a false spike of 24 students at exactly 7.2 hours. Only 1.7% of values are missing, and sleep is used in only part of the analysis, so the best choice here is to keep them missing. No rule fits every dataset. What matters is that the decision is deliberate, explained and recorded.
+Filling would create an artificial spike of 24 students at exactly 7.2 hours. Only 1.7% of values are missing and sleep is used in only part of the analysis, so keeping them missing is the better choice here. No single rule fits every dataset; what matters is that the decision is deliberate, justified and recorded.
 
 ### The cleaning log
 
-A **cleaning log** records every cleaning step, why it was done and how many rows it affected. It goes into `findings.md`. Without it, nobody (including you in three months) can tell how the analysed data differs from the raw file.
+A **cleaning log** records every cleaning step, the reason for it and the number of rows it affected. It belongs in `findings.md`. Without it, no reviewer, and not you a few months later, can tell how the analysed data differs from the raw file.
 
 | Step | Reason | Rows affected |
 |---|---|---|
@@ -378,7 +380,7 @@ A **cleaning log** records every cleaning step, why it was done and how many row
 
 ## 7. Step 5: Univariate Analysis
 
-**Univariate analysis** looks at one variable at a time. For each numeric column you want its centre, spread and shape. For each category column you want the share of each value.
+**Univariate analysis** examines one variable at a time. For each numeric column you want its centre, spread and shape; for each category column, the share of each value.
 
 ```python
 numeric_cols = ["study_hours_per_week", "attendance_pct", "previous_score", "sleep_hours", "final_score"]
@@ -403,11 +405,11 @@ Name: proportion, dtype: float64
 
 How to read the output:
 
-- `skew()` gives one number per column that describes the shape of its distribution (Day 20). Near 0 means roughly symmetric. Positive means a long tail to the right; negative, a long tail to the left. As a rough guide, -0.5 to 0.5 is close to symmetric, and beyond 1 or -1 is strongly skewed.
+- `skew()` returns one number per column that describes the shape of its distribution (Day 20). A value near 0 means roughly symmetric, a positive value means a long tail to the right and a negative value a long tail to the left. As a rough guide, -0.5 to 0.5 is close to symmetric, and beyond 1 or -1 is strongly skewed.
 - `study_hours_per_week` has a skew of 1.00: most students study a moderate amount and a few study a lot. For a skewed column, the median describes a typical student better than the mean.
-- `value_counts(normalize=True)` gives proportions instead of counts: 85.8% of students have internet access and 14.2% do not. Any comparison with the smaller group rests on fewer rows.
+- `value_counts(normalize=True)` returns proportions instead of counts: 85.8% of students have internet access and 14.2% do not. Any comparison involving the smaller group rests on fewer rows and is less certain.
 
-One chart per column, drawn in a loop:
+To see every distribution at once, draw one chart per column in a loop:
 
 ```python
 fig, axes = plt.subplots(2, 3, figsize=(12, 6.5))
@@ -427,7 +429,7 @@ Output:
 
 ![Six small charts: five histograms of the numeric columns and a count plot of internet access](images/01-univariate.png)
 
-`axes.flat` goes through a 2D array of axes as one flat sequence: `axes[0, 0]`, `axes[0, 1]`, `axes[0, 2]`, `axes[1, 0]` and so on. `zip()` stops after the five numeric columns, which leaves `axes[1, 2]` free for the count plot.
+`axes.flat` iterates over the 2D array of axes as one flat sequence: `axes[0, 0]`, `axes[0, 1]`, `axes[0, 2]`, `axes[1, 0]` and so on. `zip()` stops after the five numeric columns, which leaves `axes[1, 2]` free for the count plot.
 
 Answer to question 1: final scores are roughly symmetric around a median of 64, from 33 to 91, with no impossible values. The long right tail in the charts belongs to study hours, not to the score.
 
@@ -435,7 +437,7 @@ Answer to question 1: final scores are roughly symmetric around a median of 64, 
 
 ## 8. Step 6: Bivariate Analysis
 
-**Bivariate analysis** looks at the relationship between two variables. The most useful pairs are each column against the target. The method depends on the column types:
+**Bivariate analysis** examines the relationship between two variables. The most informative pairs are each column against the target, and the right method depends on the column types:
 
 | Pair of types | Summary | Chart |
 |---|---|---|
@@ -462,7 +464,7 @@ sleep_hours            -0.11
 Name: final_score, dtype: float64
 ```
 
-The brackets around the expression let a long chain of methods run over several lines.
+The parentheses around the expression allow the method chain to span several lines without backslashes.
 
 ### Category columns against the target
 
@@ -484,7 +486,7 @@ Female    207  64.2    64.0
 Male      193  63.4    64.0
 ```
 
-Always print the count beside the mean. A difference between two means only matters when both groups have enough rows. Here the internet gap is about 6 points (mean and median agree). The gender gap is under 1 point, and the medians are the same.
+Always print the count beside the mean: a difference between two means is only meaningful when both groups have enough rows. Here the internet gap is about 6 points, and the mean and median agree. The gender gap is under 1 point, with identical medians.
 
 ### Two category columns: cross-tabulation
 
@@ -503,7 +505,7 @@ Female           0.11  0.89
 Male             0.18  0.82
 ```
 
-11% of female students and 18% of male students have no internet access. This matters for the next step. If almost all students without internet were male, a "gender effect" could really be an internet effect. Here the difference is moderate.
+11% of female students and 18% of male students have no internet access. Checks like this matter for the next step: if almost all students without internet access were male, an apparent gender effect could in fact be an internet effect. Here the difference is moderate.
 
 ### The bivariate charts
 
@@ -524,7 +526,7 @@ Output:
 
 ![Three charts: two regression plots with upward lines, and box plots showing lower scores without internet access](images/02-bivariate.png)
 
-Putting the correlation in the title links the number to the picture.
+Including the correlation in each title lets the reader connect the number to the pattern in the chart.
 
 Answer to question 2: previous score (0.63) and study hours (0.56) are most strongly related to the final score, then attendance (0.42). Sleep has a weak, curved relationship (Day 23, Section 6) that the correlation understates.
 
@@ -532,11 +534,11 @@ Answer to question 2: previous score (0.63) and study hours (0.56) are most stro
 
 ## 9. Step 7: Segments and Multivariate Analysis
 
-**Multivariate analysis** looks at three or more variables together. In an EDA, its main use is to test whether a relationship from Step 6 still holds when you take another variable into account.
+**Multivariate analysis** examines three or more variables together. In an EDA its main use is to test whether a relationship found in Step 6 still holds once another variable is taken into account.
 
 ### Is there a confounding variable?
 
-A **confounding variable** is a third variable that affects both variables being compared. It can create a relationship that is not real, or hide one that is. Question 3 found that students without internet access score about 6 points lower. Perhaps they simply study less, and study hours explain the gap, not internet access. Check it:
+A **confounding variable** is a third variable that affects both variables being compared. It can create a relationship that is not real, or hide one that is. Question 3 found that students without internet access score about 6 points lower. A possible alternative explanation is that these students study less, so that study hours, not internet access, account for the gap. Check whether the two groups differ in study hours:
 
 ![A possible confounding variable. Internet access is linked to the final score: students without it average 58.6, students with it 64.7. Study hours could sit behind both: students without internet study 11.0 hours a week on average and those with it 12.2 hours, and more study goes with higher scores. To test it, compare students with similar study hours.](images/confounder.svg)
 
@@ -553,13 +555,13 @@ Yes    12.2
 Name: study_hours_per_week, dtype: float64
 ```
 
-Students without internet access do study about 1.2 hours less per week. Is that enough to explain a 6-point gap? To find out, compare students with **similar** study hours.
+Students without internet access do study about 1.2 hours less per week. To find out whether that explains a 6-point gap, compare students with **similar** study hours.
 
 ### Binning into segments
 
 ![pd.cut turns study hours into five bands using the edges 0, 5, 10, 15, 20 and 40. Each band includes its right edge: 5.0 hours falls in 0-5 and 5.1 in 5-10. The bands hold 33, 132, 135, 59 and 41 students, with mean final scores 53.0, 60.0, 64.4, 69.6 and 74.8. The last edge, 40, is above the maximum of 35 hours.](images/cut-bins.svg)
 
-**Binning** turns a numeric column into ranges, so it can be used as a category. Each range is a **segment**: a group of rows that share a property. `pd.cut()` does the binning:
+**Binning** converts a numeric column into ranges so that it can be used as a category. Each range defines a **segment**: a group of rows that share a property. In pandas, `pd.cut()` performs the binning:
 
 ```python
 students["study_band"] = pd.cut(
@@ -587,10 +589,10 @@ How `pd.cut()` works:
 - `bins` lists the edges. Six edges make five bins: 0 to 5, 5 to 10, and so on.
 - Each bin includes its right edge, not its left. Exactly 5.0 hours falls into `0-5`, and 5.1 into `5-10`.
 - `labels` names the bins. You need one label fewer than there are edges.
-- The last edge, 40, must be at least the maximum value (35). A value outside every bin becomes `NaN`, with no error.
+- The last edge, 40, must be at least the maximum value (35). A value outside every bin becomes `NaN` silently, without an error.
 - The result is an ordered category column, so `groupby()` and seaborn keep the bands in label order.
 
-The average score rises in every band, from 53.0 to 74.8.
+The average score rises with every band, from 53.0 to 74.8.
 
 ### Comparing within segments
 
@@ -626,9 +628,9 @@ study_band
 20+               4   37
 ```
 
-In every band, students with internet access score 3.7 to 6.4 points higher than students without it who study a similar amount. The gap stays when study hours are similar, so the small difference in study hours does not explain it. The count table matters just as much: some cells hold only 4 or 7 students, so their averages are uncertain.
+In every band, students with internet access score 3.7 to 6.4 points higher than students without it who study a similar amount. Because the gap remains when study hours are held roughly constant, the small difference in study hours does not explain it. The count table is equally important: some cells hold only 4 or 7 students, so their averages are uncertain.
 
-The same comparison as a chart. `sns.pointplot()` draws each group's mean as a point with a confidence interval, and joins the points of each `hue` group with a line. `dodge=0.2` moves the two groups slightly apart so their error bars do not overlap:
+The same comparison as a chart: `sns.pointplot()` draws each group's mean as a point with a confidence interval and joins the points of each `hue` group with a line. `dodge=0.2` shifts the two groups slightly apart so that their error bars do not overlap:
 
 ```python
 fig, ax = plt.subplots(figsize=(8, 4.5))
@@ -659,7 +661,7 @@ Answer to question 4: yes. A gap of 3.7 to 6.4 points appears in every study ban
 
 ## 10. Step 8: Write the Findings
 
-A **finding** is a short, specific statement about the data, backed by a number. A **caveat** is a limitation that tells the reader how far to trust a finding. A finding without a number is an opinion. A finding without its caveat can mislead.
+A **finding** is a short, specific statement about the data, backed by a number. A **caveat** is a limitation that tells the reader how far to trust a finding. Without a number, a finding is only an opinion; without its caveat, it can mislead.
 
 | Weak statement | Strong finding |
 |---|---|
@@ -670,7 +672,7 @@ A **finding** is a short, specific statement about the data, backed by a number.
 Rules for writing findings:
 
 1. One finding per sentence or short paragraph, each with at least one number.
-2. Compare: "lower than", "higher than", "the same as". A number alone says little.
+2. Make a comparison ("lower than", "higher than", "the same as"); a number on its own says little.
 3. Describe links, not causes. Write "is associated with" or "is related to", not "causes" or "improves", unless the data comes from a controlled experiment.
 4. State the caveats: small groups, missing values, how the data was collected.
 5. Answer the questions from Step 1, in the same order.
@@ -703,13 +705,13 @@ Data: datasets/student_performance.csv. One row per student; 403 rows, 400 after
 - Study hours and attendance are correlated (r = 0.58), so their separate effects are hard to tell apart.
 ```
 
-This file turns an analysis into something useful. At work, it is what you send to the person who asked the question.
+This file is the deliverable of the analysis. In a job, it is what you send to the person who asked the question.
 
 ---
 
 ## 11. Organising the EDA Script
 
-A long EDA script becomes hard to read. Give each step its own function (Week 2), and add a `main()` function that runs the steps in order:
+A long EDA script written top to bottom is hard to read and to rerun in parts. Give each step its own function (Week 2) and add a `main()` function that calls the steps in order:
 
 ![main() runs the EDA steps in order: load_data() reads the raw CSV file, check_quality(raw), clean(raw), check_quality(students) again to prove the cleaning worked with 0 duplicates, and analyse(students), which saves the charts. The raw file is only read, never edited.](images/eda-script.svg)
 
@@ -760,20 +762,20 @@ if __name__ == "__main__":
 
 Two good habits in this layout:
 
-- **Run the quality checks again after cleaning.** The second run must show 0 duplicates and no rule violations. This proves the cleaning did what the log says.
-- **Never edit the raw file.** All changes happen in code, so the analysis can be repeated from the original data and every change is visible.
+- **Run the quality checks again after cleaning.** The second run must show 0 duplicates and no rule violations, which confirms that the cleaning did what the log says.
+- **Never edit the raw file.** All changes happen in code, so the analysis can be reproduced from the original data and every change is visible to a reviewer.
 
-The `...` inside each function is a placeholder. Replace it with the code from Sections 4 to 9.
+The `...` (Ellipsis) inside each function is a placeholder; replace it with the code from Sections 4 to 9.
 
 ### Jupyter notebooks
 
-Many data scientists do EDA in a Jupyter notebook: one file that mixes code, output and charts. Notebooks are handy for exploring, but it is easy to run cells out of order, and changes are hard to review in Git. This course uses scripts. To try notebooks later, run `pip install jupyterlab` in your virtual environment, then `jupyter lab`. The method is the same in both.
+Many data scientists do EDA in a Jupyter notebook, a single file that combines code, output and charts. Notebooks are convenient for exploration, but cells can be run out of order, which makes results hard to reproduce, and changes are hard to review in Git. This course uses scripts; the method is the same in both. To try notebooks later, run `pip install jupyterlab` in your virtual environment, then `jupyter lab`.
 
 ---
 
 ## 12. The EDA Checklist
 
-Use this checklist for every dataset you analyse, including today's practice.
+Apply this checklist to every dataset you analyse, including today's practice dataset.
 
 ```
 [ ] 1. Goal and target variable written down
@@ -865,8 +867,8 @@ Answer each question before opening the answers.
 <details>
 <summary>Answers</summary>
 
-1. Duplicates, impossible values and inconsistent categories distort every count, average and correlation. Analysing uncleaned data gives wrong results that look correct.
-2. 12 rows are exact copies. A further 18 rows reuse an existing `order_id` with at least one different value, so some orders have conflicting records. These need investigation, not just `drop_duplicates()`.
+1. Duplicates, impossible values and inconsistent categories distort every count, average and correlation. Analysing uncleaned data produces wrong results that look plausible.
+2. 12 rows are exact copies. A further 18 rows reuse an existing `order_id` with at least one different value, so some orders have conflicting records. These need investigation; `drop_duplicates()` alone would keep both conflicting versions.
 3. They break the rule "delivery time is greater than 0 and below a realistic maximum". They are errors, not outliers: a negative time is impossible, and 9999 is probably a code for "not delivered". Set them to missing and record the step in the cleaning log.
 4. Age may be a confounding variable. Compare app and website spending within age groups (segments). If the gap disappears within each age group, age explains it, not the app.
 5. Example: "Bengaluru postings offer a median salary of Rs. 13.5 lakh per year, 1.4 lakh above the median of all postings (12.1 lakh), based on 170 postings with a stated salary." A caveat could add that postings without a stated salary are excluded.

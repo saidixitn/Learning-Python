@@ -2,10 +2,10 @@
 
 ## Instructions
 
-- Type every line yourself. Do not copy and paste.
-- Try each exercise for 20 minutes before opening a hint.
-- There are hints, not full solutions.
-- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each file with `python ex1.py`.
+- Type the code yourself rather than copying it; writing it out is how the syntax becomes familiar.
+- Work on each exercise for about 20 minutes before opening a hint.
+- The page gives hints, not full solutions.
+- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on, and run each file with `python ex1.py`.
 
 ---
 
@@ -43,6 +43,8 @@ day: 6
 
 ### Exercise 2: Tea stall menu
 
+A price lookup with input validation, the same logic a point-of-sale system uses.
+
 ```python
 menu = {"chai": 20, "coffee": 40, "samosa": 15, "maggi": 50}
 ```
@@ -74,6 +76,8 @@ Check with `in` first, or use `.get()` and test whether the result `is None`. Cl
 
 ### Exercise 3: Unique visitors
 
+Distinguishing total events from unique users is a standard web-analytics metric.
+
 ```python
 visits = ["riya", "arjun", "riya", "sana", "arjun", "riya", "dev"]
 ```
@@ -101,7 +105,9 @@ A set removes duplicates. `sorted()` takes a set and returns a sorted list.
 
 ### Exercise 4: Letter frequency
 
-Ask the user for text with the prompt `Text: `. Count how many times each letter appears, ignoring spaces and capital letters. Print the counts from most to least frequent.
+Character and word frequencies are the first statistics computed in most text analysis.
+
+Ask the user for text with the prompt `Text: `. Count how many times each letter appears, ignoring spaces and letter case. Print the counts from most to least frequent.
 
 Sample run:
 
@@ -119,14 +125,14 @@ d: 1
 <details>
 <summary>Hint 1</summary>
 
-Make the text lowercase first. Then use the counting pattern: `counts[letter] = counts.get(letter, 0) + 1`. Skip spaces with `continue`.
+Convert the text to lowercase first, then apply the counting pattern: `counts[letter] = counts.get(letter, 0) + 1`. Skip spaces with `continue`.
 
 </details>
 
 <details>
 <summary>Hint 2</summary>
 
-To sort by count, do what the expense analyzer in the lesson does: `sorted(counts.items(), key=lambda pair: pair[1], reverse=True)`. Letters with the same count stay in the order they first appeared, because `sorted()` never swaps items that are equal.
+To sort by count, use the same call as the expense analyzer in the lesson: `sorted(counts.items(), key=lambda pair: pair[1], reverse=True)`. Letters with equal counts stay in the order they first appeared, because `sorted()` is stable: it never reorders items that compare equal.
 
 </details>
 
@@ -156,14 +162,14 @@ Topper: Sana
 <details>
 <summary>Hint 1</summary>
 
-`student["marks"]` is a list, so the average is `sum(...) / len(...)`. Use `:.1f` for one decimal place and `:<6` to line up the names.
+`student["marks"]` is a list, so the average is `sum(...) / len(...)`. Use `:.1f` for one decimal place and `:<6` to align the names.
 
 </details>
 
 <details>
 <summary>Hint 2</summary>
 
-For the topper, keep two variables: the best average so far and its name. Update both when you find a higher average, as you did for the longest word on Day 5.
+For the topper, keep two variables: the highest average so far and the corresponding name. Update both whenever a higher average appears, as with the longest word on Day 5.
 
 </details>
 
@@ -193,7 +199,7 @@ Backend Dev: 2/5 match (40%), missing: docker, fastapi, git
 <details>
 <summary>Hint</summary>
 
-Loop over `jobs.items()`. For each job, `&` gives the skills you have and `-` gives the skills you lack. `len()` works on sets. `", ".join(sorted(missing))` turns a set into sorted text. `:.0%` turns `0.75` into `75%`.
+Loop over `jobs.items()`. For each job, `&` gives the required skills you have and `-` gives those you lack. `len()` works on sets, `", ".join(sorted(missing))` converts a set into sorted, comma-separated text, and `:.0%` formats `0.75` as `75%`.
 
 </details>
 
@@ -203,7 +209,7 @@ Loop over `jobs.items()`. For each job, `&` gives the skills you have and `-` gi
 
 ### Exercise 7: Reading an API response
 
-This is simplified data from a weather API. Do not change the data; only read it.
+The data below is a simplified response from a weather API. Treat it as read-only: the task is to extract values from it, not to modify it.
 
 ```python
 weather = {
@@ -232,14 +238,14 @@ Print `Rain likely, carry an umbrella` when `rain_chance` is **50 or more**. Oth
 <details>
 <summary>Hint 1</summary>
 
-`weather["current"]["temp_c"]` looks up two levels deep. `weather["forecast"]` is a list of dictionaries that you can loop over.
+`weather["current"]["temp_c"]` is a lookup two levels deep. `weather["forecast"]` is a list of dictionaries, so it can be iterated over directly.
 
 </details>
 
 <details>
 <summary>Hint 2</summary>
 
-For the hottest day, keep the highest `max` value so far and its day in two variables, and update both inside the loop.
+For the hottest day, track the highest `max` value so far and its day in two variables, and update both inside the loop.
 
 </details>
 
@@ -264,14 +270,14 @@ Translated: namaste my friend
 <details>
 <summary>Hint 1</summary>
 
-To reverse the dictionary, loop over `.items()` and set `hindi_to_eng[hindi] = english`. This works because every value is different. If two keys shared a value, one pair would be lost.
+To invert the dictionary, loop over `.items()` and assign `hindi_to_eng[hindi] = english`. This works only because every value is unique; if two keys shared a value, one pair would be overwritten.
 
 </details>
 
 <details>
 <summary>Hint 2</summary>
 
-For each word, look in the first dictionary, then the second, and otherwise keep the word. Collect the results in a list and join them with `" ".join()`.
+For each word, look it up in the first dictionary, then in the second, and otherwise keep it unchanged. Collect the results in a list and join them with `" ".join()`.
 
 </details>
 
@@ -279,7 +285,7 @@ For each word, look in the first dictionary, then the second, and otherwise keep
 
 ## Project: Contact Book
 
-Build `my-code/contact_book.py`. Store the contacts in a dictionary that maps each **name** to a **dictionary of details**:
+Build `my-code/contact_book.py`, a menu-driven program that stores, searches and updates contacts. Store the contacts in a dictionary that maps each **name** to a **dictionary of details**, a nested structure that mirrors how a user record is returned by an API:
 
 ```python
 contacts = {
@@ -313,7 +319,7 @@ CONTACT BOOK
 
 ### Sample run
 
-Part of a sample run, after two more contacts were added (the menu is left out):
+An excerpt from a sample run, after two more contacts were added (the menu output is omitted):
 
 ```
 Choose: 6
@@ -330,13 +336,13 @@ City : Pune
 
 ### Extension
 
-Search by **part** of a name: typing `ri` finds both `Riya` and `Rishi`. Loop over the keys and use `in` on strings: `"ri" in "rishi"` is `True`.
+Support search by **part** of a name: typing `ri` finds both `Riya` and `Rishi`. Loop over the keys and use `in` on strings, which tests for a substring: `"ri" in "rishi"` is `True`.
 
 ---
 
 ## Completion Checklist
 
-- [ ] All 8 exercises completed, or tried for 20 minutes each with hints
+- [ ] All 8 exercises completed, or attempted for 20 minutes each with the hints
 - [ ] Contact book built and tested with bad input (empty names, unknown names, repeated names)
 - [ ] Self-Check score of 4 out of 5 or better
 - [ ] Code committed and pushed to GitHub

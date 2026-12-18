@@ -103,7 +103,7 @@ def folder_tree():
 @diagram(T, "## 2. Tree Vocabulary")
 def tree_vocab():
     d = D("tree-vocab", 720, 380, "A binary tree with root A, children B and C, and leaves D, E, F and G. Depth labels on the left show depth 0 for A, 1 for B and C, and 2 for the leaves. A dashed outline marks the subtree of B, which is B, D and E. C is labelled the parent of F and G. A bracket on the right shows the height is 3. The tree has 7 nodes and 6 edges.")
-    d.title("Every tree word on one picture")
+    d.title("Tree terminology on one tree")
     vals = ["A", "B", "C", "D", "E", "F", "G"]
     tones = {0: "yellow", 3: "green", 4: "green", 5: "green", 6: "green"}
     pos = btree(d, vals, 360, 90, 400, dy=90, r=22, tones=tones, size=15)
@@ -189,10 +189,10 @@ def dfs_orders():
     return d
 
 
-@diagram(T, "### Walking around the tree")
+@diagram(T, "### The Euler tour")
 def euler_walk():
-    d = D("euler-walk", 720, 370, "A dashed line walks around the outside of the tree, starting at the left of A and ending at its right. Each node is passed three times. A blue dot on its left side marks the preorder moment, a yellow dot below marks the inorder moment, and a green dot on its right marks the postorder moment.")
-    d.title("Walk around the tree, read the dots")
+    d = D("euler-walk", 720, 370, "A dashed line traces an Euler tour around the outside of the tree, starting at the left of A and ending at its right. Each node is passed three times. A blue dot on its left side marks the preorder visit, a yellow dot below marks the inorder visit, and a green dot on its right marks the postorder visit.")
+    d.title("Euler tour: each node is passed three times")
     vals = ["A", "B", "C", "D", "E", None, "F"]
     pos = layout(vals, 300, 92, 400, 88)
     o = 36
@@ -214,9 +214,9 @@ def euler_walk():
     for x, y, c in dots:
         d.disc(x, y, 6, c)
     d.text(250, 62, "Start", anchor="end", size=13)
-    for k, (c, label) in enumerate(((BLUE, "Left: preorder"), (YELLOW, "Below: inorder"), (GREEN, "Right: postorder"))):
-        d.disc(540, 120 + k * 42, 7, c)
-        d.text(556, 120 + k * 42, label, anchor="start", size=13)
+    for k, (c, label) in enumerate(((BLUE, "1st pass: preorder"), (YELLOW, "2nd pass: inorder"), (GREEN, "3rd pass: postorder"))):
+        d.disc(522, 120 + k * 42, 7, c)
+        d.text(536, 120 + k * 42, label, anchor="start", size=13)
     d.text(360, 344, "Pre `A B D E C F`    In `D B E A C F`    Post `D E B F C A`", size=13)
     return d
 
@@ -338,7 +338,7 @@ def bst_insert():
 @diagram(T, "## 10. Inorder of a BST Is Sorted")
 def inorder_sorted():
     d = D("inorder-sorted", 720, 384, "The BST drawn so that each node sits above its place in sorted order. Dashed lines drop from every node to a row below, which reads 1, 3, 4, 5, 6, 7, 8, 10, 13, 14 from left to right: the inorder traversal, in sorted order.")
-    d.title("Drop each node straight down")
+    d.title("Projected onto a line, a BST is sorted")
     order = [1, 3, 4, 5, 6, 7, 8, 10, 13, 14]
     depth = {8: 0, 3: 1, 10: 1, 1: 2, 6: 2, 14: 2, 4: 3, 7: 3, 13: 3, 5: 4}
     parent = {3: 8, 10: 8, 1: 3, 6: 3, 14: 10, 4: 6, 7: 6, 13: 14, 5: 4}
@@ -357,7 +357,7 @@ def inorder_sorted():
 
 @diagram(T, "## 11. Deleting from a BST")
 def bst_delete_simple():
-    d = D("bst-delete-simple", 720, 390, "The two easy delete cases. Case 1: 7 is a leaf under 6, so it is simply removed and 6 keeps only its left child 4. Case 2: 14 has one child, 13, so 13 moves up and becomes the right child of 10.")
+    d = D("bst-delete-simple", 720, 390, "The two simple delete cases. Case 1: 7 is a leaf under 6, so it is removed and 6 keeps only its left child 4. Case 2: 14 has one child, 13, so 13 moves up and becomes the right child of 10.")
     d.title("Delete a leaf, or a node with one child")
     # case 1
     d.line((110, 84), (70, 148)); d.line((110, 84), (150, 148))
@@ -369,7 +369,7 @@ def bst_delete_simple():
     d.circle(320, 84, 19, "`6`", tone="purple", size=14)
     d.circle(280, 148, 19, "`4`", tone="purple", size=14)
     d.text(560, 100, "Case 1: a leaf", size=15)
-    d.text(560, 128, "Just remove it", size=13)
+    d.text(560, 128, "Parent link becomes `None`", size=13)
     d.line((30, 196), (690, 196), dashed=True)
     # case 2
     d.line((110, 228), (150, 290), (110, 352))
@@ -381,7 +381,7 @@ def bst_delete_simple():
     d.circle(320, 228, 19, "`10`", tone="purple", size=14)
     d.circle(360, 290, 19, "`13`", tone="yellow", size=14)
     d.text(560, 274, "Case 2: one child", size=15)
-    d.text(560, 302, "The child moves up", size=13)
+    d.text(560, 302, "The child takes its place", size=13)
     return d
 
 

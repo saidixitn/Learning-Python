@@ -46,34 +46,29 @@ def draw_tree(d, root, x0, slot, y0, dy, w=56, h=28, size=13, edge_size=12):
     return root
 
 
-def doll(d, cx, base, body, head, label, tone):
-    d.circle(cx, base - body, body, tone=tone)
-    d.circle(cx, base - 2 * body - head * 0.55, head, tone=tone)
-    d.text(cx, base - body, label, size=14)
-
-
 # ---------------------------------------------------------------- diagrams
-@diagram(T, "## 1. Russian Dolls: What Recursion Is")
+@diagram(T, "## 1. What Recursion Is")
 def dolls():
-    d = D("rec-dolls", 720, 330, "Four Russian dolls of sizes 4, 3, 2 and 1. Opening each doll reveals a smaller copy: count_dolls(4) calls count_dolls(3), then 2, then 1. The smallest doll does not open; it is the base case and returns 1. On the way back out each doll adds 1, returning 2, 3 and finally 4.")
-    d.title("Each doll hides a smaller copy")
-    sizes = [(4, 46, 28), (3, 38, 23), (2, 30, 18), (1, 21, 13)]
-    xs = [90, 240, 390, 530]
-    base = 206
-    for (n, body, head), x in zip(sizes, xs):
-        doll(d, x, base, body, head, f"`{n}`", "yellow" if n == 1 else "purple")
-    for i in range(3):
-        a = xs[i] + sizes[i][1] + 6
-        b = xs[i + 1] - sizes[i + 1][1] - 6
-        d.arrow((a, 186), (b, 186))
-        d.text((a + b) / 2, 172, "open", size=12)
-    for i, x in enumerate(xs):
-        d.text(x, 230, f"`count_dolls({4 - i})`", size=12)
-        d.box(x - 50, 250, 100, 28, f"returns `{4 - i}`", r=4, tone="green", size=13)
-        if i:
-            d.arrow((x - 54, 264), (xs[i - 1] + 54, 264))
-    d.text(640, 150, "Smallest doll:\nthe base case,\nanswer `1`", size=13)
-    d.text(360, 308, "Going in: the same question, smaller. Coming out: add `1` each time", size=13)
+    d = D("rec-dolls", 720, 340, "Nested calls of folder_size on a folder tree. The call for project contains a call for data and a call for src, and the call for src contains a call for utils. data and utils have no subfolders, so they are base cases and return 370 and 9. src returns 12 + 9 = 21, and project returns 6 + 370 + 21 = 397.")
+    d.title("`folder_size` calls nest like the folders")
+    d.box(30, 56, 660, 252, None, r=4, tone="gray")
+    d.text(48, 76, "`folder_size(project)`   own files: `6` KB", anchor="start", size=13)
+    # data: a base case
+    d.box(50, 96, 250, 142, None, r=4, tone="yellow")
+    d.text(175, 118, "`folder_size(data)`", size=13)
+    d.text(175, 146, "own files: `370` KB", size=13)
+    d.text(175, 170, "no subfolders: base case", size=12)
+    d.box(115, 196, 120, 28, "returns `370`", r=4, tone="green", size=13)
+    # src contains utils
+    d.box(320, 96, 350, 142, None, r=4, tone="purple")
+    d.text(338, 116, "`folder_size(src)`   own files: `12` KB", anchor="start", size=13)
+    d.box(338, 134, 196, 94, None, r=4, tone="yellow")
+    d.text(436, 152, "`folder_size(utils)`", size=13)
+    d.text(436, 176, "own files: `9` KB", size=12)
+    d.box(376, 194, 120, 26, "returns `9`", r=4, tone="green", size=13)
+    d.box(550, 160, 106, 52, "returns\n`12 + 9 = 21`", r=4, tone="green", size=12)
+    d.box(220, 256, 280, 34, "returns `6 + 370 + 21 = 397`", r=4, tone="green", size=13)
+    d.text(360, 326, "A folder with no subfolders is a base case: the loop runs zero times", size=13)
     return d
 
 
@@ -290,7 +285,7 @@ def maze():
     d.text(364, 272, "dead end", anchor="start", size=13)
     d.box(480, 262, 24, 20, None, r=2, tone="green")
     d.text(514, 272, "the path found", anchor="start", size=13)
-    d.text(360, 318, "Recursion remembers each junction, so stepping back is just `return`", size=13)
+    d.text(360, 318, "Stepping back is a `return` to the caller's frame", size=13)
     return d
 
 
@@ -323,14 +318,14 @@ def template():
 
 @diagram(T, "## 9. Subsets")
 def subsets_tree():
-    d = D("rec-subsets", 720, 360, "The decision tree for subsets of cheese, olives and basil, written C, O and B. At each level the left branch takes the item and the right branch skips it. The 8 leaves are the 8 subsets: COB, CO, CB, C, OB, O, B and the empty set.")
-    d.title("Take or skip each topping: `8` pizzas")
+    d = D("rec-subsets", 720, 360, "The decision tree for subsets of the features age, income and city, written A, I and C. At each level the left branch takes the item and the right branch skips it. The 8 leaves are the 8 subsets: AIC, AI, AC, A, IC, I, C and the empty set.")
+    d.title("Take or skip each item: `2^3 = 8` subsets")
 
     def build(i, chosen):
         label = "`[" + ",".join(chosen) + "]`"
         if i == 3:
             return N(label, "green")
-        item = "COB"[i]
+        item = "AIC"[i]
         take = build(i + 1, chosen + [item])
         skip = build(i + 1, chosen)
         take["edge"], skip["edge"] = f"`+{item}`", None
@@ -338,14 +333,14 @@ def subsets_tree():
 
     root = build(0, [])
     draw_tree(d, root, 52, 88, 70, 70, w=76, h=28, size=12)
-    d.text(360, 330, "Left: take the item. Right: skip it.  `C` cheese, `O` olives, `B` basil", size=13)
+    d.text(360, 330, "Left: take the item. Right: skip it.  `A` age, `I` income, `C` city", size=13)
     return d
 
 
 @diagram(T, "## 10. Permutations")
 def perms_tree():
-    d = D("rec-perms", 720, 340, "The decision tree for ordering A, B and C. The first level chooses who stands first: A, B or C. The second level chooses from the two people left, and the third level takes the last one. The 6 leaves are ABC, ACB, BAC, BCA, CAB and CBA.")
-    d.title("Pick who stands first, second, third")
+    d = D("rec-perms", 720, 340, "The decision tree for ordering A, B and C. The first level chooses the first item: A, B or C. The second level chooses from the two items left, and the third level takes the last one. The 6 leaves are ABC, ACB, BAC, BCA, CAB and CBA.")
+    d.title("Choose the first, second and third item")
 
     def build(chosen):
         label = "`" + ("".join(chosen) or "[]") + "`"
@@ -357,14 +352,14 @@ def perms_tree():
     draw_tree(d, build([]), 150, 104, 70, 66, w=56, h=28, size=13)
     for y, txt in ((136, "`3` choices"), (202, "`2` left"), (268, "`1` left")):
         d.text(14, y, txt, anchor="start", size=12)
-    d.text(360, 318, "`3 x 2 x 1 = 6` orders. With `n` people: `n!`", size=13)
+    d.text(360, 318, "`3 x 2 x 1 = 6` orders. With `n` items: `n!`", size=13)
     return d
 
 
 @diagram(T, "## 11. Combinations")
 def combos_tree():
-    d = D("rec-combos", 720, 330, "The decision tree for teams of 2 from Asha, Ben, Chen and Dev, written A, B, C and D. After picking a player, only later players can be added: A pairs with B, C or D; B with C or D; C with D; D has nobody after it, a dead end. The 6 teams are AB, AC, AD, BC, BD and CD.")
-    d.title("Teams of 2: pick only later players")
+    d = D("rec-combos", 720, 330, "The decision tree for choosing 2 of Asha, Ben, Chen and Dev, written A, B, C and D. After a person is chosen, only people later in the list can be added: A pairs with B, C or D; B with C or D; C with D; D has nobody after it, a dead end. The 6 pairs are AB, AC, AD, BC, BD and CD.")
+    d.title("Pairs of 2: add only later items")
     names = "ABCD"
     kids = []
     for i, a in enumerate(names):
@@ -372,16 +367,16 @@ def combos_tree():
         kids.append(N(f"`{a}`", "red" if not later else "purple", later))
     root = N("`[]`", "purple", kids)
     draw_tree(d, root, 60, 96, 70, 80, w=50, h=28, size=13)
-    d.text(root["kids"][3]["x"], 180, "nobody left", size=12)
-    d.text(360, 288, "`AB` and `BA` are the same team, so `B` never picks `A`", size=13)
+    d.text(root["kids"][3]["x"], 180, "none after `D`", size=12)
+    d.text(360, 288, "`AB` and `BA` are the same pair, so `B` never adds `A`", size=13)
     d.text(360, 312, "`A` Asha, `B` Ben, `C` Chen, `D` Dev", size=13)
     return d
 
 
 @diagram(T, "### Combination Sum")
 def combo_sum_tree():
-    d = D("rec-combo-sum", 720, 380, "The search tree for spending exactly 7 with prices 2, 3 and 5. Each node shows the money left. Starting from 7, buying 2 leaves 5, 3 leaves 4, 5 leaves 2. Branches that reach 0 are answers, shown in green: 2, 2, 3 and 2, 5. Branches that go below 0, or reach 1 where every price is too big, are dead ends, shown in red.")
-    d.title("Spend exactly `7` with prices `2`, `3`, `5`")
+    d = D("rec-combo-sum", 720, 380, "The search tree for making exactly 7 from coin values 2, 3 and 5. Each node shows the amount remaining. Starting from 7, taking 2 leaves 5, 3 leaves 4, 5 leaves 2. Branches that reach 0 are answers, shown in green: 2, 2, 3 and 2, 5. Branches that go below 0, or reach 1 where every coin is too big, are dead ends, shown in red.")
+    d.title("Make exactly `7` from coins `2`, `3`, `5`")
 
     def n(rem, edge, kids=(), below=None):
         tone = "green" if rem == 0 else "red" if rem < 0 or (rem == 1) else "purple"
@@ -395,7 +390,7 @@ def combo_sum_tree():
         n(4, 3, [n(1, 3), n(-1, 5)]),
         n(2, 5, [n(-3, 5)])])
     draw_tree(d, root, 48, 78, 70, 72, w=42, h=28, size=13)
-    d.text(360, 360, "Each node is the money left. Green: exactly `0`. Red: overshot or stuck", size=13)
+    d.text(360, 360, "Each node is the amount left. Green: exactly `0`. Red: overshot or stuck", size=13)
     return d
 
 

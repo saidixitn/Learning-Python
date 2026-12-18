@@ -2,12 +2,12 @@
 
 ## Instructions
 
-- Type every line yourself. Do not copy and paste.
-- Attempt each exercise for at least 20 minutes before opening a hint.
+- Type every line yourself rather than copying it; writing the code is how the patterns become familiar.
+- Work on each exercise for at least 20 minutes before opening a hint.
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 5 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
 - Before coding, write a comment with: the problem in your own words, two examples (one of them an edge case such as an empty list), and the simplest slow idea. After coding, add a comment with the time and space complexity.
-- Draw the input on paper first: boxes for list items, arrows for the steps.
+- Sketch the input on paper first, with one box per item and the stack or queue drawn beside it, and trace the first few steps by hand.
 
 ---
 
@@ -33,19 +33,19 @@ dlrow ,olleH
 
 <details><summary>Hint 1</summary>
 
-Pushing puts the first character at the bottom and the last character on top. Popping returns them top first, which is the reverse order.
+After all pushes, the first character is at the bottom and the last character is on top. Popping returns them from the top down, which is the reverse order.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Collect the popped characters in a list and join them once at the end with `"".join(...)`. Adding to a string with `+=` in a loop can be O(n^2) (Topic 1).
+Collect the popped characters in a list and join them once at the end with `"".join(...)`. Building a string with `+=` in a loop can be O(n^2), because strings are immutable and each step may copy the whole string (Topic 1).
 </details>
 
 ---
 
-### Exercise 2: Pass the parcel
+### Exercise 2: Circular elimination with a deque
 
-Children sit in a circle and pass a parcel. The first child in `names` counts 1, the next child counts 2, and so on round the circle. The child who says `k` leaves the circle, and counting starts again at 1 from the next child. Write `last_player(names, k)` that returns a tuple: the list of names in the order they leave, and the name of the last child left. `names` has at least one name and `k >= 1`. Use a `deque`.
+This is the Josephus problem, a classic exercise in rotating a queue. The players in `names` are arranged in a circle. Counting starts at 1 with the first player and continues round the circle; the player counted `k` is eliminated, and counting restarts at 1 with the next player. Write `last_player(names, k)` that returns a tuple: the list of names in the order they are eliminated, and the name of the last remaining player. `names` has at least one name and `k >= 1`. Use a `deque`.
 
 ```python
 print(last_player(["Asha", "Ben", "Chen", "Dev", "Eva"], 3))
@@ -63,19 +63,19 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-The front of the deque is the child holding the parcel. Passing the parcel means taking the front child and putting them at the back: `circle.append(circle.popleft())`.
+Let the front of the deque be the player currently counted. Moving the count to the next player means taking the front player and putting them at the back: `circle.append(circle.popleft())`. `circle.rotate(-1)` does the same.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Pass the parcel `k - 1` times, then the child at the front leaves for good. Repeat while more than one child is left. What is the time complexity in terms of `n` and `k`?
+Rotate `k - 1` times, then remove the player at the front for good. Repeat while more than one player remains. What is the time complexity in terms of `n` and `k`?
 </details>
 
 ---
 
 ### Exercise 3: Remove matching neighbours
 
-A word game removes any two equal letters that sit next to each other. Removing a pair can bring two new equal letters together, and they are removed too. Write `remove_pairs(text)` that returns the string that is left. For `"abbaca"`: remove `bb` to get `"aaca"`, then remove `aa` to get `"ca"`.
+Repeatedly remove any two equal adjacent characters from a string. Removing a pair can make two new equal characters adjacent, and they are removed as well. Write `remove_pairs(text)` that returns the string that remains when no adjacent pair is left. For `"abbaca"`: remove `bb` to get `"aaca"`, then remove `aa` to get `"ca"`.
 
 ```python
 print(remove_pairs("abbaca"))
@@ -95,12 +95,12 @@ m
 
 <details><summary>Hint 1</summary>
 
-Keep a stack of the letters kept so far. The top of the stack is the letter just before the new one.
+Keep a stack of the characters kept so far. The top of the stack is the character immediately before the new one.
 </details>
 
 <details><summary>Hint 2</summary>
 
-If the new letter equals the top of the stack, pop the top and do not push the new letter. Otherwise push it. The stack, joined, is the answer.
+If the new character equals the top of the stack, pop the top and do not push the new character. Otherwise push it. The stack, joined into a string, is the answer.
 </details>
 
 ---
@@ -109,7 +109,7 @@ If the new letter equals the top of the stack, pop the top and do not push the n
 
 ### Exercise 4: Simplify a file path
 
-A file browser lets users type paths such as `/home//user/./docs/../photos/`. In a path, `.` means "this folder", `..` means "go up one folder", and repeated slashes count as one. Write `simplify_path(path)` that returns the shortest path to the same folder. The result starts with `/` and has no `/` at the end, except the root folder, which is just `/`. Going up from the root stays at the root.
+Unix file systems accept paths such as `/home//user/./docs/../photos/`. In a path, `.` refers to the current directory, `..` to the parent directory, and repeated slashes are treated as one. Write `simplify_path(path)` that returns the canonical path: the shortest absolute path to the same directory. The result starts with `/` and has no trailing `/`, except for the root directory, which is `/`. Going up from the root stays at the root.
 
 ```python
 print(simplify_path("/home//user/./docs/../photos/"))
@@ -127,19 +127,19 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Split the path on `"/"`. Skip empty parts and `"."`. Every other name is a folder you walk into: push it onto a stack.
+Split the path on `"/"`. Skip empty parts and `"."`. Every other part is a directory name: push it onto a stack.
 </details>
 
 <details><summary>Hint 2</summary>
 
-`".."` pops the last folder, but only if the stack is not empty: you cannot go above the root. At the end, join the stack with `"/"` and put one `"/"` in front.
+`".."` pops the last directory, but only if the stack is not empty, since nothing is above the root. At the end, join the stack with `"/"` and prefix one `"/"`.
 </details>
 
 ---
 
 ### Exercise 5: Stock price span
 
-The **span** of a share price on a day is the number of days in a row, ending today, on which the price was less than or equal to today's price. Write `stock_span(prices)` that returns the span of every day in O(n) time.
+The **span** of a share price on a given day is the number of consecutive days, ending with that day, on which the price was less than or equal to that day's price. Write `stock_span(prices)` that returns the span of every day in O(n) time.
 
 ```python
 print(stock_span([100, 80, 60, 70, 60, 75, 85]))
@@ -157,7 +157,7 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-This is "previous greater element", a monotonic stack problem. The span is the distance from today back to the last day with a **higher** price. Keep a stack of day indexes.
+This is the "previous greater element" problem, solved with a monotonic stack. The span is the distance from today back to the most recent day with a **higher** price. Keep a stack of day indexes.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -169,7 +169,7 @@ For each day, pop every index whose price is less than or equal to today's. If t
 
 ### Exercise 6: Requests in the last window
 
-A server counts how many requests arrived recently. Write a class `RecentRequests`. Its constructor takes `window`, in milliseconds, with a default of 3000. Its method `ping(timestamp)` records a request at that time and returns how many requests arrived from `timestamp - window` to `timestamp`, both ends included. Each timestamp is larger than the one before.
+Rate limiters and monitoring dashboards count the requests received in a recent time window. Write a class `RecentRequests`. Its constructor takes `window`, in milliseconds, with a default of 3000. Its method `ping(timestamp)` records a request at that time and returns how many requests arrived from `timestamp - window` to `timestamp`, both ends included. Each timestamp is larger than the one before.
 
 ```python
 counter = RecentRequests()
@@ -187,7 +187,7 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Store the times in a `deque`. New times join at the back. Old times are always at the front, because times only grow.
+Store the timestamps in a `deque`. New timestamps are appended at the back. Because timestamps only increase, the oldest are always at the front.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -201,7 +201,7 @@ In `ping`, append `timestamp`, then `popleft()` while the front time is less tha
 
 ### Exercise 7: Decode a repeated string
 
-A compressed message writes `k[text]` to mean `text` repeated `k` times, and brackets can be nested. Write `decode_string(encoded)` that returns the decoded message. Numbers can have more than one digit. You can assume the input is always valid and the letters are lowercase.
+An encoding writes `k[text]` to mean `text` repeated `k` times, and brackets can be nested. Write `decode_string(encoded)` that returns the decoded string. Repeat counts can have more than one digit. Assume the input is always valid and contains only lowercase letters, digits and square brackets.
 
 ```python
 print(decode_string("3[a]2[bc]"))
@@ -221,19 +221,19 @@ xxxxxxxxxx
 
 <details><summary>Hint 1</summary>
 
-Keep two things as you read: the text built so far at the current level, and the number being read. Build multi-digit numbers with `number = number * 10 + int(char)`.
+Track two values while reading: the text built so far at the current nesting level, and the repeat count being read. Build multi-digit numbers with `number = number * 10 + int(char)`.
 </details>
 
 <details><summary>Hint 2</summary>
 
-At `[`, push a pair (the text so far, the number) onto a stack and start a fresh text and number. At `]`, pop the pair: the new current text is the saved text plus the current text repeated the saved number of times. Letters are simply added to the current text.
+At `[`, push a pair (the text so far, the count) onto a stack and start a new text and count. At `]`, pop the pair: the new current text is the saved text plus the current text repeated the saved number of times. Letters are appended to the current text.
 </details>
 
 ---
 
 ### Exercise 8: Largest rectangle in a bar chart
 
-A bar chart has bars of width 1, standing side by side. Write `largest_rectangle(heights)` that returns the area of the largest rectangle that fits completely inside the bars. For `[2, 1, 5, 6, 2, 3]` the answer is 10: height 5 across the two bars of heights 5 and 6. Aim for O(n) time.
+A histogram has bars of width 1 placed side by side. Write `largest_rectangle(heights)` that returns the area of the largest rectangle that fits entirely within the bars. For `[2, 1, 5, 6, 2, 3]` the answer is 10: height 5 across the two bars of heights 5 and 6. Aim for O(n) time.
 
 ```python
 print(largest_rectangle([2, 1, 5, 6, 2, 3]))
@@ -253,19 +253,19 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-The brute force tries every pair of left and right edges and takes the shortest bar between them: O(n^2). The fast idea asks, for every bar: how far can a rectangle of **this bar's height** stretch to the left and to the right? It stops at the first shorter bar on each side.
+The brute-force solution tries every pair of left and right edges and uses the shortest bar between them: O(n^2). The efficient solution asks, for each bar, how far a rectangle of **that bar's height** extends to the left and right. It stops at the first shorter bar on each side.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Keep a stack of bars with increasing heights, each stored with the index where its rectangle can start. When a shorter bar arrives, pop the taller bars: each popped bar's rectangle ends just before the new bar, so its area is its height times the distance. The new bar can start where the last popped bar started. Add a bar of height 0 at the end so every bar is popped.
+Keep a stack of bars with increasing heights, each stored with the index where its rectangle can start. When a shorter bar arrives, pop the taller bars: each popped bar's rectangle ends just before the new bar, so its area is its height times that width. The new bar can start where the last popped bar started. Append a bar of height 0 at the end so that every bar is eventually popped.
 </details>
 
 ---
 
 ## Project: Text Editor With Undo and Redo
 
-Build the core of a text editor with undo and redo, which reads its commands from a queue. Create `my-code/text_editor.py`.
+Build the core of a text editor with undo and redo. The undo and redo history uses two stacks, the commands are processed from a queue, and a bounded deque records recent activity. Create `my-code/text_editor.py`.
 
 **Requirements**
 
@@ -306,7 +306,7 @@ Recent: ['type all', 'undo', 'undo']
 
 <details><summary>Hint 1</summary>
 
-Store each action as a small tuple such as `("type", "Hello")` or `("delete", "world")`. Undoing a type removes that many characters from the end. Undoing a delete adds the saved characters back. Redo does the original action again.
+Store each action as a tuple such as `("type", "Hello")` or `("delete", "world")`. Undoing a type removes that many characters from the end. Undoing a delete appends the saved characters again. Redo repeats the original action.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -326,7 +326,7 @@ Use `command.partition(" ")` to split a command into its name and its argument a
 - [ ] All 8 exercises completed (or attempted for 20 minutes with hints)
 - [ ] Time and space complexity written in a comment for every exercise
 - [ ] Text editor runs the example and prints the same output
-- [ ] Explained why `list.pop(0)` is slow and drew a monotonic stack on paper without notes
+- [ ] Can explain why `list.pop(0)` is O(n) and trace a monotonic stack on paper without notes
 - [ ] Self-check score of 4/5 or higher
 - [ ] Code committed and pushed to GitHub
 

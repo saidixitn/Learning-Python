@@ -3,7 +3,7 @@
 ## Instructions
 
 - Activate your virtual environment before you start. Every script begins with `import numpy as np`.
-- Type every line yourself. Do not copy and paste.
+- Type the code yourself instead of copying and pasting it.
 - Attempt each exercise for at least 20 minutes before opening a hint.
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 19 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
@@ -305,7 +305,7 @@ Errors    : [0.5 0.  2.  0.  1. ]
 Mean absolute error: 0.70 lakh
 ```
 
-The column of ones lets the constant `10` take part in the matrix multiplication. That constant is the model's bias. On Day 25, scikit-learn will find the best weights for you. This exercise shows what the model does with them.
+The column of ones lets the constant `10`, the model's bias, take part in the matrix multiplication. On Day 25, scikit-learn learns the weights from data; this exercise shows how a model uses them to make predictions.
 
 <details><summary>Hint 1</summary>
 
@@ -366,7 +366,7 @@ A pixel is white when `row + column` is odd. Create a column of row numbers with
 
 ## Project: Image Filter Lab
 
-Create `my-code/image_filters.py`, a small set of image filters. Each filter is a function that takes an array and returns a new array.
+Create `my-code/image_filters.py`, a module of image filters. Each filter is a function that takes an array and returns a new array without modifying its input, the convention that image libraries follow.
 
 **Requirements**
 
@@ -401,7 +401,7 @@ Flip check: True
 White pixels after threshold: 5189
 ```
 
-"Flip check" confirms that flipping twice gives back the original image. Use `np.array_equal(a, b)`. It returns `True` when two arrays have the same shape and the same elements. "White pixels after threshold" counts the 255 values in the threshold image.
+"Flip check" confirms that flipping twice returns the original image. Use `np.array_equal(a, b)`, which returns `True` when two arrays have the same shape and the same elements. "White pixels after threshold" counts the 255 values in the threshold image.
 
 **Extensions**
 

@@ -3,12 +3,12 @@
 ## Instructions
 
 - Type every line yourself. Do not copy and paste.
-- Attempt each exercise for at least 20 minutes before opening a hint.
+- Work on each exercise for at least 20 minutes before opening a hint.
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 7 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
-- Before coding, write a comment with: the problem in your own words, two examples (one of them an edge case such as an empty list), and the simplest slow idea. After coding, add a comment with the time and space complexity.
-- For every recursive function, write the base case first, in a comment, before any other code.
-- Draw the recursion tree or the decision tree on paper for a tiny input (two or three items) before you code. Mark the leaves that are answers.
+- Before coding, write a comment with the problem in your own words, two examples (one of them an edge case such as an empty list) and the simplest brute-force approach. After coding, add a comment with the time and space complexity.
+- For every recursive function, write the base case in a comment before any other code.
+- Before coding, draw the recursion tree or decision tree on paper for an input of two or three items, and mark the leaves that are solutions.
 
 ---
 
@@ -44,7 +44,7 @@ For `count_char`, pass an index `i` instead of slicing the string, as in lesson 
 
 ### Exercise 2: Flatten folders inside folders
 
-A folder can contain files and other folders, which contain more files and folders. Write `flatten(nested)` that takes a list which may contain lists inside lists, to any depth, and returns one flat list of all the non-list items, in order. Strings are items, not lists.
+Nested lists are a common representation of tree-shaped data such as folder listings and parsed JSON. Write `flatten(nested)` that takes a list which may contain lists inside lists, to any depth, and returns one flat list of all the non-list items, in order. Strings are items, not lists.
 
 ```python
 print(flatten([1, [2, [3, 4], 5], [[6]], 7]))
@@ -62,12 +62,12 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Loop over the items. Use `isinstance(item, list)` to decide: a list is a smaller version of the same problem, anything else is an item to keep.
+Loop over the items and use `isinstance(item, list)` to decide what to do: a list is a smaller instance of the same problem, and anything else is an item to keep.
 </details>
 
 <details><summary>Hint 2</summary>
 
-When an item is a list, call `flatten` on it and add all of its result to your output with `extend`. The base case is hidden: an empty list makes the loop run zero times.
+When an item is a list, call `flatten` on it and add its result to your output with `extend`. The base case is implicit: for an empty list the loop runs zero times.
 </details>
 
 ---
@@ -94,12 +94,12 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Each position has two choices, like the take-or-skip tree of lesson Section 9. Pass the string built so far; when its length is `n`, record it. Try `"0"` before `"1"` to get increasing order.
+Each position has two choices, as in the include-or-exclude tree of lesson Section 9. Pass the string built so far; when its length is `n`, record it. Try `"0"` before `"1"` to get increasing order.
 </details>
 
 <details><summary>Hint 2</summary>
 
-For `no_double_ones`, always allow adding `"0"`, but only add `"1"` when the string so far does not end with `"1"`. That check is the prune. Compare the two lengths for `n = 10`: how much of the tree did the prune cut?
+For `no_double_ones`, always allow adding `"0"`, but only add `"1"` when the string so far does not end with `"1"`. That check is the prune. Compare the two lengths for `n = 10` to see how much of the tree it removes.
 </details>
 
 ---
@@ -108,7 +108,7 @@ For `no_double_ones`, always allow adding `"0"`, but only add `"1"` when the str
 
 ### Exercise 4: Phone keypad words
 
-On an old phone keypad each digit stands for some letters: 2 is `abc`, 3 is `def`, 4 is `ghi`, 5 is `jkl`, 6 is `mno`, 7 is `pqrs`, 8 is `tuv` and 9 is `wxyz`. Write `letter_combinations(digits)` that returns every letter string the digits could spell, in keypad order. An empty input returns an empty list.
+On a phone keypad each digit maps to a group of letters: 2 is `abc`, 3 is `def`, 4 is `ghi`, 5 is `jkl`, 6 is `mno`, 7 is `pqrs`, 8 is `tuv` and 9 is `wxyz`. Write `letter_combinations(digits)` that returns every letter string the digits could spell, in keypad order. An empty input returns an empty list.
 
 ```python
 print(letter_combinations("23"))
@@ -131,7 +131,7 @@ Store the keypad in a dict. The state is the position `i` in the digits and the 
 
 <details><summary>Hint 2</summary>
 
-Use choose, explore, un-choose with a list of characters, and record `"".join(current)` when `i == len(digits)`. Handle the empty input before starting, or you will return `[""]`. What is the time complexity when every digit has up to 4 letters?
+Use choose, explore, un-choose with a list of characters, and record `"".join(current)` when `i == len(digits)`. Handle the empty input before starting, or the function returns `[""]`. State the time complexity for n digits when each digit has up to 4 letters.
 </details>
 
 ---
@@ -156,7 +156,7 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Do not generate all `2^(2n)` strings and filter them. Build the string one bracket at a time and keep two counts: how many `(` and how many `)` you have used.
+Do not generate all `2^(2n)` strings and filter them. Build the string one bracket at a time and keep two counts: the number of `(` and the number of `)` used so far.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -191,7 +191,7 @@ Sort the numbers first so that equal values sit next to each other. Use the `sta
 
 <details><summary>Hint 2</summary>
 
-Inside the loop, skip `nums[i]` when `i > start` and `nums[i] == nums[i - 1]`. That means "at this level, a value equal to the one just tried would build the same subsets again". Draw the tree for `[2, 2]` to see which branch is cut.
+Inside the loop, skip `nums[i]` when `i > start` and `nums[i] == nums[i - 1]`. At a given level, a value equal to the one tried before it would build the same subsets again. Draw the tree for `[2, 2]` to see which branch is cut.
 </details>
 
 ---
@@ -231,14 +231,14 @@ First make a list of the empty cells. The recursive function takes the index of 
 
 <details><summary>Hint 2</summary>
 
-This search should stop at the first solution, so the recursive function returns `True` or `False`. If the deeper call returns `True`, return `True` at once. If no digit works, reset the cell to 0 (un-choose) and return `False`. The second puzzle has two 1s in its first row, so no digits can complete it. A 9 x 9 solver is the same code with 9 and `// 3`.
+The search stops at the first solution, so the recursive function returns `True` or `False`. If the deeper call returns `True`, return `True` at once. If no digit works, reset the cell to 0 (un-choose) and return `False`. The second puzzle has two 1s in its first row, so no assignment of digits can complete it. A 9 x 9 solver is the same code with 9 and `// 3`.
 </details>
 
 ---
 
 ### Exercise 8: Split a hashtag into words
 
-A hashtag such as `#ilovepython` has no spaces between its words. Write `word_break(text, words)` that returns a list of every way to split the string `text` into words from the list `words`, each as one string with the words joined by single spaces. Try shorter first words before longer ones, so the results come out in the order shown.
+A hashtag such as `#ilovepython` has no spaces between its words, and splitting it back into words is a text segmentation problem. Write `word_break(text, words)` that returns a list of every way to split the string `text` into words from the list `words`, each as one string with the words joined by single spaces. Try shorter first words before longer ones, so the results come out in the order shown.
 
 ```python
 print(word_break("catsanddog", ["cat", "cats", "and", "sand", "dog"]))
@@ -261,14 +261,14 @@ Put the words in a set for O(1) lookups. The state is the `start` position in `t
 
 <details><summary>Hint 2</summary>
 
-Record `" ".join(current)` when `start == len(text)`. A string such as `"aaaaaaaaaaaaaaaaaaab"` with the words `a`, `aa` and `aaa` explores the same `start` positions again and again. Topic 13 adds memoisation to fix that; for now, say it in your complexity comment.
+Record `" ".join(current)` when `start == len(text)`. A string such as `"aaaaaaaaaaaaaaaaaaab"` with the words `a`, `aa` and `aaa` explores the same `start` positions again and again. Topic 13 adds memoisation to remove that repetition; for now, note it in your complexity comment.
 </details>
 
 ---
 
 ## Project: Exam Timetable
 
-A school must place each exam in a time slot so that no student has two exams at the same time. This is the same search as N-Queens: place one exam, check the clashes, step back when stuck. Create `my-code/timetable.py`.
+A school must assign each exam to a time slot so that no student has two exams at the same time. This is a constraint satisfaction problem solved with the same search as N-Queens: place one exam, check for clashes, and step back when no slot is valid. Create `my-code/timetable.py`.
 
 **Requirements**
 
@@ -312,12 +312,12 @@ Two exams clash if any student takes both. For each student, loop over every pai
 
 <details><summary>Hint 2</summary>
 
-The recursive function takes the index `i` of the next exam. For each slot, skip it if any clashing exam already has that slot in `plan`. Otherwise set `plan[exam] = slot`, recurse, and if that fails, `del plan[exam]` (un-choose). With only two slots, Maths, Physics and Chemistry all clash with each other, so no timetable exists.
+The recursive function takes the index `i` of the next exam. For each slot, skip it if any clashing exam already has that slot in `plan`. Otherwise set `plan[exam] = slot`, recurse, and if that fails, `del plan[exam]` (un-choose). With only two slots no timetable exists, because Maths, Physics and Chemistry all clash with one another.
 </details>
 
 **Extensions**
 
-- Place the exams with the most clashes first. Count the calls before and after on a bigger made-up school of 15 exams. This ordering is a well-known speed-up for scheduling searches.
+- Place the exams with the most clashes first. Count the calls before and after on a bigger made-up school of 15 exams. This ordering, most constrained first, is a standard heuristic for scheduling searches.
 - Add room sizes: each slot has a number of seats, and an exam cannot go in a slot that is already full.
 - Return every possible timetable instead of the first one, and print how many there are.
 

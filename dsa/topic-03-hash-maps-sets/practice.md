@@ -2,12 +2,12 @@
 
 ## Instructions
 
-- Type every line yourself. Do not copy and paste.
-- Attempt each exercise for at least 20 minutes before opening a hint.
+- Type every line yourself rather than copying and pasting.
+- Work on each exercise for at least 20 minutes before opening a hint.
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 3 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
-- Before coding, write a comment with: the problem in your own words, two examples (one of them an edge case such as an empty list), and the simplest slow idea. After coding, add a comment with the time and space complexity.
-- Draw the input on paper first: boxes for list items, arrows for the steps.
+- Before coding, write a comment with the problem restated in your own words, two examples (one of them an edge case such as an empty list), and the simplest correct but slow approach. After coding, add a comment with the time and space complexity.
+- Sketch the input on paper first: the list or string as cells, the dictionary or set as a table, and how both change at each step.
 
 ---
 
@@ -15,7 +15,7 @@
 
 ### Exercise 1: Count words without Counter
 
-Write `word_counts(text)`. It returns a dictionary that maps each word to how many times it appears. Treat upper and lower case as the same word, and store the words in lowercase. Keys must appear in the order each word was first seen. Do not use `Counter`.
+Write `word_counts(text)`. It returns a dictionary that maps each word to the number of times it occurs. Words are case-insensitive and are stored in lowercase. Keys must appear in the order in which each word was first seen. Do not use `Counter`.
 
 ```python
 print(word_counts("the cat and The dog and THE bird"))
@@ -31,19 +31,19 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Lowercase the text first, then `split()` it into words. A plain dictionary already keeps keys in first-added order.
+Lowercase the text, then `split()` it into words. A plain dictionary already preserves insertion order.
 </details>
 
 <details><summary>Hint 2</summary>
 
-`counts[word] += 1` fails the first time a word appears. Use `counts.get(word, 0) + 1`. Each word costs O(1) on average, so the whole function is O(n).
+`counts[word] += 1` raises `KeyError` the first time a word appears. Use `counts.get(word, 0) + 1`. Each update is O(1) on average, so the function is O(n) for `n` words.
 </details>
 
 ---
 
 ### Exercise 2: Duplicate nearby
 
-A ticket scanner raises an alert when the same ticket number is scanned twice within `k` scans. Write `has_nearby_duplicate(nums, k)`. It returns `True` if two equal values sit at positions `i < j` with `j - i <= k`, and `False` otherwise. It must run in O(n).
+A ticket scanner raises an alert when the same ticket number is scanned twice within `k` scans. Write `has_nearby_duplicate(nums, k)`. It returns `True` if two equal values occur at positions `i < j` with `j - i <= k`, and `False` otherwise. It must run in O(n).
 
 ```python
 print(has_nearby_duplicate([4, 1, 7, 4], 3))
@@ -63,19 +63,19 @@ False
 
 <details><summary>Hint 1</summary>
 
-Keep a dictionary from each value to the **last** index where you saw it. When you see the value again, you only need its most recent position.
+Keep a dictionary from each value to the **last** index at which it occurred. When the value occurs again, only its most recent position matters.
 </details>
 
 <details><summary>Hint 2</summary>
 
-For each `i, value`: if `value` is in the dictionary and `i - last_seen[value] <= k`, return `True`. Either way, update `last_seen[value] = i` before moving on.
+For each `i, value`: if `value` is in the dictionary and `i - last_seen[value] <= k`, return `True`. In either case, set `last_seen[value] = i` before moving on.
 </details>
 
 ---
 
 ### Exercise 3: Compare two playlists
 
-Write `compare_playlists(first, second)`. It returns a tuple of three sorted lists: the songs in both playlists, the songs only in `first`, and the songs only in `second`. Each song appears at most once in each list, even if a playlist repeats it.
+Write `compare_playlists(first, second)`. It returns a tuple of three sorted lists: the songs in both playlists, the songs only in `first`, and the songs only in `second`. Each song appears at most once in each list, even if a playlist contains it more than once.
 
 ```python
 mine = ["Monsoon", "Intro", "City Lights", "Sunrise", "Intro"]
@@ -96,12 +96,12 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Turn both lists into sets first. That also removes the repeated `"Intro"`.
+Convert both lists to sets first. This also removes the repeated `"Intro"`.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Intersection is `&`, difference is `-`. Sort each result with `sorted()`, because a set of strings has no fixed order.
+Intersection is `&` and difference is `-`. Pass each result to `sorted()`, because the iteration order of a set of strings is not fixed.
 </details>
 
 ---
@@ -110,7 +110,7 @@ Intersection is `&`, difference is `-`. Sort each result with `sorted()`, becaus
 
 ### Exercise 4: Same pattern?
 
-Two words of the same length follow the same pattern if you can replace each letter of the first word to get the second word. The same letter must always become the same letter, and two different letters cannot become the same letter. `"egg"` and `"add"` match: `e` becomes `a` and `g` becomes `d`. Write `is_isomorphic(first, second)`, which returns `True` or `False`, in O(n).
+Two strings of the same length are isomorphic if the characters of the first can be replaced to produce the second, where each character always maps to the same character and no two different characters map to the same character. `"egg"` and `"add"` are isomorphic: `e` maps to `a` and `g` maps to `d`. Write `is_isomorphic(first, second)`, which returns `True` or `False`, in O(n).
 
 ```python
 print(is_isomorphic("egg", "add"), is_isomorphic("foo", "bar"))
@@ -126,19 +126,19 @@ True False
 
 <details><summary>Hint 1</summary>
 
-Walk both words together with `zip(first, second)`. Keep a dictionary from letters of `first` to letters of `second`. If a letter of `first` was already mapped to a different letter, return `False`.
+Iterate over both strings together with `zip(first, second)`. Keep a dictionary from characters of `first` to characters of `second`. If a character of `first` is already mapped to a different character, return `False`.
 </details>
 
 <details><summary>Hint 2</summary>
 
-One dictionary is not enough: `"ab"` and `"aa"` would pass, because `a` and `b` both map to `a`. Keep a second dictionary from `second` back to `first` and check it the same way.
+One dictionary is not sufficient: `"ab"` and `"aa"` would pass, because `a` and `b` would both map to `a`. Keep a second dictionary from `second` back to `first` and check it in the same way.
 </details>
 
 ---
 
 ### Exercise 5: Top k words
 
-Write `top_k_words(text, k)`. It returns the `k` most common words as a list of `(word, count)` pairs, highest count first. Words with the same count are listed in alphabetical order. Lowercase the text first, then split it on spaces.
+Write `top_k_words(text, k)`. It returns the `k` most frequent words as a list of `(word, count)` pairs, highest count first. Words with equal counts are ordered alphabetically. Lowercase the text first, then split it on spaces.
 
 ```python
 review = "good food good price bad service good food fast service"
@@ -155,19 +155,19 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-`Counter` does the counting. `most_common()` breaks ties by first-seen order, not by alphabet, so you need your own sort.
+`Counter` handles the counting. `most_common()` breaks ties by first-seen order, not alphabetically, so a custom sort is needed.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Sort the `(word, count)` pairs with a key that puts the biggest count first and then the word: `key=lambda pair: (-pair[1], pair[0])`. Then slice the first `k`. What is the complexity, with `n` words and `u` different words?
+Sort the `(word, count)` pairs with a key that orders by descending count and then by word: `key=lambda pair: (-pair[1], pair[0])`. Then take the first `k`. What is the complexity for `n` words of which `u` are distinct?
 </details>
 
 ---
 
 ### Exercise 6: Ransom note
 
-You want to write a short note by cutting single letters out of a magazine. Write `can_build(note, letters)`. It returns `True` if every letter of `note` (ignoring spaces) can be taken from `letters`, using each letter of `letters` at most once. Otherwise it returns `False`.
+Given the text of a note and a pool of available letters, decide whether the note can be assembled from the pool. Write `can_build(note, letters)`. It returns `True` if every character of `note` other than spaces can be taken from `letters`, using each character of `letters` at most once, and `False` otherwise.
 
 ```python
 print(can_build("hi mom", "mhoimx"))
@@ -185,12 +185,12 @@ True
 
 <details><summary>Hint 1</summary>
 
-Count the letters you need and the letters you have. `"hello"` needs two `l`s but `"helo"` has only one.
+Count the letters required and the letters available. `"hello"` requires two `l`s, but `"helo"` provides only one.
 </details>
 
 <details><summary>Hint 2</summary>
 
-With two `Counter`s, check every letter in the "need" counter against the "have" counter. Remember that a missing letter in a `Counter` counts as 0, so no `KeyError` is possible.
+With two `Counter`s, compare every count in the "required" counter with the corresponding count in the "available" counter. A missing key in a `Counter` returns 0, so no `KeyError` can occur.
 </details>
 
 ---
@@ -199,7 +199,7 @@ With two `Counter`s, check every letter in the "need" counter against the "have"
 
 ### Exercise 7: Longest run with total k
 
-Write `longest_subarray_sum(nums, k)`. It returns the length of the longest subarray (run of neighbouring items) whose total is exactly `k`, or 0 if there is none. Numbers can be negative. It must run in O(n).
+Write `longest_subarray_sum(nums, k)`. It returns the length of the longest subarray (contiguous run of items) whose sum is exactly `k`, or 0 if there is none. Numbers can be negative. It must run in O(n).
 
 ```python
 print(longest_subarray_sum([1, -1, 5, -2, 3], 3))
@@ -217,22 +217,22 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-This is the subarray-sum-equals-k pattern from Section 13, but you want the longest run instead of the number of runs. A run ending at `i` with total `k` starts just after an earlier position whose prefix total was `total - k`.
+This is the subarray-sum-equals-k pattern from Section 13, but it asks for the longest subarray rather than the number of subarrays. A subarray ending at index `i` with sum `k` starts immediately after an earlier position whose prefix sum was `total - k`.
 </details>
 
 <details><summary>Hint 2</summary>
 
-To make the run as long as possible, you want the **earliest** position of each prefix total. Store `first_index[total] = i` only the first time you see that total (`setdefault` does this). Start with `first_index = {0: -1}` for the empty prefix.
+To maximise the length, record the **earliest** index of each prefix sum. Store `first_index[total] = i` only the first time that sum occurs (`setdefault` does this). Start with `first_index = {0: -1}` for the empty prefix.
 </details>
 
 ---
 
 ### Exercise 8: An LRU cache
 
-A web browser keeps only the most recently used pages in memory. Write a class `LRUCache(capacity)` with three methods:
+A least recently used (LRU) cache holds a fixed number of entries and, when full, evicts the entry that was accessed longest ago. Browsers, databases and web servers use this policy to keep frequently accessed data in memory. Write a class `LRUCache(capacity)` with three methods:
 
-- `get(key)` returns the value, or `-1` if the key is missing. A found key is marked as just used.
-- `put(key, value)` adds or updates a key and marks it as just used. If the cache now holds more than `capacity` keys, it removes the **least recently used** key.
+- `get(key)` returns the value, or `-1` if the key is missing. A key that is found becomes the most recently used.
+- `put(key, value)` inserts or updates a key and makes it the most recently used. If the cache then holds more than `capacity` keys, it removes the **least recently used** key.
 - `keys()` returns a list of the keys, from least to most recently used.
 
 `get` and `put` must be O(1) on average.
@@ -261,30 +261,30 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-A Python dictionary keeps keys in the order they were added. If "just used" always means "moved to the end", then the first key of the dictionary is always the least recently used one, and `next(iter(self.pages))` finds it in O(1) (if your dictionary is called `self.pages`).
+A Python dictionary preserves insertion order. If every use of a key moves it to the end, the first key in the dictionary is always the least recently used one, and `next(iter(self.pages))` returns it in O(1) (assuming the dictionary is named `self.pages`).
 </details>
 
 <details><summary>Hint 2</summary>
 
-To move a key to the end, `pop` it and add it again. In `put`, if the key is new and the cache is full, delete the first key before adding. Draw the order of the keys after each line of the test before you code.
+To move a key to the end, `pop` it and insert it again. In `put`, if the key is new and the cache is full, delete the first key before inserting. Write down the key order after each line of the test before you start coding.
 </details>
 
 ---
 
 ## Project: Library Catalogue Hash Map
 
-Build your own hash map with chaining and resizing, then use it as a library catalogue. Create `my-code/catalogue.py`. Do not use a Python `dict` or `set` inside the class.
+Implement a hash map with chaining and resizing, then use it as a library catalogue that maps titles to shelves. Create `my-code/catalogue.py`. Do not use a Python `dict` or `set` inside the class.
 
 **Requirements**
 
-- [ ] Copy `toy_hash(key)` from the lesson, and make it return the key itself when the key is an `int`, so bucket positions are the same every run
-- [ ] `HashMap(size=8)` keeps a list of buckets; each bucket is a list of `(key, value)` pairs
-- [ ] `put(key, value)` adds a new key or updates an existing one; after adding, if the load factor goes over 0.75, the table doubles and every pair is rehashed
+- [ ] Copy `toy_hash(key)` from the lesson, and make it return the key itself when the key is an `int`, so that bucket positions are the same on every run
+- [ ] `HashMap(size=8)` stores a list of buckets; each bucket is a list of `(key, value)` pairs
+- [ ] `put(key, value)` inserts a new key or updates an existing one; after an insert, if the load factor exceeds 0.75, the table doubles in size and every pair is rehashed
 - [ ] `get(key, default=None)` returns the value, or `default` if the key is missing
-- [ ] `remove(key)` deletes the key and returns `True`, or returns `False` if it was not there
-- [ ] `len(catalogue)` and `key in catalogue` work, by writing `__len__` and `__contains__`
-- [ ] `load_factor()` and `longest_chain()` report on the table
-- [ ] A comment above each method gives its average and worst-case time complexity
+- [ ] `remove(key)` deletes the key and returns `True`, or returns `False` if it was not present
+- [ ] `len(catalogue)` and `key in catalogue` work, through `__len__` and `__contains__`
+- [ ] `load_factor()` and `longest_chain()` report on the state of the table
+- [ ] A comment above each method states its average and worst-case time complexity
 
 Example run:
 
@@ -321,18 +321,18 @@ longest chain: 2
 
 <details><summary>Hint 1</summary>
 
-Write a helper `_bucket(key)` that returns `self.buckets[toy_hash(key) % len(self.buckets)]`. Every other method starts with it. Updating an existing key must not change the count.
+Write a helper `_bucket(key)` that returns `self.buckets[toy_hash(key) % len(self.buckets)]`. Every other method starts by calling it. Updating an existing key must not change the entry count.
 </details>
 
 <details><summary>Hint 2</summary>
 
-In `_resize()`, keep a reference to the old buckets, replace `self.buckets` with twice as many empty lists, then walk every old pair and append it to its **new** bucket. Do not call `put()` inside the resize, or the count goes up twice.
+In `_resize()`, keep a reference to the old buckets, replace `self.buckets` with twice as many empty lists, then iterate over every old pair and append it to its **new** bucket. Do not call `put()` inside the resize, or the entry count is incremented a second time.
 </details>
 
 **Extensions**
 
-- Write a second class that uses open addressing with linear probing. Deleting is the hard part: look up "tombstones" and explain in a comment why you cannot simply set the slot back to `None`.
-- Time 100,000 `put` calls on your `HashMap` and on a Python `dict`. How many times slower is yours, and why?
+- Write a second class that uses open addressing with linear probing. Deletion is the difficult part: read about tombstones and explain in a comment why a deleted slot cannot be set back to `None`.
+- Time 100,000 `put` calls on your `HashMap` and on a Python `dict`. How many times slower is your implementation, and why?
 
 ---
 

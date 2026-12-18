@@ -28,23 +28,25 @@ def vstack(d, x, yb, w, items, cap, h=36, tones=None, size=14, code=True):
 
 @diagram(T, "## 1. What Is a Stack?")
 def plates_undo():
-    d = D("plates-undo", 720, 340, "Two stacks. On the left, a pile of plates: a plate is pushed onto the top and popped from the top. On the right, an undo history with type Hello at the bottom, then make bold, then insert image on top; pressing undo pops insert image first.")
-    d.title("Last in, first out")
-    d.line((70, 150), (70, 300), (290, 300), (290, 150))
-    for k in range(5):
-        y = 274 - k * 24
-        d.box(80, y, 200, 18, None, r=9, tone="yellow" if k == 4 else "gray")
-    d.arrow((150, 92), (150, 164))
-    d.arrow((210, 164), (210, 92))
-    d.text(136, 110, "push", anchor="end", size=13)
-    d.text(224, 110, "pop", anchor="start", size=13)
-    d.text(180, 322, "A pile of plates", size=14)
+    d = D("plates-undo", 720, 340, "A stack drawn as a column with an open top. It holds type: Hello at the bottom, make bold in the middle and insert image at the top, marked top. Push, pop and peek all act on the top only. Beside it, the push order type: Hello, make bold, insert image comes out in reverse as the pop order insert image, make bold, type: Hello.")
+    d.title("A stack: one open end, last in, first out")
     items = ["type: Hello", "make bold", "insert image"]
-    tones = {0: "blue", 1: "blue", 2: "yellow"}
-    vstack(d, 430, 296, 210, items, 4, h=42, tones=tones, size=13, code=False)
-    d.arrow((590, 162), (590, 100))
-    d.text(578, 86, "undo pops the top", anchor="end", size=13)
-    d.text(535, 322, "The undo history", size=14)
+    ys = vstack(d, 90, 290, 190, items, 4, h=42, tones={2: "yellow"}, size=13, code=False)
+    d.text(296, ys[2] + 21, "top", anchor="start", size=13)
+    d.text(296, ys[0] + 21, "bottom", anchor="start", size=13)
+    for x, label, up, dashed in ((125, "`push`", False, False), (185, "`pop`", True, False), (245, "`peek`", True, True)):
+        d.arrow(*(((x, 120), (x, 82)) if up else ((x, 82), (x, 120))), dashed=dashed)
+        d.text(x, 68, label, size=13)
+    d.text(185, 318, "Every operation uses the top: `O(1)`", size=13)
+    for k in range(3):
+        d.text(386, 120 + k * 44, f"`{k + 1}`", size=13)
+    for x, head, col, tone in ((400, "push order", items, "blue"), (572, "pop order", list(reversed(items)), "green")):
+        d.text(x + 66, 84, head, size=13)
+        for k, name in enumerate(col):
+            d.box(x, 102 + k * 44, 132, 36, name, r=0, tone=tone, size=12)
+    d.arrow((538, 164), (566, 164))
+    d.text(552, 256, "pop order = push order reversed", size=13)
+    d.text(552, 290, "LIFO: the newest item leaves first", size=13)
     return d
 
 
@@ -71,25 +73,22 @@ def push_pop_frames():
 
 @diagram(T, "## 3. What Is a Queue?")
 def ticket_line():
-    d = D("ticket-line", 720, 330, "A ticket line. Person 1 is at the front, next to the counter, and is served first. Persons 2 to 5 wait behind, and a new person 6 joins at the back. Below, a print queue: report.pdf is next to the printer and prints first, then photo.png, then ticket.pdf.")
-    d.title("First in, first out")
-    d.box(40, 104, 90, 92, "Counter", tone="gray", size=13)
-    for k in range(5):
-        cx = 190 + k * 70
-        d.circle(cx, 150, 24, f"`{k + 1}`", tone="yellow" if k == 0 else "blue", size=14)
-    d.text(190, 192, "`front`", size=12)
-    d.text(470, 192, "`back`", size=12)
-    d.circle(620, 150, 24, "`6`", tone="orange", size=14)
-    d.arrow((594, 150), (500, 150))
-    d.text(620, 104, "joins at the back", size=13)
-    d.arrow((164, 150), (134, 150))
-    d.text(190, 108, "served first", size=13)
-    d.box(40, 236, 90, 44, "Printer", tone="gray", size=13)
-    docs = ["report.pdf", "photo.png", "ticket.pdf"]
-    for k, name in enumerate(docs):
-        d.box(170 + k * 140, 238, 120, 40, f"`{name}`", tone="yellow" if k == 0 else "blue", size=13)
-    d.arrow((166, 258), (134, 258))
-    d.text(360, 310, "Join at the back, leave from the front", size=14)
+    d = D("ticket-line", 720, 330, "A queue drawn as a row of three print jobs. report.pdf is at the front and photo.png and ticket.pdf follow it; invoice.pdf is being enqueued at the back. Dequeue removes report.pdf from the front. The arrival order report.pdf, photo.png, ticket.pdf equals the departure order.")
+    d.title("A queue: in at the back, out at the front")
+    jobs = ["report.pdf", "photo.png", "ticket.pdf"]
+    x0, cw, y = 190, 120, 110
+    cells(d, x0, y, jobs, cw, ch=44, tones={0: "yellow"}, size=13)
+    d.text(x0 + cw / 2, y + 66, "`front`", size=12)
+    d.text(x0 + 2.5 * cw, y + 66, "`back`", size=12)
+    d.box(40, y + 2, 110, 40, "`report.pdf`", tone="green", size=12)
+    d.arrow((186, y + 22), (154, y + 22))
+    d.text(95, y - 22, "`dequeue()`", size=13)
+    d.box(590, y + 2, 112, 40, "`invoice.pdf`", tone="orange", size=12)
+    d.arrow((586, y + 22), (554, y + 22))
+    d.text(646, y - 22, "`enqueue(x)`", size=13)
+    d.text(360, 222, "arrival order:   `report.pdf`, `photo.png`, `ticket.pdf`", size=13)
+    d.text(360, 252, "departure order: `report.pdf`, `photo.png`, `ticket.pdf`", size=13)
+    d.text(360, 300, "FIFO: the item that has waited longest leaves first", size=14)
     return d
 
 
@@ -271,31 +270,28 @@ def two_stack_queue():
 
 @diagram(T, "## 11. Monotonic Stack: Next Greater Element")
 def people_line():
-    d = D("people-line", 720, 350, "Six people of heights 2, 1, 5, 3, 4 and 6 stand in a line facing right. An arrow goes from each person to the first taller person on their right: 2 and 1 both see 5, 5 sees 6, 3 sees 4, and 4 sees 6. The person of height 6 sees nobody taller, so the answer is -1.")
-    d.title("Who is the first taller person to my right?")
-    hs = [2, 1, 5, 3, 4, 6]
+    d = D("people-line", 720, 300, "An array 2, 1, 5, 3, 4, 6 with indexes 0 to 5. An arrow goes from each element to the first larger element on its right: 2 and 1 both point to 5, 5 points to 6, 3 points to 4, and 4 points to 6. 6 has no larger element to its right. The answer row below reads 5, 5, 6, 4, 6, -1.")
+    d.title("The first larger element to the right")
+    nums = [2, 1, 5, 3, 4, 6]
     ans = [5, 5, 6, 4, 6, -1]
-    x0, pitch, bw, unit, base = 150, 80, 36, 24, 296
-    heads = []
-    for i, h in enumerate(hs):
-        x = x0 + i * pitch
-        top = base - h * unit
-        d.box(x, top, bw, h * unit, f"`{h}`", r=4, tone="yellow" if i == 5 else "blue", size=13)
-        d.circle(x + bw / 2, top - 12, 10, tone="gray")
-        heads.append((x + bw / 2, top - 24))
-        d.text(x + bw / 2, base + 26, f"`{ans[i]}`", size=13)
-    d.text(130, base + 26, "next taller", anchor="end", size=13)
-    links = [(0, 2, 84), (1, 2, 110), (2, 5, 62), (3, 4, 136), (4, 5, 110)]
+    x0, cw, y = 170, 70, 160
+    cells(d, x0, y, nums, cw, ch=42)
+    cells(d, x0, y + 62, ans, cw, ch=38, default="green", tones={5: "gray"})
+    d.text(x0 - 14, y + 21, "`nums`", anchor="end", size=13)
+    d.text(x0 - 14, y + 81, "`answer`", anchor="end", size=13)
+    for i in range(6):
+        d.text(x0 + i * cw + cw / 2, y + 120, f"`{i}`", size=12)
+    d.text(x0 - 14, y + 120, "index", anchor="end", size=13)
+    links = [(0, 2, 120), (1, 2, 142), (2, 5, 76), (3, 4, 142), (4, 5, 120)]
     for i, j, lvl in links:
-        (xi, yi), (xj, yj) = heads[i], heads[j]
-        d.arrow((xi + 5, yi), (xi + 5, lvl), (xj - 5, lvl), (xj - 5, yj))
-    d.line((x0 - 16, base), (x0 + 5 * pitch + bw + 16, base))
+        xi, xj = x0 + i * cw + cw / 2 + 8, x0 + j * cw + cw / 2 - 8
+        d.arrow((xi, y - 4), (xi, lvl), (xj, lvl), (xj, y - 4))
     return d
 
 
 @diagram(T, "### Watching the stack")
 def next_greater_frames():
-    d = D("next-greater-frames", 720, 370, "The monotonic stack for 2, 1, 5, 3, 4, 6, one row per number. The stack keeps heights that go down from bottom to top. 2 and 1 are pushed. 5 pops 1 and 2, which get the answer 5. 3 is pushed. 4 pops 3. 6 pops 4 and 5. 6 is never popped, so its answer is -1.")
+    d = D("next-greater-frames", 720, 370, "The monotonic stack for 2, 1, 5, 3, 4, 6, one row per number. The stack keeps values that decrease from bottom to top. 2 and 1 are pushed. 5 pops 1 and 2, which get the answer 5. 3 is pushed. 4 pops 3. 6 pops 4 and 5. 6 is never popped, so its answer is -1.")
     d.title("Pop everything smaller, then push")
     hs = [2, 1, 5, 3, 4, 6]
     stack = []
@@ -371,7 +367,7 @@ def window_max_frames():
 
 @diagram(T, "## 13. Breadth-First Search Preview With a Queue")
 def bfs_levels():
-    d = D("bfs-levels", 720, 340, "A friend network explored from Asha with a queue. Ben and Chen are 1 step away, Dev and Eva 2 steps, and Farah 3 steps. The queue column shows the order: Asha; then Ben, Chen; then Chen, Dev; then Dev, Eva; then Eva, Farah; then Farah; then empty.")
+    d = D("bfs-levels", 720, 340, "A contact network explored from Asha with a queue. Ben and Chen are 1 step away, Dev and Eva 2 steps, and Farah 3 steps. The queue column shows the order: Asha; then Ben, Chen; then Chen, Dev; then Dev, Eva; then Eva, Farah; then Farah; then empty.")
     d.title("A queue explores level by level")
     pos = {"Asha": (80, 180), "Ben": (210, 120), "Chen": (210, 250), "Dev": (350, 120), "Eva": (350, 260), "Farah": (480, 120)}
     edges = [("Asha", "Ben"), ("Asha", "Chen"), ("Ben", "Dev"), ("Chen", "Dev"), ("Chen", "Eva"), ("Dev", "Farah")]
@@ -392,21 +388,21 @@ def bfs_levels():
 
 @diagram(T, "## 14. The Function Call Stack")
 def call_frames():
-    d = D("call-frames", 720, 340, "The call stack over time. make_tea starts, then calls boil_water, which calls fill_kettle, so three frames are stacked with fill_kettle on top. fill_kettle finishes first and its frame is popped, then boil_water, then make_tea: the last call to start is the first to finish.")
-    d.title("Last called, first to finish")
-    frames = [["make_tea"], ["make_tea", "boil_water"], ["make_tea", "boil_water", "fill_kettle"],
-              ["make_tea", "boil_water"], ["make_tea"]]
-    labels = ["start `make_tea`", "start `boil_water`", "start `fill_kettle`", "end `fill_kettle`", "end `boil_water`"]
-    popped = [None, None, None, "fill_kettle", "boil_water"]
+    d = D("call-frames", 720, 340, "The call stack over time. main starts and calls load_orders, which calls parse_row, so three frames are stacked with parse_row on top. parse_row returns first and its frame is popped, then load_orders, then main: the last call to start is the first to finish.")
+    d.title("Last called, first to return")
+    frames = [["main"], ["main", "load_orders"], ["main", "load_orders", "parse_row"],
+              ["main", "load_orders"], ["main"]]
+    labels = ["start `main`", "start `load_orders`", "start `parse_row`", "end `parse_row`", "end `load_orders`"]
+    popped = [None, None, None, "parse_row", "load_orders"]
     pitch, w, yb, h = 138, 112, 266, 40
     for c, items in enumerate(frames):
         x = 34 + c * pitch
         d.text(x + w / 2, 70, labels[c], size=12)
         tones = {k: "purple" for k in range(len(items))}
         tones[len(items) - 1] = "yellow"
-        vstack(d, x, yb, w, items, 3, h=h, tones=tones, size=13)
+        vstack(d, x, yb, w, items, 3, h=h, tones=tones, size=12)
         if popped[c]:
-            d.box(x, yb - (len(items) + 1) * h, w, h, f"`{popped[c]}`", r=0, tone="red", size=13)
+            d.box(x, yb - (len(items) + 1) * h, w, h, f"`{popped[c]}`", r=0, tone="red", size=12)
     d.text(360, 300, "yellow = running now, purple = waiting, red = just returned", size=12)
     d.text(360, 324, "Each call pushes a frame; each return pops one", size=13)
     return d

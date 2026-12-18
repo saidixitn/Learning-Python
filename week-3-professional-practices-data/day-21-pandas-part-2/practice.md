@@ -2,12 +2,12 @@
 
 ## Instructions
 
-- Type every line yourself. Do not copy and paste.
-- Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 21 review`.
+- Type every line yourself instead of copying and pasting: writing the code is what builds the skill.
+- Work on each exercise for at least 20 minutes before opening a hint.
+- The page gives hints, not full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 21 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
 - **Setup:** activate the virtual environment from Day 12 before you start. pandas is already installed from Day 20.
-- Start each exercise from the raw files, loaded with this code:
+- Start each exercise from the raw files, loaded with this code, so that every exercise begins from the same uncleaned data:
 
 ```python
 from pathlib import Path
@@ -47,14 +47,14 @@ payment_method     7  (1.4%)
 
 <details><summary>Hint 2</summary>
 
-Loop over the Series with `.items()`, which gives `(label, value)` pairs, like a dictionary. The format specifier `:.1%` multiplies by 100 and adds the percent sign.
+Loop over the Series with `.items()`, which yields `(label, value)` pairs in the same way as `dict.items()`. The format specifier `:.1%` multiplies by 100 and adds the percent sign.
 </details>
 
 ---
 
 ### Exercise 2: Clean a sign-up list
 
-A course website exported this sign-up list. Create it in your script (this exercise does not use the CSV files):
+A course website exported the sign-up list below, with inconsistent case and stray spaces. Create it in your script (this exercise does not use the CSV files):
 
 ```python
 signups = pd.DataFrame({
@@ -108,7 +108,7 @@ Remove the duplicate rows and convert `order_date` to `datetime64`. Then print:
 2. the number of orders per month, in calendar order
 3. the number of orders per weekday, most common first
 
-The counts keep the column name, so `order_date` appears above each list.
+Each result keeps the name of the column it was computed from, so `order_date` appears above each list.
 
 Expected output:
 
@@ -163,7 +163,7 @@ South Indian      59    15091     255.78        4.31           7.91
 Pizza             28    14030     501.07        4.17           7.35
 ```
 
-In a comment, answer: Biryani has the highest average order value. Why is it not the top cuisine by revenue?
+In a comment, answer this question: Biryani has the highest average order value, so why is it not the top cuisine by revenue?
 
 <details><summary>Hint 1</summary>
 
@@ -278,7 +278,7 @@ C         172        4.06     451.98
 D          37        3.88     485.73
 ```
 
-Write two sentences in a comment. What does the table suggest? Why might larger orders take longer?
+In a comment of two sentences, state what the table suggests about delivery time and ratings, and give one reason why larger orders might take longer to deliver.
 
 <details><summary>Hint 1</summary>
 
@@ -330,7 +330,7 @@ Sort by city at the end and use `reset_index(drop=True)` to number the rows 0 to
 
 ## Project: Restaurant Scorecard
 
-Create `my-code/scorecard.py`. A manager wants a scorecard for every restaurant and a list of the restaurants that need attention.
+Create `my-code/scorecard.py`. The operations manager needs a scorecard for every restaurant and a list of the restaurants that need attention, to decide which partners to contact this quarter.
 
 **Requirements**
 
@@ -381,7 +381,7 @@ Group by `["restaurant_id", "restaurant_name", "city"]` so that the ID, name and
 
 <details><summary>Hint 3</summary>
 
-With `apply(..., axis=1)`, the status function receives one row at a time. Check the "too few orders" rule first, so a restaurant with only two orders is not judged on too little data.
+With `apply(..., axis=1)`, the status function receives one row at a time. Check the "too few orders" rule first, so that a restaurant with only two orders is not judged on too small a sample.
 </details>
 
 **Extensions**

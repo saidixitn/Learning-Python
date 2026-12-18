@@ -1,9 +1,9 @@
 # Day 17: Iterators, Generators and Decorators
 
-You have written many `for` loops, and you have put `@dataclass` and `@pytest.fixture` above definitions. This lesson explains how both work.
+This lesson explains two mechanisms you have already used without seeing how they work: the iteration protocol behind every `for` loop, and the decorators you placed above definitions with `@dataclass` and `@pytest.fixture`.
 
-- The first half covers **iterators and generators**: how Python gives you items one at a time. This lets you handle large files and endless data without loading everything into memory.
-- The second half covers **decorators**: functions that wrap other functions to add behaviour, such as timing, retrying and caching. FastAPI (Day 27) uses decorators such as `@app.get("/")`.
+- **Iterators and generators** produce values one at a time instead of building a complete collection in memory. This is how Python code processes multi-gigabyte log files, large query results and streamed API responses.
+- **Decorators** are functions that take a function and return a modified version of it. They add behaviour such as timing, logging, retrying and caching without changing the original function. Web frameworks such as FastAPI (Day 27) use them to register request handlers, for example `@app.get("/")`.
 
 **Time:** about 3 hours
 
@@ -23,36 +23,37 @@ By the end of this lesson you will be able to:
 
 ## Key Terms
 
-Iterables and iteration were covered on Day 4, list, dict and set comprehensions, `map()`, `*args` and `**kwargs` on Day 9, files on Day 11, classes on Day 13, and decorator syntax with `@property` and `@dataclass` on Day 14.
+Iterables and iteration were covered on Day 4; list, dict and set comprehensions, `map()`, `*args` and `**kwargs` on Day 9; files on Day 11; classes on Day 13; and decorator syntax with `@property` and `@dataclass` on Day 14.
 
 | Term | Meaning | Example |
 |---|---|---|
-| **Iterator** | An object that produces the items of a sequence one at a time and remembers its position | `iter([1, 2, 3])` |
+| **Iterable** | An object that can return an iterator when passed to `iter()`; it can be looped over any number of times | a list, a string, a `range` |
+| **Iterator** | An object that returns the items of a sequence one at a time through `next()` and keeps track of its position | `iter([1, 2, 3])` |
 | **`iter()`** | A built-in function that returns an iterator for an iterable | `iter(payments)` |
 | **`next()`** | A built-in function that returns the next item from an iterator | `next(iterator)` |
-| **`StopIteration`** | The exception an iterator raises when it has no more items | the end of a `for` loop |
-| **Iterator protocol** | The two methods that make an object an iterator: `__iter__()` and `__next__()` | a `Countdown` class |
-| **Exhausted** | Describes an iterator that has produced all its items; it produces nothing more | a `map` object after one loop |
-| **Lazy evaluation** | Producing each value only when it is requested, instead of all values in advance | a generator |
-| **Generator function** | A function that contains `yield`; calling it returns a generator object | `def countdown(n): yield n` |
-| **`yield`** | A keyword that sends a value out of a generator and pauses it until the next request | `yield start` |
-| **Generator object** | The iterator returned by calling a generator function | `countdown(3)` |
-| **Generator expression** | A comprehension in parentheses that produces a generator instead of a list | `(n * n for n in nums)` |
-| **Pipeline** | A chain of steps where the output of one step is the input of the next | read, parse, filter, count |
-| **`yield from`** | Yields every item of another iterable, one by one | `yield from order` |
-| **`itertools`** | A standard-library module of fast tools for working with iterators | `itertools.batched` |
-| **First-class function** | A function that can be assigned, passed as an argument and returned, like any other object | `calculate = with_gst` |
+| **`StopIteration`** | The exception an iterator raises when it has no items left; loops treat it as the normal end of the data | the end of a `for` loop |
+| **Iterator protocol** | The two special methods that make an object an iterator: `__iter__()` and `__next__()` | a `Countdown` class |
+| **Exhausted** | Describes an iterator that has returned all its items; it returns nothing further | a `map` object after one loop |
+| **Lazy evaluation** | Computing each value only when it is requested, instead of computing all values in advance | a generator |
+| **Generator function** | A function whose body contains `yield`; calling it returns a generator object instead of running the body | `def countdown(n): yield n` |
+| **`yield`** | A keyword that returns a value to the caller and suspends the generator until the next request | `yield start` |
+| **Generator object** | The iterator returned by calling a generator function or evaluating a generator expression | `countdown(3)` |
+| **Generator expression** | A comprehension in parentheses that creates a generator object instead of a list | `(n * n for n in nums)` |
+| **Pipeline** | A chain of processing steps in which the output of each step is the input of the next | read, parse, filter, count |
+| **`yield from`** | Yields every item of another iterable in turn | `yield from order` |
+| **`itertools`** | A standard-library module of efficient functions for working with iterators | `itertools.batched` |
+| **First-class function** | A function treated as an ordinary object: it can be assigned, passed as an argument and returned | `calculate = with_gst` |
 | **Higher-order function** | A function that takes a function as an argument or returns one | `map()`, `sorted(key=...)` |
-| **Nested function** | A function defined inside another function | `wrapper` inside `timer` |
-| **Closure** | A nested function that remembers variables from the function that created it | `discount` remembers `percent` |
-| **Decorator** | A function that takes a function and returns a new function with added behaviour | `@timer` |
-| **Wrapper function** | The new function a decorator returns; it calls the original function | `def wrapper(*args, **kwargs):` |
-| **`functools.wraps`** | A decorator that copies the original function's name and docstring onto the wrapper | `@wraps(function)` |
-| **Decorator factory** | A function that takes arguments and returns a decorator | `@retry(attempts=3)` |
-| **`time.perf_counter()`** | Returns a high-precision clock reading in seconds, used to measure elapsed time | `end - start` |
-| **Recursion** | A function calling itself to solve a smaller version of the same problem | `fib(n - 1) + fib(n - 2)` |
-| **Memoization** | Caching a function's results so that a repeated call with the same arguments returns the saved result | `@functools.cache` |
-| **Streaming** | Receiving or processing data piece by piece as it arrives, instead of all at once | an AI reply arriving word by word |
+| **Nested function** | A function defined inside the body of another function | `wrapper` inside `timer` |
+| **Closure** | A nested function that keeps access to variables of the enclosing function after that function has returned | `discount` keeps `percent` |
+| **Decorator** | A callable that takes a function and returns a replacement function, usually adding behaviour around the original | `@timer` |
+| **Wrapper function** | The replacement function a decorator returns; it calls the original function | `def wrapper(*args, **kwargs):` |
+| **`functools.wraps`** | A decorator that copies the original function's metadata (name, docstring, module) onto the wrapper | `@wraps(function)` |
+| **Decorator factory** | A function that takes configuration arguments and returns a decorator | `@retry(attempts=3)` |
+| **`time.perf_counter()`** | Returns the value of a high-resolution clock in seconds; the difference between two readings is the elapsed time | `end - start` |
+| **Recursion** | A function calling itself to solve a smaller instance of the same problem | `fib(n - 1) + fib(n - 2)` |
+| **Memoization** | Storing a function's results by argument, so a repeated call with the same arguments returns the stored result | `@functools.cache` |
+| **Streaming** | Processing data in pieces as it arrives, instead of waiting for all of it | a model reply displayed as it is generated |
 
 ## Recall
 
@@ -73,11 +74,11 @@ Iterables and iteration were covered on Day 4, list, dict and set comprehensions
 
 ## 1. Iterables and Iterators
 
-On Day 4 you learned that an iterable is anything you can loop over: a list, a string, a dictionary, a `range`, a file. An iterable is a source of items. It does not remember where a loop has reached.
+An **iterable** is any object that can produce an iterator: lists, strings, dictionaries, `range` objects and files are all iterables (Day 4). An **iterator** is the object that performs the iteration: it returns the items one at a time through `next()` and keeps track of its current position. The distinction matters in practice because an iterable can be traversed many times, while an iterator is consumed as it is used.
 
-![For payments = [250, 1200, 75], each call to next(iterator) takes one item: 250, then 1200, then 75. A fourth call finds nothing left and raises StopIteration.](images/iterator-next.svg)
+![For payments = [250, 1200, 75], each call to next(iterator) returns the next item: 250, then 1200, then 75. A fourth call finds no items left and raises StopIteration.](images/iterator-next.svg)
 
-An **iterator** does the walking. It gives the items one at a time and remembers its position. You get an iterator from an iterable with **`iter()`**, and ask for the next item with **`next()`**:
+Use **`iter()`** to get an iterator from an iterable, and **`next()`** to request the next item:
 
 ```python
 payments = [250, 1200, 75]
@@ -102,15 +103,15 @@ StopIteration
 
 How it works:
 
-- `iter(payments)` returns an iterator that starts before the first item.
-- Each `next()` call returns one item and moves forward.
-- When no items are left, the iterator raises **`StopIteration`**. This is not a bug. It is the signal that the items have run out.
+- `iter(payments)` returns a `list_iterator` positioned before the first item.
+- Each `next()` call returns one item and advances the position.
+- When no items remain, the iterator raises **`StopIteration`**. This exception is the normal end-of-data signal, not a fault in your code. `for` loops and functions such as `sum()` catch it for you.
 
-`next()` can take a default value as its second argument, returned instead of raising `StopIteration`: `next(iterator, None)`.
+`next()` accepts an optional default as its second argument, which it returns instead of raising `StopIteration`: `next(iterator, None)`.
 
 | | Iterable | Iterator |
 |---|---|---|
-| What it is | a source of items | a cursor that walks through the items |
+| What it is | a source of items | an object that returns the items one at a time and tracks its position |
 | Examples | `list`, `str`, `dict`, `range` | the result of `iter(...)`, `map(...)`, `zip(...)`, a file object, a generator |
 | Works with `next()` | no | yes |
 | Can be looped over many times | yes | **no**, only once |
@@ -119,16 +120,18 @@ How it works:
 
 ## 2. What a for Loop Does
 
-A `for` loop is built on `iter()` and `next()`. This loop:
+A `for` loop is built on `iter()` and `next()`. It calls `iter()` once on the object you loop over, then calls `next()` repeatedly until `StopIteration` is raised. This is why the same loop syntax works over lists, files, database cursors and generators: each of them supplies an iterator.
 
-![What for amount in payments does behind the scenes. Step 1: it calls iter(payments) once to get an iterator. Step 2: it calls next(iterator). If an item comes back, step 3 runs the loop body, which prints Rs. 250, and the loop goes back to step 2. When next() raises StopIteration, the loop ends quietly. The output is Rs. 250, Rs. 1200 and Rs. 75.](images/for-loop-steps.svg)
+![What for amount in payments does internally. Step 1: it calls iter(payments) once to get an iterator. Step 2: it calls next(iterator). If an item comes back, step 3 runs the loop body, which prints Rs. 250, and the loop goes back to step 2. When next() raises StopIteration, the loop catches it and ends without an error. The output is Rs. 250, Rs. 1200 and Rs. 75.](images/for-loop-steps.svg)
+
+This loop:
 
 ```python
 for amount in payments:
     print(f"Rs. {amount}")
 ```
 
-does the same as this code:
+is equivalent to the following code:
 
 ```python
 payments = [250, 1200, 75]
@@ -150,18 +153,18 @@ Rs. 1200
 Rs. 75
 ```
 
-The `for` loop calls `iter()` once, then calls `next()` again and again, and stops quietly at `StopIteration`. Any object that works this way can be used in a `for` loop, `sum()`, `list()`, `zip()` and so on.
+The loop calls `iter()` once, calls `next()` until `StopIteration` is raised, and catches that exception to end without an error. Any object that follows this protocol works with `for`, `sum()`, `list()`, `zip()` and every other function that accepts an iterable.
 
 ### The iterator protocol
 
-An object is an iterator if it has two special methods (Day 13):
+An object is an iterator if it implements two special methods (Day 13):
 
 | Method | Called by | Must |
 |---|---|---|
 | `__iter__()` | `iter(obj)` | return the iterator itself |
 | `__next__()` | `next(obj)` | return the next item, or raise `StopIteration` |
 
-These two methods are the **iterator protocol**. Here is a class that has them:
+Together, these two methods form the **iterator protocol**. The following class implements it:
 
 ```python
 class Countdown:
@@ -193,15 +196,15 @@ Output:
 1
 ```
 
-The object stores its position in `self.current`. This works, but it is a lot of code for a simple job. Section 4 shows a much shorter way.
+The object stores its position in `self.current`, and `__next__()` raises `StopIteration` when the count reaches zero. The class is correct but verbose for such a simple sequence. Section 4 shows how a generator function expresses the same logic in a few lines.
 
 ---
 
 ## 3. Iterators Are Used Up
 
-You can loop over a list many times, but not over an iterator. Once it has given all its items, it is **exhausted** and gives nothing more. This causes a common bug, because no error is raised:
+An iterator is **exhausted** once it has returned all its items: further calls to `next()` raise `StopIteration` immediately, and a second loop over it produces nothing. Because no error is raised, code that reuses an iterator can return wrong results without any warning.
 
-![numbers = map(int, prices) is an iterator over 450, 120 and 980. The first sum(numbers) walks through all three and returns 1550, leaving the position at the end. The second sum(numbers) finds nothing left and returns 0, and list(numbers) returns an empty list. No error is raised, so the bug is silent.](images/iterator-used-up.svg)
+![numbers = map(int, prices) is an iterator over 450, 120 and 980. The first sum(numbers) consumes all three and returns 1550, leaving the iterator at the end. The second sum(numbers) finds nothing left and returns 0, and list(numbers) returns an empty list. No error is raised, so the bug goes unnoticed.](images/iterator-used-up.svg)
 
 ```python
 prices = ["450", "120", "980"]
@@ -222,7 +225,7 @@ Output:
 []
 ```
 
-The first `sum()` used up every item. The second `sum()` got an exhausted iterator and returned `0`, which looks like a real answer. `map()` (Day 9) returns an iterator, and so do `zip()`, `filter()`, `enumerate()`, `reversed()` and file objects.
+The first `sum()` consumed every item. The second `sum()` received an exhausted iterator and returned `0`, which looks like a valid total. `map()` (Day 9) returns an iterator, as do `zip()`, `filter()`, `enumerate()`, `reversed()` and file objects.
 
 ```python
 names = ["Riya", "Arjun"]
@@ -245,17 +248,19 @@ Arjun 92
 False
 ```
 
-The last line shows why you can loop over a list again: each loop calls `iter(names)`, which makes a **new** iterator from the start.
+The last line explains why a list can be looped over repeatedly: each loop calls `iter(names)`, which creates a **new** iterator that starts at the first item.
 
-**Rule:** if you need the items more than once, turn the iterator into a list (`numbers = list(map(int, prices))`), or make a new iterator for each use.
+**Rule:** if you need the items more than once, convert the iterator to a list once (`numbers = list(map(int, prices))`), or create a new iterator for each use.
 
 ---
 
 ## 4. Generator Functions
 
-A **generator function** is a function that contains the keyword **`yield`**. It is the short way to write an iterator. The `Countdown` class from Section 2 becomes:
+A **generator function** is a function whose body contains the keyword **`yield`**. Calling it does not run the body; it returns a **generator object**, which is an iterator. Each `next()` call runs the body up to the next `yield`, returns the yielded value and suspends the function with its local variables intact. Generator functions are the standard way to write iterators in Python.
 
-![order_stages() has three yield lines. Each next(tracker) runs the body down to the next yield, hands out its value (Placed, then Preparing, then Out for delivery) and pauses there until the next call.](images/yield-pause.svg)
+![order_stages() has three yield statements. Each next(tracker) call resumes the body, runs it to the next yield, returns that value to the caller (Placed, then Preparing, then Out for delivery) and suspends the function there until the next call.](images/yield-pause.svg)
+
+The `Countdown` class from Section 2 can be rewritten as a generator function:
 
 ```python
 def countdown(start: int):
@@ -279,11 +284,11 @@ Output:
 1
 ```
 
-Calling `countdown(3)` does **not** run the body. It returns a **generator object**, which is an iterator. The body runs only when you ask for items. `yield` sends one value out and then pauses.
+`countdown(3)` returns a generator object without executing any line of the body. Python implements `__iter__()` and `__next__()` for you, and saves the function's state between calls, so there is no class and no manual position tracking.
 
 ### How a generator pauses and resumes
 
-This generator tracks the stages of a food delivery order. Its `print()` calls show when each part of the body runs.
+The following generator reports the stages of a food delivery order. Its `print()` calls show exactly when each part of the body executes.
 
 ```python
 def order_stages():
@@ -320,26 +325,26 @@ No more updates
 
 How it works:
 
-1. `order_stages()` creates the generator. No line of the body has run.
-2. The first `next()` runs the body until the first `yield`, then pauses and returns `"Placed"`.
-3. Each later `next()` continues **exactly where it paused**, with its local variables kept, and runs until the next `yield`.
-4. After the last `yield`, the body ends and the generator raises `StopIteration`. Here `next()` had a default, so it returned `"No more updates"` instead.
+1. `order_stages()` creates the generator object. No line of the body has run.
+2. The first `next()` runs the body up to the first `yield`, suspends it and returns `"Placed"`.
+3. Each later `next()` resumes **exactly where the function was suspended**, with its local variables preserved, and runs to the next `yield`.
+4. After the last `yield`, the body reaches its end and the generator raises `StopIteration`. Here `next()` was given a default, so it returned `"No more updates"` instead.
 
 | `return` in a normal function | `yield` in a generator function |
 |---|---|
-| sends back one value and the function ends | sends back one value and the function pauses |
+| returns one value and the function ends | returns one value and the function is suspended |
 | local variables are discarded | local variables are kept until the next request |
-| the caller gets the value | the caller gets a generator object that gives values when asked |
+| the caller receives the value | the caller receives a generator object that produces values on request |
 
 ---
 
 ## 5. Lazy Evaluation and Memory
 
-A generator makes each value only when it is asked for. This is called **lazy evaluation**. A list is the opposite: it makes and stores every value in advance.
+Generators use **lazy evaluation**: each value is computed only when it is requested. A generator stores its current state, not its results. A list is eager: it computes and stores every value when it is created. For large or unbounded data, this difference determines whether a program fits in memory.
 
-![The list squares_list makes and stores all one million values at once and takes 8,448,728 bytes. The generator squares_gen is a small recipe that makes one value only when asked and takes 200 bytes.](images/lazy-memory.svg)
+![The list squares_list computes all one million values up front and stores a reference to each, taking 8,448,728 bytes. The generator object squares_gen stores only its paused frame: the expression n * n, the range iterator and the current n. Each next() call computes one value. It takes 208 bytes.](images/lazy-memory.svg)
 
-The difference matters when there is a lot of data:
+The difference can be measured directly:
 
 ```python
 import sys
@@ -356,20 +361,20 @@ Output (the exact sizes depend on your Python version):
 
 ```
 List:      8,448,728 bytes
-Generator:       200 bytes
+Generator:       208 bytes
 True
 ```
 
 How it works:
 
-- `sys.getsizeof()` returns the size of an object in bytes. The list needs about 8 MB for one million numbers.
-- The generator needs about 200 bytes, however many values it will make, because it stores only where it is, not the values.
-- `(n * n for n in ...)` is a generator expression, explained in Section 6.
-- Underscores in `1_000_000` only make the number easier to read. Python ignores them.
+- `sys.getsizeof()` returns the size of an object in bytes. The list object alone needs about 8 MB to hold references to one million values; the integer objects themselves take additional memory.
+- The generator needs about 200 bytes regardless of how many values it will produce, because it stores only its paused state.
+- `(n * n for n in ...)` is a generator expression, covered in Section 6.
+- The underscores in `1_000_000` are digit separators for readability. Python ignores them.
 
 ### Large files are processed lazily
 
-A file object is an iterator over its lines (Day 11). A `for` loop over a file reads one line at a time, so even a huge file fits in memory. `file.read()` or `file.readlines()` would load all of it at once.
+A file object is an iterator over its lines (Day 11). Looping over it reads one line at a time, so memory use stays constant whatever the size of the file. `file.read()` and `file.readlines()` load the entire file at once and are unsuitable for large files.
 
 ```python
 from pathlib import Path
@@ -398,23 +403,23 @@ ERROR payment timeout
 ERROR database unreachable
 ```
 
-`next(file)` read only the first line (a common way to skip a header). The `for` loop then went on from the second line, because the file iterator remembers its position.
+`next(file)` read only the first line, which is a common way to skip a header row. The `for` loop then continued from the second line, because the file iterator keeps its position.
 
 ### Streaming in AI applications
 
-In an AI chat app, the answer appears a few words at a time. This is **streaming**: the server sends the reply in small pieces. AI libraries give you a streamed reply as an iterator, and you print each piece in an ordinary `for` loop.
+**Streaming** means processing data in pieces as it arrives rather than waiting for the complete result. Chat interfaces for language models use it to display a reply while it is still being generated. Client libraries expose a streamed reply as an iterator, so you process it with an ordinary `for` loop.
 
 ### Lazy does not mean faster
 
-Generators save memory, not time. Section 11 measures this. Use a generator when the data is large, endless, or arrives over time. Use a list when you need the items more than once, or need `len()` or indexing.
+Generators reduce memory use, not execution time; Section 11 measures this. Use a generator when the data is large, unbounded or arrives over time. Use a list when you need the items more than once, or need `len()` or indexing.
 
 ---
 
 ## 6. Generator Expressions
 
-A **generator expression** looks like a list comprehension (Day 9), but uses round brackets instead of square brackets. It gives a generator instead of a list:
+A **generator expression** has the same syntax as a list comprehension (Day 9) but uses parentheses instead of square brackets. It creates a generator object rather than a list, so each value is computed only when the consumer requests it.
 
-![For the cart chai 20 times 3, samosa 15 times 4 and vada pav 25 times 2, a list comprehension in square brackets builds the whole list of subtotals 60, 60 and 50 first, then sum adds them: 170. A generator expression in round brackets hands sum one subtotal at a time, 60, then 60, then 50, and sum keeps a running total 60, 120, 170. No list of subtotals is built.](images/genexp-vs-list.svg)
+![For the cart chai 20 times 3, samosa 15 times 4 and vada pav 25 times 2, a list comprehension in square brackets builds the whole list of subtotals 60, 60 and 50 first, then sum adds them: 170. A generator expression in round brackets creates a generator object. sum() calls next() on it and receives one subtotal at a time, 60, then 60, then 50, keeping a running total of 60, 120, 170. No list of subtotals is built.](images/genexp-vs-list.svg)
 
 ```python
 cart = [("chai", 20, 3), ("samosa", 15, 4), ("vada pav", 25, 2)]
@@ -444,27 +449,27 @@ True
 
 How it works:
 
-- When a generator expression is the only argument of a function, you can drop the extra brackets: `sum(price for price in prices)`, not `sum((price for price in prices))`.
-- `sum()` takes each value as it is made, so no list of subtotals is built.
+- When a generator expression is the only argument of a function call, the extra parentheses can be omitted: `sum(price for price in prices)`, not `sum((price for price in prices))`.
+- `sum()` consumes each value as it is produced, so no list of subtotals is created.
 - The first `list()` call exhausted `expensive`, so the second call returned `[]`.
-- `any()` returns `True` as soon as it finds one true value, and stops there.
+- `any()` returns `True` as soon as it finds one true value and stops consuming the generator.
 
 | Syntax | Produces | Use when |
 |---|---|---|
-| `[expr for item in items]` | a list, built at once | you need the values more than once, or need `len()` or indexing |
-| `(expr for item in items)` | a generator, values when asked | you pass the values straight into `sum()`, `max()`, `any()`, `"".join()` or a loop |
+| `[expr for item in items]` | a list, built immediately | you need the values more than once, or need `len()` or indexing |
+| `(expr for item in items)` | a generator, values on request | you pass the values directly to `sum()`, `max()`, `any()`, `"".join()` or a loop |
 
-On Day 15 you used `",".join(str(lat) for lat, lon in cities.values())`. That was a generator expression.
+On Day 15 you wrote `",".join(str(lat) for lat, lon in cities.values())`. The argument to `join()` there is a generator expression.
 
 ---
 
 ## 7. Generator Pipelines
 
-Generators can be connected, so each one takes the output of the one before. This is a **pipeline**. Each step does one job, and items flow through the chain one at a time.
+A **pipeline** is a chain of processing steps in which the output of one step is the input of the next. Built from generators, each step is a function that consumes an iterator and yields results, and items pass through the whole chain one at a time. This structure is common in log processing and ETL jobs: each step has a single responsibility and can be tested on its own.
 
-![A generator pipeline. Lines flow one at a time from read_lines, through only_errors, through parse, into the final count. The whole file is never held in memory.](images/gen-pipeline.svg)
+![A generator pipeline. The for loop requests one item from only_errors(), which requests records from parse(), which takes one line at a time from log_lines and yields a dict. only_errors() passes on only records with status 400 or higher. One record moves through the chain at a time, and no list of parsed records is built.](images/gen-pipeline.svg)
 
-A web server writes one line per request to a log file. The steps below parse the lines and keep only the failed requests:
+A web server writes one line per request to its access log. The following steps parse the lines and keep only failed requests (status 400 or higher):
 
 ```python
 log_lines = [
@@ -509,26 +514,26 @@ Slow requests: 2
 
 How it works:
 
-- `parse(log_lines)` and `only_errors(records)` do no work when called. They only create generator objects.
-- The `for` loop asks `only_errors` for an item. `only_errors` asks `parse` for records until one matches. Each line passes through the whole chain before the next line is read.
-- `str.removesuffix("ms")` removes `ms` from the end of the text.
+- Calling `parse(log_lines)` and `only_errors(records)` performs no work. Each call only creates a generator object.
+- The `for` loop requests an item from `only_errors`, which requests records from `parse` until one matches. Each line passes through the whole chain before the next line is read.
+- `str.removesuffix("ms")` removes the suffix `ms` from the end of the string.
 - `sum(1 for ... if ...)` counts matching items without building a list.
 - `parse()` is called a second time for the count, because the first generator was exhausted.
 
-Each step is a separate function, so each can be tested on its own (Day 16). If you pass an open file instead of `log_lines`, the same pipeline works on a file of any size.
+Because each step is a separate function, each can be unit tested with a short list of strings (Day 16). If you pass an open file object instead of `log_lines`, the same pipeline processes a file of any size with constant memory.
 
 ---
 
 ## 8. Useful Tools: itertools and yield from
 
-The built-in module **`itertools`** has ready-made tools for iterators. Three are very useful:
+The standard-library module **`itertools`** provides efficient building blocks for working with iterators. Three of them cover most everyday needs:
 
 ```python
 from itertools import batched, count, islice
 
 
 def order_ids(prefix: str):
-    """Yield order IDs forever: ORD-1001, ORD-1002, ..."""
+    """Yield order IDs indefinitely: ORD-1001, ORD-1002, ..."""
     for number in count(1001):
         yield f"{prefix}-{number}"
 
@@ -554,13 +559,13 @@ ORD-1001
 
 | Tool | What it does |
 |---|---|
-| `count(start)` | counts upward forever: `1001, 1002, 1003, ...` |
-| `islice(iterator, n)` | takes the first `n` items from any iterator, even an endless one |
+| `count(start)` | counts upward without end: `1001, 1002, 1003, ...` |
+| `islice(iterator, n)` | takes the first `n` items from any iterator, including an infinite one |
 | `batched(iterable, n)` | groups items into tuples of `n` (Python 3.12 and later); the last group may be shorter |
 
-`order_ids()` is an endless generator: its loop never stops. This is safe because it is lazy: it makes an ID only when asked. But `list(order_ids("ORD"))` would never finish, so always limit an endless generator with `islice()`, `next()` or a `break`.
+`order_ids()` is an infinite generator: its loop never ends. This is safe because the generator is lazy and produces an ID only on request. `list(order_ids("ORD"))`, however, would never finish, so always bound an infinite generator with `islice()`, `next()` or a `break`.
 
-Batching is common in AI work. Models train on small batches of examples, and APIs (Day 15) are faster when you send many items at once. Writing your own `batched()` is a good generator exercise:
+Batching is common in data and machine learning work. Models are trained on mini-batches of examples, and many APIs (Day 15) accept several items per request, which reduces the number of network round trips. A hand-written version of `batched()` shows how such a generator works:
 
 ```python
 def batches(items, size):
@@ -584,11 +589,11 @@ Output:
 [['good', 'late', 'cold'], ['great', 'fresh', 'slow'], ['ok']]
 ```
 
-The final `if batch:` yields the leftover items. Without it, `'ok'` would be lost. This is a typical edge case worth a test.
+The final `if batch:` yields the remaining items; without it, `'ok'` would be lost. Edge cases like this are good candidates for a unit test.
 
 ### yield from
 
-**`yield from`** yields every item of another iterable, one at a time. It replaces a `for` loop that only yields:
+**`yield from`** delegates to another iterable: it yields each of its items in turn. It replaces a `for` loop whose only purpose is to yield:
 
 ```python
 def all_items(*orders):
@@ -611,9 +616,9 @@ Output:
 
 ## 9. Functions Are Objects
 
-The second half of the lesson rests on one fact: in Python, a function is an object, like a number or a list. So a function can be stored in a variable, passed as an argument and returned from another function. This is called a **first-class function**.
+In Python, a function is an object in the same sense as a number, a string or a list. It can be assigned to a variable, stored in a data structure, passed as an argument and returned from another function. Functions with these properties are called **first-class functions**, and decorators depend on them.
 
-![make_discounter(percent) returns a new discount function each time it is called. make_discounter(20) gives festival_sale, which remembers percent = 20, and make_discounter(5) gives member_price, which remembers percent = 5. festival_sale(1000) returns 800.0 and member_price(1000) returns 950.0. A function that remembers variables like this is a closure.](images/closure-memory.svg)
+![Each call to make_discounter(percent) creates a new discount function object. make_discounter(20) returns festival_sale, whose closure cell holds percent = 20, and make_discounter(5) returns member_price, whose closure cell holds percent = 5. festival_sale(1000) returns 800.0 and member_price(1000) returns 950.0. A nested function that keeps variables from its enclosing scope is a closure.](images/closure-memory.svg)
 
 ```python
 def with_gst(price: float) -> float:
@@ -642,12 +647,12 @@ with_gst
 
 How it works:
 
-- `calculate = with_gst` has no brackets, so the function is **not called**. `calculate` is now another name for the same function.
-- `apply_to_all` receives a function and calls it. A function that takes or returns a function is a **higher-order function**. You have used `map()`, `filter()`, and `sorted()` or `max()` with `key=`.
+- `calculate = with_gst` has no parentheses, so the function is **not called**. `calculate` becomes a second name for the same function object.
+- `apply_to_all` receives a function and calls it. A function that takes or returns another function is a **higher-order function**. `map()`, `filter()`, and `sorted()` or `max()` with `key=` are built-in examples.
 
 ### Returning a function: closures
 
-A **nested function** is a function defined inside another function. If the outer function returns it, the nested function can still use the outer function's variables, even after the outer function has finished:
+A **nested function** is a function defined inside another function. When the outer function returns the nested function, the nested function keeps access to the outer function's local variables, even though the outer call has finished. Such a function is a **closure**.
 
 ```python
 def make_discounter(percent: float):
@@ -673,17 +678,17 @@ Output:
 discount
 ```
 
-`festival_sale` and `member_price` are two separate `discount` functions. Each remembers its own `percent` (20 and 5). A nested function that remembers variables like this is a **closure**. Decorators are built on closures.
+`festival_sale` and `member_price` are two separate function objects created from the same `def`. Each keeps its own value of `percent` (20 and 5). A decorator's wrapper is a closure of this kind: it keeps a reference to the function it wraps.
 
 ---
 
 ## 10. Decorators
 
-A **decorator** is a function that takes a function and returns a new function with extra behaviour. The new function is the **wrapper function**. It runs some code, calls the original function, and can run more code after.
+A **decorator** is a callable that takes a function and returns a replacement function, which usually adds behaviour before or after the original call. The replacement is called the **wrapper function**. Decorators let you apply the same concern, such as logging, timing, access checks or retries, to many functions without editing each of them.
 
-![A decorator wraps a function. @timer adds code before the call, starting a clock, and after it, printing the time taken. The original function inside is unchanged.](images/decorator.svg)
+![Calling a decorated function. The caller calls the name, which now refers to wrapper. wrapper runs its code before the call, calls the original function with the same arguments, runs its code after the call and returns the original result to the caller. The original function is not modified.](images/decorator.svg)
 
-![Before: the name send_otp points to the original function, which prints OTP sent to registered mobile number. After send_otp = announce(send_otp), the name send_otp points to the wrapper instead. The wrapper prints Calling send_otp, calls the original function it remembers as function, then prints Finished send_otp. The original function is not edited.](images/rebind-name.svg)
+![Before: the name send_otp refers to the original function, which prints OTP sent to registered mobile number. After send_otp = announce(send_otp), the name send_otp refers to the wrapper instead. The wrapper prints Calling send_otp, calls the original function, which it holds in its closure as function, then prints Finished send_otp. The original function is not modified.](images/rebind-name.svg)
 
 ### Decorating by hand
 
@@ -714,15 +719,15 @@ Finished send_otp
 
 Step by step:
 
-1. `announce(send_otp)` creates a `wrapper` closure that remembers the original `send_otp` as `function`.
-2. `send_otp = announce(send_otp)` points the name `send_otp` at the wrapper.
-3. Calling `send_otp()` now runs the wrapper, which prints, calls the original function, and prints again.
+1. `announce(send_otp)` defines `wrapper`, a closure that holds the original function as `function`, and returns it.
+2. `send_otp = announce(send_otp)` rebinds the name `send_otp` to the wrapper.
+3. Calling `send_otp()` now runs the wrapper, which prints a message, calls the original function and prints again.
 
-The original function was not edited. New behaviour was added from the outside.
+The original function was not modified. The new behaviour was added around it.
 
 ### The @ syntax
 
-Writing `send_otp = announce(send_otp)` after every definition is repetitive. The `@` syntax does the same thing, right above the `def`:
+Writing `send_otp = announce(send_otp)` after every definition is repetitive and error-prone. The `@` syntax expresses the same thing directly above the `def`:
 
 ```python
 @announce
@@ -730,11 +735,11 @@ def send_otp():
     print("OTP sent to registered mobile number")
 ```
 
-`@announce` above a `def` means exactly `send_otp = announce(send_otp)` right after it. You used this with `@dataclass` (Day 14) and `@pytest.fixture` (Day 16).
+`@announce` above a `def` is exactly equivalent to `send_otp = announce(send_otp)` immediately after it. You have already used this syntax with `@dataclass` (Day 14) and `@pytest.fixture` (Day 16).
 
 ### A wrapper for any function
 
-The wrapper above takes no arguments, so it only works for functions with no parameters. A general wrapper accepts any arguments with `*args` and `**kwargs` (Day 9), passes them on, and returns the original function's result:
+The wrapper above accepts no arguments, so it works only for functions without parameters. A general-purpose wrapper accepts any arguments with `*args` and `**kwargs` (Day 9), forwards them to the original function and returns its result:
 
 ```python
 def announce(function):
@@ -770,14 +775,14 @@ None
 
 How it works:
 
-- `*args` collects the positional arguments `(500, 'riya')` and `**kwargs` the keyword arguments `{'note': 'lunch'}`. `function(*args, **kwargs)` passes them on to the original function.
-- `return result` is needed. Without it, the wrapper returns `None`, and the decorated function loses its return value.
+- `*args` collects the positional arguments `(500, 'riya')`, and `**kwargs` collects the keyword arguments `{'note': 'lunch'}`. `function(*args, **kwargs)` forwards both to the original function.
+- `return result` is required. Without it, the wrapper returns `None` and the decorated function loses its return value.
 
-The last two lines show a problem: the function's name is now `wrapper`, and its docstring is gone. The next part fixes this.
+The last two lines show a side effect: the decorated function now reports the wrapper's name, and its docstring is lost. `functools.wraps` fixes this.
 
 ### Preserving the name and docstring with functools.wraps
 
-**`functools.wraps`** is a decorator for your wrapper. It copies the original function's name and docstring onto the wrapper:
+**`functools.wraps`** is a decorator applied to the wrapper. It copies the original function's metadata, including `__name__`, `__doc__` and `__module__`, onto the wrapper:
 
 ```python
 from functools import wraps
@@ -808,7 +813,7 @@ transfer
 Transfer money and return a reference number.
 ```
 
-Without `@wraps`, `help()`, error messages and tools such as pytest all see the name `wrapper`. Always use it. Every decorator in the rest of this course follows this template:
+Without `@wraps`, `help()`, tracebacks, log messages and tools such as pytest show the name `wrapper` for every decorated function, which makes debugging harder. Use it in every decorator you write. All decorators in the rest of this course follow this template:
 
 ```python
 from functools import wraps
@@ -828,7 +833,7 @@ def decorator_name(function):
 
 ## 11. A Timing Decorator
 
-To make code faster, first measure how long it takes. Measure before and after a change, and keep the change only if it helped. **`time.perf_counter()`** returns a precise clock reading in seconds. One reading means nothing alone. The difference between two readings is the time taken.
+**`time.perf_counter()`** returns the value of a high-resolution clock in seconds. A single reading has no meaning on its own; the difference between two readings is the elapsed time. Performance work starts with measurement: time the code before and after a change, and keep the change only if the measurement shows an improvement. A timing decorator applies this measurement to any function without editing it.
 
 ```python
 import time
@@ -875,21 +880,23 @@ total_with_generator took 60.47 ms
 
 How it works:
 
-- `start` is read just before the call and `elapsed` just after it, so only the function's own work is measured.
-- `elapsed * 1000:.2f` turns seconds into milliseconds, with two decimal places.
-- Use `time.perf_counter()` to measure time, not `time.time()`. The normal clock can jump when the computer adjusts it.
+- `start` is read immediately before the call and `elapsed` immediately after it, so only the function's own work is measured.
+- `elapsed * 1000:.2f` converts seconds to milliseconds and formats the value with two decimal places.
+- Use `time.perf_counter()` for measuring durations, not `time.time()`. The wall clock can jump when the operating system adjusts it.
 
-Notice the result: the generator version is **not faster** than the plain loop. On some computers it is slower. Generators save memory (Section 5), not time. The only way to know which version is faster is to measure. Measure a few times, because other programs on your computer affect the numbers.
+The result shows that the generator version is **not faster** than the plain loop, and on some machines it is slightly slower. Generators save memory (Section 5), not time. Measure rather than assume, and repeat each measurement a few times, because other processes on the machine affect the numbers.
 
-On Day 18 you will compare a Python loop with NumPy, and the difference there is far larger.
+On Day 18 you will compare a Python loop with NumPy, where the difference is much larger.
 
 ---
 
 ## 12. Decorators with Arguments
 
-Some decorators need settings, such as how many times to retry. `@retry(attempts=3)` first **calls** `retry(attempts=3)`, and that call must return a decorator. A function that takes settings and returns a decorator is a **decorator factory**. It adds one more level of nesting:
+A **decorator factory** is a function that takes configuration arguments and returns a decorator. It is needed when a decorator has settings, such as the number of retry attempts. `@retry(attempts=3)` first calls `retry(attempts=3)`, and the decorator returned by that call is then applied to the function, which adds one more level of nesting.
 
 ![A decorator factory has three levels, one inside the other. retry(attempts) receives the setting and returns decorator. decorator(function) receives the function being decorated and returns wrapper. wrapper(*args, **kwargs) receives the arguments of each call. With @retry(attempts=3), fetch_rate fails on attempt 1 and attempt 2 with server not reachable, then attempt 3 returns 83.25.](images/decorator-factory.svg)
+
+The following factory retries a function when it raises `ConnectionError`:
 
 ```python
 from functools import wraps
@@ -915,7 +922,7 @@ server_answers = iter([None, None, 83.25])  # None means the server did not answ
 
 @retry(attempts=3)
 def fetch_rate() -> float:
-    """Pretend to call an exchange-rate API that fails twice, then succeeds."""
+    """Simulate an exchange-rate API call that fails twice, then succeeds."""
     rate = next(server_answers)
     if rate is None:
         raise ConnectionError("server not reachable")
@@ -941,11 +948,11 @@ How it works:
 | `decorator(function)` | the function being decorated | `wrapper` |
 | `wrapper(*args, **kwargs)` | the arguments of each call | the original function's result |
 
-- `@retry(attempts=3)` runs `retry(3)`, then applies the returned `decorator` to `fetch_rate`.
-- Inside the loop, `return function(...)` leaves the wrapper as soon as a call succeeds.
-- `fetch_rate` pretends to be an unreliable server. Each call takes the next answer from the iterator `server_answers`: two failures, then a rate.
+- `@retry(attempts=3)` calls `retry(3)`, then applies the returned `decorator` to `fetch_rate`.
+- Inside the loop, `return function(...)` exits the wrapper as soon as a call succeeds.
+- `fetch_rate` simulates an unreliable server. Each call takes the next answer from the iterator `server_answers`: two failures, then a rate.
 
-If every attempt fails, the loop ends and the wrapper raises a final `ConnectionError`, so the caller knows. A retry decorator must never hide a failure. For example, a function `always_down`, decorated with `@retry(attempts=2)`, that never succeeds gives this (last line of the error):
+If every attempt fails, the loop ends and the wrapper raises a final `ConnectionError`, so the caller is informed. A retry decorator must never hide a failure. For example, a function `always_down` that always raises, decorated with `@retry(attempts=2)`, produces this (last line of the error):
 
 ```
 Attempt 1 failed: server not reachable
@@ -953,19 +960,21 @@ Attempt 2 failed: server not reachable
 ConnectionError: always_down failed after 2 attempts
 ```
 
-In the Day 15 practice (Exercise 8) you wrote retry logic inside a function. As a decorator, you can add the same logic to any function with one line.
+In the Day 15 practice (Exercise 8) you wrote retry logic inside a single function. As a decorator, the same logic can be applied to any function with one line.
 
 ---
 
 ## 13. Decorators You Will Use
 
-![How @cache works on fib_cached(n). Each call first checks whether the result for n is already saved. If yes, a hit, it returns the saved result at once. If no, a miss, it computes the result, saves it and returns it. For fib_cached(32), each value from 0 to 32 is computed once: 33 misses and 30 hits, compared with more than 7 million calls for the plain fib(32).](images/cache-lookup.svg)
+The standard library and the frameworks in this course provide many ready-made decorators. This section covers result caching with `functools.cache`, and the order in which stacked decorators are applied.
+
+![How @cache works on fib_cached(n). Each call first looks up n in the cache, a dictionary keyed by the arguments. On a hit it returns the stored result without running the function. On a miss it runs the function, stores the result and returns it. For fib_cached(32), each value from 0 to 32 is computed once: 33 misses and 30 hits, compared with more than 7 million calls for the plain fib(32).](images/cache-lookup.svg)
 
 ### functools.cache
 
-**Memoization** means saving a function's results. When the function is called again with the same arguments, it returns the saved result instead of working it out again. `functools.cache` adds this to any function whose arguments are hashable (Day 6).
+**Memoization** is storing a function's results by argument: when the function is called again with the same arguments, the stored result is returned instead of being recomputed. `functools.cache` adds memoization to any function whose arguments are hashable (Day 6), using a dictionary keyed by the arguments.
 
-The Fibonacci numbers (each number is the sum of the two before it) are a good example. The simple version below works out the same values millions of times:
+The Fibonacci sequence, in which each number is the sum of the two before it, shows the effect clearly. The direct recursive version below recomputes the same values millions of times:
 
 ```python
 import time
@@ -1003,40 +1012,40 @@ CacheInfo(hits=30, misses=33, maxsize=None, currsize=33)
 
 How it works:
 
-- `fib` calls itself. This is called **recursion**. `fib(32)` makes more than 7 million calls, because it works out the same smaller values again and again.
-- `fib_cached` works out each value from `0` to `32` once (33 misses) and reuses saved results 30 times. It is thousands of times faster here.
-- Use `@cache` only for **pure functions** (Day 8): the result must depend only on the arguments. Caching a function that reads the current weather would return old data forever.
-- `functools.lru_cache(maxsize=128)` keeps only the most recently used results, which limits memory use.
+- `fib` calls itself, which is called **recursion**. `fib(32)` makes more than 7 million calls, because it recomputes the same smaller values repeatedly.
+- `fib_cached` computes each value from `0` to `32` once (33 misses) and reuses stored results 30 times. Here it is thousands of times faster.
+- Use `@cache` only on **pure functions** (Day 8), whose result depends only on their arguments. A cached function that fetches a live exchange rate would keep returning the first value it fetched.
+- `functools.lru_cache(maxsize=128)` keeps only the 128 most recently used results, which bounds memory use.
 
 ### Stacking decorators
 
-You can put several decorators on one function. They apply from the bottom up: the one nearest the `def` wraps the function first.
+A function can have several decorators. They are applied from the bottom up: the decorator closest to the `def` wraps the function first, and each decorator above it wraps the result.
 
 ```python
 from functools import wraps
 
 
-def bold(function):
+def markdown_bold(function):
     @wraps(function)
     def wrapper(*args, **kwargs):
         return f"**{function(*args, **kwargs)}**"
     return wrapper
 
 
-def shout(function):
+def uppercase(function):
     @wraps(function)
     def wrapper(*args, **kwargs):
         return function(*args, **kwargs).upper()
     return wrapper
 
 
-@bold
-@shout
-def greet(name: str) -> str:
+@markdown_bold
+@uppercase
+def welcome_message(name: str) -> str:
     return f"welcome, {name}"
 
 
-print(greet("riya"))
+print(welcome_message("riya"))
 ```
 
 Output:
@@ -1045,7 +1054,7 @@ Output:
 **WELCOME, RIYA**
 ```
 
-This is `greet = bold(shout(greet))`. `shout` turns the text to upper case first, then `bold` adds the asterisks.
+This is equivalent to `welcome_message = markdown_bold(uppercase(welcome_message))`. `uppercase` converts the text first, then `markdown_bold` adds the asterisks.
 
 ### Decorators across this course
 
@@ -1059,7 +1068,7 @@ This is `greet = bold(shout(greet))`. `shout` turns the text to upper case first
 | `@functools.cache` | `functools` | memoization |
 | `@app.get("/predict")` | FastAPI | registers a function as the handler for a URL (Day 27) |
 
-`@app.get("/predict")` is a decorator factory, like `@retry(attempts=3)`. It tells FastAPI that requests to `/predict` are handled by the function below it.
+`@app.get("/predict")` is a decorator factory, like `@retry(attempts=3)`. It registers the function below it as the handler for requests to `/predict`.
 
 ---
 
@@ -1070,14 +1079,14 @@ This is `greet = bold(shout(greet))`. `shout` turns the text to upper case first
 | `next([1, 2, 3])` | `TypeError: 'list' object is not an iterator` | a list is an iterable, not an iterator | `next(iter([1, 2, 3]))` |
 | `next(iterator)` after the last item | `StopIteration` | the iterator is exhausted | use a `for` loop, or `next(iterator, default)` |
 | looping over a `map`, `zip` or generator a second time | no error, but nothing is produced (`sum()` returns `0`) | the iterator was exhausted by the first loop | convert it to a list once, or create a new iterator |
-| `gen[0]` | `TypeError: 'generator' object is not subscriptable` | generators have no indexing | `next(gen)`, or `list(gen)[0]` for small data |
+| `gen[0]` | `TypeError: 'generator' object is not subscriptable` | generators do not support indexing | `next(gen)`, or `list(gen)[0]` for small data |
 | `len(gen)` | `TypeError: object of type 'generator' has no len()` | a generator does not know how many items it will produce | `sum(1 for _ in gen)`, or use a list |
-| `list(order_ids("ORD"))` on an infinite generator | no error; the program never finishes | the generator never stops | limit it: `list(islice(order_ids("ORD"), 10))` |
+| `list(order_ids("ORD"))` on an infinite generator | no error; the program never finishes | the generator never stops | bound it: `list(islice(order_ids("ORD"), 10))` |
 | `@timer()` when `timer` takes the function | `TypeError: timer() missing 1 required positional argument: 'function'` | the parentheses call `timer` with no arguments | write `@timer` without parentheses |
 | `@retry` when `retry` is a decorator factory | `TypeError: retry.<locals>.decorator() missing 1 required positional argument: 'function'` (on the first call) | the factory needs its arguments | write `@retry(attempts=3)` |
 | `def wrapper():` used on a function with parameters | `TypeError: announce.<locals>.wrapper() takes 0 positional arguments but 1 was given` | the wrapper does not accept the arguments | `def wrapper(*args, **kwargs):` |
 | wrapper calls `function(*args, **kwargs)` without `return` | no error, but the decorated function returns `None` | the result is discarded | `return function(*args, **kwargs)` |
-| no `@wraps(function)` in the decorator | no error, but `__name__` is `'wrapper'` and the docstring is lost | the wrapper's own details are shown | add `@wraps(function)` above `def wrapper` |
+| no `@wraps(function)` in the decorator | no error, but `__name__` is `'wrapper'` and the docstring is lost | the wrapper's own metadata is shown | add `@wraps(function)` above `def wrapper` |
 
 ---
 
@@ -1093,20 +1102,23 @@ next(iterator, None)                # default instead of StopIteration
 # Generator function
 def countdown(start: int):
     while start > 0:
-        yield start             # send a value out and pause
+        yield start             # return a value and suspend
         start -= 1
 
 # Generator expression: lazy, single use
 total = sum(price * quantity for item, price, quantity in cart)
 
 # Pipeline: each step consumes the previous one
-errors = only_errors(parse(lines))
+errors = only_errors(parse(log_lines))
 
-# itertools
+# itertools and yield from
 from itertools import batched, count, islice
 islice(count(1001), 3)          # 1001, 1002, 1003
-batched(items, 3)               # tuples of 3
-yield from other_iterable       # yield every item of another iterable
+batched(reviews, 3)             # tuples of 3
+
+def chain_all(*iterables):
+    for iterable in iterables:
+        yield from iterable     # yield every item of another iterable
 
 # Closure
 def make_discounter(percent):
@@ -1167,8 +1179,8 @@ print(sum(numbers), sum(numbers))
 <summary>Answers</summary>
 
 1. `6 0`. `map()` returns an iterator. The first `sum()` exhausts it, so the second `sum()` receives no items.
-2. The first is a list comprehension: it builds a list of all ten values at once. The second is a generator expression: it makes each value only when asked, uses almost no memory, and can be used only once.
-3. Three times. The fourth call continues after the last `yield`, the function ends, and `StopIteration` is raised.
+2. The first is a list comprehension: it builds a list of all ten values immediately. The second is a generator expression: it computes each value on request, uses almost no memory, and can be consumed only once.
+3. Three times. The fourth call resumes after the last `yield`, the function body ends, and `StopIteration` is raised.
 4. `report = timer(report)`, placed immediately after the function definition.
 5. Without `return`, the wrapper returns `None`, so every decorated function would lose its return value, even though the original function still runs.
 

@@ -7,8 +7,8 @@
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 10 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
 - Before coding, write in a comment: the problem in your own words, two examples including an edge case, and a simple slow idea. After coding, write the time and space complexity in a comment.
-- Draw the tree on paper first. Circles for nodes, lines for edges, and write what each recursive call returns next to its node.
-- Every exercise needs the `TreeNode` class and `build_tree()` from lesson Section 3, and Exercise 8 also needs `level_order()` from Section 5. Type them once into `my-code/trees.py` and start each file with `from trees import TreeNode, build_tree`.
+- Sketch each test tree on paper before coding, and write next to every node the value its recursive call should return. Most tree bugs show up as a wrong value at a leaf or at an empty child.
+- Every exercise needs the `TreeNode` class and `build_tree()` from lesson Section 3, and Exercise 8 also needs `level_order()` from Section 5. Type them once into `my-code/trees.py` and start each file with `from trees import TreeNode, build_tree`, so every exercise uses the same tested helpers.
 
 ---
 
@@ -21,7 +21,7 @@ Write two functions. Both take the root of a binary tree.
 - `count_nodes(root)` returns the number of nodes (0 for an empty tree).
 - `tree_max(root)` returns the largest value, or `None` for an empty tree.
 
-The tree is a plain binary tree, not a BST, so the largest value can be anywhere.
+The tree is a general binary tree, not a BST, so the largest value can be in any position and every node must be examined.
 
 ```python
 tree = build_tree([7, 3, 9, None, 12, 1])
@@ -40,7 +40,7 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Use the three-step shape from lesson Section 6: the answer for `None`, then ask both children, then combine. For counting, combine with `1 + left + right`.
+Use the three-part structure from lesson Section 6: the answer for `None`, the two recursive calls, then the combine step. For counting, combine with `1 + left + right`.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -83,7 +83,7 @@ If the two roots match, the trees are the same only if the two left subtrees are
 
 ### Exercise 3: Prices in a BST
 
-A shop stores product prices in a BST. Write three functions:
+An online shop keeps its product prices in a BST so that it can list them in order and answer range queries. Write three functions:
 
 - `build_bst(values)` takes a list of numbers, inserts them one by one into an empty BST (skipping duplicates) and returns the root.
 - `sorted_values(root)` returns a list of the values in increasing order.
@@ -112,7 +112,7 @@ Expected output:
 
 <details><summary>Hint 2</summary>
 
-Which traversal of a BST gives sorted order? Pass one list down and `append` to it, so the whole traversal stays O(n). Why is the second tree as tall as it has nodes?
+Which traversal of a BST produces sorted order? Pass one list down and `append` to it, so the whole traversal stays O(n). Before running the second test, work out why that tree is as tall as it has nodes.
 </details>
 
 ---
@@ -121,7 +121,7 @@ Which traversal of a BST gives sorted order? Pass one list down and `append` to 
 
 ### Exercise 4: Right side view
 
-Imagine standing on the right of a tree and looking at it. Write `right_side_view(root)` that returns a list of the values you can see, from top to bottom: the rightmost node of every level. A left child is visible when nothing is to its right on that level. An empty tree gives `[]`.
+The **right side view** of a binary tree is the list of the rightmost node on each level, from the root level down. Write `right_side_view(root)` that returns these values from top to bottom. A left child belongs in the view when no other node is to its right on that level. An empty tree gives `[]`.
 
 ```python
 print(right_side_view(build_tree([1, 2, 3, None, 5, None, 4])))
@@ -144,14 +144,14 @@ This is a level-order question. Use the BFS from lesson Section 5, which handles
 
 <details><summary>Hint 2</summary>
 
-Inside the `for _ in range(len(queue))` loop, the last node you pop is the rightmost node of that level. In the second test, `4` is a left child, but it is alone on its level, so you can see it.
+Inside the `for _ in range(len(queue))` loop, the last node you pop is the rightmost node of that level. In the second test, `4` is a left child, but it is the only node on its level, so it is in the view.
 </details>
 
 ---
 
 ### Exercise 5: Total price in a range
 
-Write `range_sum_bst(root, low, high)`. It takes a BST and two numbers, and returns the sum of every value that is at least `low` and at most `high` (0 if there are none). Do not visit subtrees that cannot contain a value in the range. This is how a shop can list "products between 7 and 15 euros" without checking every product.
+Write `range_sum_bst(root, low, high)`. It takes a BST and two numbers, and returns the sum of every value that is at least `low` and at most `high` (0 if there are none). Do not visit subtrees that cannot contain a value in the range. This pruning is what makes range queries on ordered indexes efficient: a shop can list every product in a price band without examining the whole catalogue.
 
 ```python
 prices = build_bst([10, 5, 15, 3, 7, 18])
@@ -172,12 +172,12 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-If a node's value is less than `low`, everything in its left subtree is smaller still. Skip the left side and only search the right subtree.
+If a node's value is less than `low`, every value in its left subtree is smaller still. Skip the left subtree and search only the right one.
 </details>
 
 <details><summary>Hint 2</summary>
 
-There are three cases: the value is too small (go right only), too big (go left only), or inside the range (count it and search both sides). Add a counter of visited nodes to see how many you skip.
+There are three cases: the value is below the range (search right only), above it (search left only), or inside it (add it and search both sides). Add a counter of visited nodes to measure how many you skip.
 </details>
 
 ---
@@ -216,7 +216,7 @@ Calling `height` separately at every node is O(n^2). Instead, write one helper t
 
 ### Exercise 7: Lowest common ancestor in any binary tree
 
-The lesson found the LCA in a BST using the sorted rule. Now the tree is a plain binary tree, so that rule does not help. Write `lca(root, value_a, value_b)`. It returns the node (not the value) that is the lowest common ancestor of the nodes holding `value_a` and `value_b`. All values in the tree are different, and both values are in the tree. It must run in O(n) time.
+The lesson found the LCA in a BST by using the ordering of its values. In a general binary tree there is no ordering to follow, so both subtrees must be searched. Write `lca(root, value_a, value_b)`. It returns the node (not the value) that is the lowest common ancestor of the nodes holding `value_a` and `value_b`. All values in the tree are different, and both values are in the tree. It must run in O(n) time.
 
 ```python
 tree = build_tree([3, 5, 1, 6, 2, 0, 8, None, None, 7, 4])
@@ -235,12 +235,12 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Let each call return "the useful node I found in my subtree": the node for `value_a`, the node for `value_b`, their LCA, or `None`. If the current node is `None` or holds one of the two values, return it straight away.
+Let each call return the relevant node found in its subtree: the node for `value_a`, the node for `value_b`, their LCA, or `None`. If the current node is `None` or holds one of the two values, return it immediately.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Ask both children. If both return a node, the two values are on different sides, so the current node is the split point. If only one side returns a node, pass that one up. This works even when one value is an ancestor of the other, as in the second test.
+Recurse into both children. If both return a node, the two values are in different subtrees, so the current node is the split point. If only one side returns a node, return that node. This also handles the case where one value is an ancestor of the other, as in the second test.
 </details>
 
 ---
@@ -268,19 +268,19 @@ None
 
 <details><summary>Hint 1</summary>
 
-The middle value must be the root, so half the values go left and half go right. Then the same is true for each half: the middle of the left half is the root of the left subtree.
+The middle value must be the root, so that half of the values go left and half go right. The same rule applies recursively to each half: the middle of the left half is the root of the left subtree.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Do not slice the list in each call, because slicing copies and costs extra time. Pass two indexes, `lo` and `hi`, to a helper, and return `None` when `lo > hi`. Each value becomes one node, so the whole build is O(n).
+Do not slice the list in each call, because every slice is a copy and the copies add up to O(n log n). Pass two indexes, `lo` and `hi`, to a helper, and return `None` when `lo > hi`. Each value becomes one node, so the whole build is O(n).
 </details>
 
 ---
 
 ## Project: Org Chart Tool
 
-Build a small tool that stores a company's reporting lines as a tree and answers common questions about it. Create `my-code/org_chart.py`. People can have any number of reports, so use a dictionary from each name to a list of their reports, plus a dictionary from each name to their manager.
+Build a tool that stores a company's reporting lines as a tree and answers the questions an HR system typically needs: who is in a team, who someone reports to, and who manages two people. Create `my-code/org_chart.py`. A person can have any number of reports, so this is a general tree, not a binary one. Store it as a dictionary from each name to a list of their reports, plus a dictionary from each name to their manager for upward walks.
 
 **Requirements**
 
@@ -335,17 +335,17 @@ Error: unknown manager: Nobody
 
 <details><summary>Hint 1</summary>
 
-`show` and `team_size` are recursive over the reports list, like `team()` in lesson Section 1. A person with no reports is a leaf: `team_size` returns 0 for them.
+`show` and `team_size` recurse over the reports list, like `team()` in lesson Section 1. A person with no reports is a leaf, so `team_size` returns 0 for them.
 </details>
 
 <details><summary>Hint 2</summary>
 
-For `common_manager`, put `chain(name_a)` in a set. Then walk `chain(name_b)` from the bottom up; the first name that is in the set is the answer. That is O(h) time, where `h` is the depth of the chart.
+For `common_manager`, put `chain(name_a)` in a set. Then walk `chain(name_b)` from the bottom up; the first name found in the set is the answer. That is O(h) time and space, where `h` is the height of the chart.
 </details>
 
 **Extensions**
 
-- Add `remove(name)`: the person's reports move up to that person's manager, like deleting a BST node with one child.
+- Add `remove(name)`: the person's reports move up to that person's manager, which is the general-tree version of deleting a BST node with one child.
 - Add `widest_level()`, which returns the level with the most people, and `deepest_person()`.
 - Load the chart from a CSV file with the columns `name,manager` (Day 11), and time how long `show()` takes for a 1,000-person company.
 

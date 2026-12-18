@@ -1,6 +1,8 @@
 # Days 29-30: Capstone Project - Used Car Price Estimator
 
-This capstone brings the whole course together in one project. You clean a dataset with pandas, explore it with charts, train a scikit-learn model, serve it with FastAPI, test it, and publish it on GitHub with a clear README. The result is a portfolio project that shows an employer you can go from raw data to a working, tested service. This guide explains what to build, in what order, and why. It does not include solution code; the practice file splits the work into milestones with hints. Allow two sessions of about three hours; the second day often takes longer.
+A capstone project is a single piece of work that combines the skills of a whole course. In this one you build a used car price estimator end to end: you clean a dataset with pandas, explore it with charts, train and compare scikit-learn models, serve the best model through a FastAPI endpoint, test the code, and publish it on GitHub with a README. This is the same sequence a data or ML engineer follows when a model has to be delivered as a service rather than left in a notebook, and the finished repository serves as a portfolio project.
+
+This guide specifies what to build, in what order, and why each decision is made. It contains no solution code; the practice file divides the work into milestones with hints and checkpoint values. Plan for two sessions of about three hours each. The second day, which covers serving, testing and documentation, usually takes longer.
 
 **Time:** two days, about 3 hours each
 
@@ -31,7 +33,7 @@ By the end of these two days you will be able to:
 | **`DummyRegressor`** | A scikit-learn model that ignores the features and predicts a constant, such as the mean | `DummyRegressor()` |
 | **Feature engineering** | Creating new input columns from existing ones so the model can learn a pattern more easily | `car_age` from `model_year` |
 | **Training-serving skew** | A difference between how data is prepared in training and in the live service, which causes wrong predictions | the API forgets to compute `car_age` |
-| **Ensemble** | A model that combines the predictions of several models | a random forest |
+| **Ensemble** | A model that combines the predictions of several models, usually by averaging or voting | a random forest |
 | **`SimpleImputer`** | A scikit-learn transformer that fills missing values with a statistic learned from the training data | `SimpleImputer(strategy="median")` |
 | **Project root** | The top folder of a project, from which every command is run | `used-car-price-estimator/` |
 | **Model artifact** | The saved file of a trained model and the information needed to use it | `car_price_model.joblib` |
@@ -60,32 +62,32 @@ Terms used from earlier days: baseline, train/test split, `LinearRegression`, MA
 
 ## 1. The Problem
 
-Real projects start with a request, not with a dataset. Here is yours:
+In practice, a project starts with a business request rather than a dataset. The request for this capstone is:
 
 > A used car marketplace wants to show sellers a suggested price when they list a car. Sellers enter eight details about the car. The suggestion must be close enough to be useful, and the marketplace's mobile app must be able to request it over HTTP.
 
-Before writing code, turn the request into a **problem statement**: who needs what, from which inputs, and how success is measured.
+A request like this is too vague to build against. Before writing code, rewrite it as a **problem statement**: one or two sentences that say who needs what, from which inputs, and how success will be measured. The problem statement fixes the scope, so later decisions (which metric, which model, when to stop) can be checked against it.
 
 > Predict the listing price of a used car, in lakh rupees, from its brand, model year, kilometres driven, fuel type, transmission, number of owners, city and engine size. Serve the prediction through an HTTP API. Success: a mean absolute error of at most Rs. 0.8 lakh (Rs. 80,000) on unseen test data, and clearly better than a baseline.
 
 This is a **supervised regression** problem (Day 25): the target, `price_lakh`, is a number, and you have examples with known prices to learn from.
 
-The **success metric** is MAE, because anyone can understand it: "on average, the suggestion is within Rs. 80,000 of the actual price". You will also report RMSE and R2.
+The **success metric** is the number agreed in advance to judge the result by. Here it is MAE, because it is expressed in rupees and a non-technical stakeholder can read it directly: "on average, the suggestion is within Rs. 80,000 of the actual price". You will also report RMSE, which penalises large errors more heavily, and R2, the share of the variation in price that the model explains.
 
 | Level | Test MAE | Test R2 | Meaning |
 |---|---|---|---|
 | Minimum | at most 1.3 lakh | at least 0.75 | the model has learned the main patterns |
 | Strong | at most 0.8 lakh | at least 0.90 | good enough to show sellers |
 
-These targets are realistic. A reference solution built as this guide describes reached them (see Section 10).
+Both targets are achievable: a reference solution built exactly as this guide describes reached them (Section 10).
 
 ---
 
 ## 2. The Dataset
 
-The data is in `datasets/used_cars.csv` in the course repository. It has 600 listings from nine Indian cities, priced as of 2025. The listings are made up for this course, but they follow realistic price patterns. Like real data, the file has problems you must find and fix.
+The data is in `datasets/used_cars.csv` in the course repository. It contains 600 listings from nine Indian cities, priced as of 2025. The listings are synthetic, generated for this course, but they follow realistic price patterns. Like data exported from a real system, the file contains duplicates, inconsistent spellings, missing values and impossible values that you must find and fix.
 
-Data dictionary:
+A **data dictionary** is a table that describes every column of a dataset: its name, its type and what it means. This is the data dictionary for the file:
 
 | Column | Type | Meaning |
 |---|---|---|
@@ -99,19 +101,19 @@ Data dictionary:
 | `engine_cc` | number | engine capacity in cubic centimetres |
 | `price_lakh` | number | listed price in lakh rupees; the **target** |
 
-Put a **data dictionary** like this in your README, so readers understand every column without opening the file.
-
-One lakh is Rs. 1,00,000, so a `price_lakh` of `4.5` means Rs. 4,50,000.
+Include this table in your README, so readers understand every column without opening the file. Prices are in lakh: one lakh is Rs. 1,00,000, so a `price_lakh` of `4.5` means Rs. 4,50,000.
 
 ---
 
 ## 3. Project Structure
 
-Build the capstone as a **separate project in its own folder and its own GitHub repository**, outside the course repository. An employer should be able to open it without scrolling past 28 days of exercises.
+Build the capstone as a **separate project in its own folder and its own GitHub repository**, outside the course repository. A reviewer should be able to open it without navigating past 28 days of exercises.
 
-![How the capstone fits together. used_cars.csv feeds train.py, which cleans the data, builds features and trains a pipeline. It saves model.joblib. app.py loads that file and serves predictions at POST /predict. Tests check both the model and the API.](images/capstone.svg)
+![How the capstone fits together. Training, run once: src/train.py reads data/used_cars.csv, calls clean_data() and add_features(), fits the pipeline and saves models/car_price_model.joblib. Serving, on every request: src/api.py loads that file once at startup; a client such as curl, the /docs page or a mobile app sends JSON to POST /predict, and the API validates it, calls the same add_features(), predicts and returns a JSON estimate. tests/test_cleaning.py checks the cleaning code and tests/test_api.py checks the endpoints.](images/capstone.svg)
 
 ![The capstone folders by role. data/ holds used_cars.csv. src/ holds the code you write: cleaning.py, train.py, eda.py and api.py. tests/ holds test_cleaning.py and test_api.py. Generated files live apart: train.py writes car_price_model.joblib and metrics.json into models/, and eda.py writes PNG charts into reports/figures/. The root holds .gitignore, requirements.txt and README.md.](images/folder-roles.svg)
+
+The project has two phases that run at different times. **Training** runs once, or whenever you retrain: `src/train.py` reads the CSV file, cleans it, adds features, fits the pipeline and saves the fitted model to `models/`. **Serving** runs continuously: `src/api.py` loads the saved model once when the server starts, then answers every `POST /predict` request with it. The two phases share only the saved model file and the feature code in `cleaning.py`.
 
 ```
 used-car-price-estimator/
@@ -136,13 +138,13 @@ used-car-price-estimator/
     README.md
 ```
 
-Why this layout:
+The reasons for this layout:
 
-- **One job per file.** Cleaning, charts, training and serving can each be read, run and tested on their own.
-- **`src/` holds importable code.** `train.py` and `api.py` both import from `cleaning.py`, so there is exactly one definition of how data is cleaned.
-- **Generated files live in their own folders** (`models/`, `reports/`), separate from code you write.
+- **One responsibility per file.** Cleaning, charts, training and serving can each be read, run and tested independently.
+- **`src/` is a package of importable code.** `train.py` and `api.py` both import from `cleaning.py`, so there is exactly one definition of how data is cleaned and how features are built.
+- **Generated files live in their own folders** (`models/`, `reports/`), separate from the code you write. They can be deleted and recreated by running the scripts again.
 
-Run every command from the **project root**, the `used-car-price-estimator` folder:
+The **project root** is the top folder of the project, `used-car-price-estimator`. Run every command from there:
 
 | Task | Command |
 |---|---|
@@ -151,9 +153,9 @@ Run every command from the **project root**, the `used-car-price-estimator` fold
 | start the API | `uvicorn src.api:app --reload` |
 | run all tests | `python -m pytest` |
 
-`python -m src.train` runs `train.py` **as a module of the package `src`** (Day 12). That is why `from src.cleaning import clean_data` works inside `train.py`. Running `python src/train.py` instead fails with `ModuleNotFoundError: No module named 'src'`, because Python then looks for `src` inside the `src` folder.
+`python -m src.train` runs `train.py` **as a module of the package `src`** (Day 12). With `-m`, Python adds the current folder, the project root, to the import path (`sys.path`), so `from src.cleaning import clean_data` inside `train.py` finds the `src` package. Running `python src/train.py` instead adds the script's own folder, `src/`, to the import path. There is no `src` package inside `src/`, so the import fails with `ModuleNotFoundError: No module named 'src'`.
 
-Inside the modules, build every file path from the code's own location, not from the current folder:
+Inside the modules, build every file path from the location of the code file, not from the current working folder. Then the scripts find their files regardless of where they are started from:
 
 ```python
 from pathlib import Path
@@ -162,7 +164,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_PATH = PROJECT_ROOT / "data" / "used_cars.csv"
 ```
 
-`Path(__file__).resolve()` is the full path of the current file, such as `.../src/cleaning.py`. Its `parent` is `src/`, and the parent of that is the project root.
+`__file__` holds the path of the current module, and `.resolve()` turns it into an absolute path, such as `.../src/cleaning.py`. Its `parent` is the `src/` folder, and the parent of that is the project root.
 
 ---
 
@@ -183,7 +185,7 @@ DATA_PATH = PROJECT_ROOT / "data" / "used_cars.csv"
 | 30 | 9. Test | cleaning tests and API tests, all passing | 40 min |
 | 30 | 10. Document and publish | README, final commits, public GitHub repository | 50 min |
 
-Commit after each milestone, with a message that says what changed (Day 12). A history of small, clear commits shows good working habits.
+Commit after each milestone, with a message that says what changed (Day 12). Small commits make it easy to find when a problem was introduced and to undo one step without losing the rest, and a reviewer can follow how the project was built.
 
 ---
 
@@ -191,7 +193,7 @@ Commit after each milestone, with a message that says what changed (Day 12). A h
 
 ### Set up
 
-Create the folder structure from Section 3, a new virtual environment inside it, and install the packages the project needs, pinned to the course versions:
+Create the folder structure from Section 3 and a new virtual environment inside it. Install the packages the project needs, pinned to the course versions, so that anyone who installs from your `requirements.txt` gets the same behaviour:
 
 ```
 pip install pandas==3.1.2 numpy==2.5.5 matplotlib==3.11.2 seaborn==0.13.2 scikit-learn==1.10.0 fastapi==0.168.3 uvicorn==0.58.0 httpx==0.29.0 pytest==9.2.0
@@ -208,22 +210,22 @@ __pycache__/
 
 ### Inspect
 
-Before changing anything, look at the data and write down what you find. Inspection answers four questions:
+Inspect the data before changing anything, and record what you find. Every cleaning step later must be justified by something found here. Inspection answers four questions:
 
 1. How big is it, and what type is each column?
 2. Where are values missing, and how many?
 3. Are there duplicate rows?
 4. Are there values that are impossible or inconsistent?
 
-Use the tools from Days 20 and 21: `shape`, `info()`, `describe()`, `isna().sum()`, `duplicated().sum()`, `value_counts()` and `unique()`. Look closely at the text columns: a column that should have three values but has eight spellings needs cleaning. Look at the maximum of every numeric column: a car that has driven further than any car could is a typing error.
+Use the tools from Days 20 and 21: `shape`, `info()`, `describe()`, `isna().sum()`, `duplicated().sum()`, `value_counts()` and `unique()`. Check the text columns closely: a column that should hold three categories but contains eight spellings needs to be standardised. Check the maximum of every numeric column: a `km_driven` value larger than any car could realistically reach is a data entry error.
 
-The practice file gives checkpoint numbers so you can confirm your inspection found everything.
+The practice file gives checkpoint numbers to confirm that your inspection found every problem.
 
 ---
 
 ## 6. Milestone 3: Cleaning Decisions
 
-Cleaning is a series of **decisions**, and each one needs a reason you can state in one sentence. Write the reasons as comments in `clean_data()` and in your README. Interviewers often ask about these decisions.
+Data cleaning is a series of **decisions**, and each one needs a reason that can be stated in one sentence. Record the reasons as comments in `clean_data()` and in your README. Anyone reviewing the project, including an interviewer, will ask why the data was changed, and each change affects the final score.
 
 ![Two ways to fill missing values. Wrong: take the median of the whole file before splitting, so the test rows help choose the fill value and the test score is too optimistic. Right: split first, then a SimpleImputer inside the pipeline learns the median from the training rows during fit() and applies it to the test rows during predict(), so the test rows stay unseen.](images/imputer-leakage.svg)
 
@@ -235,11 +237,14 @@ Cleaning is a series of **decisions**, and each one needs a reason you can state
 | missing values in features | **leave them** for the pipeline's imputer | the fill value must be learned from training data only, to avoid data leakage |
 | missing target values | drop those rows (this file has none) | a row without a known price cannot be used for training or testing |
 
-The fourth row matters most and is the one most often broken. If you fill missing `engine_cc` values with the median of the whole file before splitting, that median includes test rows. Use a **`SimpleImputer`** inside the `Pipeline` instead: a transformer that learns the fill value from the training data during `fit()` and applies it during `predict()`.
+The fourth decision is the one most often done wrong. If you fill missing `engine_cc` values with the median of the whole file before splitting, that median is computed partly from test rows, so information from the test set leaks into training. Use a **`SimpleImputer`** inside the `Pipeline` instead. It is a transformer that learns the fill value from the training data during `fit()` and applies that stored value to any data passed to `predict()`.
 
-Design `clean_data()` as a function that receives a DataFrame and returns a new, cleaned DataFrame:
+Design `clean_data()` as a function that receives a DataFrame and returns a new, cleaned DataFrame. The body below lists the steps as comments; writing them is Exercise 3 of the practice file:
 
 ```python
+import pandas as pd
+
+
 def clean_data(df: pd.DataFrame) -> pd.DataFrame:
     """Return a cleaned copy of the raw used car data."""
     # 1. remove duplicate rows
@@ -248,7 +253,7 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
     ...
 ```
 
-Returning a new DataFrame, instead of changing the one passed in, makes the function predictable and easy to test.
+Returning a new DataFrame, instead of modifying the one passed in, means a call has no side effects on the caller's data. The function is then predictable, and a test can compare its input and output directly.
 
 ---
 
@@ -258,19 +263,19 @@ Returning a new DataFrame, instead of changing the one passed in, makes the func
 
 ![Training and serving share one function. train.py and api.py both call add_features() from cleaning.py, which computes car_age = 2025 - model_year. A car from 2019 gets car_age 6 in both places, so the model always receives the feature it was trained on. Two separate copies of this code could drift apart, which is called training-serving skew.](images/shared-features.svg)
 
-**Feature engineering** means creating new input columns that make a pattern easier for the model to learn. The clearest example here: price depends on how **old** a car is, not on the year number itself. Create:
+**Feature engineering** is the creation of new input columns from existing ones, so that a pattern in the data is easier for the model to learn. The main example in this dataset is age: price depends on how **old** a car is, not on the year number itself. Create:
 
 ```
 car_age = 2025 - model_year
 ```
 
-and use `car_age` as a feature instead of `model_year`. A car's age is meaningful on its own; a year number is meaningful only relative to today.
+and use `car_age` as a feature instead of `model_year`. Age has a direct meaning; a year number means something only relative to the current year.
 
-Put this calculation in its own function, `add_features(df)`, in `cleaning.py`. Both `train.py` and `api.py` must call this **same** function. If the API forgot to compute `car_age`, the model would fail, or worse, get a different feature from the one it was trained on. A difference between how data is prepared in training and in serving is called **training-serving skew**. It is a common reason a model works in testing and fails on real requests. One shared function prevents it.
+Put this calculation in its own function, `add_features(df)`, in `cleaning.py`, and call that **same** function from both `train.py` and `api.py`. **Training-serving skew** is a difference between how data is prepared in training and how it is prepared in the live service. If the API did not compute `car_age`, prediction would fail; if it computed it differently, the model would silently receive a feature unlike the one it was trained on and return wrong prices. Skew is a common reason a model scores well in testing and then performs badly on real requests. A single shared function prevents it.
 
 ### Exploratory data analysis
 
-EDA should answer questions, not make charts for their own sake (Day 24). Answer these five, save each chart as a PNG in `reports/figures/`, and write a one-sentence finding for each in your README:
+Exploratory data analysis (EDA) is the investigation of a dataset with summary statistics and charts before modelling. Each chart should answer a specific question (Day 24). Answer the five questions below, save each chart as a PNG in `reports/figures/`, and write a one-sentence finding for each in your README:
 
 | Question | Suitable chart |
 |---|---|
@@ -280,9 +285,9 @@ EDA should answer questions, not make charts for their own sake (Day 24). Answer
 | Do automatic cars cost more than manual cars? | box plot of price by `transmission` |
 | How do brands compare? | bar chart of median price by brand, sorted |
 
-Write findings as plain sentences with numbers, for example: "The median automatic car is listed at Rs. X lakh, against Rs. Y lakh for a manual car." A chart without a written finding is not finished.
+Write findings as plain sentences with numbers, for example: "The median automatic car is listed at Rs. X lakh, against Rs. Y lakh for a manual car." A chart without a written finding leaves the reader to draw their own conclusion, so it is not finished.
 
-Use the median, not the mean, when comparing prices. Prices are right-skewed: a few expensive cars pull the mean up, while the median shows the typical car.
+Compare prices with the median, not the mean. The price distribution is right-skewed: a few expensive cars pull the mean upwards, while the median represents the typical car.
 
 ---
 
@@ -290,7 +295,7 @@ Use the median, not the mean, when comparing prices. Prices are right-skewed: a 
 
 ### Start with a baseline
 
-A baseline model (Day 25) is the simplest possible model. Any real model must beat its score. For regression, the usual baseline predicts the training set's mean price for every car, whatever its features. scikit-learn provides it as **`DummyRegressor`**:
+A baseline model (Day 25) is the simplest reasonable predictor, used as the reference score that any real model must beat. For regression, the usual baseline predicts the training set's mean price for every car, whatever its features. scikit-learn provides it as **`DummyRegressor`**:
 
 ```python
 from sklearn.dummy import DummyRegressor
@@ -298,7 +303,7 @@ from sklearn.dummy import DummyRegressor
 baseline = DummyRegressor()      # predicts the training mean
 ```
 
-Its R2 on the test set will be close to 0. If your real model does not clearly beat it, something is wrong: a bug in the features, or features with no useful information.
+Its R2 on the test set will be close to 0, because a constant prediction explains none of the variation in price. If a real model does not clearly beat it, something is wrong: a bug in the feature code, or features that carry no useful information.
 
 ### Preprocessing
 
@@ -311,7 +316,7 @@ The same preprocessing goes in front of every model, as a `ColumnTransformer` in
 | numeric: `car_age`, `km_driven`, `engine_cc`, `owners` | `SimpleImputer(strategy="median")`, then `StandardScaler()` | the median is robust to extreme values; scaling helps linear models |
 | categorical: `brand`, `fuel_type`, `transmission`, `city` | `SimpleImputer(strategy="most_frequent")`, then `OneHotEncoder(handle_unknown="ignore")` | fills missing categories; `ignore` keeps the API working for a city the model has never seen |
 
-Each column group needs two steps in order, so each group is a small `Pipeline` inside the `ColumnTransformer`. Write one function, such as `build_pipeline(model)`, that returns the full pipeline for any model. Then all three models get exactly the same preprocessing.
+Each column group needs two steps in a fixed order, so each group is a small `Pipeline` inside the `ColumnTransformer`. Write one function, such as `build_pipeline(model)`, that returns the full pipeline for any model. All three models then receive exactly the same preprocessing, and any difference in their scores comes from the models alone.
 
 ### Three models to compare
 
@@ -321,7 +326,7 @@ Each column group needs two steps in order, so each group is a small `Pipeline` 
 | `LinearRegression()` | fits a weighted sum of the features (Day 25) |
 | `RandomForestRegressor(n_estimators=300, random_state=42)` | an ensemble of decision trees |
 
-A reminder from Day 26: a decision tree asks a series of yes-or-no questions, such as "Is `car_age` above 8?" then "Is `engine_cc` above 1500?". It returns the average price of the training cars that end up in the same place. A single tree tends to overfit. A random forest is an **ensemble**, a model that combines the predictions of several models. It trains many trees, each on a random sample of rows and features, and averages their predictions. Averaging cancels out much of each tree's error.
+As covered on Day 26, a decision tree splits the data with a sequence of yes-or-no conditions, such as "`car_age` above 8?" followed by "`engine_cc` above 1500?". For a new car it returns the average price of the training cars that reached the same leaf. A single deep tree tends to overfit. A random forest is an **ensemble**, a model that combines the predictions of several models. It trains many trees, each on a random sample of the rows and a random subset of the features, and averages their predictions. Because the trees make different errors, averaging cancels out much of each tree's error.
 
 ```python
 from sklearn.ensemble import RandomForestRegressor
@@ -329,20 +334,20 @@ from sklearn.ensemble import RandomForestRegressor
 forest = RandomForestRegressor(n_estimators=300, random_state=42)
 ```
 
-`n_estimators` is the number of trees. `random_state` fixes the random sampling, so you get the same result on every run. This is part of **reproducibility**.
+`n_estimators` is the number of trees. `random_state` fixes the random sampling, so every run produces the same model and the same scores. This is part of **reproducibility**: someone else can run your project and get your results.
 
-Why a forest may beat linear regression here: car prices do not fall by a fixed number of rupees per year. They fall by a **percentage** per year, so the relationship is curved, and the effect of age depends on brand and engine. A linear model can only fit straight lines. Trees can follow curves and combined effects on their own.
+The forest is expected to beat linear regression on this data. Car prices do not fall by a fixed number of rupees per year; they fall by a roughly constant **percentage** per year, so the relationship between age and price is curved. The effect of age also depends on brand and engine size. A linear model fits a weighted sum of the features, which cannot represent a curve or an interaction unless you add those features by hand. Trees learn both from the data.
 
-Split the data with `train_test_split(X, y, test_size=0.2, random_state=42)`. Fit each pipeline on the training set only.
+Split the data with `train_test_split(X, y, test_size=0.2, random_state=42)`, and fit each pipeline on the training set only.
 
 ---
 
 ## 9. Milestone 6: Evaluate and Choose
 
-1. **Cross-validate every model** with `cross_val_score(..., cv=5, scoring="r2")` on the training set (Day 26). If a model's five scores are close to each other, its result is stable and not the luck of one split.
-2. **Choose a model with a reason.** Pick the one with the best mean cross-validation score, not the best test score, so the test set stays an honest final check (Day 26). When two models score almost the same, prefer the simpler one: it is faster and easier to explain.
-3. **Report test scores.** Show MAE, RMSE and R2 on the test set for all three models in one table, in the terminal output of `train.py` and in your README.
-4. **Look at the errors.** Compare the absolute errors on cheap cars (below 3 lakh) and expensive cars (above 10 lakh). Expensive cars are rarer in the data, so the model usually makes its largest errors on them. Write this down as a limitation in the README.
+1. **Cross-validate every model** with `cross_val_score(..., cv=5, scoring="r2")` on the training set (Day 26). If a model's five scores are close to each other, its result is stable and does not depend on one particular split.
+2. **Choose a model with a stated reason.** Pick the one with the best mean cross-validation score, not the best test score, so the test set remains an unbiased final check (Day 26). When two models score almost the same, prefer the simpler one: it is faster, smaller and easier to explain.
+3. **Report test scores.** Show MAE, RMSE and R2 on the test set for all three models in one table, both in the terminal output of `train.py` and in your README.
+4. **Analyse the errors.** Compare the absolute errors on low-priced cars (below 3 lakh) and high-priced cars (above 10 lakh). Expensive cars are rare in the data, so the model has few examples to learn them from and usually makes its largest errors there. Record this as a limitation in the README.
 
 ---
 
@@ -360,13 +365,13 @@ A reference solution built exactly as described in Sections 6 to 9 (duplicates r
 
 Five-fold cross-validation of the random forest on the training set gave a mean R2 of 0.91.
 
-Your numbers may differ slightly if your cleaning differs. Random forest results can also differ by about 0.01 between computers (for example an RMSE of 1.33 instead of 1.32), because of tiny floating-point differences. If your random forest's R2 is below 0.85, or your linear regression's is below 0.70, check your cleaning against the practice file checkpoints before changing the models.
+Your numbers may differ slightly if your cleaning differs. Random forest results can also differ by about 0.01 between computers (for example an RMSE of 1.33 instead of 1.32), because of small floating-point differences. If your random forest's R2 is below 0.85, or your linear regression's is below 0.70, compare your cleaning with the practice file checkpoints before changing the models: most score problems come from the data, not the model.
 
 ---
 
 ## 11. Milestone 7: Save the Model
 
-Save a **model artifact**: the trained pipeline together with everything needed to use it correctly. As on Day 27, save a dictionary bundle with `joblib`:
+A **model artifact** is the saved file of a trained model together with the information needed to use it correctly. As on Day 27, save the artifact as a dictionary bundle with `joblib`:
 
 | Key | Content | Used by |
 |---|---|---|
@@ -377,7 +382,7 @@ Save a **model artifact**: the trained pipeline together with everything needed 
 
 Also write all three models' metrics to `models/metrics.json` with the `json` module (Day 11), so the results can be read without loading the model.
 
-A random forest of 300 trees is large: saved normally, this bundle is about 18 MB. Save it with compression, `joblib.dump(bundle, MODEL_PATH, compress=3)`, which cuts it to about 3 MB. A file that size is fine to commit, and it lets a visitor start the API without training first. For models of hundreds of megabytes, commit only the training script and explain how to recreate the file.
+A random forest of 300 trees is large: saved without compression, this bundle is about 18 MB. Save it with `joblib.dump(bundle, MODEL_PATH, compress=3)`, which reduces it to about 3 MB. A file of that size can be committed, so a visitor can start the API without training first. For models of hundreds of megabytes, commit only the training script and document how to recreate the file.
 
 ---
 
@@ -415,7 +420,7 @@ Response from the reference solution:
 }
 ```
 
-`low_lakh` and `high_lakh` are the estimate minus and plus the model's test MAE. A range is honest about uncertainty. The seller sees "between Rs. 3.81 and 5.18 lakh, most likely about Rs. 4.5 lakh" instead of one number that looks more exact than it is.
+`low_lakh` and `high_lakh` are the estimate minus and plus the model's test MAE. A range communicates the model's uncertainty: the seller sees "between Rs. 3.81 and 5.18 lakh, most likely about Rs. 4.5 lakh" instead of a single number that suggests more precision than the model has.
 
 ### Validation rules
 
@@ -429,7 +434,7 @@ Response from the reference solution:
 | `owners` | integer, 1 to 4 |
 | `engine_cc` | integer, 600 to 5000 |
 
-For fields that allow only a fixed set of values, use the **`Literal` type** from the `typing` module. Pydantic then rejects any other value with a 422 response:
+The numeric and text-length rules are `Field()` constraints, as on Day 27. For fields that allow only a fixed set of values, use the **`Literal` type** from the `typing` module: a type hint that accepts only the listed values. Pydantic rejects any other value, and FastAPI returns it to the client as a 422 response:
 
 ```python
 from typing import Literal
@@ -443,15 +448,15 @@ class Example(BaseModel):
 
 Sending `"transmission": "Semi"` produces the message `Input should be 'Manual' or 'Automatic'`.
 
-Inside `/predict`, the steps are: build a one-row DataFrame from the validated input, call `add_features()` on it (the same function used in training), select the feature columns in the saved order, predict, and convert the NumPy result to a plain `float` before returning it (Day 27, Common Errors).
+Inside `/predict`, the steps are: build a one-row DataFrame from the validated input, call `add_features()` on it (the same function used in training), select the feature columns in the saved order, predict, and convert the NumPy result to a plain `float` before returning it, because FastAPI cannot serialise NumPy number types reliably (Day 27, Common Errors).
 
-Start the server from the project root with `uvicorn src.api:app --reload` and test the endpoint at `http://127.0.0.1:8000/docs`.
+Start the server from the project root with `uvicorn src.api:app --reload` and send test requests from `http://127.0.0.1:8000/docs`.
 
 ---
 
 ## 13. Milestone 9: Tests
 
-Write two test files. Tests record what must stay true, and they let you change the code later with confidence.
+Write two test files. Tests record the behaviour that must stay true, so you can refactor the code or retrain the model later and know immediately if something broke.
 
 `tests/test_cleaning.py` checks the cleaning rules:
 
@@ -467,15 +472,15 @@ Write two test files. Tests record what must stay true, and they let you change 
 - an invalid `fuel_type` returns 422
 - **a behavioural test**: the same car with a newer `model_year` receives a higher price
 
-The last test does not check an exact number, which would break whenever the model is retrained. It checks a relationship any sensible price model must respect. Tests like this catch serious bugs, such as features in the wrong order, that exact-value tests miss.
+A **behavioural test** checks a relationship that any correct model must respect, instead of an exact output value. An exact value would change every time the model is retrained and the test would fail for no real reason. The relationship stays true, and it catches serious bugs, such as features passed in the wrong order, that a status-code test would miss.
 
-Run `python -m pytest` from the project root. Running it with `-m` puts the project root on the import path, so `from src.api import app` works inside the tests.
+Run `python -m pytest` from the project root. With `-m`, the project root is on the import path, so `from src.api import app` works inside the tests.
 
 ---
 
 ## 14. Milestone 10: README and Publishing
 
-The README is the first, and often the only, file an employer reads. Write it for someone with two minutes to spare. Use this outline:
+The README is the front page of a repository: what the project does, how to set it up and how to run it. It is the first, and often the only, file a reviewer or employer reads, so write it for someone with two minutes to spare. Use this outline:
 
 | Section | Content |
 |---|---|
@@ -488,14 +493,14 @@ The README is the first, and often the only, file an employer reads. Write it fo
 | How to run | clone, create the virtual environment, install, train, start the API, run tests; every command in a code block |
 | Limitations and next steps | honest weaknesses and what you would do with more time |
 
-Honest limitations make a project more believable, not less. Examples for this project: the data is made up and priced for one year; expensive cars are rare in the data, so their errors are larger; the car's model name and variant are missing, although they strongly affect real prices.
+Stating limitations makes a project more credible, not less: it shows you understand where the model can be trusted. Limitations of this project include: the data is synthetic and priced for one year; expensive cars are rare in the data, so their errors are larger; and the car's model name and variant are missing, although they strongly affect real prices.
 
 Publish:
 
 1. Create a new **public** repository on GitHub, named `used-car-price-estimator`.
 2. Connect your local repository to it and push, as on Day 12.
 3. Open the repository page in a browser and read the README as a stranger would. Check that the images display and every command is correct.
-4. Clone the repository into a new folder, follow your own "How to run" section exactly, and confirm the project works. This is the real test of reproducibility.
+4. Clone the repository into a new folder, follow your own "How to run" section exactly, and confirm the project works. A fresh clone is the only reliable test of reproducibility, because it contains nothing that exists only on your machine.
 
 Never commit `.venv/`, `.env` or any API key.
 
@@ -503,7 +508,7 @@ Never commit `.venv/`, `.env` or any API key.
 
 ## 15. Presenting the Project
 
-In an interview, describe the project in this order, in about two minutes:
+In an interview, describe the project in about two minutes, in this order:
 
 1. **Problem**: "A marketplace needs a suggested price for used car listings."
 2. **Data**: "600 listings with eight features. I found and fixed duplicates, inconsistent text and impossible mileage values."
@@ -512,7 +517,7 @@ In an interview, describe the project in this order, in about two minutes:
 5. **Delivery**: "I served it through a FastAPI endpoint with input validation and tests."
 6. **Next step**: what you would improve.
 
-Prepare answers to the questions you are likely to be asked:
+Prepare answers to the follow-up questions that this kind of project usually raises:
 
 - Why did you choose MAE as the main metric?
 - Why did the random forest beat linear regression on this data?
@@ -608,13 +613,13 @@ You have completed the course when every item below is true, without assistance:
 - [ ] I can solve beginner and intermediate coding problems and state their complexity
 - [ ] My capstone project is public on GitHub with a README that a stranger can follow
 
-If an item is not yet true, go back to the day that teaches it and redo its practice file. Repeating your weak areas works better than starting over.
+If an item is not yet true, return to the day that teaches it and redo its practice file. Targeted repetition of weak areas is more effective than restarting the course.
 
 ---
 
 ## What Comes Next
 
-This course built the skills an AI engineer uses every day: Python, data handling, model evaluation, APIs and testing. The next phase, AI engineering, builds directly on them:
+This course covered the core skills of AI engineering work: Python, data handling, model evaluation, APIs and testing. The next phase, AI engineering, builds directly on them:
 
 | Topic | What it is | What you already know that it uses |
 |---|---|---|
@@ -626,6 +631,6 @@ This course built the skills an AI engineer uses every day: Python, data handlin
 | Evaluation of AI systems | measuring the quality of model outputs with test sets and metrics | `pytest`, metrics, the train/test mindset (Days 16 and 26) |
 | Deployment | running your API in a container on a server | FastAPI, `requirements.txt`, Git (Days 12 and 27) |
 
-The pattern from this capstone stays the same: checked input, a model, a tested API endpoint. In the next phase, the model inside the endpoint becomes a large language model, and the data becomes documents instead of a table.
+The structure of this capstone carries over: validated input, a model, and a tested API endpoint. In the next phase, the model behind the endpoint becomes a large language model, and the data becomes documents instead of a table.
 
 Next: [practice.md](practice.md)

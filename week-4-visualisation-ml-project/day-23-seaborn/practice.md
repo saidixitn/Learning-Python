@@ -2,13 +2,13 @@
 
 ## Instructions
 
-- Type every line yourself. Do not copy and paste.
-- Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 23 review`.
+- Type the code yourself rather than copying it; writing it out is how the function signatures become familiar.
+- Work on each exercise for at least 20 minutes before opening a hint.
+- The hints point to the right functions and ideas; full solutions are not provided. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 23 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run it with `python ex1.py` in your activated virtual environment.
 - Every exercise uses `student_performance.csv`. Load it with the Day 22 path: `Path(__file__).resolve().parents[3] / "datasets" / "student_performance.csv"`.
 - Call `sns.set_theme(style="whitegrid")` at the top of every script.
-- Printed output must match exactly. For charts, check the chart type, labels and pattern against the description.
+- Printed output must match the expected output exactly. For charts, compare the chart type, labels and pattern with the description.
 
 ---
 
@@ -27,7 +27,7 @@ Median study hours: 11.3
 
 The histogram peaks between about 7 and 13 hours, with a long tail to the right that reaches 35 hours.
 
-Question to answer in a comment: the mean is larger than the median. What feature of the chart causes this?
+Question to answer in a comment: the mean is larger than the median. Which feature of the distribution causes this?
 
 <details><summary>Hint</summary>
 
@@ -53,7 +53,7 @@ The chart has two pairs of bars. In each pair, the `Yes` bar is much taller than
 
 <details><summary>Hint</summary>
 
-`pd.crosstab(rows, columns)` takes two Series and counts every combination of their values. See the pandas documentation if it is new to you.
+`pd.crosstab(rows, columns)` takes two Series and counts every combination of their values. Its documentation page lists the options.
 </details>
 
 ---
@@ -205,7 +205,7 @@ A grid has `set_axis_labels(x_label, y_label)` and `set_titles("{col_name}")`. C
 
 ### Exercise 8: Outlier hunt
 
-Use the 1.5 x IQR rule to find outliers in `study_hours_per_week`. Print the limits, the number of outliers and the outlier rows sorted by study hours. Draw a box plot of the column and compare its separate points with your count. You will see 9 points for 10 outliers, because two students both study 35.0 hours and their points overlap.
+Use the 1.5 x IQR rule to find outliers in `study_hours_per_week`. Print the limits, the number of outliers and the outlier rows sorted by study hours. Draw a box plot of the column and compare its separate points with your count. The plot shows 9 points for 10 outliers, because two students both study 35.0 hours and their points overlap.
 
 Expected output:
 
@@ -242,7 +242,7 @@ Format the limits with `:.2f`. The lower limit is negative. Can a student study 
 
 ## Project: What Drives Final Scores
 
-Create `my-code/score_drivers.py`. It makes a short visual report that answers: "Which factors are related to a student's final score?"
+Create `my-code/score_drivers.py`. The script produces a short visual report that answers one question: "Which factors are related to a student's final score?"
 
 **Requirements**
 
@@ -271,7 +271,7 @@ Saved: images/score_pairplot.png
 **Extensions**
 
 - Use `sns.lmplot()` with `hue="internet_access"` to draw one regression line per group. Do the two lines have the same slope?
-- Rewrite Figure 1 with only figure-level functions, and note which version was easier to control.
+- Rewrite Figure 1 with only figure-level functions, and note which version gives you more control over the layout.
 - Show only the lower triangle of the heatmap with the `mask=` parameter.
 
 ---

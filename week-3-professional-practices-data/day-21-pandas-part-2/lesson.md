@@ -1,8 +1,8 @@
 # Day 21: pandas, Part 2
 
-On Day 20 you found problems in the food orders data: 24 spellings for five cities, 13 spellings for four payment methods, missing values, and dates stored as text. Today you also find duplicate rows.
+The inspection on Day 20 found several problems in the food orders data: 24 spellings for five cities, 13 spellings for four payment methods, missing values, and dates stored as text. This lesson also finds duplicate rows.
 
-First you fix these problems. Then you use the clean data to answer questions: totals per group, joining two tables, custom rules, pivot tables, and saving the result to a new CSV file. Cleaning often takes most of a data project's time. A model trained on messy data gives poor results, so this step matters.
+The first half of the lesson fixes these problems. The second half uses the clean data for analysis: totals per group, joining two tables, custom rules, pivot tables, and saving the result to a new CSV file. In most data projects, cleaning takes more time than modelling or reporting, because every later result inherits the errors in the input: a revenue report or a machine learning model built on unclean data is wrong in ways that are hard to detect afterwards.
 
 **Time:** about 3 hours
 
@@ -68,9 +68,9 @@ Terms used here but taught earlier: *Series*, *DataFrame*, *index*, *`NaN`*, *`l
 
 ## 1. The Data Cleaning Workflow
 
-Cleaning follows the same order every time. Each step is a decision about what the data **means**, not just a technical task:
-
 ![The six data cleaning steps in order: inspect with info, missing values with isna, duplicates with duplicated, text with the str methods, types with astype, and validate and save with to_csv. Never edit the raw file.](images/cleaning-flow.svg)
+
+**Data cleaning** is the process of finding and correcting problems in raw data so that it can be analysed reliably: missing values, duplicate records, inconsistent text and incorrect data types. It follows the same order on almost every dataset. Each step involves a decision about what the data **means**, not only a technical operation, so the order below is also a checklist of questions:
 
 | Step | Question to ask | pandas tools |
 |---|---|---|
@@ -83,10 +83,10 @@ Cleaning follows the same order every time. Each step is a decision about what t
 
 Two rules apply throughout:
 
-- **Never edit the raw file.** Load it, clean it in code, and save the result as a new file. If you make a mistake, you can run the script again from the original data.
-- **Explain every decision.** Write a comment saying why a value was filled or dropped, so others (and you, later) can follow it.
+- **Never edit the raw file.** Load it, clean it in code, and save the result as a new file. The raw file stays the single source of truth, so any mistake is fixed by correcting the script and running it again.
+- **Document every decision.** Write a comment stating why a value was filled or dropped. Reviewers, and you in six months, need the reason as well as the code.
 
-Create `my-code/clean_orders.py` and type this setup. Add each later example of this lesson to the same file:
+Create `my-code/clean_orders.py` with the setup below. Add each later example in this lesson to the same file, in order:
 
 ```python
 from pathlib import Path
@@ -113,9 +113,9 @@ Output:
 
 ## 2. Finding Missing Values
 
-![Four rows of orders, labels 0, 497, 498 and 499, with the columns delivery_minutes, rating and payment_method. rating is NaN in rows 497 and 498. isna() gives a grid of the same shape that is True exactly where a value is missing. .sum() counts the True values in each column: 0, 2 and 0 for these rows. On all 500 rows the counts are 9, 59 and 7.](images/isna-sum.svg)
+When `read_csv()` finds an empty cell, pandas stores it as a missing value, displayed as `NaN`. **`isna()`** returns a boolean DataFrame of the same shape, with `True` wherever a value is missing. Because `True` counts as 1 and `False` as 0, calling `sum()` on the result gives the number of missing values in each column. This is usually the first check run on any new dataset:
 
-**`isna()`** returns a DataFrame of the same shape, with `True` wherever a value is missing. `sum()` then counts the `True` values in each column:
+![Four rows of orders, labels 0, 497, 498 and 499, with the columns delivery_minutes, rating and payment_method. rating is NaN in rows 497 and 498. isna() gives a grid of the same shape that is True exactly where a value is missing. .sum() counts the True values in each column: 0, 2 and 0 for these rows. On all 500 rows the counts are 9, 59 and 7.](images/isna-sum.svg)
 
 ```python
 print(orders.isna().sum())
@@ -137,7 +137,7 @@ payment_method       7
 dtype: int64
 ```
 
-The percentage of missing values is often more useful than the count. The mean of a `True`/`False` column is the share of `True` values (Day 20):
+The percentage of missing values is often more informative than the count, because it shows how much of the column is affected. The mean of a boolean column is the share of `True` values (Day 20):
 
 ```python
 missing_pct = (orders.isna().mean() * 100).round(1)
@@ -155,7 +155,7 @@ dtype: float64
 
 `missing_pct[missing_pct > 0]` keeps only the columns that have missing values.
 
-To count rows with **at least one** missing value, use `any(axis=1)`, which checks across each row:
+To count the rows with **at least one** missing value, use `any(axis=1)`, which checks across each row instead of down each column:
 
 ```python
 print(orders.isna().any(axis=1).sum())
@@ -169,7 +169,7 @@ Output:
 
 ### Why `== np.nan` never works
 
-A common mistake is to look for missing values with `==`. The first line below is the wrong way, the second is the right way:
+A common mistake is to test for missing values with `==`. The first line below is the wrong way and the second is the right way:
 
 ```python
 print((orders["rating"] == np.nan).sum())
@@ -183,13 +183,13 @@ Output:
 59
 ```
 
-`NaN` is not equal to anything, not even another `NaN`. Every comparison with `NaN` gives `False`, so the first line finds nothing. Always use `isna()`, or its opposite, `notna()`.
+By the floating-point standard, `NaN` is not equal to any value, including another `NaN`. Every `==` comparison with `NaN` returns `False`, so the first line finds nothing and raises no error. Use `isna()`, or its opposite `notna()`, for every missing-value test.
 
 ---
 
 ## 3. Handling Missing Values
 
-You have three options for missing values. The right choice depends on what the missing value **means**:
+There are three ways to handle a missing value: keep it, fill it with an estimate, or drop the row. No option is correct in general. The choice depends on what the missing value **means** in that column, and it changes the results of every later calculation:
 
 ![Three rows of delivery_minutes: 36.0, a missing value and 56.0. Keeping leaves the NaN in place. fillna(34.0) puts the median, 34.0, in the gap. dropna() removes the row with the gap.](images/fill-or-drop.svg)
 
@@ -201,7 +201,7 @@ You have three options for missing values. The right choice depends on what the 
 
 ### `rating`: keep the missing values
 
-A missing rating means the customer chose not to rate. Filling it with 0 would invent an opinion that nobody gave, and it changes the result a lot:
+A missing rating means the customer chose not to rate the order. Filling it with 0 would record an opinion that nobody gave, and it distorts the result considerably:
 
 ```python
 print(f"{orders['rating'].mean():.2f}")
@@ -215,11 +215,11 @@ Output:
 3.80
 ```
 
-The real average among customers who rated is 4.30. Filling with 0 pulls it down to 3.80, which makes the service look much worse than it is. pandas already skips `NaN` in calculations, so the right choice is to leave `rating` as it is.
+The average among customers who rated is 4.30. Filling with 0 lowers it to 3.80, which would make the service look considerably worse than it is. pandas statistics such as `mean()` skip `NaN` by default, so the correct choice is to leave `rating` unchanged.
 
 ### `delivery_minutes`: fill with the median
 
-Every delivered order has a delivery time. Only 9 values (1.8%) are missing, probably because tracking failed. The median is a fair estimate for them. It is better than the mean because very large values do not pull it:
+Every delivered order has a delivery time, so a missing value here is a recording error, probably a tracking failure, not a meaningful absence. Only 9 values (1.8%) are affected, so an estimate is acceptable. The median is a better estimate than the mean because a few very slow deliveries do not shift it:
 
 ```python
 median_delivery = orders["delivery_minutes"].median()
@@ -236,13 +236,13 @@ Output:
 0
 ```
 
-The pattern: compute the fill value, call `fillna()`, and **assign the result back** to the column. `fillna()` returns a new Series. It does not change the original by itself.
+The pattern is: compute the fill value, call `fillna()`, and **assign the result back** to the column. `fillna()` returns a new Series and leaves the original unchanged.
 
-`payment_method` is also missing in 7 rows. Section 5 fills it with `"Unknown"`, after cleaning its text.
+`payment_method` is also missing in 7 rows. Section 5 labels those rows `"Unknown"` after cleaning the text.
 
 ### Dropping rows
 
-`dropna()` removes rows with missing values. With no arguments, it removes every row that has a missing value in **any** column:
+`dropna()` removes rows that contain missing values. With no arguments, it removes every row that has a missing value in **any** column:
 
 ```python
 print(len(orders.dropna()))
@@ -256,13 +256,13 @@ Output:
 493
 ```
 
-The first line would throw away 66 orders, including the 59 without a rating, even though their other values are fine. Use `subset=` to drop only rows that miss a value you really need. These two lines only print lengths. They do not change `orders`, because the results are not assigned.
+The first call would discard 66 orders, including the 59 without a rating, although their other values are valid. Use `subset=` to drop only the rows that lack a value the analysis requires. Both lines only print lengths: `orders` is unchanged because the results are not assigned.
 
 ---
 
 ## 4. Removing Duplicate Rows
 
-A **duplicate row** is the same as another row in every column. Duplicates often come from data that was exported twice. They make counts and revenue too high.
+A **duplicate row** is a row that is identical to another row in every column. Duplicates usually come from the same records being exported or loaded twice. They inflate every count and total, so a revenue report built on duplicated orders overstates revenue.
 
 ![Rows 108 and 109 are identical: order 100109, 2026-01-23, Biryani, 258. Rows 149 and 150 are identical too: order 100149, 2026-02-01, Desserts, 373. duplicated() is False for the first copy and True for each later copy. drop_duplicates() keeps the first copy, rows 108 and 149, so 500 rows become 496.](images/drop-duplicates.svg)
 
@@ -290,8 +290,8 @@ Output:
 
 How it works:
 
-- `duplicated()` marks every repeated row **after** its first appearance. So its sum is the number of extra copies: 4.
-- `keep=False` marks **all** copies, so you can see each pair side by side.
+- `duplicated()` returns `True` for every repeated row **after** its first appearance, so its sum is the number of extra copies: 4.
+- `keep=False` marks **all** copies, which lets you inspect each pair side by side before removing anything.
 
 `drop_duplicates()` keeps the first copy of each row and removes the rest:
 
@@ -309,19 +309,19 @@ Output:
 True
 ```
 
-`is_unique` confirms that every `order_id` now appears exactly once. Checking that an ID column is unique is a quick, useful test after cleaning.
+`is_unique` confirms that every `order_id` now appears exactly once. An ID column should identify each record uniquely, so this check belongs in every cleaning script.
 
 ---
 
 ## 5. Cleaning Text with the `.str` Accessor
 
-A Series has no `strip()` or `lower()` method of its own. You reach string methods through the **`.str` accessor**. It applies the method to every value in the column and skips missing values. An **accessor** is an attribute that holds extra methods for one kind of data.
+An **accessor** is an attribute of a Series that groups methods for one kind of data. The **`.str` accessor** provides vectorised versions of Python's string methods: `orders["city"].str.strip()` applies `strip()` to every value in the column and skips missing values. A Series has no `strip()` or `lower()` method of its own, so text cleaning always goes through `.str`.
 
 ![Four messy city values pass through three steps. str.strip() removes the space in " Pune". str.title() turns PUNE and pune into Pune. replace() changes Bangalore to Bengaluru. The result is two clean names.](images/str-chain.svg)
 
 ### Counting the variants with `value_counts()`
 
-**`value_counts()`** counts how often each distinct value appears, from most to least common. It is the quickest way to spot messy text:
+**`value_counts()`** counts how often each distinct value appears, from most to least common. On a text column, it shows the spelling variants at a glance:
 
 ```python
 print(orders["city"].value_counts().head(8))
@@ -342,7 +342,7 @@ pune           3
 Name: count, dtype: int64
 ```
 
-`orders["city"].nunique()` still reports 24 distinct values, as on Day 20. The fix is a chain of three steps:
+`orders["city"].nunique()` still reports 24 distinct values, as on Day 20. Three operations, chained, reduce them to five:
 
 ```python
 orders["city"] = (
@@ -370,15 +370,15 @@ Name: count, dtype: int64
 How it works:
 
 1. `.str.strip()` removes spaces at both ends, so `" Pune"` and `"Pune "` become `"Pune"`.
-2. `.str.title()` makes the first letter of each word a capital, so `"PUNE"` and `"pune"` become `"Pune"`.
-3. `replace()` with a dictionary replaces whole values: the old name `Bangalore` becomes `Bengaluru`.
-4. The parentheses around the chain let you write one method per line, each with a comment. This is method chaining (Day 2).
+2. `.str.title()` capitalises the first letter of each word and lowercases the rest, so `"PUNE"` and `"pune"` become `"Pune"`.
+3. `replace()` with a dictionary replaces whole values: the former name `Bangalore` becomes the official name `Bengaluru`.
+4. The outer parentheses allow one method per line, each with a comment. This is method chaining (Day 2).
 
 The 24 variants are now five cities, and the counts add up to 496.
 
 ### Mapping values to a fixed list
 
-`title()` does not suit `payment_method`, because it would turn `UPI` into `Upi`. Instead, make every value lowercase, then translate it with `map()` and a dictionary:
+`title()` is not suitable for `payment_method`, because it would turn `UPI` into `Upi`. Instead, convert every value to lowercase, then translate it to its official name with `map()` and a dictionary:
 
 ```python
 payment_names = {"upi": "UPI", "card": "Card", "cash": "Cash", "wallet": "Wallet"}
@@ -406,14 +406,14 @@ Unknown      7
 Name: count, dtype: int64
 ```
 
-`map()` looks up each value in the dictionary. A value that is not a key, including a missing value, becomes `NaN`. `fillna("Unknown")` then labels those rows. How `replace()` and `map()` differ:
+`map()` looks up each value in the dictionary. A value that is not a key, including a missing value, becomes `NaN`, and `fillna("Unknown")` then labels those rows. The two methods differ only in how they treat values that are not in the dictionary:
 
 | Method | Value found in the dictionary | Value not found |
 |---|---|---|
 | `replace(dict)` | replaced | **kept unchanged** |
 | `map(dict)` | replaced | becomes `NaN` |
 
-Use `map()` when you know every valid value in advance. Anything unexpected then shows up as `NaN` instead of slipping through unnoticed.
+Use `map()` when the complete list of valid values is known in advance. Any unexpected value then appears as `NaN`, where a missing-value check will catch it, instead of passing through unnoticed. Use `replace()` to correct a few known variants and keep everything else.
 
 ### Other useful `.str` methods
 
@@ -444,19 +444,19 @@ True
 | `.str[1:]` | a slice of each value, as with Python strings |
 | `.str.split(",")` | a list of parts for each value |
 
-`.all()` returns `True` only if every value is `True`. Here it confirms that every restaurant ID starts with `R`.
+`.all()` returns `True` only if every value is `True`. Here it confirms that every restaurant ID follows the expected format and starts with `R`.
 
 ---
 
 ## 6. Converting Data Types
 
-A column with the wrong dtype causes hidden errors: dates that sort as text, numbers that cannot be added. Fix the types before you analyse.
+A column's **dtype** determines which operations pandas allows on it and how values compare and sort. A column with the wrong dtype produces errors that are hard to notice: dates stored as text do not support date arithmetic, and numbers stored as text are joined as strings instead of added. Correct the types before any analysis.
 
 ![The text "2026-01-03" has dtype str. pd.to_datetime() turns it into a real date, dtype datetime64, shown as 2026-01-03 00:00:00. The .dt accessor then reads its parts: .dt.month gives 1, .dt.day_name() gives Saturday, and .dt.day_of_week gives 5, so day_of_week >= 5 marks it as a weekend: True.](images/datetime-parts.svg)
 
 ### Dates with `pd.to_datetime()`
 
-`pd.to_datetime()` converts text into the **`datetime64`** dtype:
+**`datetime64`** is the pandas dtype for points in time. `pd.to_datetime()` parses text such as `"2026-01-03"` into it, after which the column supports date comparisons, date ranges and extraction of parts such as the month:
 
 ```python
 print(orders["order_date"].dtype)
@@ -473,11 +473,11 @@ datetime64[us]
 2026-01-01 00:00:00 to 2026-03-31 00:00:00
 ```
 
-`datetime64[us]` means date-and-time values, stored to the microsecond. The time is midnight here, because the file has dates only.
+`datetime64[us]` means date-and-time values stored with microsecond precision. The time is midnight because the file contains dates only.
 
 ### Date parts with the `.dt` accessor
 
-The **`.dt` accessor** gives a date column methods for its parts, as `.str` does for text:
+The **`.dt` accessor** does for date columns what `.str` does for text: it provides vectorised methods that extract parts of each date. Month, weekday and weekend flags are common derived columns in sales and demand analysis:
 
 ```python
 orders["month"] = orders["order_date"].dt.month
@@ -500,11 +500,11 @@ Output:
 
 - `drop_duplicates(subset="order_date")` keeps the first order of each date, so the four rows show four different days.
 - `day_of_week` numbers the days from Monday = 0 to Sunday = 6, so `>= 5` means Saturday or Sunday.
-- The month is stored as a number, not a name such as `"January"`. Names sort A to Z (February, January, March). Numbers sort in calendar order.
+- The month is stored as a number, not a name such as `"January"`, because numbers sort in calendar order while names sort alphabetically (February, January, March).
 
 ### Numbers with `astype()`
 
-After filling, `delivery_minutes` has no missing values, so it can be an integer column again. `astype()` converts a column to another dtype:
+`astype()` converts a column to another dtype. After filling, `delivery_minutes` has no missing values, so it can be stored as integers again:
 
 ```python
 orders["delivery_minutes"] = orders["delivery_minutes"].astype(int)
@@ -517,7 +517,7 @@ Output:
 int64
 ```
 
-`rating` still has missing values, so `astype(int)` would fail. pandas has a **nullable integer** dtype, `Int64` with a capital `I`. It can hold whole numbers and missing values together:
+`rating` still has missing values, so `astype(int)` would fail: the NumPy `int64` dtype has no representation for a missing value. pandas provides a **nullable integer** dtype, `Int64` with a capital `I`, which holds whole numbers and missing values in the same column:
 
 ```python
 print(orders["rating"].astype("Int64").head(8).tolist())
@@ -529,11 +529,11 @@ Output:
 [5, 5, 5, 3, 3, 3, 4, <NA>]
 ```
 
-The missing value is shown as `<NA>`. In this lesson `rating` stays `float64`, because the mean and other calculations work the same way.
+The missing value is shown as `<NA>`. In this lesson `rating` stays `float64`, because the mean and other statistics give the same results either way.
 
 ### Text that should be numbers: `pd.to_numeric()`
 
-Amounts from spreadsheets often come as text, such as `"1,200"` or `"Rs. 300"`. `pd.to_numeric()` converts text to numbers. With `errors="coerce"`, anything it cannot convert becomes `NaN` instead of raising an error:
+Amounts exported from spreadsheets and billing systems often arrive as text, such as `"1,200"` or `"Rs. 300"`. `pd.to_numeric()` converts text to numbers. With `errors="coerce"`, any value it cannot convert becomes `NaN` instead of raising an error:
 
 ```python
 raw_amounts = pd.Series(["450", "1,200", "Rs. 300", "pending"])
@@ -551,13 +551,13 @@ Output:
 [450.0, 1200.0, 300.0, nan]
 ```
 
-Without cleaning, only `"450"` converts. After removing `"Rs. "` and the comma, three of the four values convert. `"pending"` is not a number, so it becomes `NaN`. After every `coerce`, check how many values became `NaN`, so you know how much data was lost.
+Without cleaning, only `"450"` converts. After removing `"Rs. "` and the comma, three of the four values convert, and `"pending"`, which is not a number, becomes `NaN`. `coerce` converts bad values silently, so after every use, count the new `NaN` values to know how much data was lost.
 
 ---
 
 ## 7. Counting Categories with `value_counts()`
 
-With clean text, `value_counts()` gives reliable answers. `normalize=True` returns shares instead of counts:
+Once the text is clean, `value_counts()` gives reliable category counts. `normalize=True` returns proportions instead of counts:
 
 ```python
 payment_share = orders["payment_method"].value_counts(normalize=True)
@@ -576,9 +576,9 @@ Unknown     1.4
 Name: proportion, dtype: float64
 ```
 
-UPI is used for more than half of all orders. A business could use this to decide, for example, whether cash on delivery is still worth offering.
+UPI accounts for more than half of all orders. A figure like this feeds business decisions, for example whether cash on delivery is still worth its handling cost.
 
-`value_counts()` also works on several columns at once. It counts each combination:
+Called on several columns, `value_counts()` counts each combination of values:
 
 ```python
 print(orders[["is_weekend", "cuisine"]].value_counts().head(4))
@@ -599,12 +599,12 @@ Name: count, dtype: int64
 
 ## 8. Group-By Aggregation with `groupby()`
 
-On Day 6 you totalled spending per category with a loop and a dictionary. This is called a group-by aggregation, and **`groupby()`** does it in one line. It has three steps, called **split-apply-combine**:
+A **group-by aggregation** computes one summary value, such as a total or an average, for each group of rows that share a key value. It answers questions of the form "revenue per city" or "average rating per cuisine", which make up most business reporting. On Day 6 you did this with a loop and a dictionary. **`groupby()`** does it in one line, in three steps called **split-apply-combine**:
 
 ![groupby works in three steps. Split the rows into groups by city. Apply a function, here the mean, to each group. Combine the results into one small table: Delhi 4.0, Goa 4.6, Pune 4.4.](images/groupby.svg)
 
 1. **Split** the rows into groups that share a value in the key column.
-2. **Apply** an **aggregation function**, such as `sum` or `mean`, to each group. An aggregation function turns many values into one.
+2. **Apply** an **aggregation function**, a function that reduces many values to one, such as `sum` or `mean`, to each group.
 3. **Combine** the results into a new Series or DataFrame, with the group keys as the index.
 
 ### One column, one function
@@ -626,7 +626,7 @@ Bengaluru    27869
 Name: order_value, dtype: int64
 ```
 
-Read the line from left to right: group the orders by city, take the `order_value` column of each group, sum it, then sort the result.
+The expression reads from left to right: group the orders by city, select the `order_value` column of each group, sum it, then sort the result.
 
 ### Several functions at once
 
@@ -650,11 +650,11 @@ Pizza            28  501.1   492.0
 South Indian     59  255.8   232.0
 ```
 
-For every cuisine, the mean is higher than the median, as for the whole dataset on Day 20. Each cuisine has a few very large orders.
+For every cuisine the mean is higher than the median, as it was for the whole dataset on Day 20: each cuisine has a few very large orders that raise the mean.
 
 ### Named aggregation: a complete summary table
 
-**Named aggregation** lets you name every output column and summarise different columns in one call. Each argument has the form `new_name=("column", "function")`:
+**Named aggregation** is a form of `agg()` in which each keyword argument defines one output column as `new_name=("column", "function")`. It summarises different columns with different functions in one call and gives the result readable column names, which makes it the usual way to build a report table:
 
 ```python
 city_summary = orders.groupby("city").agg(
@@ -683,15 +683,15 @@ Bengaluru      70    27869      398.1          40.2         4.2       65
 
 What the table shows:
 
-- Pune and Hyderabad deliver fastest and have the best ratings.
-- Bengaluru is the slowest. Bengaluru and Mumbai have the lowest ratings.
-- Slower delivery and lower ratings go together. You will look at this with charts in Week 4.
+- Pune and Hyderabad have the fastest deliveries and the highest ratings.
+- Bengaluru has the slowest deliveries, and Bengaluru and Mumbai have the lowest ratings.
+- Slower delivery and lower ratings appear together. Week 4 examines this relationship with charts.
 
-`("rating", "count")` counts only ratings that are not missing, so `ratings` is lower than `orders`. The function `"size"` would count all rows.
+`("rating", "count")` counts only ratings that are not missing, so `ratings` is lower than `orders`. The function `"size"` counts all rows, missing values included.
 
 ### Grouping by two columns
 
-Pass a list to group by combinations of values. `reset_index()` turns the group keys back into normal columns. You need this form for charts and for saving:
+Passing a list of columns groups by each combination of their values. `reset_index()` then turns the group keys back into ordinary columns, the layout that plotting libraries and CSV files expect:
 
 ```python
 monthly = (
@@ -719,7 +719,7 @@ Output:
 
 ## 9. Combining Tables with `merge()`
 
-The orders table stores only a `restaurant_id` for each order. The restaurant names and opening years are in a separate file, `restaurants.csv`, with one row per restaurant. Storing each restaurant's details once, and pointing to them by ID, avoids repeating the same details in thousands of rows.
+A **merge** (also called a **join**) combines two DataFrames into one by matching values in a shared column, the **join key**. Real data is usually split across several tables in this way. The orders table stores only a `restaurant_id` for each order, while the restaurant names and opening years are in `restaurants.csv`, with one row per restaurant. Storing each restaurant's details once and referring to them by ID avoids repeating them in thousands of order rows, and a merge brings them back together for analysis.
 
 ![merge joins two tables on a shared key column. Orders has order_id and cust_id. Customers has cust_id and name. Matching rows on cust_id gives one table with order_id, cust_id and name.](images/merge.svg)
 
@@ -742,7 +742,7 @@ Output:
 2          R003          Green Handi  Bengaluru       Biryani         2021
 ```
 
-A **merge** (also called a **join**) combines two DataFrames by matching values in a shared column, the **join key**. Here the key is `restaurant_id`.
+Both tables have a `restaurant_id` column, so it is the join key.
 
 ### Inner join and left join
 
@@ -763,10 +763,10 @@ Output:
 24
 ```
 
-- An **inner join** (`how="inner"`) keeps only the orders whose `restaurant_id` is in both tables. It returned 472 rows: 24 orders disappeared with no warning.
-- A **left join** (`how="left"`) keeps every row of the left table, `orders`. It fills `NaN` where no restaurant matches. All 496 orders are kept, and 24 have no name.
+- An **inner join** (`how="inner"`) keeps only the rows whose key appears in both tables. It returned 472 rows: 24 orders were dropped without any warning.
+- A **left join** (`how="left"`) keeps every row of the left table, `orders`, and fills `NaN` where no restaurant matches. All 496 orders are kept, and 24 have no name.
 
-Losing rows without noticing is a real problem. When the left table is your main data, use a left join, then check the rows that did not match. `indicator=True` adds a column named `_merge` that shows where each row came from:
+Silently dropped rows are one of the most common sources of wrong totals in data pipelines. When the left table is the main data, use a left join and then inspect the rows that did not match. `indicator=True` adds a column named `_merge` that records where each row was found:
 
 ```python
 check = pd.merge(orders, details, on="restaurant_id", how="left", indicator=True)
@@ -786,7 +786,7 @@ Name: count, dtype: int64
 ['R041', 'R042']
 ```
 
-Restaurants `R041` and `R042` get orders but are missing from the restaurant list. In a real company, you would report this to the team that keeps that list. To find the opposite, restaurants with no orders at all, use `isin()`:
+Restaurants `R041` and `R042` receive orders but are missing from the restaurant list. In a company, this is a data-quality issue to report to the team that maintains that list. To find the opposite case, restaurants with no orders at all, use `isin()`:
 
 ```python
 no_orders = restaurants[~restaurants["restaurant_id"].isin(orders["restaurant_id"])]
@@ -812,7 +812,7 @@ The four join types:
 
 ### Overlapping column names
 
-`city` and `cuisine` are in both files. If you merge the full tables, pandas keeps both versions and renames them with `_x` (left table) and `_y` (right table):
+`city` and `cuisine` appear in both files. When the full tables are merged, pandas keeps both versions and adds the suffixes `_x` (left table) and `_y` (right table):
 
 ```python
 both = pd.merge(orders, restaurants, on="restaurant_id", how="left")
@@ -825,11 +825,11 @@ Output:
 ['city_x', 'cuisine_x', 'city_y', 'cuisine_y']
 ```
 
-After this merge, `both["city"]` raises a `KeyError`, because the column is now called `city_x`. That is why the examples above first picked only the columns needed from `restaurants`. Select the columns before you merge.
+After this merge, `both["city"]` raises a `KeyError`, because the column is now called `city_x`. This is why the earlier examples first selected only the needed columns from `restaurants` into `details`. Select the columns before merging.
 
 ### Using the merged data
 
-Now that orders have restaurant names, find the top restaurants by revenue:
+With restaurant names attached, the orders can be ranked by restaurant revenue:
 
 ```python
 orders = left
@@ -856,15 +856,15 @@ R036          Street Burgers        Pune           35    11120        4.45
 R027          Coastal Bites         Hyderabad      28     9803        4.54
 ```
 
-`orders = left` keeps working with the merged table from now on. Grouping by `restaurant_id`, `restaurant_name` and `city` keeps the name and city in the result. Do not group by name alone, because two restaurants can have the same name.
+`orders = left` makes the merged table the working table from here on. Grouping by `restaurant_id`, `restaurant_name` and `city` keeps the name and city in the result. Grouping by name alone would be wrong, because two different restaurants can share a name, and the ID is the only column guaranteed to tell them apart.
 
 ---
 
 ## 10. Custom Logic with `apply()`
 
-Some rules are easier to write as a Python function than as one expression. **`apply()`** calls a function on every value of a Series and collects the results in a new Series:
-
 ![Calling apply(rating_label) on the rating column runs the function once for every value. 5.0 becomes Positive, a missing value becomes Not rated, 3.0 becomes Neutral and 2.0 becomes Negative. The results form the new column sentiment.](images/apply-each.svg)
+
+**`apply()`** calls a Python function on every value of a Series and collects the return values in a new Series. It is used for rules that are clearer as a function with several branches than as a single column expression, such as turning a rating into a sentiment label:
 
 ```python
 def rating_label(rating: float) -> str:
@@ -895,10 +895,10 @@ Name: count, dtype: int64
 
 How it works:
 
-- `apply(rating_label)` passes the function itself, without parentheses, like `key=` functions on Day 5. pandas calls it once per value.
-- `pd.isna()` checks one value. The missing-value check comes first. Otherwise `NaN >= 4` would be `False`, and a missing rating would be labelled `Negative` by mistake.
+- `apply(rating_label)` passes the function object itself, without parentheses, as with `key=` functions on Day 5. pandas calls it once per value.
+- `pd.isna()` tests a single value. The missing-value check comes first because `NaN >= 4` and `NaN == 3` are both `False`, so without it a missing rating would fall through to `"Negative"`.
 
-For a simple one-line rule, a lambda expression (Day 5) is enough:
+For a one-line rule, a lambda expression (Day 5) is sufficient:
 
 ```python
 orders["value_band"] = orders["order_value"].apply(lambda value: "High" if value >= 500 else "Standard")
@@ -916,7 +916,7 @@ Name: count, dtype: int64
 
 ### `apply()` on rows, and why vectorised code is preferred
 
-With `axis=1`, `apply()` passes each **row** to the function as a Series. This allows rules that use several columns. Example: a delivery app gives a Rs. 100 coupon when an order of Rs. 500 or more takes longer than 45 minutes.
+With `axis=1`, `apply()` passes each **row** to the function as a Series, so the rule can use several columns. In this example, the delivery platform issues a Rs. 100 coupon when an order of Rs. 500 or more takes longer than 45 minutes:
 
 ```python
 def coupon_due(row: pd.Series) -> bool:
@@ -938,7 +938,7 @@ Output:
 15
 ```
 
-Both give the same answer, but not at the same speed. `apply(axis=1)` runs a Python function once per row. The vectorised version runs in NumPy's fast compiled code. Time both with `time.perf_counter()`:
+Both give the same answer at very different speeds. `apply(axis=1)` builds a Series for each row and calls a Python function on it, while the vectorised version compares whole columns at once in NumPy's compiled code. Timing both with `time.perf_counter()` shows the difference:
 
 ```python
 import time
@@ -962,17 +962,17 @@ apply(axis=1): 2.41 ms
 vectorised   : 0.15 ms
 ```
 
-On 496 rows, both are fast. On millions of rows, `apply()` can take many seconds or minutes, while the vectorised version still takes a fraction of a second. The rule:
+On 496 rows the difference is not noticeable. On millions of rows, `apply(axis=1)` can take minutes, while the vectorised version still finishes in a fraction of a second. The working rule:
 
-- Use vectorised column operations first.
-- Use `apply()` only when the rule cannot be written with column operations.
-- Never use `iterrows()` for calculations.
+- Use vectorised column operations by default.
+- Use `apply()` only when the rule cannot be expressed with column operations.
+- Do not use `iterrows()` for calculations. It is acceptable for printing a small summary table, as in Section 13.
 
 ---
 
 ## 11. Pivot Tables
 
-A **pivot table** summarises data in a grid. The values of one column become the rows, the values of another become the columns, and each cell holds a total, count or average. It is the same idea as a spreadsheet pivot table, in code.
+A **pivot table** is a summary table in which the values of one column become the row labels, the values of another column become the column labels, and each cell holds an aggregate, such as a count, total or average, for that combination. It is the same tool as a spreadsheet pivot table, but defined in code, so it can be rebuilt exactly whenever the data changes.
 
 ![A small example of pivot_table. A long table of orders with city and payment_method becomes a grid with one row per city and one column per payment method. Each cell counts the orders, so Pune paid by UPI twice.](images/pivot-table.svg)
 
@@ -1033,7 +1033,7 @@ Mumbai     309.0  369.0  417.0
 Pune       351.0  386.0  345.0
 ```
 
-A pivot table is a group-by on two columns, laid out as a grid. `orders.groupby(["city", "month"])["order_value"].mean()` has the same numbers as one long column. Use the grid when people will read it. Use the long form when code will use it next, for example to draw a chart.
+A pivot table is a group-by on two columns, laid out as a grid. `orders.groupby(["city", "month"])["order_value"].mean()` contains the same numbers as one long column. Use the grid for tables that people will read, and the long form when the result is passed to further code, such as a plotting function.
 
 ---
 
@@ -1041,7 +1041,7 @@ A pivot table is a group-by on two columns, laid out as a grid. `orders.groupby(
 
 ![Top: orders.to_csv(path) also writes the index, so the file starts with an empty header cell and the numbers 0, 1 and so on, and reading it back adds an extra column called Unnamed: 0. Bottom: orders.to_csv(path, index=False) writes only the real columns, and reading it back gives the same columns as before.](images/csv-index.svg)
 
-**`to_csv()`** writes a DataFrame to a CSV file. Save new files in an `output` folder next to your script. Create the folder if it does not exist:
+**`to_csv()`** writes a DataFrame to a CSV file. Saving the cleaned data lets later scripts, such as the charts in Week 4, start from clean data without repeating the cleaning. Write generated files to an `output` folder next to the script, kept separate from the raw data, and create the folder if it does not exist:
 
 ```python
 OUTPUT_DIR = Path(__file__).resolve().parent / "output"
@@ -1062,11 +1062,11 @@ food_orders_clean.csv True
 
 How it works:
 
-- `mkdir(exist_ok=True)` creates the folder. It does nothing if the folder already exists.
-- `index=False` leaves out the index. The index of `orders` is just row numbers. Without `index=False`, reading the file back gives an extra column named `Unnamed: 0`.
+- `mkdir(exist_ok=True)` creates the folder, and does nothing if it already exists.
+- `index=False` omits the index. The index of `orders` holds only row numbers, and writing it would add an extra column named `Unnamed: 0` when the file is read back.
 - `city_summary` is saved **with** its index, because its index holds the city names.
 
-A CSV file stores only text. When you read it back, pandas finds the numbers again. Dates come back as `str` unless you ask for them with `parse_dates`:
+A CSV file stores only text, so dtypes are not saved. When the file is read back, pandas infers numeric columns again, but dates come back as `str` unless they are requested with `parse_dates`:
 
 ```python
 reloaded = pd.read_csv(clean_path, parse_dates=["order_date"])
@@ -1082,13 +1082,13 @@ Output:
 datetime64[us] 5
 ```
 
-The cleaned file has the 496 unique orders, 5 cities, and real dates.
+The cleaned file contains the 496 unique orders, 5 cities and `datetime64` dates.
 
 ---
 
 ## 13. Combined Example: A Reusable Cleaning Pipeline
 
-A **data pipeline** is a fixed list of steps that turns raw data into clean data. With the cleaning steps in a function, next quarter's file can be cleaned with one call, in exactly the same way. This script uses type hints and docstrings (Day 16) and the `__name__ == "__main__"` guard (Day 12). Save it as `my-code/pipeline.py`:
+A **data pipeline** is a fixed sequence of processing steps that turns raw data into clean, usable data. Writing the cleaning steps as functions, instead of a series of notebook cells, means that next quarter's file is cleaned with one call in exactly the same way, and that each step can be tested. This script uses type hints and docstrings (Day 16) and the `__name__ == "__main__"` guard (Day 12). Save it as `my-code/pipeline.py`:
 
 ```python
 from pathlib import Path
@@ -1167,18 +1167,18 @@ Bengaluru      70   Rs. 27,869   40.2 min    4.17
 
 How it works:
 
-1. `clean_orders()` takes the raw DataFrame and returns a new, cleaned one. Because of Copy-on-Write (Day 20), `raw` never changes.
-2. `check_orders()` tests the cleaned data. If a future file has a sixth city spelling, the script stops with a clear `ValueError` instead of printing a wrong report.
-3. `main()` connects the steps: load, clean, check, report. Thanks to the `__name__` guard, another script can run `from pipeline import clean_orders` without running the report.
-4. `revenue_text` builds the text `Rs. 48,596` first, so the whole text can be right-aligned in 12 characters.
+1. `clean_orders()` takes the raw DataFrame and returns a new, cleaned one. Under Copy-on-Write (Day 20), assigning to columns of `df` never modifies `raw`.
+2. `check_orders()` validates the cleaned data. If a future file contains a sixth city spelling, the script stops with a clear `ValueError` instead of producing a wrong report.
+3. `main()` connects the steps: load, clean, check, report. Because of the `__name__` guard, another script can run `from pipeline import clean_orders` without running the report.
+4. `revenue_text` builds the string `Rs. 48,596` first, so the whole string can be right-aligned in 12 characters.
 
-You will use this same structure, with separate functions for loading, cleaning, checking and reporting, in the capstone project on Days 29 and 30.
+The capstone project on Days 29 and 30 uses the same structure, with separate functions for loading, cleaning, checking and reporting.
 
 ---
 
 ## 14. Week 3 Wrap-Up
 
-This lesson completes Week 3. Here is what each day added:
+This lesson completes Week 3. The table lists what each day covered and where it is used again:
 
 | Day | Topic | Key skills | Used again in |
 |---|---|---|---|
@@ -1190,7 +1190,7 @@ This lesson completes Week 3. Here is what each day added:
 | 20 | pandas, part 1 | Series, DataFrame, `read_csv()`, `info()`, `describe()`, `loc`, `iloc`, filtering, sorting | Days 22 to 30 |
 | 21 | pandas, part 2 | missing values, duplicates, `.str`, `.dt`, `groupby()`, `merge()`, `apply()`, pivot tables, `to_csv()` | Day 24 (EDA), capstone |
 
-Week 4 builds on this clean data. Days 22 and 23 turn these summaries into charts. Day 24 runs a full exploratory data analysis. Days 25 and 26 train machine learning models on DataFrames like the one you made today.
+Week 4 builds on this clean data. Days 22 and 23 turn these summaries into charts, Day 24 runs a complete exploratory data analysis, and Days 25 and 26 train machine learning models on DataFrames prepared in the same way.
 
 ---
 
@@ -1283,7 +1283,7 @@ orders.groupby("cuisine").agg(revenue=("order_value", "sum"), avg_rating=("ratin
 2. `replace()` changes `"upi"` to `"UPI"` and keeps `"Card"` unchanged. `map()` changes `"upi"` to `"UPI"` but turns `"Card"` into `NaN`, because `"Card"` is not a key in the dictionary.
 3. A DataFrame with one row per cuisine and two columns: `revenue`, the sum of `order_value` for that cuisine, and `avg_rating`, the mean of `rating`, skipping missing ratings.
 4. Their customer IDs had no match in the customer table, so the inner join dropped them with no warning. Merge with `how="left"` and `indicator=True`, then select the rows where `_merge` equals `"left_only"`.
-5. By default, `to_csv()` writes the index as the first column. `read_csv()` reads it back as a normal column named `Unnamed: 0`. Save with `index=False` when the index is just row numbers.
+5. By default, `to_csv()` writes the index as the first column. `read_csv()` reads it back as a normal column named `Unnamed: 0`. Save with `index=False` when the index holds only row numbers.
 
 </details>
 

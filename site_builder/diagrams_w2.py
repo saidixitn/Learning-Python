@@ -15,21 +15,34 @@ def cw(size):
 # ------------------------------------------------------------------ Day 8
 @diagram("day-08-*", "## 2. Defining and Calling a Function")
 def function_box():
-    d = D("function", 720, 250, "A function takes input, does work and gives output. Calling area(3, 4) sends 3 and 4 into the function, which returns 3 times 4, which is 12.")
-    d.title("A function: input, work, output")
-    d.box(30, 90, 150, 70, "`area(3, 4)`", r=35, tone="blue")
-    d.box(240, 70, 240, 110, "`def area(w, h):`\n`return w * h`", tone="orange")
-    d.box(540, 90, 150, 70, "`12`", tone="green", size=18)
-    d.arrow((182, 125), (237, 125))
-    d.arrow((482, 125), (537, 125))
-    for x, s in ((105, "Arguments in"), (360, "The body runs"), (615, "Value out")):
-        d.text(x, 210, s, size=14)
+    d = D("function", 720, 320, 'What def and a call each do. Left: executing def greet(): creates a function object and binds the name greet to it in the global namespace; the body is stored but not run. Right: the call greet() looks up the name greet, runs the body, which prints Hello. Welcome to Week 2., and then execution continues on the line after the call.')
+    d.title("`def` creates a function; a call runs it")
+    d.line((360, 60), (360, 290), dashed=True)
+    # left: the def statement
+    d.text(180, 72, "1  `def` executes", size=15)
+    d.box(30, 90, 300, 62, tone="blue")
+    d.text(42, 109, "`def greet():`", size=13, anchor="start")
+    d.text(42, 133, '`    print("Hello. Welcome to Week 2.")`', size=13, anchor="start")
+    d.arrow((180, 154), (180, 180))
+    d.box(30, 184, 300, 98)
+    d.text(42, 202, "Global namespace", size=13, anchor="start")
+    d.box(42, 228, 92, 40, "`greet`", r=20, tone="blue", size=14)
+    d.arrow((136, 248), (170, 248))
+    d.box(174, 220, 146, 56, "Function object\nbody not run", tone="purple", size=12)
+    # right: the call
+    d.text(540, 72, "2  The call `greet()`", size=15)
+    d.box(400, 90, 280, 40, "`greet()`", tone="blue", size=15)
+    d.arrow((540, 132), (540, 152))
+    d.box(400, 156, 280, 56, "Look up `greet`,\nthen run the body", size=13)
+    d.arrow((540, 214), (540, 234))
+    d.box(400, 238, 280, 40, "`Hello. Welcome to Week 2.`", tone="green", size=13)
+    d.text(360, 304, "After the body finishes, execution continues on the line after the call", size=13)
     return d
 
 
 @diagram("day-08-*", "## 3. Parameters and Arguments")
 def params_args():
-    d = D("params-args", 720, 330, 'The parameter name sits in the def line of greet, the argument "Riya" sits in the call, and Python copies the argument into the parameter as if name = "Riya" ran first.')
+    d = D("params-args", 720, 330, 'The parameter name appears in the def line of greet; the argument "Riya" appears in the call greet("Riya"). When the call starts, Python binds the parameter to the argument in the new local scope, as if name = "Riya" had run first.')
     d.title("Parameter and argument")
     s, c = 16, cw(16)
     x0 = 150
@@ -45,16 +58,16 @@ def params_args():
     d.text(x1, 255, '`greet("Riya")`', size=s, anchor="start")
     d.text(name_mid, 312, "Argument", size=14)
     d.arrow((name_mid, 300), (name_mid, 274))
-    d.text(420, 255, "The value you\npass in", size=14, anchor="start")
+    d.text(420, 255, "The value passed\nin the call", size=14, anchor="start")
     d.arrow((name_mid, 228), (name_mid, 156))
-    d.text(name_mid + 16, 192, 'as if `name = "Riya"`', size=14, anchor="start")
+    d.text(name_mid + 16, 192, 'bound: `name = "Riya"`', size=14, anchor="start")
     return d
 
 
 @diagram("day-08-*", "## 5. `print()` Versus `return`")
 def print_vs_return():
-    d = D("print-vs-return", 720, 350, "Left: add_and_print shows 5 on the screen but the caller gets None, so x + 10 fails. Right: add_and_return hands 5 back to the caller, so y holds 5 and y + 10 works.")
-    d.title("`print()` shows it, `return` hands it back")
+    d = D("print-vs-return", 720, 350, "Left: add_and_print writes 5 to the screen, but the call evaluates to None, so x is None and x + 10 fails. Right: add_and_return returns 5 to the caller, so y holds 5 and y + 10 works.")
+    d.title("`print()` displays; `return` gives a value back")
     d.line((360, 62), (360, 330), dashed=True)
     # left
     d.text(180, 78, "`add_and_print(2, 3)`", size=15)
@@ -312,29 +325,30 @@ def list_comp():
 # ------------------------------------------------------------------ Day 10
 @diagram("day-10-*", "## 4. `else` and `finally`")
 def try_flow():
-    d = D("try-flow", 720, 440, "How try, except, else and finally run. Python runs the try block. If an error happens, except runs. If not, else runs. finally runs in both cases.")
-    d.title("try, except, else, finally")
-    d.box(260, 60, 200, 50, "`try:` block", r=25)
+    d = D("try-flow", 720, 460, "How try, except, else and finally run. Python runs the try block. If it raises an exception that an except clause matches, that handler runs. If it raises nothing, else runs. finally runs last in both cases, and also before an unhandled exception continues.")
+    d.title("How a `try` statement runs")
+    d.box(250, 60, 220, 50, "`try:` block runs", r=25, tone="blue")
     d.arrow((360, 112), (360, 142))
-    d.diamond(360, 182, 200, 76, "Error raised?")
-    d.arrow((260, 182), (170, 182), (170, 236))
-    d.text(215, 168, "yes", size=13)
-    d.arrow((460, 182), (550, 182), (550, 236))
-    d.text(505, 168, "no", size=13)
-    d.box(90, 240, 160, 56, "`except:`\nhandle it", tone="red")
-    d.box(470, 240, 160, 56, "`else:`\nall went well", tone="green")
-    d.line((170, 298), (170, 330), (268, 330))
-    d.line((550, 298), (550, 330), (452, 330))
-    d.box(270, 310, 180, 56, "`finally:`\nalways runs", tone="yellow")
-    d.arrow((360, 368), (360, 398))
-    d.text(360, 418, "Program continues", size=14)
+    d.diamond(360, 182, 220, 76, "Exception raised?")
+    d.arrow((250, 182), (170, 182), (170, 236))
+    d.text(212, 168, "yes", size=13)
+    d.arrow((470, 182), (550, 182), (550, 236))
+    d.text(508, 168, "no", size=13)
+    d.box(70, 240, 200, 56, "the matching\n`except` clause runs", tone="red", size=14)
+    d.box(450, 240, 200, 56, "the `else:`\nblock runs", tone="green", size=14)
+    d.line((170, 298), (170, 330), (258, 330))
+    d.line((550, 298), (550, 330), (462, 330))
+    d.box(260, 310, 200, 56, "`finally:`\nruns in every case", tone="yellow", size=14)
+    d.arrow((360, 368), (360, 394))
+    d.text(360, 410, "Execution continues after the `try` statement", size=14)
+    d.text(360, 440, "No matching `except`: `finally` runs, then the exception propagates", size=13)
     return d
 
 
 @diagram("day-10-*", "## 5. The Exception Hierarchy")
 def exception_tree():
-    d = D("exception-tree", 720, 380, "Part of the exception family tree. BaseException is at the top. Exception sits under it, with ValueError, TypeError, LookupError and OSError below. KeyError and IndexError are kinds of LookupError. FileNotFoundError is a kind of OSError.")
-    d.title("Exceptions form a family tree")
+    d = D("exception-tree", 720, 380, "Part of the built-in exception class hierarchy. BaseException is the root class. Exception and KeyboardInterrupt are subclasses of it. ValueError, TypeError, LookupError and OSError are subclasses of Exception. KeyError and IndexError are subclasses of LookupError, and FileNotFoundError is a subclass of OSError. An except clause that names a class also catches all of its subclasses.")
+    d.title("The built-in exception class hierarchy")
     d.box(260, 58, 200, 42, "`BaseException`", tone="gray")
     d.box(110, 140, 170, 42, "`Exception`", tone="yellow")
     d.box(460, 140, 200, 42, "`KeyboardInterrupt`", tone="gray")
@@ -352,51 +366,57 @@ def exception_tree():
     d.box(455, 302, 130, 40, "`IndexError`", tone="purple")
     d.line((615, 264), (615, 360), (600, 360))
     d.text(595, 360, "`FileNotFoundError`", anchor="end", size=13)
-    d.text(20, 322, "Catch a parent,\ncatch its children", anchor="start", size=13, lh=18)
+    d.text(20, 314, "Lines join a base class\n(above) to its subclasses.\n`except` catches a class\nand all its subclasses", anchor="start", size=12, lh=17)
     return d
 
 
 @diagram("day-10-*", "## 6. How Exceptions Travel: The Call Stack")
 def call_stack():
-    d = D("call-stack", 720, 430, 'The call stack for checkout.py: module calls checkout, which calls order_total, which calls parse_quantity. int("three") fails there, and the ValueError travels back down through each caller. With no try anywhere, the program stops with a traceback.')
-    d.title("An exception travels down the call stack")
-    d.box(200, 74, 260, 60, '`parse_quantity("three")`\n`int(text)` fails here', tone="red", size=14)
+    d = D("call-stack", 720, 430, 'The call stack for checkout.py: the module calls checkout, which calls order_total, which calls parse_quantity. int("three") raises ValueError there, and the exception propagates back through each caller in turn. No caller has a try statement, so the program stops with a traceback.')
+    d.title("An unhandled exception propagates to each caller")
+    d.box(200, 74, 260, 60, '`parse_quantity("three")`\n`int(text)` raises here', tone="red", size=14)
     d.box(200, 146, 260, 50, '`order_total(80, "three")`', size=14)
     d.box(200, 208, 260, 50, "`checkout(cart)`", size=14)
     d.box(200, 270, 260, 50, "`<module>`", size=14)
     d.arrow((160, 316), (160, 84))
     d.text(146, 200, "Calls", size=14, anchor="end")
     d.arrow((500, 84), (500, 384), (464, 384), dashed=True)
-    d.text(516, 200, "`ValueError`\ntravels back\ndown", size=14, anchor="start")
+    d.text(516, 200, "`ValueError`\npasses back\nto each caller", size=14, anchor="start")
     d.arrow((330, 322), (330, 352))
-    d.box(200, 356, 260, 56, "No `try`, so Python stops\nand prints a traceback", size=14, tone="yellow")
+    d.box(200, 356, 260, 56, "No `try` on the stack:\nPython prints a traceback", size=14, tone="yellow")
     return d
 
 
 @diagram("day-10-*", "## 7. Raising Exceptions")
 def raise_guard():
-    d = D("raise-guard", 720, 380, "withdraw checks amount > balance first. If it is true, raise ValueError stops the function with the message Insufficient balance. If not, it returns balance minus amount: withdraw(1000, 300) gives 700, while withdraw(1000, 5000) raises.")
-    d.title("`raise` stops bad data at the door")
-    d.box(230, 60, 260, 44, "`withdraw(balance, amount)`", r=22, tone="blue", size=15)
-    d.arrow((360, 106), (360, 128))
-    d.diamond(360, 170, 250, 80, "`amount > balance`")
-    d.arrow((235, 170), (175, 170), (175, 226))
-    d.text(205, 156, "yes", size=13)
-    d.arrow((485, 170), (545, 170), (545, 226))
-    d.text(515, 156, "no", size=13)
-    d.box(40, 230, 270, 70, "`raise ValueError(...)`\nInsufficient balance", tone="red", size=14)
-    d.box(410, 230, 270, 70, "`return balance - amount`\n`1000 - 300 = 700`", tone="green", size=14)
-    d.text(175, 322, "`withdraw(1000, 5000)`", size=14)
-    d.text(545, 322, "`withdraw(1000, 300)`", size=14)
-    d.text(360, 358, "The caller cannot miss a raised error", size=14)
+    d = D("raise-guard", 720, 440, "withdraw(balance, amount) has two guard clauses. If amount <= 0, it raises ValueError with the message Amount must be greater than zero. If amount > balance, it raises ValueError with the message Insufficient balance. Only when both checks pass does it return balance minus amount: withdraw(1000, 300) returns 700, while withdraw(1000, 5000) raises.")
+    d.title("Guard clauses raise before any work is done")
+    d.box(250, 56, 220, 40, "`withdraw(balance, amount)`", r=20, tone="blue", size=14)
+    d.arrow((360, 98), (360, 114))
+    d.diamond(360, 150, 220, 68, "`amount <= 0`?", size=14)
+    d.arrow((250, 150), (214, 150))
+    d.text(232, 136, "yes", size=13)
+    d.box(10, 124, 202, 52, "`raise ValueError`\namount must be > 0", tone="red", size=13)
+    d.arrow((360, 184), (360, 212))
+    d.text(372, 198, "no", size=13, anchor="start")
+    d.diamond(360, 250, 230, 72, "`amount > balance`?", size=13)
+    d.arrow((245, 250), (214, 250))
+    d.text(230, 236, "yes", size=13)
+    d.box(10, 224, 202, 52, "`raise ValueError`\ninsufficient balance", tone="red", size=13)
+    d.text(111, 296, "`withdraw(1000, 5000)`", size=13)
+    d.arrow((360, 286), (360, 318))
+    d.text(372, 302, "no", size=13, anchor="start")
+    d.box(230, 322, 260, 52, "`return balance - amount`\n`1000 - 300 = 700`", tone="green", size=14)
+    d.text(500, 348, "`withdraw(1000, 300)`", size=13, anchor="start")
+    d.text(360, 410, "Only input that passes every check reaches `return`", size=14)
     return d
 
 
 # ------------------------------------------------------------------ Day 11
 @diagram("day-11-*", "## 2. Paths: Telling Python Where a File Is")
 def paths_tree():
-    d = D("paths-tree", 720, 370, "A folder tree from C:\\Users\\Arjun\\Documents down through Learning-Python and day-11-files to sample-files\\orders.csv and the my-code folder. An absolute path starts at the drive; a relative path starts from the current working directory.")
-    d.title("Where is the file?")
+    d = D("paths-tree", 720, 370, "A folder tree from C:\\Users\\Arjun\\Documents down through Learning-Python and day-11-files to sample-files\\orders.csv and the my-code folder. An absolute path, such as C:\\Users\\...\\orders.csv, starts at the drive. A relative path, such as sample-files/orders.csv, is resolved from the current working directory. Building paths from Path(__file__).parent is the recommended approach.")
+    d.title("Absolute and relative paths")
     rows = [
         (0, "C:\\Users\\Arjun\\Documents"),
         (1, "Learning-Python"),
@@ -426,29 +446,34 @@ def paths_tree():
     d.box(340, 186, 360, 110, tone="gray")
     d.text(520, 208, "Relative path", size=16)
     d.text(520, 236, "`sample-files/orders.csv`", size=14)
-    d.text(520, 270, "Starts from the folder\nthe terminal is in", size=13, lh=18)
-    d.box(390, 316, 260, 38, "Safest: `Path(__file__).parent`", tone="green", size=14)
+    d.text(520, 270, "Resolved from the current\nworking directory", size=13, lh=18)
+    d.box(350, 316, 340, 38, "Recommended: `Path(__file__).parent`", tone="green", size=14)
     return d
 
 
 @diagram("day-11-*", "## 3. Opening a File: `open()`, Modes and the `with` Statement")
 def with_open():
-    d = D("with-open", 720, 250, "The with statement opens a file, lets you read or write it, then closes it automatically, even if an error happens in the middle.")
-    d.title("`with open()` closes the file for you")
-    d.box(30, 100, 170, 64, "Open the file\n`open(path)`", tone="blue")
-    d.box(270, 100, 180, 64, "Read or write\n`f.read()`", tone="orange")
-    d.box(520, 100, 170, 64, "Close the file\nautomatically", tone="green")
-    d.arrow((202, 132), (267, 132))
-    d.arrow((452, 132), (517, 132))
-    d.hbracket(30, 690, 88, "`with open(path) as f:`", down=False, size=15)
-    d.text(360, 205, "Closes even when an error happens inside", size=14)
+    d = D("with-open", 720, 330, "How with open(path, mode) as file: runs. open() returns a file object, and as file binds it to the name file. The indented block then runs, for example file.write(...). If the block finishes normally, file.close() is called and execution continues after the block. If the block raises an exception, file.close() is called first and the exception then propagates to the caller. The file is closed on every path out of the block.")
+    d.title("What `with open(path, mode) as file:` does")
+    d.box(20, 64, 230, 70, "`open(path, mode)`\nreturns a file object", tone="blue", size=14)
+    d.arrow((252, 99), (280, 99))
+    d.box(284, 64, 190, 70, "`as file` binds\nthe object to `file`", tone="blue", size=14)
+    d.arrow((476, 99), (504, 99))
+    d.box(508, 64, 192, 70, "The block runs\n`file.write(...)`", tone="orange", size=14)
+    d.arrow((560, 136), (560, 176), (210, 176), (210, 212))
+    d.text(385, 160, "block finishes", size=13)
+    d.arrow((610, 136), (610, 212))
+    d.text(620, 176, "exception", size=13, anchor="start")
+    d.box(40, 216, 340, 64, "`file.close()`, then execution\ncontinues after the block", tone="green", size=14)
+    d.box(400, 216, 300, 64, "`file.close()`, then the\nexception propagates", tone="red", size=14)
+    d.text(360, 308, "The file is closed on every path out of the block", size=14)
     return d
 
 
 @diagram("day-11-*", "## 5. Writing and Appending")
 def file_modes():
-    d = D("file-modes", 720, 350, 'todo.txt holds three lines. Opening it with mode "a" keeps them and adds Call the bank at the end. Opening it with mode "w" wipes the old lines, leaving only Call the bank.')
-    d.title('Mode `"a"` adds, mode `"w"` wipes')
+    d = D("file-modes", 720, 350, 'todo.txt holds three lines. Writing Call the bank in mode "a" (append) keeps them and adds the new line at the end. Writing it in mode "w" (write) first truncates the file, so the old lines are removed and only Call the bank remains.')
+    d.title('Mode `"a"` appends, mode `"w"` truncates first')
     old = ("Buy vegetables", "Pay electricity bill", "Revise Day 10")
     d.text(140, 102, "`todo.txt` before", size=14)
     d.box(30, 120, 220, 110, tone="gray")
@@ -460,14 +485,14 @@ def file_modes():
         d.text(456, 88 + i * 26, f"`{line}`", size=13, anchor="start")
     d.box(448, 154, 234, 26, tone="green", r=0)
     d.text(456, 167, "`Call the bank`", size=13, anchor="start")
-    d.text(565, 198, "Old lines kept", size=13)
+    d.text(565, 198, "Existing lines kept", size=13)
     d.arrow((254, 160), (434, 130))
     d.text(330, 122, '`"a"` append', size=14)
     # write
     d.box(440, 248, 250, 50)
     d.box(448, 260, 234, 26, tone="green", r=0)
     d.text(456, 273, "`Call the bank`", size=13, anchor="start")
-    d.box(440, 306, 250, 30, "Old lines are gone", tone="red", size=13)
+    d.box(440, 306, 250, 30, "Existing lines removed", tone="red", size=13)
     d.arrow((254, 215), (434, 270))
     d.text(320, 272, '`"w"` write', size=14)
     return d
@@ -518,21 +543,28 @@ def json_roundtrip():
 # ------------------------------------------------------------------ Day 12
 @diagram("day-12-*", "## 1. Modules and the `import` Statement")
 def import_module():
-    d = D("import-module", 720, 300, "The math module holds sqrt(), pi and ceil(). The line import math brings the module into your program, which then calls math.sqrt(144) and gets 12.0.")
-    d.title("`import` loads a module")
-    d.box(40, 66, 230, 186, dashed=True, tone="gray")
-    d.text(155, 88, "`math` module", size=15)
-    d.box(70, 108, 170, 34, "`sqrt()`", tone="yellow", size=14)
-    d.box(70, 152, 170, 34, "`pi`", size=14)
-    d.box(70, 196, 170, 34, "`ceil()`", size=14)
-    d.arrow((282, 160), (428, 160))
-    d.text(355, 142, "`import math`", size=14)
-    d.box(440, 66, 250, 186)
-    d.text(565, 88, "Your program", size=15)
-    d.text(458, 126, "`import math`", size=14, anchor="start")
-    d.text(458, 156, "`print(math.sqrt(144))`", size=14, anchor="start")
-    d.box(456, 190, 218, 36, "Output: `12.0`", tone="green", size=14)
-    d.text(360, 278, "`math.sqrt` means the `sqrt` inside `math`", size=14)
+    d = D("import-module", 720, 350, "The steps of import math. 1: Python checks sys.modules; if math is already imported, it reuses that module object. 2: Otherwise it searches the folders in sys.path, in order. 3: It creates a module object, adds it to sys.modules and runs the module's code once. 4: It binds the name math in your namespace to that object. The module object holds sqrt, pi and ceil, so math.sqrt(144) looks up sqrt in it and returns 12.0.")
+    d.title("What `import math` does")
+    steps = (("1  Is `math` in `sys.modules`?\nYes: reuse it, skip to 4", "yellow"),
+             ("2  No: search the folders\nin `sys.path`, in order", "blue"),
+             ("3  Create the module object, add it\nto `sys.modules`, run its code once", None),
+             ("4  Bind the name `math`\nin your namespace", "green"))
+    for i, (label, tone) in enumerate(steps):
+        y = 62 + i * 66
+        d.box(20, y, 340, 50, label, size=13, tone=tone)
+        if i < 3:
+            d.arrow((190, y + 52), (190, y + 64))
+    d.box(430, 62, 260, 70, tone="green")
+    d.text(560, 82, "Your namespace", size=14)
+    d.box(520, 96, 80, 28, "`math`", size=14, r=14, tone="yellow")
+    d.arrow((560, 126), (560, 160))
+    d.text(570, 143, "refers to", size=12, anchor="start")
+    d.box(430, 164, 260, 128, dashed=True, tone="gray")
+    d.text(560, 184, "Module object `math`", size=14)
+    for j, name in enumerate(("`sqrt`", "`pi`", "`ceil`")):
+        d.box(450 + j * 80, 204, 70, 30, name, size=13, tone="yellow" if j == 0 else None)
+    d.text(560, 262, "its namespace: every name\ndefined in the module", size=12)
+    d.text(360, 330, "`math.sqrt(144)` looks up `sqrt` in the module object and returns `12.0`", size=13)
     return d
 
 
@@ -614,34 +646,45 @@ def git_flow():
 # ------------------------------------------------------------------ Day 13
 @diagram("day-13-*", "## 1. Why Classes Exist")
 def class_objects():
-    d = D("class-objects", 720, 330, "A class is a blueprint. The BankAccount class describes owner, balance and deposit. Three objects made from it each hold their own data: Asha with 5000, Ravi with 1200 and Meera with 800.")
-    d.title("One class, many objects")
-    d.box(220, 58, 280, 104, "`class BankAccount`\nowner, balance\n`deposit()`", tone="purple")
-    d.text(520, 110, "The blueprint", anchor="start", size=14)
-    people = [("Asha", "5000"), ("Ravi", "1200"), ("Meera", "800")]
-    for i, (nm, bal) in enumerate(people):
-        x = 40 + i * 230
-        d.arrow((360, 164), (x + 95, 218))
-        d.box(x, 220, 190, 70, f'`owner = "{nm}"`\n`balance = {bal}`', tone="green")
-    d.text(360, 312, "Objects: each holds its own data", size=14)
+    d = D("class-objects", 720, 330, 'Every value is an instance of a class, and type() returns that class. "Pune" is an instance of str, which provides upper() and split(). [1, 2] is an instance of list, which provides append() and sort(). {"owner": "Riya"} is an instance of dict, which provides get() and items(). card is an instance of MetroCard, a class you define, which provides recharge() and tap(). Each instance holds its own data; the methods are defined once, on the class.')
+    d.title("Every value is an instance of a class")
+    d.text(160, 74, "Instance: holds the data", size=14)
+    d.text(535, 74, "Class: defines the methods", size=14)
+    d.text(334, 74, "`type()`", size=13)
+    rows = (('"Pune"', "str", "upper()  split()", "purple"),
+            ("[1, 2]", "list", "append()  sort()", "purple"),
+            ('{"owner": "Riya"}', "dict", "get()  items()", "purple"),
+            ("card", "MetroCard", "recharge()  tap()", "yellow"))
+    for i, (value, cls, methods, tone) in enumerate(rows):
+        y = 90 + i * 52
+        d.box(40, y, 240, 40, f"`{value}`", size=14, tone="blue")
+        d.arrow((282, y + 20), (386, y + 20))
+        d.box(390, y, 290, 40, tone=tone)
+        d.text(406, y + 25, f"`{cls}`", size=14, anchor="start")
+        d.text(664, y + 25, f"`{methods.split('  ')[0]}`  `{methods.split('  ')[1]}`", size=13, anchor="end")
+    d.text(535, 312, "`MetroCard` is a class you define", size=13)
+    d.text(160, 312, "Each instance has its own data", size=13)
     return d
 
 
 @diagram("day-13-*", "## 3. `__init__` and `self`: Giving Each Object Its Data")
 def metro_card():
-    d = D("metro-card", 720, 340, 'The MetroCard class builds two objects: MetroCard("Riya", 200) gives riya_card with owner Riya and balance 200, and MetroCard("Arjun", 50) gives arjun_card with owner Arjun and balance 50. Inside __init__, self is the object being built.')
-    d.title("One class, many objects")
-    d.box(230, 62, 260, 70, "`class MetroCard`\n`__init__(self, owner, balance)`", size=14, tone="purple")
+    d = D("metro-card", 720, 350, 'Two calls to the MetroCard class create two separate instances. MetroCard("Riya", 200) creates riya_card with the attributes owner = "Riya" and balance = 200. MetroCard("Arjun", 50) creates arjun_card with owner = "Arjun" and balance = 50. The __init__ method is stored once, on the class; each instance stores its own attributes, and type() of either instance is MetroCard.')
+    d.title("Two calls, two separate instances")
+    d.box(210, 60, 300, 72, tone="purple")
+    d.text(360, 84, "class `MetroCard`", size=15)
+    d.text(360, 112, "`__init__(self, owner, balance)`", size=14)
     d.arrow((300, 134), (190, 196))
     d.arrow((420, 134), (530, 196))
-    d.text(214, 152, '`MetroCard("Riya", 200)`', size=14, anchor="end")
-    d.text(506, 152, '`MetroCard("Arjun", 50)`', size=14, anchor="start")
-    for x, var, owner, bal in ((70, "riya_card", '"Riya"', 200), (410, "arjun_card", '"Arjun"', 50)):
-        d.box(x, 200, 240, 92, tone="green")
-        d.text(x + 120, 222, f"`{var}`", size=15)
-        d.text(x + 120, 250, f"`.owner = {owner}`", size=14)
-        d.text(x + 120, 272, f"`.balance = {bal}`", size=14)
-    d.text(360, 318, "Inside `__init__`, `self` is the object being built", size=14)
+    d.text(212, 150, '`MetroCard("Riya", 200)`', size=14, anchor="end")
+    d.text(508, 150, '`MetroCard("Arjun", 50)`', size=14, anchor="start")
+    for x, var, owner, bal in ((50, "riya_card", '"Riya"', 200), (390, "arjun_card", '"Arjun"', 50)):
+        d.box(x, 200, 280, 108, tone="green")
+        d.text(x + 140, 222, f"`{var}`", size=15)
+        d.text(x + 140, 248, f"`owner = {owner}`", size=14)
+        d.text(x + 140, 270, f"`balance = {bal}`", size=14)
+        d.text(x + 140, 294, f"`type({var})` is `MetroCard`", size=12)
+    d.text(360, 334, "`__init__` is stored once, on the class; each instance stores its own attributes", size=13)
     return d
 
 
@@ -691,14 +734,25 @@ def composition():
 # ------------------------------------------------------------------ Day 14
 @diagram("day-14-*", "## 2. Inheritance: Reusing and Specialising a Class")
 def inheritance():
-    d = D("inheritance", 720, 300, "Inheritance. SavingsAccount and CurrentAccount are both kinds of Account. They inherit deposit and withdraw from Account and add their own features: interest for savings, an overdraft limit for current.")
-    d.title("A child class is a kind of its parent")
-    d.box(250, 60, 220, 74, "`Account`\n`deposit()` `withdraw()`", tone="purple")
-    d.box(60, 200, 240, 74, "`SavingsAccount`\n+ `add_interest()`")
-    d.box(420, 200, 240, 74, "`CurrentAccount`\n+ overdraft limit")
-    d.arrow((180, 198), (180, 166), (330, 166), (330, 137))
-    d.arrow((540, 198), (540, 166), (390, 166), (390, 137))
-    d.text(360, 186, "is a", size=13)
+    d = D("inheritance", 720, 390, "The Payment class hierarchy. Payment, the base class, defines __init__(amount), fee() returning 0, total() and receipt(). Three subclasses inherit from it. CashOnDelivery overrides only fee(), returning 40. UPIPayment extends __init__ with super() to add upi_id. CardPayment extends __init__ to add last_four, overrides fee() to charge 2 percent, and extends receipt(). Everything a subclass does not define comes from Payment.")
+    d.title("A subclass defines only what differs")
+    d.box(190, 58, 340, 104, tone="purple")
+    d.text(360, 80, "`Payment` (base class)", size=15)
+    d.text(360, 110, "`__init__(amount)`   `fee()` returns `0`", size=13)
+    d.text(360, 138, "`total()`   `receipt()`", size=13)
+    subs = (("`CashOnDelivery`", "overrides `fee()`: `40`\ninherits everything else", "purple"),
+            ("`UPIPayment`", "extends `__init__`\nwith `super()`: + `upi_id`", "purple"),
+            ("`CardPayment`", "extends `__init__`: + `last_four`\noverrides `fee()`: 2%\nextends `receipt()`", "purple"))
+    for i, (name, body, tone) in enumerate(subs):
+        x = 10 + i * 240
+        d.box(x, 236, 220, 112, tone=tone)
+        d.text(x + 110, 258, name, size=15)
+        d.text(x + 110, 304, body, size=12, lh=20)
+    d.arrow((120, 234), (290, 164))
+    d.arrow((360, 234), (360, 164))
+    d.arrow((600, 234), (430, 164))
+    d.text(372, 200, "inherits from", size=13, anchor="start")
+    d.text(360, 370, "Anything a subclass does not define is found in `Payment`", size=13)
     return d
 
 
@@ -747,28 +801,28 @@ def polymorphism():
 # ------------------------------------------------------------------ Day 15
 @diagram("day-15-*", "## 1. Clients, Servers and HTTP")
 def http():
-    d = D("http", 720, 280, "Your Python program is the client. It sends an HTTP request, GET /weather?city=Pune, to a server. The server sends back a response with status 200 OK and JSON data.")
-    d.title("Request out, response back")
-    d.circle(120, 150, 72, "Client\n`your code`", tone="blue")
-    d.box(540, 85, 140, 130, "Server\n`api`", tone="orange")
-    d.arrow((198, 118), (535, 118))
-    d.arrow((535, 186), (198, 186))
-    d.text(366, 100, "Request: `GET /weather?city=Pune`", size=14)
-    d.text(366, 206, "Response: `200 OK` + JSON", size=14)
-    d.text(360, 258, "Every API call is this round trip", size=14)
+    d = D("http", 720, 280, "Your Python script is the client. It sends the HTTP request GET /v1/forecast?latitude=18.52... to the server api.open-meteo.com, which sends back a response with status 200 OK and a JSON body.")
+    d.title("One request, one response")
+    d.circle(120, 150, 72, "Client\n`your script`", tone="blue", size=14)
+    d.box(500, 85, 200, 130, "Server\n`api.open-meteo.com`", tone="orange", size=13)
+    d.arrow((198, 118), (495, 118))
+    d.arrow((495, 186), (198, 186))
+    d.text(346, 100, "Request: `GET /v1/forecast?...`", size=14)
+    d.text(346, 206, "Response: `200 OK` + JSON body", size=14)
+    d.text(360, 258, "Every API call is one HTTP round trip", size=14)
     return d
 
 
 @diagram("day-15-*", "## 2. Anatomy of a URL")
 def url():
-    d = D("url", 720, 190, "The parts of a URL: the scheme https, the host api.example.com, the path /v1/weather, and the query string city=Pune&units=metric after the question mark.")
+    d = D("url", 720, 190, "The parts of the URL https://api.open-meteo.com/v1/forecast?latitude=18.52&longitude=73.86: the scheme https, the host api.open-meteo.com, the path /v1/forecast, and the query string latitude=18.52&longitude=73.86 after the question mark.")
     d.title("The parts of a URL")
-    s = "https://api.example.com/v1/weather?city=Pune&units=metric"
-    size = 20
+    s = "https://api.open-meteo.com/v1/forecast?latitude=18.52&longitude=73.86"
+    size = 17
     c = cw(size)
     x0 = (720 - len(s) * c) / 2
     d.text(x0, 95, f"`{s}`", anchor="start", size=size)
-    parts = [("scheme", 0, 5, None), ("host", 8, 23, "blue"), ("path", 23, 34, "purple"), ("query", 35, len(s), "yellow")]
+    parts = [("scheme", 0, 5, None), ("host", 8, 26, "blue"), ("path", 26, 38, "purple"), ("query", 39, len(s), "yellow")]
     for label, a, b, tone in parts:
         x1, x2 = x0 + a * c + 2, x0 + b * c - 2
         d.hbracket(x1, x2, 114)
@@ -892,7 +946,7 @@ def fixtures():
 
 @diagram("day-16-*", "## 12. Test-Driven Development")
 def tdd():
-    d = D("tdd", 720, 340, "The test-driven development cycle. Red: write a test that fails. Green: write just enough code to pass it. Refactor: clean the code while the test stays green. Then repeat.")
+    d = D("tdd", 720, 340, "The test-driven development cycle. Red: write a test that fails. Green: write the minimum code that makes it pass. Refactor: improve the code while the test stays green. Then repeat.")
     d.title("Red, green, refactor")
     d.circle(360, 120, 62, "Red\nwrite a\nfailing test", tone="red", size=13)
     d.circle(530, 255, 62, "Green\nmake it\npass", tone="green", size=13)
@@ -906,12 +960,12 @@ def tdd():
 # ------------------------------------------------------------------ Day 17
 @diagram("day-17-*", "## 1. Iterables and Iterators")
 def iterator_next():
-    d = D("iterator-next", 720, 330, "For payments = [250, 1200, 75], each call to next(iterator) takes one item: 250, then 1200, then 75. A fourth call finds nothing left and raises StopIteration.")
-    d.title("`next()` takes one item at a time")
+    d = D("iterator-next", 720, 330, "For payments = [250, 1200, 75], each call to next(iterator) returns the next item: 250, then 1200, then 75. A fourth call finds no items left and raises StopIteration.")
+    d.title("`next()` returns one item per call")
     vals = ["250", "1200", "75", None]
     d.text(108, 93, "`payments`", size=15, anchor="end")
     d.text(108, 180, "Call", size=14, anchor="end")
-    d.text(108, 262, "Gives", size=14, anchor="end")
+    d.text(108, 262, "Returns", size=14, anchor="end")
     for i, v in enumerate(vals):
         x = 120 + i * 130
         if v:
@@ -922,14 +976,14 @@ def iterator_next():
         d.box(x, 158, 124, 44, "`next(iterator)`", size=13)
         d.arrow((x + 62, 206), (x + 62, 236))
         d.box(x, 240, 124, 44, f"`{v}`" if v else "`StopIteration`", size=14, tone="green" if v else "red")
-    d.text(360, 310, "`StopIteration` means the items have run out", size=14)
+    d.text(360, 310, "`StopIteration` signals that no items remain", size=14)
     return d
 
 
 @diagram("day-17-*", "## 4. Generator Functions")
 def yield_pause():
-    d = D("yield-pause", 720, 340, "order_stages() has three yield lines. Each next(tracker) runs the body down to the next yield, hands out its value (Placed, then Preparing, then Out for delivery) and pauses there until the next call.")
-    d.title("`yield` hands out a value and pauses")
+    d = D("yield-pause", 720, 340, "order_stages() has three yield statements. Each next(tracker) call resumes the body, runs it to the next yield, returns that value to the caller (Placed, then Preparing, then Out for delivery) and suspends the function there until the next call.")
+    d.title("`yield` returns a value and suspends the function")
     lines = ("def order_stages():", '    print("  [order placed]")', '    yield "Placed"', '    print("  [restaurant accepted]")',
              '    yield "Preparing"', '    print("  [rider picked up]")', '    yield "Out for delivery"')
     outs = {2: '"Placed"', 4: '"Preparing"', 6: '"Out for delivery"'}
@@ -949,47 +1003,66 @@ def yield_pause():
 
 @diagram("day-17-*", "## 5. Lazy Evaluation and Memory")
 def lazy_memory():
-    d = D("lazy-memory", 720, 320, "The list squares_list makes and stores all one million values at once and takes 8,448,728 bytes. The generator squares_gen is a small recipe that makes one value only when asked and takes 200 bytes.")
-    d.title("A list stores all, a generator waits")
+    d = D("lazy-memory", 720, 320, "The list squares_list computes all one million values up front and stores a reference to each, taking 8,448,728 bytes. The generator object squares_gen stores only its paused frame: the expression n * n, the range iterator and the current n. Each next() call computes one value. It takes 208 bytes.")
+    d.title("A list stores values, a generator stores state")
     d.text(180, 74, "`squares_list`", size=15)
     for r in range(8):
         for c in range(12):
             d.box(60 + c * 20, 94 + r * 18, 20, 18, fill=True, r=0)
-    d.text(180, 262, "Makes and stores every value now", size=13)
+    d.text(180, 262, "All values computed and stored", size=13)
     d.box(100, 276, 160, 32, "`8,448,728` bytes", tone="red", size=15)
     d.line((360, 62), (360, 300), dashed=True)
     d.text(540, 74, "`squares_gen`", size=15)
-    d.box(460, 96, 160, 70, "Recipe\n`n * n`", tone="orange")
-    d.arrow((540, 170), (540, 206))
-    d.text(554, 188, "When asked", size=13, anchor="start")
-    d.box(510, 210, 60, 30, "`0`", tone="green", size=14)
-    d.text(540, 262, "One value at a time", size=13)
-    d.box(470, 276, 140, 32, "`200` bytes", tone="green", size=15)
+    d.box(420, 90, 240, 104, tone="purple")
+    d.text(434, 108, "Generator object (paused)", size=12, anchor="start")
+    d.text(434, 134, "`expression: n * n`", size=13, anchor="start")
+    d.text(434, 156, "`source: range iterator`", size=13, anchor="start")
+    d.text(434, 178, "`current n: 0`", size=13, anchor="start")
+    d.arrow((540, 196), (540, 216))
+    d.text(554, 206, "`next()`", size=13, anchor="start")
+    d.box(510, 218, 60, 30, "`0`", tone="green", size=14)
+    d.text(540, 262, "One value per `next()` call", size=13)
+    d.box(470, 276, 140, 32, "`208` bytes", tone="green", size=15)
     return d
 
 
 @diagram("day-17-*", "## 7. Generator Pipelines")
 def gen_pipeline():
-    d = D("gen-pipeline", 720, 250, "A generator pipeline. Lines flow one at a time from read_lines, through only_errors, through parse, into the final count. The whole file is never held in memory.")
+    d = D("gen-pipeline", 720, 250, "A generator pipeline. The for loop requests one item from only_errors(), which requests records from parse(), which takes one line at a time from log_lines and yields a dict. only_errors() passes on only records with status 400 or higher. One record moves through the chain at a time, and no list of parsed records is built.")
     d.title("A pipeline passes one item at a time")
-    stages = ["`read_lines()`", "`only_errors()`", "`parse()`", "`Counter`"]
+    stages = ["`log_lines`", "`parse()`", "`only_errors()`", "`for` loop"]
     tones = ["blue", "orange", "orange", "green"]
+    labels = ["`str`", "`dict`", "status >= 400"]
     for i, (s, t) in enumerate(zip(stages, tones)):
         x = 20 + i * 178
         d.box(x, 95, 150, 60, s, tone=t)
         if i < 3:
             d.arrow((x + 152, 125), (x + 175, 125))
-    d.text(360, 200, "Memory holds one line, not the whole file", size=14)
+            d.text(x + 163, 80, labels[i], size=12)
+    d.arrow((620, 172), (100, 172), dashed=True)
+    d.text(360, 188, "Each request travels back up the chain", size=12)
+    d.text(360, 222, "One record at a time; no list of parsed records is built", size=14)
     return d
 
 
 @diagram("day-17-*", "## 10. Decorators")
 def decorator():
-    d = D("decorator", 720, 300, "A decorator wraps a function. @timer adds code before the call, starting a clock, and after it, printing the time taken. The original function inside is unchanged.")
-    d.title("A decorator wraps a function")
-    d.box(150, 60, 420, 210, None, tone="orange")
-    d.text(170, 82, "`@timer` wrapper", anchor="start", size=15)
-    d.box(210, 125, 300, 70, "`load_data()`\nyour function, unchanged", tone="blue")
-    d.text(360, 108, "Before: start the clock", size=13)
-    d.text(360, 222, "After: print the time taken", size=13)
+    d = D("decorator", 720, 300, "Calling a decorated function. The caller calls the name, which now refers to wrapper. wrapper runs its code before the call, calls the original function with the same arguments, runs its code after the call and returns the original result to the caller. The original function is not modified.")
+    d.title("Calling a decorated function")
+    d.box(20, 106, 110, 60, "Caller", tone="gray")
+    d.arrow((132, 124), (196, 124))
+    d.text(164, 110, "call", size=12)
+    d.arrow((196, 150), (132, 150))
+    d.text(164, 166, "result", size=12)
+    d.box(200, 60, 320, 210, tone="orange")
+    d.text(216, 82, "`wrapper(*args, **kwargs)`", size=14, anchor="start")
+    d.text(216, 118, "1. code before the call", size=13, anchor="start")
+    d.box(210, 140, 300, 30, "`result = function(*args, **kwargs)`", tone="yellow", size=12)
+    d.text(216, 200, "3. code after the call", size=13, anchor="start")
+    d.text(216, 236, "4. `return result`", size=13, anchor="start")
+    d.arrow((512, 148), (556, 148))
+    d.text(534, 132, "2", size=13)
+    d.box(560, 120, 140, 60, "Original\nfunction", tone="blue")
+    d.arrow((556, 166), (512, 166))
+    d.text(630, 214, "not modified", size=12)
     return d

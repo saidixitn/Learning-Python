@@ -1,5 +1,16 @@
 # Commit History
 
+## 2026-12-19 — Professional-guide rewrite of every page, technical diagrams instead of analogies
+
+- **What:** every page (Start here, all 30 days, all 15 DSA topics, guides, glossary) rewritten in a professional-guide tone: each concept opens with a precise definition, then why it matters in real work, then code and rules. Correct technical terms are used and explained once. Stories, analogies and condescending filler removed; realistic examples (orders, invoices, logs) replace playful ones.
+  - "What is Python?" now opens with a definition: a high-level, interpreted language, why it is widely used, and what it is not.
+  - `import` is explained as it actually works: check `sys.modules`, search `sys.path`, run the module once and cache it, bind the name.
+  - Analogy diagrams redrawn as technical ones: program flow, variables and namespaces, function calls and local scope, classes and instances, import steps, pip and site-packages, generators, decorators, arrays in memory, hashing, stacks and queues, linked lists, recursion, sorting, priority queues, DP tables, greedy traces, tries and union-find. DSA section headings that named analogies were renamed.
+  - Wrong content fixed, including: assignment described as "copying" (it binds a name), arguments "copied" into parameters, OOP said to prevent typos in attribute names, exception propagation direction, Day 9 keyword-only example, Day 15 diagrams showing a different API, Day 17 pipeline order and a Summary SyntaxError, Day 21 text-number sums, capstone missing `import pandas`, three Week 4 diagrams showing the wrong model, request order and file names.
+  - `python -m site_builder.diagrams --days GLOB,GLOB` redraws only the named lessons.
+- **Why:** the owner found the simplified text too childish and asked for clear definitions with real context.
+- **Checks:** every lesson's code blocks re-run in page order with matching Output blocks (timings, memory addresses and placeholder cheat sheets excepted); 596 diagrams redrawn, each linked once; the site builds 103 pages with 0 broken links.
+
 ## 2026-12-19 — Simpler text everywhere, and fixes to wrong or bad-practice content
 
 - **What:** a simplicity pass over every page: Start here, all 30 days (lessons and practice), all 15 DSA topics, the guides and the glossary.

@@ -194,12 +194,12 @@ def line_model():
 
 @diagram("day-25-*", "### Making predictions")
 def fit_predict():
-    d = D("fit-predict", 720, 290, "The estimator pattern. LinearRegression() creates an untrained model that knows nothing. fit() learns from the 400 training flats and stores the fitted attributes coef_ 0.0983 and intercept_ -7.02. predict() applies them to new areas of 800, 1,200 and 1,600 square feet and returns 71.6, 110.9 and 150.2 lakh.")
+    d = D("fit-predict", 720, 290, "The estimator pattern. LinearRegression() creates an untrained model with no fitted attributes. fit() learns from the 400 training flats and stores the fitted attributes coef_ 0.0983 and intercept_ -7.02. predict() applies them to new areas of 800, 1,200 and 1,600 square feet and returns 71.6, 110.9 and 150.2 lakh.")
     d.title("Create, `fit()`, then `predict()`")
     d.text(110, 76, "1. Create", size=14)
     d.text(360, 76, "2. Fit", size=14)
     d.text(610, 76, "3. Predict", size=14)
-    d.box(20, 100, 176, 84, "`LinearRegression()`\nknows nothing", size=13)
+    d.box(20, 100, 176, 84, "`LinearRegression()`\nno `coef_` yet", size=13)
     d.arrow((198, 142), (266, 142))
     d.text(232, 124, "`fit()`", size=13)
     d.box(270, 100, 180, 84, "`coef_` `0.0983`\n`intercept_` `-7.02`", tone="yellow", size=13)
@@ -679,10 +679,10 @@ def choose_chart():
 # ------------------------------------------------------------------ Day 23
 @diagram("day-23-*", "### Scatter plot with semantic mapping")
 def semantic_mapping():
-    d = D("semantic-mapping", 720, 320, "Semantic mapping links columns to visual properties. study_hours_per_week goes to x, the horizontal position. final_score goes to y, the vertical position. internet_access goes to hue and style, so each group gets its own colour and marker shape, and seaborn adds the legend.")
+    d = D("semantic-mapping", 720, 320, "Semantic mapping assigns columns to visual properties. study_hours_per_week is mapped to x, the horizontal position; final_score to y, the vertical position; internet_access to both hue and style, so each group gets its own colour and marker shape. Seaborn builds the legend from the mapped column.")
     d.title("Each argument maps a column to a visual property")
-    rows = (("`x=\"study_hours_per_week\"`", "position across"),
-            ("`y=\"final_score\"`", "position up"),
+    rows = (("`x=\"study_hours_per_week\"`", "horizontal\nposition"),
+            ("`y=\"final_score\"`", "vertical\nposition"),
             ("`hue=` and `style=`\n`\"internet_access\"`", "colour and\nmarker shape"))
     for i, (code, prop) in enumerate(rows):
         y = 76 + i * 70
@@ -705,14 +705,14 @@ def semantic_mapping():
     d.text(lx + 28, 118, "`No`", size=12, anchor="start")
     d.text(cx + 110, 280, "`study_hours_per_week`", size=11)
     d.text(cx - 8, 66, "`final_score`", size=11, anchor="start")
-    d.text(360, 306, "The legend comes free", size=13)
+    d.text(360, 306, "Seaborn builds the legend from the mapped column", size=13)
     return d
 
 
 # ------------------------------------------------------------------ Day 26
 @diagram("day-26-*", "### Why accuracy can mislead")
 def accuracy_imbalance():
-    d = D("accuracy-imbalance", 720, 344, "100 card payments drawn as 100 dots: 95 normal and 5 fraudulent. A lazy model that always predicts normal is right for all 95 normal payments, so its accuracy is 0.95, but it misses all 5 frauds, so the share of fraud caught is 0.00.")
+    d = D("accuracy-imbalance", 720, 344, "100 card payments drawn as 100 dots: 95 normal and 5 fraudulent. A model that always predicts normal is right for all 95 normal payments, so its accuracy is 0.95, but it misses all 5 frauds, so the share of fraud caught is 0.00.")
     d.title("95% accurate, and it catches no fraud")
     x0, y0, g = 40, 76, 22
     for i in range(100):

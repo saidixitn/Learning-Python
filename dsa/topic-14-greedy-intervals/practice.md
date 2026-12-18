@@ -2,13 +2,13 @@
 
 ## Instructions
 
-- Type every line yourself. Do not copy and paste.
-- Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 14 review`.
+- Type every solution yourself rather than copying code.
+- Work on each exercise for at least 20 minutes before opening a hint.
+- The hints point in the right direction; full solutions are not provided. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 14 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
-- Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
-- For every greedy exercise, also write the greedy choice in one sentence, and try to break it with a small input before you code it.
-- Draw intervals on paper first: one bar per interval on a timeline.
+- Before coding, write a comment that restates the problem, gives two examples including an edge case, and describes the brute-force approach. After coding, add the time and space complexity.
+- For every greedy exercise, state the greedy choice in one sentence and try to find a small counterexample before you implement it.
+- Sketch the intervals on a timeline before coding; overlaps and gaps are much easier to see that way.
 
 ---
 
@@ -36,19 +36,19 @@ True
 
 <details><summary>Hint 1</summary>
 
-Comparing every pair is O(n^2). After sorting by start time, any clash must be between two neighbours in the sorted list.
+Comparing every pair is O(n^2). After sorting by start time, any overlap must occur between two adjacent intervals in the sorted list.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Loop from the second meeting and compare its start with the previous meeting's end. Use `>=` so touching meetings are allowed.
+Loop from the second meeting and compare its start with the previous meeting's end. Use `>=` for the non-overlap test so that adjacent meetings are allowed.
 </details>
 
 ---
 
-### Exercise 2: The lemonade stand
+### Exercise 2: Making change with fixed notes
 
-A lemonade costs 5. Customers queue, and each pays with one 5, 10 or 20 note. You start with no money and must give exact change to each customer, in order. Write `lemonade(bills)`. It takes the list of notes in queue order and returns `True` if you can give everyone correct change, otherwise `False`.
+A stall sells one item for 5. Customers are served in queue order, and each pays with a single 5, 10 or 20 note. The stall starts with no cash and must give each customer exact change before serving the next. Write `lemonade(bills)`. It takes the list of notes in queue order and returns `True` if you can give everyone correct change, otherwise `False`.
 
 ```python
 print(lemonade([5, 5, 5, 10, 20]))
@@ -68,12 +68,12 @@ False
 
 <details><summary>Hint 1</summary>
 
-You only need to count how many 5s and 10s you hold. A 20 is never given as change, so you do not need to count those.
+The only state needed is the number of 5 and 10 notes held. A 20 is never given as change, so it does not need to be tracked.
 </details>
 
 <details><summary>Hint 2</summary>
 
-For a 20 you owe 15: either a 10 and a 5, or three 5s. Greedy choice: give the 10 first when you have one, because 5s are more useful later (they can change a 10, and a 10 cannot).
+A 20 requires 15 in change: either a 10 and a 5, or three 5s. Greedy choice: use the 10 whenever one is available, because a 5 is more flexible later (a 5 can make change for a 10; a 10 cannot).
 </details>
 
 ---
@@ -98,12 +98,12 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-First merge the busy times (lesson Section 4). Then the free slots are the gaps between merged blocks, plus a gap at the start of the day and one at the end if they exist.
+Merge the busy times first (lesson Section 4). The free slots are then the gaps between merged blocks, plus a gap at the start and one at the end of the day if they exist.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Keep a variable `free_from`, the time you are free from. For each merged block, if the block starts after `free_from`, the slot `(free_from, block start)` is free. Then move `free_from` to the block's end. Cut each block to fit inside the day, and add the last slot from `free_from` to `day_end` if it is not empty.
+Keep a variable `free_from`, the earliest time not yet covered by a busy block. For each merged block, if it starts after `free_from`, the slot `(free_from, block start)` is free; then advance `free_from` to the block's end. Clip each block to the day's bounds, and add a final slot from `free_from` to `day_end` if it is not empty.
 </details>
 
 ---
@@ -130,12 +130,12 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Use two pointers (Topic 4), one in each list. The shared part of two intervals is `(max of starts, min of ends)`; keep it only if the start is less than the end.
+Use two pointers (Topic 4), one per list. The intersection of two intervals is `(max of starts, min of ends)`; keep it only if the start is less than the end.
 </details>
 
 <details><summary>Hint 2</summary>
 
-After comparing `first[i]` and `second[j]`, move the pointer of the interval that **ends first**: it cannot share time with anything later in the other list. The whole thing is O(len(first) + len(second)).
+After comparing `first[i]` and `second[j]`, advance the pointer of the interval that **ends first**: it cannot intersect anything later in the other list. The total time is O(len(first) + len(second)).
 </details>
 
 ---
@@ -160,19 +160,19 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-This is minimum meeting rooms with a sweep line (lesson Section 7). The only change is what happens when an arrival and a departure share the same minute.
+This is minimum meeting rooms with a sweep line (lesson Section 7). The only difference is how an arrival and a departure at the same minute are ordered.
 </details>
 
 <details><summary>Hint 2</summary>
 
-In the lesson, ends sort **before** starts at the same time. Here a departing train still holds its platform during that minute, so arrivals must sort **first**. Encode arrivals as `(time, 0)` and departures as `(time, 1)`.
+In the lesson, ends sort **before** starts at the same time because intervals are half-open. Here intervals are closed: a departing train still holds its platform during that minute, so arrivals must sort **first**. Encode arrivals as `(time, 0)` and departures as `(time, 1)`.
 </details>
 
 ---
 
 ### Exercise 6: Split a playlist into parts
 
-A playlist is written as a string, one letter per song, where the same letter means the same artist. Split it into as many parts as possible so that each letter appears in **one part only**. Write `partition_labels(text)` that returns the sizes of the parts, in order.
+A playlist is encoded as a string with one letter per song, where equal letters mean the same artist. Split the string into as many contiguous parts as possible so that each letter appears in **one part only**. Write `partition_labels(text)` that returns the sizes of the parts, in order.
 
 ```python
 print(partition_labels("ababcbacadefegdehijhklij"))
@@ -190,12 +190,12 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Each letter is really an interval: from its first position to its last position. Build a dictionary of the last position of every letter in one pass.
+Each letter defines an interval, from its first position to its last. Build a dictionary of the last position of every letter in one pass.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Walk the string, keeping `end`, the farthest last position of any letter in the current part (like the farthest reach in jump game). When the index `i` equals `end`, the part can close here: record its size and start a new part at `i + 1`.
+Scan the string while maintaining `end`, the largest last position of any letter in the current part (the same idea as the farthest reach in jump game). When the index `i` equals `end`, the part can close: record its size and start a new part at `i + 1`.
 </details>
 
 ---
@@ -204,7 +204,7 @@ Walk the string, keeping `end`, the farthest last position of any letter in the 
 
 ### Exercise 7: Fewest fuel stops on a road trip
 
-A car must drive `target` km. It starts with `fuel` litres and uses 1 litre per km. Stations are `(distance from start, litres available)` pairs, sorted by distance. When the car stops at a station, it takes all of that station's fuel. Reaching a station or the target with exactly 0 litres left is fine. Write `min_refuel_stops(target, fuel, stations)` that returns the fewest stops needed, or -1 if the trip is impossible.
+A car must drive `target` km. It starts with `fuel` litres and uses 1 litre per km. Stations are `(distance from start, litres available)` pairs, sorted by distance. When the car stops at a station, it takes all of that station's fuel. Reaching a station or the target with exactly 0 litres left is allowed. Write `min_refuel_stops(target, fuel, stations)` that returns the fewest stops needed, or -1 if the trip is impossible.
 
 ```python
 print(min_refuel_stops(100, 10, [(10, 60), (20, 30), (30, 30), (60, 40)]))
@@ -224,12 +224,12 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Drive as far as you can. Only when you run out, decide **afterwards** which station you passed that you should have stopped at. Pick the one with the most fuel. That choice is never worse.
+Drive as far as the current fuel allows. When it runs out, decide retroactively which of the stations already passed should have been a stop, and choose the one with the most fuel. An exchange argument shows that this choice is never worse than any other.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Keep a max-heap (store negative numbers in `heapq`) of the fuel at every station you can reach with your current fuel. While the fuel is less than `target`: push all newly reachable stations, then pop the biggest and add it. If the heap is empty, return -1. Time: O(n log n).
+Keep a max-heap (negated values in `heapq`) of the fuel at every station reachable with the current fuel. While the fuel is less than `target`, push all newly reachable stations, then pop the largest and add it, counting one stop. If the heap is empty, return -1. Time: O(n log n).
 </details>
 
 ---
@@ -254,19 +254,19 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Use two heaps: one of free room numbers, and one of `(end time, room number)` for busy rooms. Before each meeting, move every busy room whose end time is at or before the meeting's start back into the free heap.
+Use two heaps: one of free room numbers, and one of `(end time, room number)` for occupied rooms. Before each meeting, move every occupied room whose end time is at or before the meeting's start back into the free heap.
 </details>
 
 <details><summary>Hint 2</summary>
 
-If the free heap is empty, pop the busy room that frees up first. The meeting starts when that room is free, so its new end is `free time + (end - start)`. Push the room back with the new end time. Count each meeting against its room.
+If the free heap is empty, pop the occupied room that becomes free first. The meeting starts when that room is free, so its new end is `free time + (end - start)`. Push the room back with the new end time, and count the meeting against that room.
 </details>
 
 ---
 
 ## Project: Office Room Booker
 
-Build the core of a meeting-room booking tool for one office day. Create `my-code/room_booker.py`.
+Build the scheduling core of a meeting-room booking tool for one office day. Create `my-code/room_booker.py`. The project combines the sweep line, heap-based room assignment and interval merging from this topic.
 
 **Requirements**
 
@@ -310,18 +310,18 @@ Everyone free for 90+ min: none
 
 <details><summary>Hint 1</summary>
 
-Sort bookings by `(start, end)` in minutes. Keep a heap of free room numbers and a heap of `(end, room)` for busy rooms, like Exercise 8 without the waiting. When no room is free, the new room number is the number of rooms opened so far plus one.
+Sort bookings by `(start, end)` in minutes. Keep a heap of free room numbers and a heap of `(end, room)` for occupied rooms, as in Exercise 8 but without waiting. When no room is free, the new room number is the number of rooms opened so far plus one.
 </details>
 
 <details><summary>Hint 2</summary>
 
-For `common_free`, put everybody's busy times into one list, merge it (lesson Section 4), then walk the gaps like Exercise 3, keeping only gaps of at least `length` minutes. The 11:00 to 11:30 gap is free for everyone but too short for 45 minutes.
+For `common_free`, combine everyone's busy times into one list, merge it (lesson Section 4), then scan the gaps as in Exercise 3, keeping only gaps of at least `length` minutes. The 11:00 to 11:30 gap is free for everyone but too short for 45 minutes.
 </details>
 
 **Extensions**
 
 - Add `book(plan, name, start, end)` that adds one new booking to an existing plan in O(rooms) time without re-planning the whole day.
-- Rooms have sizes, and each booking has a number of people. Give each booking the smallest free room that fits. Is greedy still correct? Find a small counterexample or explain why.
+- Rooms have capacities, and each booking has a number of attendees. Give each booking the smallest free room that fits. Is greedy still optimal? Find a small counterexample or explain why it is.
 - Print the day as a text timeline, one line per room, with one character per 15 minutes.
 
 ---
@@ -332,7 +332,7 @@ For `common_free`, put everybody's busy times into one list, merge it (lesson Se
 - [ ] The greedy choice written in one sentence for every exercise
 - [ ] Time and space complexity written in a comment for every exercise
 - [ ] Room booker prints the example report above
-- [ ] Explained the exchange argument for "earliest end first" aloud without notes
+- [ ] Explained the exchange argument for "earliest end first" without notes
 - [ ] Self-check score of 4/5 or higher
 - [ ] Code committed and pushed to GitHub
 

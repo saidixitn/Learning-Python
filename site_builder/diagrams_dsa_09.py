@@ -34,53 +34,51 @@ def frame(d, x0, y, vals, cw, ch, low, high, mid=None, found=False, size=13):
     under(d, x0, y + ch + 12, cw, pointer_labels(low, high, mid))
 
 
-@diagram(T, "## 1. The Guessing Game")
+@diagram(T, "## 1. What Binary Search Is")
 def guessing():
-    d = D("guess-number", 720, 350, "Guessing a secret number between 1 and 100. Guess 50: higher, so the range becomes 51 to 100. Guess 75: lower, 51 to 74. Guess 62: higher, 63 to 74. Guess 68: higher, 69 to 74. Guess 71: higher, 72 to 74. Guess 73: correct. Each answer halves the range, so 6 guesses were enough.")
-    d.title("Guess the middle, keep one half")
+    d = D("guess-number", 720, 350, "Binary search for 73 in the integers 1 to 100. Compare 50: 73 is larger, so low becomes 51. Compare 75: smaller, high becomes 74. Compare 62: larger, low becomes 63. Compare 68: larger, low becomes 69. Compare 71: larger, low becomes 72. Compare 73: found. The range shrinks from 100 candidates to 50, 24, 12, 6 and 3, so 6 comparisons were needed.")
+    d.title("Binary search for `73` in `1..100`")
 
     def X(v):
-        return 70 + (v - 1) * 4.6
+        return 66 + (v - 1) * 4.0
 
-    rows = [(1, 100, 50, "higher"), (51, 100, 75, "lower"), (51, 74, 62, "higher"),
-            (63, 74, 68, "higher"), (69, 74, 71, "higher"), (72, 74, 73, "correct!")]
-    for r, (lo, hi, g, ans) in enumerate(rows):
+    rows = [(1, 100, 50, "`50 < 73`: low = `51`"), (51, 100, 75, "`75 > 73`: high = `74`"),
+            (51, 74, 62, "`62 < 73`: low = `63`"), (63, 74, 68, "`68 < 73`: low = `69`"),
+            (69, 74, 71, "`71 < 73`: low = `72`"), (72, 74, 73, "`73 == 73`: found")]
+    for r, (lo, hi, g, note) in enumerate(rows):
         y = 60 + r * 38
         last = r == len(rows) - 1
         d.box(X(lo), y, X(hi) - X(lo) + 5, 26, None, r=2, tone="green" if last else "blue")
         d.box(X(g) - 5, y - 3, 14, 32, None, r=2, tone="green" if last else "yellow")
         d.text(X(lo) - 8, y + 13, f"`{lo}-{hi}`", anchor="end", size=12)
-        d.text(548, y + 13, f"guess `{g}`: {ans}", anchor="start", size=13)
+        d.text(488, y + 13, note, anchor="start", size=13)
     d.line((X(1), 296), (X(100) + 5, 296))
     for v in (1, 25, 50, 75, 100):
         d.line((X(v) + 2, 292), (X(v) + 2, 300))
         d.text(X(v) + 2, 312, f"`{v}`", size=12)
-    d.text(360, 336, "Range sizes `100, 50, 24, 12, 6, 3`: never more than `7` guesses", size=13)
+    d.text(360, 336, "Candidates left: `100, 50, 24, 12, 6, 3`. At most `7` comparisons for `100` values", size=13)
     return d
 
 
-@diagram(T, "### Finding a word in a dictionary")
+@diagram(T, "### Searching sorted strings")
 def dictionary():
-    d = D("dictionary-search", 720, 320, "Finding the word pear in a dictionary, drawn as 26 letter tabs. The first open lands on M; pear is later, so A to M is ruled out. The next open, in the middle of N to Z, lands on T; pear is earlier, so T to Z is ruled out. The third open, in the middle of N to S, lands on P: found in 3 opens.")
-    d.title("Finding \"pear\" in a dictionary")
-    letters = [chr(65 + i) for i in range(26)]
-    x0, cw = 48, 24
-    rows = [(0, 25, 12, "Open at `M`: \"pear\" is later, A to M are out"),
-            (13, 25, 19, "Open at `T`: \"pear\" is earlier, T to Z are out"),
-            (13, 18, 15, "Open at `P`: found, in `3` opens")]
+    d = D("dictionary-search", 720, 330, "Binary search for Jaipur in the sorted list Agra, Bhopal, Chennai, Delhi, Goa, Jaipur, Kochi, Mumbai, Pune. Step 1: low 0, high 8, mid 4 is Goa, which sorts before Jaipur, so low becomes 5. Step 2: low 5, high 8, mid 6 is Kochi, which sorts after Jaipur, so high becomes 5. Step 3: low and high are 5, mid 5 is Jaipur: found after 3 comparisons.")
+    d.title("Binary search on sorted strings: `\"Jaipur\"`")
+    cities = ["Agra", "Bhopal", "Chennai", "Delhi", "Goa", "Jaipur", "Kochi", "Mumbai", "Pune"]
+    x0, cw, ch = 45, 70, 30
+    rows = [(0, 8, 4, "Step 1: `\"Goa\" < \"Jaipur\"`, so low = `5`"),
+            (5, 8, 6, "Step 2: `\"Kochi\" > \"Jaipur\"`, so high = `5`"),
+            (5, 5, 5, "Step 3: `\"Jaipur\"` found at index `5`")]
     for r, (lo, hi, mid, note) in enumerate(rows):
-        y = 64 + r * 70
-        tones = {k: "gray" for k in range(26) if k < lo or k > hi}
-        tones[mid] = "green" if r == 2 else "yellow"
-        cells(d, x0, y, letters, cw=cw, ch=30, tones=tones, size=12)
-        d.text(x0, y + 46, note, anchor="start", size=13)
-    d.text(360, 296, "Each open rules out about half of the pages that are left", size=13)
+        y = 60 + r * 88
+        frame(d, x0, y, cities, cw, ch, lo, hi, mid, found=r == 2, size=12)
+        d.text(x0, y + ch + 34, note, anchor="start", size=13)
     return d
 
 
 @diagram(T, "## 2. The Classic Loop")
 def three_cases():
-    d = D("three-cases", 720, 370, "The three cases of the classic loop. Look at items[mid]. If it equals the target, return mid. If it is smaller than the target, the whole left half including mid is ruled out and low moves to mid plus 1. If it is bigger, the right half including mid is ruled out and high moves to mid minus 1.")
+    d = D("three-cases", 720, 370, "The three cases of the classic loop. Compare items[mid] with the target. If they are equal, return mid. If items[mid] is smaller, the left half including mid cannot contain the target and low moves to mid plus 1. If it is larger, the right half including mid is discarded and high moves to mid minus 1.")
     d.title("Look at the middle: three cases")
     x0, cw = 135, 50
     cells(d, x0, 60, PRICES, cw=cw, ch=36, tones={4: "yellow"}, size=14)
@@ -104,7 +102,7 @@ def three_cases():
 
 @diagram(T, "### Tracing low, high and mid")
 def trace_found():
-    d = D("trace-found", 720, 300, "Searching for 45 in 3, 8, 12, 17, 23, 31, 38, 45, 52. Step 1: low 0, high 8, mid 4 holds 23, smaller than 45, so go right. Step 2: low 5, high 8, mid 6 holds 38, still smaller, go right. Step 3: low 7, high 8, mid 7 holds 45: found. Grey cells are already ruled out.")
+    d = D("trace-found", 720, 300, "Searching for 45 in 3, 8, 12, 17, 23, 31, 38, 45, 52. Step 1: low 0, high 8, mid 4 holds 23, smaller than 45, so low moves right. Step 2: low 5, high 8, mid 6 holds 38, still smaller, so low moves right again. Step 3: low 7, high 8, mid 7 holds 45: found. Grey cells are outside the search space.")
     d.title("Searching for `45`, step by step")
     x0, cw, ch = 110, 48, 34
     steps = [(0, 8, 4, "`23 < 45`: go right"), (5, 8, 6, "`38 < 45`: go right"), (7, 8, 7, "`45`: found at `7`")]
@@ -119,7 +117,7 @@ def trace_found():
 
 @diagram(T, "### When the target is missing")
 def trace_missing():
-    d = D("trace-missing", 720, 360, "Searching for 20, which is not in the list. mid 4 holds 23, too big, go left. mid 1 holds 8, too small, go right. mid 2 holds 12, go right. mid 3 holds 17, go right. Now low is 4 and high is 3: low has passed high, so the search stops and returns minus 1. low, 4, is where 20 would be inserted.")
+    d = D("trace-missing", 720, 360, "Searching for 20, which is not in the list. mid 4 holds 23, too large, so high moves left. mid 1 holds 8, too small, so low moves right. mid 2 holds 12, low moves right. mid 3 holds 17, low moves right. Now low is 4 and high is 3: the search space is empty and the function returns minus 1. low, 4, is the index where 20 would be inserted.")
     d.title("Searching for `20`: low passes high")
     x0, cw, ch = 90, 44, 30
     steps = [(0, 8, 4, "`23 > 20`: go left"), (0, 3, 1, "`8 < 20`: go right"), (2, 3, 2, "`12 < 20`: go right"),
@@ -138,7 +136,7 @@ def trace_missing():
 
 @diagram(T, "## 3. The Precondition: Sorted Data")
 def precondition():
-    d = D("needs-sorted", 720, 330, "Top: binary search on the unsorted list 31, 8, 52, 17, 3, 45, 23, 12, 38 looks at 3, then 23, then 45, and reports not found, although 12 is at index 7: the step at 23 cut it away. Bottom: on the sorted list it looks at 23, then 8, then 12 and finds it at index 2.")
+    d = D("needs-sorted", 720, 330, "Top: binary search for 12 on the unsorted list 31, 8, 52, 17, 3, 45, 23, 12, 38 compares 3, then 23, then 45, and reports not found, although 12 is at index 7: the comparison with 23 discarded it. Bottom: on the sorted list it compares 23, then 8, then 12 and finds it at index 2.")
     d.title("Binary search needs sorted data")
     x0, cw = 60, 50
     shuffled = [31, 8, 52, 17, 3, 45, 23, 12, 38]
@@ -165,8 +163,8 @@ def precondition():
 
 @diagram(T, "## 4. Why It Is O(log n)")
 def log_steps():
-    d = D("log-steps", 720, 316, "Left: halving one million items: 500,000, 250,000, 125,000, 62,500 and so on, reaching 1 item after 20 halvings. Right: the most steps binary search needs: 7 for 100 items, 10 for 1,000, 20 for a million and 30 for a billion.")
-    d.title("Halving makes huge inputs small fast")
+    d = D("log-steps", 720, 316, "Left: halving one million items gives 500,000, 250,000, 125,000, 62,500 and so on, reaching 1 item after 20 halvings. Right: the worst-case number of comparisons is 7 for 100 items, 10 for 1,000, 20 for a million and 30 for a billion.")
+    d.title("Halving reaches 1 item in about `log2(n)` steps")
     d.text(180, 62, "Halving a million items", size=14)
     sizes = ["1,000,000", "500,000", "250,000", "125,000", "62,500"]
     for k, s in enumerate(sizes):
@@ -178,7 +176,7 @@ def log_steps():
     d.box(30, 270, 4, 24, None, r=0, tone="green")
     d.text(42, 282, "`1` item after `20` halvings", anchor="start", size=12)
     d.line((360, 60), (360, 300), dashed=True)
-    d.text(540, 62, "Most steps", size=14)
+    d.text(540, 62, "Most comparisons", size=14)
     rows = [("100", 7), ("1,000", 10), ("1 million", 20), ("1 billion", 30)]
     for k, (n, steps) in enumerate(rows):
         y = 90 + k * 46
@@ -191,7 +189,7 @@ def log_steps():
 
 @diagram(T, "## 5. Off-by-One Traps")
 def templates():
-    d = D("two-templates", 720, 350, "Template A for an exact match: high starts at len minus 1 and points at the last candidate, so the loop runs while low is less than or equal to high. Template B for a boundary: high starts at len, one past the end, so the loop runs while low is less than high and stops when they meet.")
+    d = D("two-templates", 720, 350, "Template A for an exact match: high starts at len minus 1 and points at the last candidate, so the loop runs while low is less than or equal to high. Template B for a boundary: high starts at len, one past the end, so the loop runs while low is less than high and stops when they are equal.")
     d.title("Two templates: where does `high` point?")
     vals = [3, 8, 12, 17, 23]
     x0, cw = 200, 56
@@ -214,7 +212,7 @@ def templates():
 
 @diagram(T, "### Two classic bugs")
 def bugs():
-    d = D("binary-search-bugs", 720, 320, "Bug 1: with the list [5], low and high are both 0. The loop while low is less than high never runs, so 5 is never checked and the answer is minus 1. Bug 2: with [1, 2] and target 2, mid is 0, and low = mid sets low to 0 again, so the loop repeats forever.")
+    d = D("binary-search-bugs", 720, 320, "Bug 1: with the list [5], low and high are both 0. The condition low less than high is false, so the loop never runs, 5 is never compared and the result is minus 1. Bug 2: with [1, 2] and target 2, mid is 0, and low = mid sets low to 0 again, so the loop repeats forever.")
     d.title("Two classic binary search bugs")
     d.box(20, 54, 330, 250, None, tone="gray")
     d.box(370, 54, 330, 250, None, tone="gray")
@@ -237,7 +235,7 @@ def bugs():
 
 @diagram(T, "## 6. First and Last Position of a Target")
 def bounds():
-    d = D("lower-upper-bound", 720, 330, "The sorted list 5, 7, 7, 8, 8, 8, 10 with three copies of 8 at indexes 3, 4 and 5. Lower bound, bisect_left, is 3: the first item that is at least 8. Upper bound, bisect_right, is 6: the first item bigger than 8. The last 8 is at 6 minus 1, which is 5, and there are 6 minus 3, which is 3, copies.")
+    d = D("lower-upper-bound", 720, 330, "The sorted list 5, 7, 7, 8, 8, 8, 10 with three copies of 8 at indexes 3, 4 and 5. The lower bound, bisect_left, is 3: the first element that is at least 8. The upper bound, bisect_right, is 6: the first element greater than 8. The last 8 is at 6 minus 1, which is 5, and the count is 6 minus 3, which is 3.")
     d.title("Lower bound and upper bound of `8`")
     days = [5, 7, 7, 8, 8, 8, 10]
     x0, cw = 164, 56
@@ -282,7 +280,7 @@ def lower_bound_frames():
 
 @diagram(T, "## 7. The bisect Module")
 def grade_bands():
-    d = D("grade-bands", 720, 340, "Exam scores from 0 to 100 split into grade bands by the cutoffs 60, 70, 80 and 90: F below 60, then D, C, B, and A from 90. bisect_right of the cutoffs counts how many cutoffs a score has reached. A score of 75 has reached 2 cutoffs, so letters[2] gives C. 33 gives F, 60 gives D and 95 gives A.")
+    d = D("grade-bands", 720, 340, "Exam scores from 0 to 100 split into grade bands by the cutoffs 60, 70, 80 and 90: F below 60, then D, C, B, and A from 90. bisect_right on the cutoffs returns the number of cutoffs less than or equal to the score. For 75 that is 2, so letters[2] gives C. 33 gives F, 60 gives D and 95 gives A.")
     d.title("`bisect_right` turns a score into a grade")
 
     def X(v):
@@ -323,7 +321,7 @@ def insert_pos():
 
 @diagram(T, "## 9. Search in a Rotated Sorted Array")
 def rotated():
-    d = D("rotated-search", 720, 400, "The night bus times 18, 20, 22, 23, 1, 3, 5 drawn as bar heights: two rising ramps with a cliff after 23. Searching for 3: mid is index 3, value 23. The left half 18 to 23 is sorted and 3 is not inside it, so the search goes right. In the range 1, 3, 5, mid is index 5, value 3: found.")
+    d = D("rotated-search", 720, 400, "The night bus departure hours 18, 20, 22, 23, 1, 3, 5 drawn as bar heights: two ascending runs with a drop after 23. Searching for 3: mid is index 3, value 23. The left half 18 to 23 is sorted and 3 is not in its range, so the search continues to the right. In the range 1, 3, 5, mid is index 5, value 3: found.")
     d.title("Rotated list: one half is always sorted")
     buses = [18, 20, 22, 23, 1, 3, 5]
     x0, cw = 170, 50
@@ -348,7 +346,7 @@ def rotated():
 
 @diagram(T, "### Finding the rotation point")
 def rotation_point():
-    d = D("rotation-point", 720, 340, "Finding the smallest bus time in 18, 20, 22, 23, 1, 3, 5 by comparing mid with the last item of the range. mid 3 holds 23, bigger than 5, so the drop is to the right: low becomes 4. mid 5 holds 3, not bigger than 5, so high becomes 5. mid 4 holds 1, not bigger than 3, so high becomes 4. low equals high equals 4: the smallest item is 1.")
+    d = D("rotation-point", 720, 340, "Finding the smallest departure hour in 18, 20, 22, 23, 1, 3, 5 by comparing mid with the last element of the range. mid 3 holds 23, greater than 5, so the drop is to the right: low becomes 4. mid 5 holds 3, not greater than 5, so high becomes 5. mid 4 holds 1, not greater than 3, so high becomes 4. low equals high equals 4: the smallest element is 1.")
     d.title("Find the drop: compare `mid` with `high`")
     buses = [18, 20, 22, 23, 1, 3, 5]
     x0, cw, ch = 120, 50, 32
@@ -374,59 +372,60 @@ def rotation_point():
 
 @diagram(T, "## 10. Find a Peak Element")
 def peak():
-    d = D("find-peak", 720, 340, "Trail heights 1, 3, 7, 4, 2, 6, 5 drawn as a line with two summits, 7 and 6. Step 1: mid 3 has height 4 and the next point is 2, downhill, so keep the left side. Step 2: mid 1 has height 3 and the next is 7, uphill, so go right. Step 3: mid 2 has height 7 and the next is 4, downhill, and low equals high: the peak is at index 2.")
-    d.title("Find a peak: always walk uphill")
-    trail = [1, 3, 7, 4, 2, 6, 5]
-    pts = [(60 + i * 56, 286 - h * 28) for i, h in enumerate(trail)]
+    d = D("find-peak", 720, 340, "The readings 1, 3, 7, 4, 2, 6, 5 drawn as a line with two peaks, 7 and 6. Step 1: mid 3 holds 4 and the next reading is 2, a decrease, so high becomes 3. Step 2: mid 1 holds 3 and the next is 7, an increase, so low becomes 2. Step 3: mid 2 holds 7 and the next is 4, a decrease, so high becomes 2 and equals low: the peak is at index 2.")
+    d.title("Find a peak: move toward the larger neighbour")
+    readings = [1, 3, 7, 4, 2, 6, 5]
+    pts = [(60 + i * 56, 286 - h * 28) for i, h in enumerate(readings)]
     d.line((40, 300), (420, 300))
     d.line(*pts)
     visit = {3: "1", 1: "2", 2: "3"}
     for i, (x, y) in enumerate(pts):
         tone = "green" if i == 2 else "yellow" if i in visit else "blue"
-        d.circle(x, y, 15, f"`{trail[i]}`", tone=tone, size=12)
+        d.circle(x, y, 15, f"`{readings[i]}`", tone=tone, size=12)
         d.text(x, 316, f"`{i}`", size=12)
         if i in visit and i != 2:
             d.text(x, y - 28, f"step `{visit[i]}`", size=12)
     d.text(pts[2][0], pts[2][1] - 28, "step `3`: peak", size=12)
-    notes = [("mid `3`: `4 > 2`, downhill\nkeep left: `high = 3`", "orange"),
-             ("mid `1`: `3 < 7`, uphill\ngo right: `low = 2`", "orange"),
-             ("mid `2`: `7 > 4`, downhill\n`high = 2 = low`: peak", "green")]
+    notes = [("mid `3`: `4 > 2`, falling\n`high = 3`", "orange"),
+             ("mid `1`: `3 < 7`, rising\n`low = 2`", "orange"),
+             ("mid `2`: `7 > 4`, falling\n`high = 2 = low`: peak", "green")]
     for k, (txt, tone) in enumerate(notes):
         d.box(450, 60 + k * 76, 250, 60, txt, tone=tone, size=12)
-    d.text(575, 300, "Uphill means a summit lies ahead", size=12)
+    d.text(575, 300, "Rising: a peak lies to the right", size=12)
     return d
 
 
 @diagram(T, "## 11. Square Root by Binary Search")
 def sqrt_tiles():
-    d = D("sqrt-tiles", 720, 310, "Left: 50 tiles make a 7 by 7 square patio using 49 tiles, with 1 tile left over; 8 by 8 would need 64. Right: candidate sides 0 to 10. r times r is at most 50 for 0 to 7, shown green, and more than 50 from 8, shown red. Binary search finds the last green, 7.")
-    d.title("Biggest square patio from `50` tiles")
-    s = 17
-    for r in range(7):
-        for c in range(7):
-            d.box(40 + c * s, 70 + r * s, s, s, None, r=0, tone="green")
-    d.box(40 + 7 * s + 8, 70 + 6 * s, s, s, None, r=0, tone="yellow")
-    d.text(100, 210, "`7 x 7 = 49` tiles", size=13)
-    d.text(100, 232, "`1` left over", size=13)
-    x0, cw = 250, 40
-    d.text(x0 - 10, 98, "`r`", anchor="end", size=13)
+    d = D("sqrt-tiles", 720, 330, "Candidate roots 0 to 10 with their squares. r times r is at most 50 for r from 0 to 7, shown green with the answer 7 in yellow, and greater than 50 from 8, shown red. Binary search on the range 0 to 50 compares mid values 25, 12, 5, 8, 6 and 7, and returns 7, the last candidate whose square is at most 50.")
+    d.title("Integer square root of `50`")
+    x0, cw = 150, 40
+    d.text(x0 - 10, 88, "`r`", anchor="end", size=13)
     vals = list(range(11))
     tones = {r: ("green" if r * r <= 50 else "red") for r in vals}
-    cells(d, x0, 80, vals, cw=cw, ch=36, tones=tones, size=14)
-    d.text(x0 - 10, 134, "`r*r`", anchor="end", size=12)
+    tones[7] = "yellow"
+    cells(d, x0, 70, vals, cw=cw, ch=36, tones=tones, size=14)
+    d.text(x0 - 10, 124, "`r*r`", anchor="end", size=12)
     for r in vals:
-        d.text(x0 + r * cw + cw / 2, 134, f"`{r * r}`", size=11)
-    d.hbracket(x0 + 2, x0 + 8 * cw - 2, 152, "yes: `r*r <= 50`", size=13)
-    d.hbracket(x0 + 8 * cw + 2, x0 + 11 * cw - 2, 152, "no", size=13)
-    d.arrow((x0 + 7.5 * cw, 220), (x0 + 7.5 * cw, 192))
-    d.text(x0 + 7.5 * cw, 236, "the last yes: `7`", size=14)
-    d.text(360, 286, "yes, yes, yes, then no: binary search finds the switch", size=13)
+        d.text(x0 + r * cw + cw / 2, 124, f"`{r * r}`", size=11)
+    d.hbracket(x0 + 2, x0 + 8 * cw - 2, 142, "yes: `r*r <= 50`", size=13)
+    d.hbracket(x0 + 8 * cw + 2, x0 + 11 * cw - 2, 142, "no", size=13)
+    steps = ["mid `25`: `625 > 50`, high = `24`",
+             "mid `12`: `144 > 50`, high = `11`",
+             "mid `5`: `25 <= 50`, answer `5`, low = `6`",
+             "mid `8`: `64 > 50`, high = `7`",
+             "mid `6`: `36 <= 50`, answer `6`, low = `7`",
+             "mid `7`: `49 <= 50`, answer `7`, low = `8`"]
+    for k, s in enumerate(steps):
+        col, row = divmod(k, 3)
+        d.text(30 + col * 360, 200 + row * 28, f"`{k + 1}`  {s}", anchor="start", size=13)
+    d.text(360, 298, "`low > high`: stop and return `7`, the last yes", size=14)
     return d
 
 
 @diagram(T, "## 12. Binary Search on the Answer")
 def truck_capacity():
-    d = D("truck-capacity", 720, 350, "A delivery truck with an unknown capacity. Capacities 10 to 14 need more than 5 days and fail, shown red; 15 and above finish in 5 days or fewer, shown green. Binary search between 10 and 55 tries 32 yes, 21 yes, 15 yes, 12 no and 14 no, and answers 15, the first capacity that works.")
+    d = D("truck-capacity", 720, 350, "The smallest truck capacity that delivers parcels weighing 1 to 10 within 5 days. Capacities 10 to 14 need more than 5 days and fail, shown red; 15 and above need 5 days or fewer, shown green. Binary search between 10 and 55 tries 32 yes, 21 yes, 15 yes, 12 no and 14 no, and returns 15, the first capacity that works.")
     d.title("The smallest truck that delivers in `5` days")
     # truck
     d.box(40, 66, 120, 52, "capacity `c`?", r=3, tone="blue", size=12)
@@ -474,7 +473,7 @@ def truck_capacity():
 
 @diagram(T, "### Checking one capacity")
 def loading():
-    d = D("truck-loading", 720, 340, "Loading parcels 1 to 10 in order onto a truck of capacity 15. Day 1 carries 1, 2, 3, 4 and 5, exactly 15. Day 2 carries 6 and 7, 13, because 8 would go over. Day 3 carries 8, day 4 carries 9 and day 5 carries 10. Five days in total, so capacity 15 meets a 5-day deadline.")
+    d = D("truck-loading", 720, 340, "Loading parcels 1 to 10 in order with capacity 15. Day 1 carries 1, 2, 3, 4 and 5, exactly 15. Day 2 carries 6 and 7, a load of 13, because adding 8 would exceed 15. Day 3 carries 8, day 4 carries 9 and day 5 carries 10. Five days in total, so capacity 15 meets a 5-day deadline.")
     d.title("Capacity `15`: load parcels in order")
     x0, unit = 140, 14
     loads = [[1, 2, 3, 4, 5], [6, 7], [8], [9], [10]]
@@ -498,7 +497,7 @@ def loading():
 
 @diagram(T, "## 13. Search a 2-D Sorted Matrix")
 def matrix_flat():
-    d = D("matrix-as-list", 720, 350, "A fully sorted 3 by 4 matrix, rows 1 3 5 7, 10 11 16 20 and 23 30 34 60, read row by row as one sorted list of 12 items. Position 6 of the long list is row 6 // 4 = 1 and column 6 % 4 = 2, which holds 16. Binary search on the long list checks positions 5, 8 and 6.")
+    d = D("matrix-as-list", 720, 350, "A fully sorted 3 by 4 matrix, rows 1 3 5 7, 10 11 16 20 and 23 30 34 60, read row by row as one sorted list of 12 items. Position 6 of the flat list is row 6 // 4 = 1 and column 6 % 4 = 2, which holds 16. Binary search on the flat list checks positions 5, 8 and 6.")
     d.title("A fully sorted grid is one long list")
     grid = [[1, 3, 5, 7], [10, 11, 16, 20], [23, 30, 34, 60]]
     gx, gy, gw, gh = 60, 64, 56, 38
@@ -521,7 +520,7 @@ def matrix_flat():
 
 @diagram(T, "### Staircase search")
 def staircase():
-    d = D("staircase-search", 720, 320, "Staircase search for 5 in a 4 by 4 grid whose rows and columns are sorted. Start at the top-right, 11: too big, so the whole last column is out; move left to 7: too big, move left to 4: too small, so the rest of the top row is out; move down to 5: found. Red cells are ruled out.")
+    d = D("staircase-search", 720, 320, "Staircase search for 5 in a 4 by 4 grid whose rows and columns are sorted. Start at the top-right, 11: too large, so the whole last column is discarded; move left to 7: too large, move left to 4: too small, so the rest of the top row is discarded; move down to 5: found. Red cells are discarded.")
     d.title("Staircase search from the top-right corner")
     grid = [[1, 4, 7, 11], [2, 5, 8, 12], [3, 6, 9, 16], [10, 13, 14, 17]]
     gx, gy, cw, ch = 60, 64, 64, 46
@@ -546,7 +545,7 @@ def staircase():
 
 @diagram(T, "## 14. Recursive vs Iterative")
 def rec_vs_iter():
-    d = D("recursive-vs-loop", 720, 300, "Left: the recursive search for 45 keeps three frames on the call stack at once, search(0, 8), search(5, 8) and search(7, 8): O(log n) space. Right: the loop version keeps only three variables, low, high and mid, and updates them in place: O(1) space.")
+    d = D("recursive-vs-loop", 720, 300, "Left: the recursive search for 45 holds three frames on the call stack at once, search(0, 8), search(5, 8) and search(7, 8), so it uses O(log n) space. Right: the iterative version keeps three variables, low, high and mid, and updates them in place, so it uses O(1) space.")
     d.title("Same steps, different memory")
     d.text(190, 64, "Recursive", size=15)
     frames = ["`search(0, 8)`", "`search(5, 8)`", "`search(7, 8)`"]
@@ -566,7 +565,7 @@ def rec_vs_iter():
 @diagram(T, "## 16. Binary Search in Real Software")
 def git_bisect():
     d = D("git-bisect", 720, 340, "git bisect on 16 commits, numbered 0 to 15. Commit 0 is known good and commit 15 is known bad. Test 1 checks commit 7: good. Test 2 checks commit 11: bad. Test 3 checks commit 9: good. Test 4 checks commit 10: good. So commit 11 is the first bad commit, found in 4 tests instead of 15.")
-    d.title("`git bisect`: find the commit that broke it")
+    d.title("`git bisect`: find the first bad commit")
     tests = {7: (1, "good"), 11: (2, "bad"), 9: (3, "good"), 10: (4, "good")}
     for i in range(16):
         x = 62 + i * 40

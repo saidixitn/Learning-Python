@@ -77,43 +77,36 @@ def ring_legend(d, x, y, text="green ring: a word ends here (`is_end`)"):
 # ------------------------------------------------------------------ tries
 @diagram(T, "## 1. Why a Trie")
 def why_trie():
-    d = D("why-trie", 720, 370, "On the left, a phone search box with car typed, suggesting car, card and care. On the right, two ways to find the words starting with car. A list checks all 8 words, one by one, every time a key is pressed. A trie walks just three letters, c, a, r, and every word below that node is an answer; the branches for cat and for dog and dot are never touched.")
-    d.title("Which words start with `car`?")
-    d.box(40, 60, 160, 290, None, r=18, tone="gray")
-    d.box(56, 82, 128, 32, "`car|`", r=8, tone="blue", size=13)
-    for i, w in enumerate(["car", "card", "care"]):
-        d.box(56, 124 + i * 32, 128, 28, f"`{w}`", r=3, tone="green", size=12)
-    for row in range(3):
-        for k in range(7 - row):
-            d.box(58 + row * 8 + k * 18, 244 + row * 22, 14, 16, None, r=2)
-    d.box(90, 312, 60, 16, None, r=2)
-    d.text(240, 72, "A list: check every word", anchor="start", size=14)
+    d = D("why-trie", 720, 340, "Two ways to find the stored words that start with car. Top: a list of 8 words, where startswith is tested on every word, so the cost grows with the number of words. Bottom: a trie, where the search follows three links, c, a and r, from the root; every word in the branch below r is a match, and the branches for cat, dog and dot are never visited.")
+    d.title("Which stored words start with `car`?")
+    d.text(30, 70, "List: test `startswith` on every word", anchor="start", size=14)
     words = ["car", "card", "care", "careful", "cart", "cat", "dog", "dot"]
     for i, w in enumerate(words):
-        d.box(240 + i * 58, 90, 54, 30, f"`{w}`", r=3, tone="green" if w.startswith("car") else "orange", size=12)
-    d.text(240, 140, "`8` checks per key press; more words, more checks", anchor="start", size=12)
-    d.text(240, 186, "A trie: walk `3` letters", anchor="start", size=14)
-    pos = {"": (262, 250), "c": (322, 250), "a": (382, 250), "r": (442, 250)}
+        d.box(30 + i * 84, 88, 78, 30, f"`{w}`", r=3, tone="green" if w.startswith("car") else "orange", size=12)
+    d.text(30, 138, "`8` tests for `8` words: `O(N x P)` per query", anchor="start", size=12)
+    d.text(30, 182, "Trie: follow `3` links from the root", anchor="start", size=14)
+    pos = {"": (60, 240), "c": (140, 240), "a": (220, 240), "r": (300, 240)}
     for a, b in (("", "c"), ("c", "a"), ("a", "r")):
         p, q = trim(pos[a], pos[b], 16, 16)
         d.arrow(p, q)
-    d.line(*trim((382, 250), (420, 306), 16, 12))
-    d.circle(420, 312, 12, "`t`", tone="gray", size=12)
-    d.line(*trim((262, 250), (300, 306), 16, 12))
-    d.circle(300, 312, 12, "`d`", tone="gray", size=12)
-    d.text(300, 340, "never touched", size=12)
+    d.line(*trim((220, 240), (262, 300), 16, 13))
+    d.circle(262, 304, 13, "`t`", tone="gray", size=12)
+    d.line(*trim((60, 240), (102, 300), 16, 13))
+    d.circle(102, 304, 13, "`d`", tone="gray", size=12)
+    d.text(182, 326, "gray: never visited", size=12)
     d.circle(*pos[""], 16, tone="gray")
+    d.text(60, 212, "root", size=12)
     for k in "car":
         d.circle(*pos[k], 16, f"`{k}`", tone="yellow", size=13)
-    d.line((458, 250), (500, 250))
-    d.box(500, 226, 200, 48, "`car card care`\n`careful cart`", r=3, tone="green", size=12)
-    d.text(600, 296, "everything below `r`", size=12)
+    d.arrow((318, 240), (380, 240))
+    d.box(384, 216, 310, 48, "`car  card  care  careful  cart`", r=3, tone="green", size=12)
+    d.text(539, 286, "the branch below `r`: `O(P)` to reach it", size=12)
     return d
 
 
 @diagram(T, "## 2. The Trie Node")
 def trie_node():
-    d = D("trie-node", 720, 300, "One TrieNode, the node for the prefix ca. Its children dictionary has two entries: the letter r points to the node for car, and the letter t points to the node for cat. Its is_end flag is False because ca is not a stored word. The car and cat nodes have is_end set to True, shown by a green ring.")
+    d = D("trie-node", 720, 300, "One TrieNode, the node for the prefix ca. Its children dictionary has two entries: the key r refers to the node for car, and the key t refers to the node for cat. Its is_end flag is False because ca is not a stored word. The car and cat nodes have is_end set to True, shown by a green ring.")
     d.title("Inside one `TrieNode`")
     d.circle(90, 166, 18, "`c`", tone="purple")
     d.arrow((110, 166), (196, 166))
@@ -131,7 +124,7 @@ def trie_node():
         d.circle(590, y, 19, f"`{k}`", tone="purple")
         d.text(624, y, f"`{word}`", anchor="start", size=13)
     d.text(590, 166, "`is_end = True`", size=12)
-    d.text(330, 286, "letters live on the links, words end at green rings", size=12)
+    d.text(330, 286, "characters are keys on the links; words end at green rings", size=12)
     return d
 
 
@@ -301,17 +294,14 @@ def wildcard():
 
 
 # ------------------------------------------------------------------ union-find
-GUESTS = ["Asha", "Ben", "Chen", "Dev", "Eva", "Gus"]
-
-
 @diagram(T, "## 9. Union-Find: Groups That Merge")
 def uf_forest():
-    d = D("uf-forest", 720, 490, "Four frames of the party. Start: six guests, each the root of their own group, and the parent list is 0 to 5. Asha meets Ben: Asha points to Ben, parent of 0 becomes 1. Chen meets Dev: parent of 2 becomes 3. Ben meets Dev: Ben's root, Ben, points to Dev's root, Dev, so parent of 1 becomes 3. Dev is now the root of a group of four.")
-    d.title("Groups as trees, stored in one list")
-    frames = [("Start: everyone alone", {}, [0, 1, 2, 3, 4, 5], None),
-              ("`union(Asha, Ben)`", {0: 1}, [1, 1, 2, 3, 4, 5], 0),
-              ("`union(Chen, Dev)`", {0: 1, 2: 3}, [1, 1, 3, 3, 4, 5], 2),
-              ("`union(Ben, Dev)`", {0: 1, 2: 3, 1: 3}, [1, 3, 3, 3, 4, 5], 1)]
+    d = D("uf-forest", 720, 490, "Four frames of a union-find over the items 0 to 5. Start: each item is the root of its own set, and the parent list is 0, 1, 2, 3, 4, 5. union(0, 1): item 0 now points to 1, so parent of 0 becomes 1. union(2, 3): parent of 2 becomes 3. union(1, 3): the root of 1, which is 1, is linked under the root of 3, which is 3, so parent of 1 becomes 3. Item 3 is now the root of a set of four items, and only one entry of the list changes in each union.")
+    d.title("Disjoint sets as trees, stored in one parent list")
+    frames = [("Start: every item is a root", {}, [0, 1, 2, 3, 4, 5], None),
+              ("`union(0, 1)`", {0: 1}, [1, 1, 2, 3, 4, 5], 0),
+              ("`union(2, 3)`", {0: 1, 2: 3}, [1, 1, 3, 3, 4, 5], 2),
+              ("`union(1, 3)`", {0: 1, 2: 3, 1: 3}, [1, 3, 3, 3, 4, 5], 1)]
     for f, (head, par, arr, changed) in enumerate(frames):
         fx, fy = 20 + (f % 2) * 360, 54 + (f // 2) * 206
         d.text(fx + 170, fy + 10, head, size=13)
@@ -323,16 +313,17 @@ def uf_forest():
                 k += 1
             return k
 
-        pos = {i: (fx + 34 + i * 56, fy + 44 + level(i) * 42) for i in range(6)}
+        slot = [0, 1, 3, 2, 4, 5] if f == 3 else list(range(6))   # 3 between 1 and 2, so no link crosses a node
+        pos = {i: (fx + 34 + slot[i] * 56, fy + 44 + level(i) * 42) for i in range(6)}
         for i, p in par.items():
             d.arrow(*trim(pos[i], pos[p], 20, 22))
         for i, (x, y) in pos.items():
-            d.circle(x, y, 20, f"`{GUESTS[i]}`", tone="green" if i not in par else "purple", size=12)
+            d.circle(x, y, 20, f"`{i}`", tone="green" if i not in par else "purple", size=13)
         for i in range(6):
             x = fx + 34 + i * 56
-            d.text(x, fy + 160, f"`{i}`", size=12)
+            d.text(x, fy + 160, f"`[{i}]`", size=12)
             d.box(x - 20, fy + 170, 40, 26, f"`{arr[i]}`", r=0, tone="orange" if i == changed else "blue", size=12)
-    d.text(360, 474, "green: a root (the group's name)   orange: the one entry a union changes", size=12)
+    d.text(360, 474, "green: a root (the set's representative)   orange: the one entry a union changes", size=12)
     return d
 
 
@@ -397,7 +388,7 @@ def union_size():
 
 @diagram(T, "## 12. Counting Connected Groups")
 def uf_count():
-    d = D("uf-count", 720, 360, "Seven office computers, numbered 0 to 6, are joined by cables one at a time. Cables 1 and 2 join 0, 1 and 2. Cables 3, 4 and 5 join 3, 4, 5 and 6. The groups count goes 7, 6, 5, 4, 3, 2. Cable 6, from 2 to 0, joins two computers that are already connected, so the count stays at 2 and the cable closes a loop.")
+    d = D("uf-count", 720, 360, "Seven computers, numbered 0 to 6, connected by cables that arrive one at a time. Cables 1 and 2 join 0, 1 and 2. Cables 3, 4 and 5 join 3, 4, 5 and 6. The number of groups goes 7, 6, 5, 4, 3, 2. Cable 6, from 2 to 0, connects two computers that are already in the same group, so the count stays at 2 and the cable closes a cycle.")
     d.title("Every successful union: one group fewer")
     pc = {0: (70, 110), 1: (210, 110), 2: (140, 220), 3: (300, 110), 4: (300, 220), 5: (410, 220), 6: (410, 110)}
     cables = [(0, 1), (1, 2), (3, 4), (5, 6), (4, 5), (2, 0)]
@@ -418,7 +409,7 @@ def uf_count():
         d.box(480, y, 70, 30, f"`{a}-{b}`", r=3, tone="orange" if ok else "red", size=12)
         d.text(562, y + 15, "joined" if ok else "already", anchor="start", size=12)
         d.box(650, y, 44, 30, f"`{6 - k if ok else 2}`", r=0, tone="green", size=13)
-    d.text(360, 330, "a union that returns `False` = a cable that closes a loop", size=13)
+    d.text(360, 330, "a union that returns `False` = an edge that closes a cycle", size=13)
     return d
 
 
@@ -448,8 +439,8 @@ def redundant():
 
 @diagram(T, "## 14. Kruskal's Minimum Spanning Tree")
 def kruskal():
-    d = D("kruskal", 720, 390, "Five offices, HQ, Lab, Shop, Depot and Cafe, with seven possible cable routes and their costs. Kruskal's algorithm takes the cheapest first: HQ-Shop 1, Lab-Shop 2, Shop-Cafe 3. It skips HQ-Lab 4, because HQ and Lab are already connected through Shop. It takes Lab-Depot 5, and with 4 cables for 5 offices it stops. Total cost 11; routes costing 6 and 8 are never needed.")
-    d.title("Kruskal: cheapest cables first, no loops")
+    d = D("kruskal", 720, 390, "Five sites, HQ, Lab, Shop, Depot and Cafe, with seven possible cable routes and their costs. Kruskal's algorithm takes the cheapest first: HQ-Shop 1, Lab-Shop 2, Shop-Cafe 3. It skips HQ-Lab 4, because HQ and Lab are already connected through Shop. It takes Lab-Depot 5, and with 4 cables for 5 sites it stops. Total cost 11; the routes costing 6 and 8 are never used.")
+    d.title("Kruskal: cheapest cables first, no cycles")
     off = {"HQ": (80, 130), "Lab": (290, 96), "Shop": (190, 240), "Depot": (430, 200), "Cafe": (350, 320)}
     routes = [(1, "HQ", "Shop", "take"), (2, "Lab", "Shop", "take"), (3, "Shop", "Cafe", "take"),
               (4, "HQ", "Lab", "skip"), (5, "Lab", "Depot", "take"), (6, "Depot", "Cafe", "unused"),
@@ -463,7 +454,7 @@ def kruskal():
     for k, (x, y) in off.items():
         d.circle(x, y, 28, f"`{k}`", tone="purple", size=12)
     d.text(520, 64, "sorted by cost", size=13)
-    notes = {"take": "take", "skip": "skip: a loop", "unused": "not needed"}
+    notes = {"take": "take", "skip": "skip: a cycle", "unused": "not used"}
     for i, (cost, a, b, kind) in enumerate(routes):
         y = 80 + i * 38
         d.box(490, y, 106, 30, f"`{cost}` `{a}-{b}`", r=3, tone=tone_of[kind], size=12)
@@ -474,7 +465,7 @@ def kruskal():
 
 @diagram(T, "## 15. Big O of Tries and Union-Find")
 def uf_heights():
-    d = D("uf-heights", 720, 350, "Eight items joined three ways. With no fixes they can form a chain 7 steps deep. With union by size the tree is at most 3 deep, log2 of 8. With path compression as well, finds flatten the tree until almost every item points straight at the root, so each operation is nearly constant time.")
+    d = D("uf-heights", 720, 350, "Eight items joined three ways. With no optimisation they can form a chain 7 links deep. With union by size the tree is at most 3 deep, log2 of 8. With path compression as well, each find flattens the path it walks until almost every item points directly at the root, so each operation costs nearly constant amortised time.")
     d.title("Flatter trees, faster finds")
 
     def tree(edges_, pos, root):
@@ -483,7 +474,7 @@ def uf_heights():
         for k, (x, y) in pos.items():
             d.circle(x, y, 13, f"`{k}`", tone="green" if k == root else "purple", size=12)
 
-    d.text(110, 64, "No fixes", size=14)
+    d.text(110, 64, "No optimisation", size=14)
     tree([(k, k + 1) for k in range(7)], {k: (110, 88 + (7 - k) * 30) for k in range(8)}, 7)
     d.box(160, 190, 110, 28, "depth `7`", r=3, tone="red", size=12)
     d.text(380, 64, "Union by size", size=14)
@@ -497,7 +488,7 @@ def uf_heights():
         star[k] = (round(610 + 92 * math.cos(ang), 1), round(110 + 92 * math.sin(ang), 1))
     tree([(0, k) for k in range(1, 8)], star, 0)
     d.box(540, 250, 140, 28, "depth about `1`", r=3, tone="green", size=12)
-    d.text(610, 300, "about `O(1)` per operation", size=12)
+    d.text(610, 300, "`O(alpha(n))` amortised", size=12)
     return d
 
 

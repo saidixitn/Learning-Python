@@ -3,10 +3,10 @@
 ## Instructions
 
 - Type every line yourself. Do not copy and paste.
-- Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 11 review`.
+- Work on each exercise for at least 20 minutes before opening a hint.
+- The page provides hints, not solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 11 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py` (`python3 ex1.py` on macOS and Linux).
-- Start every script with the path pattern from the lesson, so it works from any folder:
+- Start every script with the path pattern from the lesson, so that it finds its files whichever folder it is run from:
 
   ```python
   from pathlib import Path
@@ -15,7 +15,7 @@
   SAMPLES = HERE.parent / "sample-files"
   ```
 
-- Read the provided data from `SAMPLES`. Save every file your code creates in `HERE` (the `my-code/` folder), so it appears next to your scripts.
+- Read the provided data from `SAMPLES`. Write every file your code creates to `HERE` (the `my-code/` folder), next to your scripts.
 - Always pass `encoding="utf-8"`, and add `newline=""` for CSV files.
 
 ---
@@ -37,7 +37,7 @@ Expected output:
 5 items in shopping.txt
 ```
 
-Open `shopping.txt` in VS Code afterwards and check that it contains exactly five lines.
+Afterwards, open `shopping.txt` in VS Code and confirm that it contains exactly five lines.
 
 <details><summary>Hint 1</summary>
 
@@ -46,7 +46,7 @@ Open `shopping.txt` in VS Code afterwards and check that it contains exactly fiv
 
 <details><summary>Hint 2</summary>
 
-When reading, `enumerate(file, start=1)` gives you the number. Remember to `strip()` each line.
+When reading, `enumerate(file, start=1)` supplies the number. Call `strip()` on each line to remove the newline.
 </details>
 
 ---
@@ -63,7 +63,7 @@ Characters     : 357
 Longest word   : general-purpose
 ```
 
-"Lines" counts every line, including blank ones. "Characters" counts every character in the file, including newlines. For the longest word, first remove full stops and commas from the ends of each word, so `Python.` counts as `Python`.
+"Lines" counts every line, including blank ones. "Characters" counts every character in the file, including newlines. For the longest word, first remove full stops and commas from both ends of each word, so that `Python.` counts as `Python`.
 
 <details><summary>Hint 1</summary>
 
@@ -72,14 +72,14 @@ Read the whole file with `read()`. Then `text.splitlines()` gives the lines, `te
 
 <details><summary>Hint 2</summary>
 
-`word.strip(".,")` removes full stops and commas from both ends. `max()` with `key=len` returns the longest item of a list.
+`word.strip(".,")` removes full stops and commas from both ends. `max()` with `key=len` returns the longest item in a list.
 </details>
 
 ---
 
 ### Exercise 3: Daily journal
 
-Ask the user for one journal entry with `input()`. Add it to the end of `journal.txt` as a new line. Then read the whole journal and print every entry with its number.
+Ask the user for one journal entry with `input()` and add it to the end of `journal.txt` as a new line. Then read the whole journal and print every entry with its number.
 
 Sample run (the second time the program runs):
 
@@ -90,11 +90,11 @@ Journal:
 2. Finished the CSV section of Day 11
 ```
 
-Run the program three times and confirm that earlier entries are still there.
+Run the program three times and confirm that earlier entries are preserved.
 
 <details><summary>Hint</summary>
 
-Which file mode adds to the end of a file without deleting what is already in it? Use it for writing, then open the file again in read mode.
+Which file mode writes at the end of a file without removing its existing content? Use it for writing, then open the file again in read mode.
 </details>
 
 ---
@@ -109,7 +109,7 @@ Which file mode adds to the end of a file without deleting what is already in it
 2026-12-18 09:20:33 ERROR Payment service did not respond
 ```
 
-Count the lines for each log level (`INFO`, `WARNING`, `ERROR`). Write every `ERROR` line, unchanged, to `errors.txt`.
+Count the lines for each log level (`INFO`, `WARNING`, `ERROR`). Write every `ERROR` line, unchanged, to `errors.txt`. This is a typical first step when investigating an incident from a server log.
 
 Expected output:
 
@@ -124,12 +124,12 @@ ERROR: 3
 
 <details><summary>Hint 1</summary>
 
-The level is the third word of each line. `line.split()[2]` gives it. Count with the counting pattern from Day 6.
+The level is the third word of each line, so `line.split()[2]` returns it. Count with the counting pattern from Day 6.
 </details>
 
 <details><summary>Hint 2</summary>
 
-You can open two files in one `with` statement: `with open(a, encoding="utf-8") as log_file, open(b, "w", encoding="utf-8") as error_file:`. Then write each error line as you find it.
+One `with` statement can open two files: `with open(a, encoding="utf-8") as log_file, open(b, "w", encoding="utf-8") as error_file:`. Write each error line as soon as you find it.
 </details>
 
 ---
@@ -157,23 +157,23 @@ Sneha,83.7,B,pass
 Dev,54.0,C,fail
 ```
 
-Dev's average is above 50, but the result is `fail` because the maths mark is 38.
+Dev's average is above 50, but the result is `fail` because the maths mark is 38, below the per-subject minimum of 40.
 
 <details><summary>Hint 1</summary>
 
-Every value from `DictReader` is a string. Convert the three marks to `int` and put them in a list, so that you can use `sum()`, `len()` and `min()` on it.
+Every value from `DictReader` is a string. Convert the three marks to `int` and collect them in a list, so that you can apply `sum()`, `len()` and `min()` to it.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Write a small function `grade(average)` that returns a letter. Build a list of result dictionaries in the loop, then write them all with `writer.writerows()` after `writer.writeheader()`.
+Write a function `grade(average)` that returns the letter. Build a list of result dictionaries in the loop, then write them all with `writer.writerows()` after `writer.writeheader()`.
 </details>
 
 ---
 
 ### Exercise 6: Contact book with JSON
 
-First copy `sample-files/contacts.json` into `my-code/` (in the VS Code Explorer: right-click the file, **Copy**, then right-click `my-code`, **Paste**). Then write a program that:
+First copy `sample-files/contacts.json` into `my-code/` (in the VS Code Explorer: right-click the file, **Copy**, then right-click `my-code`, **Paste**), so that the original stays unchanged. Then write a program that:
 
 1. Loads `my-code/contacts.json` (a list of dictionaries). If the file does not exist, it starts with an empty list.
 2. Asks for a new contact's name, phone and city.
@@ -189,7 +189,7 @@ City: Chennai
 Saved 3 contacts to contacts.json
 ```
 
-Open `contacts.json` after the run and check that the new contact looks like the others. Then delete the file and run the program again. It should print `Loaded 0 contacts` and not crash.
+After the run, open `contacts.json` and check that the new contact has the same structure as the others. Then delete the file and run the program again. It must print `Loaded 0 contacts` and continue without an exception.
 
 <details><summary>Hint</summary>
 
@@ -219,7 +219,7 @@ First record: {'name': 'Aisha', 'python': 88, 'maths': 92, 'english': 79}
 Average python mark: 72.0
 ```
 
-The function must not use the column names `python`, `maths` or `english`. It should work for any CSV file.
+The function must not refer to the column names `python`, `maths` or `english`. It must work for any CSV file with a header row.
 
 <details><summary>Hint 1</summary>
 
@@ -228,14 +228,14 @@ The string method `isdigit()` returns `True` if every character is a digit: `"88
 
 <details><summary>Hint 2</summary>
 
-Loop over `row.items()` to convert every value of a row without knowing the column names. A dict comprehension (Day 9) can do this in one line.
+Loop over `row.items()` to convert every value in a row without knowing the column names. A dict comprehension (Day 9) does this in one line.
 </details>
 
 ---
 
 ### Exercise 8: Fix the bugs
 
-This program keeps a list of high scores in a JSON file. It has **four** bugs: three raise exceptions, and one is a logic error that gives the wrong order. Fix them one at a time. Run the program after each fix, and read each error message from the last line up.
+This program stores a list of high scores in a JSON file. It contains **four** bugs: three raise exceptions, and one is a logic error that produces the wrong order. Fix them one at a time, run the program after each fix, and read each traceback from the last line up.
 
 ```python
 import json
@@ -292,14 +292,14 @@ Look at the two arguments of `json.dump()`. Which one must be a file object? The
 
 <details><summary>Hint 3</summary>
 
-The scores are stored as strings. Python compares strings character by character, from the first. Which is larger, `"90"` or `"450"`?
+The scores are stored as strings, and Python compares strings character by character from the first. Which is larger, `"90"` or `"450"`?
 </details>
 
 ---
 
 ## Project: Expense Tracker
 
-Build `my-code/expense_tracker.py`, a menu program that records daily expenses, keeps them in a JSON file between runs, and exports them to CSV. On Day 14 you will rebuild it with classes, so keep it clean.
+Build `my-code/expense_tracker.py`, a menu-driven program that records daily expenses, persists them in a JSON file between runs and exports them to CSV. On Day 14 you will rebuild it with classes, so keep the functions small and clearly separated.
 
 **Requirements**
 
@@ -374,12 +374,12 @@ date,description,category,amount
 
 <details><summary>Hint 1</summary>
 
-Write and test the functions in this order: `load_expenses()` and `save_expenses()` first, then `add_expense()`, then `list_expenses()`, then the rest. Test each one before writing the next.
+Write the functions in this order: `load_expenses()` and `save_expenses()`, then `add_expense()`, then `list_expenses()`, then the rest. Test each one before writing the next.
 </details>
 
 <details><summary>Hint 2</summary>
 
-`add_expense(expenses)` can append to the list it receives and then call `save_expenses(expenses)`. Because a list is mutable, `main()` sees the new item without the function returning anything.
+`add_expense(expenses)` can append to the list it receives and then call `save_expenses(expenses)`. Because a list is mutable and the caller holds a reference to the same object, `main()` sees the new item without the function returning anything.
 </details>
 
 <details><summary>Hint 3</summary>

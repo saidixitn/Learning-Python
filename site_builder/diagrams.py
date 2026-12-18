@@ -395,13 +395,18 @@ def all_diagrams() -> list:
 
 def main(argv: list[str] | None = None) -> None:
     """--only MODULE draws just that module's diagrams and edits only the lessons they belong to
-    (safe while other lessons are being edited). Without it, everything is redrawn."""
+    (safe while other lessons are being edited). --days GLOB,GLOB limits it to those lessons.
+    Without either, everything is redrawn."""
     import sys
     argv = sys.argv[1:] if argv is None else argv
     only = argv[argv.index("--only") + 1] if "--only" in argv else None
+    # --days day-15-*,day-16-* draws only the diagrams of those lessons (by their registry glob).
+    days = set(argv[argv.index("--days") + 1].split(",")) if "--days" in argv else None
     by_file: dict[Path, list] = {}
     for day_glob, heading, fn in all_diagrams():
         if only and fn.__module__.rsplit(".", 1)[-1] != only:
+            continue
+        if days is not None and day_glob not in days:
             continue
         d = fn()
         lesson = lesson_path(day_glob)
@@ -420,7 +425,7 @@ def main(argv: list[str] | None = None) -> None:
         lesson.write_text(md, encoding="utf-8")
     art_dir = Path(__file__).resolve().parent / "assets" / "art"
     art_dir.mkdir(exist_ok=True)
-    for fn in ([] if only else ART):
+    for fn in ([] if only or days is not None else ART):
         d = fn()
         (art_dir / f"{d.name}.svg").write_text(d.svg(), encoding="utf-8")
     print(f"Drew {sum(len(v) for v in by_file.values())} diagrams in {len(by_file)} lessons and {len(ART)} site illustrations")

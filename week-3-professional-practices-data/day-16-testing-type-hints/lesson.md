@@ -1,14 +1,14 @@
 # Day 16: Testing, Type Hints and Docstrings
 
-So far you checked your programs by running them and reading the output. That works for a short script. In a bigger project, one change can quietly break something that worked last week.
+Until now you have checked programs by running them and reading the output. That is adequate for a short script, but in a project with many functions a change in one place can break behaviour elsewhere without any visible error.
 
-This lesson covers three habits that protect your code:
+This lesson covers three practices that keep a codebase reliable as it grows:
 
-- **Type hints** say what kind of data a function takes and returns.
-- **Docstrings** explain what a function does, inside the code.
-- **Automated tests** check in a second that every function still works.
+- **Type hints** declare the types a function expects and returns.
+- **Docstrings** document what a function does, inside the code itself.
+- **Automated tests** verify, in seconds, that every function still behaves as specified.
 
-Every engineering job expects these habits. FastAPI (Day 27) also reads type hints to check data.
+All three are standard in professional Python code. Libraries also rely on them: FastAPI (Day 27) reads type hints to validate incoming data.
 
 **Time:** about 3 hours
 
@@ -32,16 +32,16 @@ Functions, parameters, return values and default parameter values were covered o
 
 | Term | Meaning | Example |
 |---|---|---|
-| **Type hint** | A note in the code stating the expected type of a variable, parameter or return value; also called a type annotation | `price: float` |
+| **Type hint** | An annotation that declares the expected type of a variable, parameter or return value; also called a type annotation | `price: float` |
 | **Return annotation** | The type hint for a function's return value, written after `->` | `-> float` |
 | **Union type** | A type hint that allows one of several types, written with `\|` | `int \| None` |
 | **Static type checker** | A tool that reads type hints and reports mismatches without running the program | mypy |
 | **Docstring** | A string literal placed as the first statement of a function, class or module that documents it | `"""Return the price after GST."""` |
 | **`assert` statement** | A statement that raises `AssertionError` if its condition is false | `assert total >= 0` |
 | **`AssertionError`** | The exception raised when an `assert` condition is false | `AssertionError: balance is negative` |
-| **Automated test** | Code that runs other code and checks the result, without a person reading the output | `test_add_gst()` |
-| **Unit test** | An automated test of one small unit, usually one function | testing `apply_discount` alone |
-| **pytest** | The most widely used Python test framework: it finds tests, runs them and reports the results | `python -m pytest` |
+| **Automated test** | Code that calls other code and checks the result, with no person reading the output | `test_add_gst()` |
+| **Unit test** | An automated test of one small unit of code, usually one function | testing `apply_discount` alone |
+| **pytest** | A third-party Python test framework that discovers tests, runs them and reports the results | `python -m pytest` |
 | **Test function** | A function whose name starts with `test_` and that contains assertions | `def test_add_gst():` |
 | **Test discovery** | pytest's automatic search for files named `test_*.py` and functions named `test_*` | `collected 3 items` |
 | **Regression** | A bug in behaviour that used to work, introduced by a later change | a fix to GST breaks discounts |
@@ -54,7 +54,7 @@ Functions, parameters, return values and default parameter values were covered o
 | **Arrange-Act-Assert** | A test structure: prepare the inputs, call the code, check the result | three blocks in one test |
 | **Pure function** | A function whose result depends only on its arguments and that has no side effects such as printing, saving files or calling an API | `format_report(place, forecast)` |
 | **Test-driven development (TDD)** | Writing a failing test first, then the code that makes it pass, then improving the code | red, green, refactor |
-| **Short-circuit evaluation** | `and` and `or` stop evaluating as soon as the result is known | `len(t) == 6 and t[0] != "0"` |
+| **Short-circuit evaluation** | The rule that `and` and `or` stop evaluating their operands as soon as the result is known | `len(t) == 6 and t[0] != "0"` |
 
 ## Recall
 
@@ -75,25 +75,25 @@ Functions, parameters, return values and default parameter values were covered o
 
 ## 1. Why Test Code Automatically
 
-Imagine an online store whose code calculates discounts and GST (an 18% tax on many products in India). A developer changes the GST function. They run the program once and the output looks fine. Two weeks later, customers report wrong refund amounts: the change also broke a calculation nobody checked. A bug where something that used to work stops working after a change is called a **regression**.
+An **automated test** is code that calls your code with known inputs and checks that the result equals the expected value. A **unit test** is an automated test of one small unit, usually a single function. Tests run in milliseconds, so you can run all of them after every change.
 
-![What an automated test does. The test line assert apply_discount(1000, 10) == 900.0 first calls your function with 1000 and 10. The function returns 900.0. The test compares it with the expected 900.0: if they match the test passes, otherwise it fails and reports the wrong value. It runs in milliseconds, after every change.](images/test-checks-code.svg)
+![What an automated test does. The test line assert apply_discount(1000, 10) == 900.0 first calls the function with 1000 and 10. The function returns 900.0. The test compares it with the expected 900.0: if they match the test passes, otherwise it fails and reports the actual value. It runs in milliseconds, after every change.](images/test-checks-code.svg)
 
-Checking by hand has three problems:
+The main problem tests prevent is a **regression**: a bug in behaviour that used to work, introduced by a later change. Consider an online store that calculates discounts and GST (an 18% tax on many products in India). A developer edits the GST function, runs the program once, and the output looks correct. The same change also breaks the refund calculation, which nobody checked, and the error reaches customers two weeks later.
 
-- It is slow, so people skip it when they are busy.
-- It is incomplete: people check the usual case and forget the unusual ones.
-- It is not repeated: no one runs the same 40 checks after every small change.
+Manual checking does not prevent this, for three reasons:
 
-An **automated test** is code that calls your code and checks the result. A **unit test** checks one small unit, usually one function. A test runs in milliseconds, as often as you like. If every test passes after a change, the change did not break anything the tests cover.
+- It is slow, so it is skipped under time pressure.
+- It is incomplete: people check the typical case and miss the unusual ones.
+- It is not repeated: nobody re-runs the same 40 checks after every small change.
 
-Tests also explain the code. A test named `test_apply_discount_rejects_negative_price` tells the next developer how the function should behave.
+A test suite has none of these weaknesses. If every test passes after a change, the change has not broken any behaviour the tests cover. Tests also serve as documentation: a test named `test_apply_discount_rejects_negative_price` states precisely how the function must behave.
 
 ---
 
 ## 2. Type Hints
 
-A **type hint** says what type a value should have. Write it with a colon after a parameter name. The **return annotation** goes after `->`, before the colon at the end of the `def` line:
+A **type hint** (or type annotation) is a declaration of the type a variable, parameter or return value is expected to have. For a parameter, write a colon and the type after its name. The **return annotation** follows `->`, before the colon that ends the `def` line:
 
 ![The signature def apply_discount(price: float, percent: float) -> float: with labels. price: float and percent: float are parameters with type hints, and -> float is the return annotation. Below: the hints are read by you, by your editor, by a static type checker such as mypy, and by Pydantic and FastAPI. Python itself does not check them when the code runs.](images/type-hint-anatomy.svg)
 
@@ -113,11 +113,11 @@ Output:
 {'price': <class 'float'>, 'percent': <class 'float'>, 'return': <class 'float'>}
 ```
 
-Read the first line as: "`apply_discount` takes a float `price` and a float `percent`, and returns a float." A `float` hint also accepts an `int`, so `1000` and `10` are fine.
+The signature reads: "`apply_discount` takes a float `price` and a float `percent`, and returns a float." By convention a `float` hint also accepts an `int`, so the arguments `1000` and `10` match the hints.
 
 ### Python does not enforce type hints
 
-Type hints are notes for people and tools. Python stores them in `__annotations__`, but does **not** check them when the code runs:
+Type hints are metadata for people and tools. Python stores them in the function's `__annotations__` dictionary but does **not** check them at run time:
 
 ```python
 def label(count: int) -> str:
@@ -135,27 +135,27 @@ items: 3
 items: three
 ```
 
-`label("three")` breaks the hint, yet runs with no error. When a wrong type does cause a failure, it happens inside the function. Calling `apply_discount("1000", 10)` fails like this (last line of the error):
+`label("three")` violates the hint, yet runs without error. When a wrong type does cause a failure, the error comes from an operation inside the function, not from the hint. Calling `apply_discount("1000", 10)` fails like this (last line of the error):
 
 ```
 TypeError: can't multiply sequence by non-int of type 'float'
 ```
 
-So why write hints at all?
+Hints are still worth writing, because several tools use them:
 
-- **Readability.** The first line of the function tells you what to pass and what you get back.
-- **Editor help.** Editors such as VS Code use hints to suggest methods and underline mistakes as you type.
-- **Static type checkers.** A **static type checker**, such as mypy, reads the hints and reports mismatches without running the program. It would catch `label("three")`.
-- **Data checks in libraries.** Pydantic and FastAPI (Day 27) *do* check hints. If a request sends `"abc"` where a hint says `int`, FastAPI rejects it with a clear error.
+- **Readability.** The signature states what to pass and what comes back, without reading the body.
+- **Editors.** VS Code and similar editors use hints for autocompletion and to underline mismatched types as you type.
+- **Static type checkers.** A **static type checker**, such as mypy, analyses the hints and reports mismatches without running the program. It reports `label("three")` as an error.
+- **Runtime validation in libraries.** Pydantic and FastAPI (Day 27) *do* check values against hints. If a request sends `"abc"` where the hint says `int`, FastAPI rejects it with a descriptive error.
 
 ### Hints for variables and collections
 
-Variables can have hints too, but this is only common when the type is not obvious. For collections, put the item type in square brackets:
+Variables can be annotated as well; in practice this is done mainly when the type is not obvious from the assigned value. For collections, the item type goes in square brackets:
 
 ```python
 city: str = "Pune"
 temperatures: list[float] = [31.0, 31.4, 31.9]
-stock: dict[str, int] = {"chai": 40, "samosa": 25}
+prices: dict[str, int] = {"chai": 40, "samosa": 25}
 location: tuple[float, float] = (18.52, 73.86)
 
 
@@ -163,8 +163,8 @@ def find_price(menu: dict[str, int], item: str) -> int | None:
     return menu.get(item)
 
 
-print(find_price(stock, "chai"))
-print(find_price(stock, "dosa"))
+print(find_price(prices, "chai"))
+print(find_price(prices, "dosa"))
 ```
 
 Output:
@@ -181,17 +181,17 @@ None
 | `tuple[float, float]` | a tuple of exactly two floats |
 | `list[dict[str, float]]` | a list of dicts, each mapping strings to floats |
 | `int \| None` | either an `int` or `None` |
-| `-> None` | the function returns nothing (it only does something, such as printing or saving) |
+| `-> None` | the function returns no value; it is called for its side effect, such as printing or saving a file |
 
-`int | None` is a **union type**: the value can be either type. Use it for a function that may find nothing, like `dict.get()`. When you see `| None`, the caller must check for `None` before using the result. For example, `fetch_json()` from Day 15 could be written as `def fetch_json(url: str, params: dict | None = None, timeout: float = 10) -> dict | None:`.
+`int | None` is a **union type**: the value may be of either type. It is the usual return type for a lookup that can find nothing, such as `dict.get()`. A `| None` in a return type tells the caller to check for `None` before using the result. For example, `fetch_json()` from Day 15 would be annotated as `def fetch_json(url: str, params: dict | None = None, timeout: float = 10) -> dict | None:`.
 
-The `X | Y` form needs Python 3.10 or newer. Older code uses `Optional[int]` and `List[float]` from the `typing` module. They mean the same thing.
+The `X | Y` syntax requires Python 3.10 or newer. Older code writes `Optional[int]` and `List[float]`, imported from the `typing` module; they mean the same thing.
 
 ---
 
 ## 3. Docstrings
 
-A **docstring** is a string written as the first line inside a function, class or module. Python stores it in `__doc__`, and `help()` shows it.
+A **docstring** is a string literal placed as the first statement of a function, class or module. Python stores it in the object's `__doc__` attribute, and `help()` displays it. Docstrings are the documentation a user of your code reads: editors show them on hover, and documentation generators build reference pages from them.
 
 ```python
 def add_gst(price: float, rate: float = 18.0) -> float:
@@ -214,15 +214,15 @@ add_gst(price: float, rate: float = 18.0) -> float
 
 ```
 
-The rules come from PEP 257, Python's docstring guide:
+The conventions come from PEP 257, Python's docstring guide:
 
-- Use triple double quotes `"""`, even for one line.
-- The first line is a short summary written as a command: "Return the price...", not "This function returns...".
-- For longer docstrings, leave a blank line after the summary, then add details.
+- Use triple double quotes `"""`, even for a single line.
+- The first line is a one-line summary in the imperative mood: "Return the price...", not "This function returns...".
+- In a longer docstring, leave a blank line after the summary, then give the details.
 
 ### Multi-line docstrings
 
-When a function has several parameters or can raise exceptions, describe them in sections. The layout below is the common Google style. Create `my-code/pricing.py`. You will test this file for the rest of the lesson:
+When a function has several parameters or can raise exceptions, document them in separate sections. The layout below is the widely used Google style. Create `my-code/pricing.py`; the rest of the lesson tests this file:
 
 ```python
 """Price calculations for an online store."""
@@ -263,7 +263,7 @@ def cart_total(items: list[dict[str, float]]) -> float:
     return round(total, 2)
 ```
 
-The first line of the file is a module docstring: it describes the whole file. Another file can now show the documentation without opening `pricing.py`. Create `my-code/helpdemo.py`:
+The first line of the file is a module docstring, which describes the module as a whole. Any code that imports the module can now read its documentation without opening the source file. Create `my-code/helpdemo.py`:
 
 ```python
 from pricing import apply_discount
@@ -297,15 +297,15 @@ apply_discount(price: float, percent: float) -> float
 |---|---|---|
 | Written for | people **using** the function | people **reading or changing** the code |
 | Explains | what it does, what it takes, what it returns | why a line is written a certain way |
-| Available while running | yes, via `help()` and `__doc__` | no, Python ignores comments |
+| Available at run time | yes, via `help()` and `__doc__` | no, the interpreter discards comments |
 
-Every library you will use (pandas, scikit-learn, FastAPI) has docstrings. On Day 20, `help(pd.read_csv)` will show you a long one.
+The libraries used later in this course (pandas, scikit-learn, FastAPI) document every public function this way. On Day 20, `help(pd.read_csv)` shows a long example.
 
 ---
 
 ## 4. The assert Statement
 
-The **`assert` statement** checks a condition. If it is true, nothing happens. If it is false, Python raises an **`AssertionError`**, with an optional message after a comma:
+The **`assert` statement** evaluates a condition and raises an **`AssertionError`** if the condition is false. If the condition is true, execution continues with the next line. An optional message after a comma becomes the text of the exception:
 
 ![assert condition, message. If the condition is True, nothing happens and the next line runs: assert balance >= 0 passes, so Check passed is printed. If it is False, Python raises AssertionError with the message: assert withdrawal <= balance fails because 800 is not at most 500, giving AssertionError: cannot withdraw 800, balance is 500.](images/assert-flow.svg)
 
@@ -326,11 +326,11 @@ Check passed
 AssertionError: cannot withdraw 800, balance is 500
 ```
 
-`assert` states something that must be true. Every pytest test is built from it.
+An `assert` expresses a condition that must hold at that point in the program. pytest tests are written as `assert` statements.
 
 ### Do not use assert to validate input
 
-Python can be run with the `-O` option, which **removes every `assert` statement**. A check such as `assert amount > 0` would then quietly disappear. Use the right tool for each job:
+Running Python with the `-O` (optimise) option **removes every `assert` statement** from the compiled code. A check such as `assert amount > 0` would then disappear without any warning. Each kind of check therefore has its own tool:
 
 | Purpose | Use |
 |---|---|
@@ -339,7 +339,7 @@ Python can be run with the `-O` option, which **removes every `assert` statement
 
 ### A common mistake: parentheses around assert
 
-`assert` is a statement, not a function. This is the wrong way, because the parentheses create a tuple:
+`assert` is a statement, not a function. The following is the wrong way, because the parentheses turn the condition and message into a single tuple:
 
 ```python
 quantity = 5
@@ -355,17 +355,17 @@ Output:
 still running
 ```
 
-A non-empty tuple is truthy (Day 3), so the check always passes, even though `quantity` is not 1. Python prints a warning with the file name and line number (shortened to `...` above). The right way is `assert quantity == 1, "quantity must be 1"`.
+A non-empty tuple is truthy (Day 3), so the assertion always passes, even though `quantity` is not 1. Python prints a warning with the file name and line number (shortened to `...` above). The right way is `assert quantity == 1, "quantity must be 1"`.
 
 ---
 
 ## 5. Installing and Running pytest
 
-You could write tests as a script full of `assert` lines, but the first failure would stop the script. A test framework fixes this. **pytest** is the standard choice. It finds your tests, runs each one separately, and reports which passed and which failed.
+A **test framework** is a tool that discovers tests, runs each one in isolation and reports the results. A plain script of `assert` lines is not enough, because the first failing assertion stops the script and hides every later result. **pytest** is the framework most Python projects use: each test function runs separately, so one failure does not prevent the others from running.
 
 ![python -m pytest searches the my-code folder. It skips pricing.py and helpdemo.py because their names do not start with test_. It opens test_pricing.py and collects the three functions whose names start with test_: test_apply_discount_ten_percent, test_apply_discount_zero_percent and test_add_gst_default_rate. Each runs on its own and prints a dot when it passes: 3 passed.](images/test-discovery.svg)
 
-Install it in your virtual environment (Day 12), and add it to `requirements.txt`:
+Install it in your virtual environment (Day 12) and add the pinned version to `requirements.txt`:
 
 ```
 pip install pytest==9.2.0
@@ -373,14 +373,14 @@ pip install pytest==9.2.0
 
 ### Naming rules
 
-pytest finds tests by name. This automatic search is called **test discovery**.
+**Test discovery** is pytest's automatic search for tests. It identifies them by name alone:
 
 | What | Rule | Example |
 |---|---|---|
 | Test file | starts with `test_` (or ends with `_test.py`) | `test_pricing.py` |
 | **Test function** | starts with `test_` | `def test_add_gst_default_rate():` |
 
-A file or function with any other name is ignored, with no warning.
+Files and functions with any other name are ignored without a warning, so a misnamed test never runs.
 
 ### Your first test file
 
@@ -402,13 +402,13 @@ def test_add_gst_default_rate():
     assert add_gst(100) == 118.0
 ```
 
-Each test calls the code and asserts what the result must be. A test passes if it finishes without an exception. It fails if any exception is raised, including `AssertionError`.
+Each test calls the code under test and asserts what the result must be. A test passes if it finishes without an exception, and fails if any exception is raised, including `AssertionError`.
 
-Name tests `test_<function>_<situation>`, so a failure report explains itself.
+Name tests `test_<function>_<situation>`. A failure report then identifies the broken behaviour from the name alone.
 
 ### Running the tests
 
-In the terminal, move into the `my-code` folder and run:
+In the terminal, change into the `my-code` folder and run:
 
 ```
 python -m pytest
@@ -427,7 +427,7 @@ test_pricing.py ...                                                      [100%]
 ============================== 3 passed in 0.05s ==============================
 ```
 
-Your `platform` line, `rootdir` folder and time will differ. You may also see a `plugins:` line. How to read the rest:
+Your `platform` line, `rootdir` folder and timing will differ, and you may see an extra `plugins:` line. The remaining lines mean:
 
 | Line | Meaning |
 |---|---|
@@ -436,7 +436,7 @@ Your `platform` line, `rootdir` folder and time will differ. You may also see a 
 | `[100%]` | progress through all tests |
 | `3 passed in 0.05s` | the final result |
 
-Use `python -m pytest`, not the shorter `pytest`. It uses the Python of your active virtual environment, and it lets Python find files in the current folder, so `from pricing import ...` works.
+Prefer `python -m pytest` to the shorter `pytest` command. It runs pytest with the interpreter of your active virtual environment, and it adds the current folder to the import path, so `from pricing import ...` resolves.
 
 ### Useful options
 
@@ -469,7 +469,7 @@ With `-q`:
 
 ## 6. Reading a Failing Test
 
-A test is only useful if it fails when the code is wrong. Add a bug on purpose: in `pricing.py`, change the last line of `add_gst` to `return round(price * rate / 100, 2)`. This returns only the tax, not the price plus tax. Run the tests again:
+A test has value only if it fails when the code is wrong. To see a failure, introduce a bug deliberately: in `pricing.py`, change the last line of `add_gst` to `return round(price * rate / 100, 2)`, which returns only the tax instead of the price plus tax. Run the tests again:
 
 ![The important lines of a pytest failure report, numbered. 1: test_pricing.py ..F means the third test failed. 2: the heading names the test, test_add_gst_default_rate. 3: the line marked > is the assert that failed. 4: the E line assert 18.0 == 118.0 shows the actual value 18.0 against the expected 118.0, where 18.0 = add_gst(100). 5: test_pricing.py:13 gives the file and line number.](images/failure-report.svg)
 
@@ -501,19 +501,19 @@ Read a failure report from the top:
 2. The heading names the failing test: `test_add_gst_default_rate`.
 3. The `>` marks the line that failed.
 4. The `E` lines show the values: `add_gst(100)` returned `18.0`, but the test expected `118.0`.
-5. `test_pricing.py:13` is the file and line number.
+5. `test_pricing.py:13` gives the file and line number.
 
-The report shows what was expected, what happened and where. Undo the change and check that all three tests pass again.
+Together these lines state what was expected, what actually happened and where. Revert the change and confirm that all three tests pass again.
 
-When a test fails, first decide which is wrong: the code or the test. Never change the expected value only to make a test pass.
+When a test fails, first establish which is wrong, the code or the test. Never change an expected value only to make a test pass.
 
 ---
 
 ## 7. Testing Exceptions with pytest.raises
 
-`apply_discount` must reject bad input by raising `ValueError`. That needs tests too. **`pytest.raises`** is used with a `with` statement (Day 11). It passes only if the code inside the block raises the given exception.
-
 ![with pytest.raises(ValueError): wraps the call apply_discount(-50, 10). Left: the function raises ValueError, pytest.raises catches it, and the test passes. Right: if the function forgot its check and returned normally, no exception reaches pytest.raises and the test fails with Failed: DID NOT RAISE ValueError.](images/pytest-raises.svg)
+
+**`pytest.raises`** is a context manager, used with a `with` statement (Day 11), that passes only if the code inside the block raises the given exception. It is how you test the error paths of a function: `apply_discount` is specified to reject invalid input with `ValueError`, and that behaviour needs tests as much as the normal result does.
 
 Add these tests to `test_pricing.py`, with `import pytest` at the top of the file:
 
@@ -540,19 +540,19 @@ Run `python -m pytest -q`:
 5 passed in 0.01s
 ```
 
-How it works:
+The behaviour in detail:
 
 - If `apply_discount(-50, 10)` raises `ValueError`, `pytest.raises` catches it and the test passes.
 - If no exception is raised, the test fails with `Failed: DID NOT RAISE ValueError`.
-- `match=` also checks that the error message contains the given text. This confirms the right check raised the error.
+- `match=` additionally checks that the error message contains the given text (it is a regular-expression search). This confirms that the intended check raised the error, not some other one.
 
-Test the error cases as well as the normal case. Real users type negative numbers and leave fields empty.
+Production input includes negative amounts, empty fields and malformed values, so every validation rule deserves its own test.
 
 ---
 
 ## 8. Comparing Floats with pytest.approx
 
-Floats are often not exact (Day 2). A test that compares floats with `==` can fail even when the calculation is correct:
+**`pytest.approx`** wraps an expected number so that `==` compares within a small tolerance instead of exactly. It is needed because floats are stored in binary and many decimal values cannot be represented exactly (Day 2), so a test that compares floats with plain `==` can fail even when the calculation is correct:
 
 ```python
 import pytest
@@ -573,17 +573,17 @@ FAILED test_float.py::test_float_exact - assert (0.1 + 0.2) == 0.3
 1 failed, 1 passed in 0.09s
 ```
 
-`0.1 + 0.2` gives `0.30000000000000004`. **`pytest.approx`** allows a tiny difference (one part in a million), so the second test passes.
+`0.1 + 0.2` evaluates to `0.30000000000000004`. By default `pytest.approx` accepts a relative difference of one part in a million, so the second test passes.
 
-The functions in `pricing.py` round to 2 decimal places, so `==` is safe for them. When a result is not rounded, such as an average, use `pytest.approx`.
+The functions in `pricing.py` round to 2 decimal places, so `==` is reliable for them. For unrounded results, such as averages or ratios, use `pytest.approx`.
 
 ---
 
 ## 9. Many Cases with parametrize
 
-Testing `apply_discount` well needs many inputs. A separate test function for each would repeat the same code. **Parametrize** runs one test function once for each set of inputs:
-
 ![One test function, test_apply_discount_cases, gets a table of five cases of price, percent and expected, such as 1000, 10, 900.0 and 299, 15, 254.15. Each row runs as its own test and is reported as PASSED.](images/parametrize-cases.svg)
+
+**Parametrizing** a test means running one test function several times, once for each set of inputs in a table. Thorough testing of `apply_discount` needs many input combinations, and writing a separate function for each would repeat the same body many times:
 
 ```python
 @pytest.mark.parametrize(
@@ -600,12 +600,12 @@ def test_apply_discount_cases(price, percent, expected):
     assert apply_discount(price, percent) == expected
 ```
 
-How it works:
+The parts of the decorator:
 
-- `@pytest.mark.parametrize` is a decorator, like `@dataclass` on Day 14. Day 17 explains decorators.
+- `@pytest.mark.parametrize` is a decorator, like `@dataclass` on Day 14. Day 17 explains how decorators work.
 - The first argument is a string naming the parameters: `"price, percent, expected"`.
-- The second argument is a list of tuples, one per test case. The values go to the function's parameters, in order.
-- The parameter names must match the names in the string exactly.
+- The second argument is a list of tuples, one per test case. The values in each tuple are bound to the parameters in order.
+- The function's parameter names must match the names in the string exactly.
 
 Add it to `test_pricing.py` and run `python -m pytest -v test_pricing.py`. The result lines:
 
@@ -624,11 +624,11 @@ test_pricing.py::test_apply_discount_cases[0-50-0.0] PASSED              [100%]
 ============================= 10 passed in 0.07s ==============================
 ```
 
-Each case is reported on its own line, with its inputs in square brackets. If one case fails, the others still run, and you see which inputs broke the function.
+Each case is reported on its own line, with its inputs in square brackets. If one case fails, the others still run, and the report shows exactly which inputs broke the function.
 
 ### Choosing test cases
 
-Good test cases cover three groups:
+A good set of test cases covers three groups:
 
 | Group | Purpose | Examples for `apply_discount` |
 |---|---|---|
@@ -636,13 +636,13 @@ Good test cases cover three groups:
 | **Edge cases** | inputs at the limits of what is allowed | `0` percent, `100` percent, a price of `0` |
 | Error cases | bad input that must be rejected | a negative price, `120` percent |
 
-Bugs are most common at the edges. A function that works for 10 percent can still fail for exactly 100 percent.
+Bugs cluster at the boundaries, typically from a `<` written where `<=` was meant. A function that is correct for 10 percent can still be wrong for exactly 100 percent.
 
 ---
 
 ## 10. Fixtures
 
-Several tests often need the same data. A **fixture** is a function marked with `@pytest.fixture` that prepares it. A test asks for a fixture by using its name as a parameter. pytest then calls the fixture and passes in the result:
+A **fixture** is a function marked with `@pytest.fixture` that prepares data or resources for tests. A test requests a fixture by declaring a parameter with the fixture's name; pytest then calls the fixture and passes its return value in. Fixtures remove duplicated setup code when several tests need the same input:
 
 ![The sample_cart fixture returns a list of three cart items. test_cart_total and test_cart_total_after_discount ask for it by naming sample_cart as a parameter, and each gets a fresh copy. test_cart_total_empty does not ask for it.](images/fixtures.svg)
 
@@ -676,15 +676,15 @@ Add these to `test_pricing.py` (and add `cart_total` to the import line). Runnin
 13 passed in 0.04s
 ```
 
-How it works:
+The mechanics:
 
-- `test_cart_total(sample_cart)` never calls `sample_cart()` itself. pytest sees the parameter name, runs the fixture with that name, and passes the result.
-- Each test gets a **fresh** copy of the data. If one test changes the list, the next test is not affected. Tests must never depend on each other.
-- `test_cart_total_empty` covers the edge case of an empty cart.
+- `test_cart_total(sample_cart)` never calls `sample_cart()` itself. pytest reads the parameter name, runs the fixture with that name and passes in the result.
+- By default the fixture runs again for every test, so each test receives a **fresh** list. A change one test makes to the list cannot affect another. Tests must be independent of each other and of the order they run in.
+- `test_cart_total_empty` covers the edge case of an empty cart and needs no fixture.
 
 ### Testing files with tmp_path
 
-A test must not overwrite your real files or leave extra files behind. **`tmp_path`** is a fixture built into pytest. It gives each test a new, empty temporary folder as a `Path` (Day 11).
+A test must not overwrite real files or leave files behind. **`tmp_path`** is a built-in pytest fixture that gives each test a new, empty temporary folder as a `Path` object (Day 11).
 
 Create `my-code/receipts.py`:
 
@@ -731,44 +731,44 @@ Output of `python -m pytest -q test_receipts.py`:
 1 passed in 0.21s
 ```
 
-This test checks a round trip: what is saved must load back unchanged. The comments show the **Arrange-Act-Assert** structure that most good tests follow:
+This is a round-trip test: data that is saved must load back unchanged. The comments mark the **Arrange-Act-Assert** structure, the standard layout for a readable test:
 
 1. **Arrange**: prepare the inputs.
-2. **Act**: call the code being tested, usually one line.
+2. **Act**: call the code under test, usually a single line.
 3. **Assert**: check the result.
 
 ---
 
 ## 11. Writing Code That Is Easy to Test
 
-Think of the Day 15 weather project. A function that calls the API, formats the text and prints it is hard to test. The test would need the internet, and the temperature changes every hour.
+A **pure function** is a function whose result depends only on its arguments and that has no side effects: it does not print, write files or call a network service. Pure functions are straightforward to test, because the same input always produces the same output. Functions that perform input/output (I/O) are harder: a function from the Day 15 weather project that calls the API, formats the text and prints it needs a network connection to test, and its output changes every hour.
 
-![Split code into two kinds. A pure function such as format_report(place, forecast) -> str takes data and returns data, with no network, files or printing, so a test passes a small dictionary and checks the returned text. An input/output function such as get_forecast(latitude, longitude) -> dict talks to the outside world, here a weather API over the internet, so its answer changes every hour: keep it small.](images/pure-vs-io.svg)
+![Split code into two kinds. A pure function such as format_report(place, forecast) -> str takes data and returns data, with no network, files or printing, so a test passes a small dictionary and checks the returned text. An input/output function such as get_forecast(latitude, longitude) -> dict communicates with an external system, here a weather API over the internet, so its result changes every hour: keep it small.](images/pure-vs-io.svg)
 
-Split such code into two kinds of functions:
+The standard design is to separate the two kinds of code:
 
 | Kind | Example | Testing |
 |---|---|---|
-| **Pure function**: takes data, returns data, no network, files or printing | `format_report(place, forecast) -> str` | easy: pass a small dictionary, assert on the returned text |
-| Input/output (I/O): talks to the outside world | `get_forecast(latitude, longitude) -> dict` | kept small; checked by hand |
+| **Pure function**: data in, data out; no network, files or printing | `format_report(place, forecast) -> str` | pass a small dictionary, assert on the returned text |
+| I/O function: communicates with an external system | `get_forecast(latitude, longitude) -> dict` | kept as small as possible; checked manually or in separate integration tests |
 
-Then most of the program is pure logic. You can test it with a small dictionary, written by hand, that looks like the API response. Unit tests must be fast and give the same result every time, so they should not call live APIs.
+Most of the program then consists of pure logic, which you test with small hand-written dictionaries shaped like the API response. Unit tests must be fast and deterministic (same result on every run), so they should never call live APIs.
 
-Type hints help here too. `def format_report(place: dict, forecast: dict) -> str:` shows at a glance: data in, text out.
+Type hints make this separation visible: `def format_report(place: dict, forecast: dict) -> str:` shows from the signature alone that the function takes data and returns text.
 
 ---
 
 ## 12. Test-Driven Development
 
-So far you wrote the code first and the tests second. **Test-driven development (TDD)** reverses the order:
+![The test-driven development cycle. Red: write a test that fails. Green: write the minimum code that makes it pass. Refactor: improve the code while the test stays green. Then repeat.](images/tdd.svg)
 
-![The test-driven development cycle. Red: write a test that fails. Green: write just enough code to pass it. Refactor: clean the code while the test stays green. Then repeat.](images/tdd.svg)
+**Test-driven development (TDD)** is a workflow in which you write a failing test before the code that makes it pass. It reverses the order used so far in this lesson, and is repeated in short cycles:
 
-1. **Red**: write a test for something the code cannot do yet. Run it and see it fail.
+1. **Red**: write a test for behaviour the code does not have yet. Run it and confirm that it fails.
 2. **Green**: write the simplest code that makes the test pass.
-3. **Refactor**: tidy the code, and run the tests after each change.
+3. **Refactor**: improve the code's structure, running the tests after each change.
 
-Writing the test first makes you decide exactly what the function should do, including edge cases, before you write it.
+Writing the test first forces you to specify exactly what the function must do, including edge cases, before any implementation exists.
 
 Example: an Indian PIN code (postal code) has exactly 6 digits and does not start with 0. Before writing any logic, write the tests in `my-code/test_pincode.py`:
 
@@ -790,7 +790,7 @@ def test_invalid_pincodes(text):
 
 The invalid cases cover a leading zero, too short, too long, a letter, an empty string and a leading space.
 
-**Red.** Create `my-code/pincode.py` with only the first line, the docstring and a placeholder return value:
+**Red.** Create `my-code/pincode.py` containing only the signature, the docstring and a placeholder return value:
 
 ```python
 def is_valid_pincode(text: str) -> bool:
@@ -809,7 +809,7 @@ FAILED test_pincode.py::test_valid_pincodes[110001] - AssertionError: assert ...
 3 failed, 6 passed in 0.02s
 ```
 
-The valid PIN codes fail, as expected. Seeing a test fail first proves it can catch a problem. A test that has never failed might pass for the wrong reason.
+The three valid PIN codes fail, as expected. Seeing a test fail first proves that it can detect the missing behaviour; a test that has never failed may be passing for the wrong reason.
 
 **Green.** Replace the placeholder with the real logic:
 
@@ -826,13 +826,13 @@ Run the tests again:
 9 passed in 0.02s
 ```
 
-The order of the conditions matters. `and` stops at the first false condition. This is called **short-circuit evaluation**. For the empty string, `len(text) == 6` is false, so `text[0]` (which would raise `IndexError`) never runs.
+The order of the conditions matters because of **short-circuit evaluation**: `and` stops at the first false operand and does not evaluate the rest. For the empty string, `len(text) == 6` is false, so `text[0]`, which would raise `IndexError`, is never evaluated.
 
-**Refactor.** This function is already short. In larger functions, this is where you rename variables and remove repetition, while the tests confirm nothing changed.
+**Refactor.** This function is already minimal. In larger functions, this step is where you rename variables and remove duplication, while the passing tests confirm that the behaviour is unchanged.
 
 ### Project layout for tests
 
-In this lesson, tests sit next to the code in `my-code/`. Larger projects keep them in a separate folder:
+In this lesson the tests sit next to the code in `my-code/`. Larger projects keep them in a separate folder:
 
 ```
 weather-app/
@@ -841,7 +841,7 @@ weather-app/
         test_weather.py
 ```
 
-Run `python -m pytest` from the project folder (`weather-app/`), not from inside `tests/`. pytest searches all subfolders.
+Run `python -m pytest` from the project folder (`weather-app/`), not from inside `tests/`. pytest searches all subfolders, and the project folder is then on the import path, so `import weather` works.
 
 ---
 
@@ -940,7 +940,7 @@ Answer each question before you open the answers.
 <details>
 <summary>Answers</summary>
 
-1. Python does not check type hints, so the call runs. If the body is `return width * height`, then `"5" * 2` returns `"55"` with no error. Hints alone do not protect a function.
+1. Python does not check type hints, so the call runs. If the body is `return width * height`, then `"5" * 2` returns `"55"` with no error. Hints alone do not validate input.
 2. `test_cart.py::test_total` and `cart_test.py::test_total`. `cart_tests.py` does not match either file pattern, and `total_test` does not start with `test_`.
 3. Running Python with the `-O` option removes all `assert` statements, so the check would disappear. Input validation belongs in an `if` statement that raises an exception such as `ValueError`.
 4. ```python
@@ -950,7 +950,7 @@ Answer each question before you open the answers.
        with pytest.raises(ValueError):
            int("abc")
    ```
-5. A failing test proves that the test can detect the missing behaviour. A test that passes before the code exists is testing nothing useful, or has a mistake of its own.
+5. A failing test proves that the test can detect the missing behaviour. A test that passes before the code exists either checks nothing useful or contains a mistake of its own.
 
 </details>
 

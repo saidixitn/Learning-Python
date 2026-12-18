@@ -144,7 +144,7 @@ def graph_vocab():
 
 @diagram(T, "## 3. Three Ways to Store a Graph")
 def three_ways():
-    d = D("three-ways", 720, 420, "One graph with vertices A, B, C and D and edges A-B, A-C, B-C and C-D, stored three ways. The adjacency list maps A to B and C, B to A and C, C to A, B and D, and D to C. The adjacency matrix is a 4 by 4 grid with a 1 for each edge, in both directions; the cell for B and D is 0. The edge list is just the four pairs.")
+    d = D("three-ways", 720, 420, "One graph with vertices A, B, C and D and edges A-B, A-C, B-C and C-D, stored three ways. The adjacency list maps A to B and C, B to A and C, C to A, B and D, and D to C. The adjacency matrix is a 4 by 4 grid with a 1 for each edge, in both directions; the cell for B and D is 0. The edge list holds the four pairs.")
     d.title("One graph, three ways to store it")
     d.text(150, 66, "The graph", size=15)
     p = {"A": (80, 110), "B": (80, 200), "C": (170, 155), "D": (260, 155)}
@@ -187,7 +187,7 @@ def three_ways():
 
 @diagram(T, "## 4. Building a Graph from an Edge List")
 def build_graph():
-    d = D("build-graph", 720, 370, "Building an adjacency list from four friendship pairs. The first pair, Asha and Ben, adds two entries: Ben to Asha's list and Asha to Ben's list. After all four pairs, Asha has Ben and Chen, Ben has Asha and Chen, Chen has Ben and Asha, Dev has Eva and Eva has Dev. Gus has no friendships, so Gus never appears unless every person is added first.")
+    d = D("build-graph", 720, 370, "Building an undirected adjacency list from an edge list of four friendship pairs. The first pair, Asha and Ben, adds two entries: Ben to Asha's list and Asha to Ben's list. After all four pairs, Asha has Ben and Chen, Ben has Asha and Chen, Chen has Ben and Asha, Dev has Eva and Eva has Dev. Gus has no edges, so Gus is missing unless every vertex is added first. Time and space are O(V + E).")
     d.title("Each edge is written at both ends")
     d.text(120, 66, "Edge list", size=15)
     pairs = [("Asha", "Ben"), ("Ben", "Chen"), ("Dev", "Eva"), ("Asha", "Chen")]
@@ -212,8 +212,8 @@ def build_graph():
     d.box(470, 302, 60, 34, "`Gus`", r=3, dashed=True, tone="red", size=12)
     d.text(540, 319, "no edges: missing", anchor="start", size=12)
     d.text(40, 302, "`O(V + E)` time and space", anchor="start", size=13)
-    d.text(40, 326, "start with every person", anchor="start", size=12)
-    d.text(40, 346, "so lonely ones are kept", anchor="start", size=12)
+    d.text(40, 326, "start with every vertex", anchor="start", size=12)
+    d.text(40, 346, "to keep isolated ones", anchor="start", size=12)
     return d
 
 
@@ -250,8 +250,8 @@ def bfs_frames():
 
 @diagram(T, "### Distance layers")
 def bfs_layers():
-    d = D("bfs-layers", 720, 330, "The metro redrawn by BFS layer from Bay. Layer 0 is Bay. Layer 1 is Fort and Park. Layer 2 is Mall and Zoo. Layer 3 is Dock. Layer 4 is Hill. Every edge joins neighbouring layers, so each layer is the number of stops from Bay, like ripples spreading from a stone dropped in a pond.")
-    d.title("Ripples: one layer at a time")
+    d = D("bfs-layers", 720, 330, "The metro redrawn by BFS layer from Bay. Layer 0 is Bay. Layer 1 is Fort and Park. Layer 2 is Mall and Zoo. Layer 3 is Dock. Layer 4 is Hill. The layer number is the distance from Bay in edges. In this graph every edge joins two adjacent layers, and BFS finishes one layer before it starts the next.")
+    d.title("BFS layers: distance in edges from Bay")
     xs = [100, 230, 360, 490, 620]
     for k, x in enumerate(xs):
         d.box(x - 54, 62, 108, 218, None, dashed=True, tone="gray")
@@ -345,21 +345,21 @@ def dfs_stack():
 
 @diagram(T, "## 8. Connected Components")
 def components():
-    d = D("components", 720, 330, "Six guests at a party form three friend groups. Asha, Ben and Chen all know each other through friendships. Dev and Eva know each other. Gus knows nobody. A search starts at the first unseen person of each group, Asha, Dev and Gus, so three searches means three groups.")
-    d.title("One search per friend group")
+    d = D("components", 720, 330, "A friendship graph of six users with three connected components. Asha, Ben and Chen are joined by friendship edges. Dev and Eva are joined by one edge. Gus has no edges. The outer loop starts a new search at the first unvisited user of each component, Asha, Dev and Gus, so three searches means three components.")
+    d.title("One search per connected component")
     d.box(30, 62, 270, 204, None, dashed=True, tone="gray")
     d.box(320, 62, 220, 204, None, dashed=True, tone="gray")
     d.box(560, 62, 130, 204, None, dashed=True, tone="gray")
-    d.text(165, 84, "Group 1", size=14)
-    d.text(430, 84, "Group 2", size=14)
-    d.text(625, 84, "Group 3", size=14)
+    d.text(165, 84, "Component 1", size=14)
+    d.text(430, 84, "Component 2", size=14)
+    d.text(625, 84, "Component 3", size=13)
     p = {"Asha": (90, 140), "Ben": (240, 140), "Chen": (165, 225), "Dev": (380, 180), "Eva": (480, 180), "Gus": (625, 180)}
     edges(d, p, [("Asha", "Ben"), ("Ben", "Chen"), ("Asha", "Chen"), ("Dev", "Eva")], r=26)
     nodes(d, p, r=26, size=12, tones={"Asha": "yellow", "Dev": "yellow", "Gus": "yellow"})
     d.text(165, 290, "search 1 starts at `Asha`", size=12)
     d.text(430, 290, "search 2 starts at `Dev`", size=12)
     d.text(625, 290, "search 3: `Gus`", size=12)
-    d.text(360, 316, "yellow: where a new search starts. `3` searches = `3` groups", size=12)
+    d.text(360, 316, "yellow: where a new search starts. `3` searches = `3` components", size=12)
     return d
 
 
@@ -453,24 +453,23 @@ def cycle_directed():
 
 @diagram(T, "## 11. Topological Sort")
 def kahn():
-    d = D("kahn", 720, 420, "Getting dressed as a graph of arrows: socks and pants before shoes, pants and shirt before belt, shirt before tie, belt and tie before jacket. Each item shows its in-degree. Kahn's algorithm starts with pants, socks and shirt, which have in-degree 0, and takes items from the queue one at a time. The final order is pants, socks, shirt, shoes, belt, tie, jacket.")
-    d.title("Kahn's algorithm: getting dressed")
-    pos = {"socks": (70, 104), "pants": (190, 104), "shirt": (320, 104),
-           "shoes": (110, 200), "belt": (250, 200), "tie": (360, 200), "jacket": (300, 296)}
-    indeg = {"socks": 0, "pants": 0, "shirt": 0, "shoes": 2, "belt": 2, "tie": 1, "jacket": 2}
-    arrows = [("socks", "shoes"), ("pants", "shoes"), ("pants", "belt"), ("shirt", "belt"),
-              ("shirt", "tie"), ("belt", "jacket"), ("tie", "jacket")]
-    for a, b in arrows:
-        (x1, y1), (x2, y2) = pos[a], pos[b]
-        d.arrow((x1, y1 + 18), (x2, y2 - 20))
+    d = D("kahn", 720, 420, "A data pipeline as a directed acyclic graph. Arrows: orders to clean, clean to convert, rates to convert, convert to join, users to join, join to report. Each task shows its in-degree. Kahn's algorithm starts with orders, rates and users, which have in-degree 0, takes tasks from the front of the queue one at a time, and adds a task to the back when its in-degree drops to 0. The final order is orders, rates, users, clean, convert, join, report.")
+    d.title("Kahn's algorithm on a data pipeline")
+    pos = {"orders": (70, 110), "clean": (190, 110), "convert": (320, 110),
+           "rates": (190, 200), "join": (320, 200), "users": (190, 290), "report": (320, 290)}
+    indeg = {"orders": 0, "rates": 0, "users": 0, "clean": 1, "convert": 2, "join": 2, "report": 1}
+    arrows = [((110, 110), (148, 110)), ((230, 110), (278, 110)), ((232, 190), (280, 124)),
+              ((320, 127), (320, 181)), ((232, 280), (280, 214)), ((320, 217), (320, 271))]
+    for p, q in arrows:
+        d.arrow(p, q)
     for k, (x, y) in pos.items():
         d.box(x - 40, y - 17, 80, 34, f"`{k}`", r=8, tone="purple", size=12)
         badge(d, x + 40, y - 17, indeg[k], tone="green" if indeg[k] == 0 else "gray")
-    d.text(200, 346, "badge: in-degree (green: ready)", size=12)
-    steps = [("start", ["pants", "socks", "shirt"]), ("pants", ["socks", "shirt"]), ("socks", ["shirt", "shoes"]),
-             ("shirt", ["shoes", "belt", "tie"]), ("shoes", ["belt", "tie"]), ("belt", ["tie"]),
-             ("tie", ["jacket"]), ("jacket", [])]
-    d.text(462, 62, "take", size=13)
+    d.text(200, 340, "badge: in-degree (green: ready)", size=12)
+    steps = [("start", ["orders", "rates", "users"]), ("orders", ["rates", "users", "clean"]), ("rates", ["users", "clean"]),
+             ("users", ["clean"]), ("clean", ["convert"]), ("convert", ["join"]),
+             ("join", ["report"]), ("report", [])]
+    d.text(463, 62, "take", size=13)
     d.text(510, 62, "queue after", anchor="start", size=13)
     for r, (take, q) in enumerate(steps):
         y = 76 + r * 34
@@ -480,7 +479,7 @@ def kahn():
         if not q:
             d.text(510, y + 15, "empty: done", anchor="start", size=12)
     d.text(60, 386, "order", anchor="start", size=13)
-    for i, s in enumerate(["pants", "socks", "shirt", "shoes", "belt", "tie", "jacket"]):
+    for i, s in enumerate(["orders", "rates", "users", "clean", "convert", "join", "report"]):
         d.box(122 + i * 82, 370, 76, 32, f"`{s}`", r=3, tone="green", size=12)
     return d
 

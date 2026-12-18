@@ -3,17 +3,17 @@
 ## Instructions
 
 - Type every line yourself. Do not copy and paste.
-- Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 24 review`.
-- Today is one project: an EDA of `datasets/job_postings.csv`, 606 data and AI job postings in Indian cities. Read its section in `datasets/README.md` first.
-- Build one script, `my-code/eda_jobs.py`. Each exercise adds one step. Keep the earlier steps, so the whole script runs from start to finish.
+- Work on each exercise for at least 20 minutes before opening a hint.
+- The page gives hints, not solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 24 review`.
+- Today's practice is a single project: an EDA of `datasets/job_postings.csv`, which holds 606 data and AI job postings in Indian cities. Read its section in `datasets/README.md` first.
+- Build one script, `my-code/eda_jobs.py`. Each exercise adds one step; keep the earlier steps so that the whole script runs from start to finish.
 - Load the data with `Path(__file__).resolve().parents[3] / "datasets" / "job_postings.csv"`.
-- Write your answers to each "Question to answer" in `my-code/findings.md` as you go. That file becomes your project report.
+- Write your answer to each "Question to answer" in `my-code/findings.md` as you go. That file becomes your project report.
 - If you follow the cleaning decisions in each exercise, your printed output should match the expected output exactly.
 
 ### The goal
 
-You plan to apply for AI engineering jobs. You want to know which roles, skills, cities and experience levels go with higher salaries, and whether demand for AI Engineers is growing. The target variable is `salary_lpa`: the advertised salary in lakh rupees per year (1 lakh = Rs. 1,00,000).
+You are preparing to apply for AI engineering roles and want to know which titles, skills, cities and experience levels are associated with higher salaries, and whether demand for AI Engineers is growing. The target variable is `salary_lpa`, the advertised salary in lakh rupees per year (1 lakh = Rs. 1,00,000).
 
 ---
 
@@ -21,7 +21,7 @@ You plan to apply for AI engineering jobs. You want to know which roles, skills,
 
 ### Exercise 1: Questions and first look
 
-Before writing any code, write at least five analysis questions in `findings.md`, under the heading `## Questions`. Each must be specific and answerable with the dataset's columns. Include at least one about skills and one about time.
+Before writing any code, write at least five analysis questions in `findings.md` under the heading `## Questions`. Each must be specific and answerable with the dataset's columns. Include at least one question about skills and one about change over time.
 
 Then load the data and print its shape and the type of each column.
 
@@ -79,7 +79,7 @@ Cleaning decisions for this project (record each in the cleaning log in `finding
 - `work_mode`: fill missing values with the text `Unknown` (you will do this in Exercise 4).
 - `experience_years`: keep as missing.
 
-Question to answer: startups leave out the salary far more often than other companies. How could this affect a comparison of salaries by company size?
+Question to answer: startups omit the salary far more often than other companies. How could this bias a comparison of salaries by company size?
 
 <details><summary>Hint 1</summary>
 
@@ -95,7 +95,7 @@ The mean of a boolean Series is the share of `True` values. You can group the bo
 
 ### Exercise 3: Duplicates
 
-Count the duplicate rows and the duplicate job IDs. Look at the duplicated rows side by side. Then remove the duplicates and print the new shape.
+Count the duplicate rows and the duplicate job IDs, and display the duplicated rows side by side. Then remove the duplicates and print the new shape.
 
 Expected output:
 
@@ -118,7 +118,7 @@ Lesson Section 5, Check 2 shows how to count both and how to show every copy wit
 
 ### Exercise 4: Consistent city names
 
-Print the city counts. Some cities are written in more than one way. Fix the names so each city appears once, then print the counts again. Also fill the missing `work_mode` values with `Unknown` and print the work mode counts.
+Print the city counts. Some cities are spelled in more than one way: standardise the names so that each city appears once, then print the counts again. Also fill the missing `work_mode` values with `Unknown` and print the work mode counts.
 
 Expected output:
 
@@ -168,7 +168,7 @@ There are two kinds of problem: capitalisation (`bengaluru`), and old city names
 
 ### Exercise 5: Salary sanity check
 
-Print the summary statistics of `salary_lpa` (rounded to two decimals). The maximum looks wrong. Find and print the postings with a salary above 100 lakh (show `job_id`, `title`, `experience_years` and `salary_lpa`). These are typing errors, most likely a lost decimal point (15.8 typed as 158). Replace them with missing values, record the step in the cleaning log, and print the summary statistics again.
+Print the summary statistics of `salary_lpa`, rounded to two decimals. The maximum is implausible. Find and print the postings with a salary above 100 lakh (show `job_id`, `title`, `experience_years` and `salary_lpa`). These are data entry errors, most likely a lost decimal point (15.8 entered as 158). Replace them with missing values, record the step in the cleaning log, and print the summary statistics again.
 
 Expected output:
 

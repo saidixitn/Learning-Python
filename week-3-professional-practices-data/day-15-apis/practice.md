@@ -5,10 +5,10 @@
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 15 review`.
-- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
-- Activate your virtual environment first, and install `requests` if you have not already: `pip install requests==2.34.2`.
-- Exercises marked "values will differ" call a live API. Your numbers will differ from the sample, but the layout should match.
-- Pass `timeout=` on every request you write today, even when the exercise does not say so.
+- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one from the project folder with `python my-code/ex1.py`.
+- Activate your virtual environment first, and install `requests` if it is not installed yet: `pip install requests==2.34.2`.
+- Exercises marked "values will differ" call a live API. The numbers will differ from the sample, but the layout of the output should match.
+- Pass `timeout=` on every request, including those where the exercise does not mention it.
 
 ---
 
@@ -40,7 +40,7 @@ A chained comparison such as `200 <= code < 300` checks one range. Return as soo
 
 ### Exercise 2: Take a URL apart
 
-Without importing anything, split this URL into its parts using string methods only:
+Without importing any module, split this URL into its parts using string methods only:
 
 ```python
 url = "https://api.open-meteo.com/v1/forecast?latitude=18.52&longitude=73.86&current=temperature_2m"
@@ -65,7 +65,7 @@ Parameters:
 
 <details><summary>Hint 2</summary>
 
-`split("/", 1)` splits only at the first `/`, which separates the host from the path. Remember to add the leading `/` back to the path. Each parameter is a `name=value` pair separated by `&`.
+`split("/", 1)` splits only at the first `/`, which separates the host from the path. The split removes that `/`, so add it back to the start of the path. Each parameter is a `name=value` pair separated by `&`.
 </details>
 
 ---
@@ -94,7 +94,7 @@ The `current` parameter takes several variable names in one string, separated by
 
 ### Exercise 4: Analyse a saved response
 
-This JSON text is a short hourly forecast, saved from the API. Work with it offline (no request needed):
+This JSON text is a short hourly forecast saved from the API. Process it offline; no request is needed:
 
 ```python
 raw = '{"hourly": {"time": ["2026-12-18T06:00", "2026-12-18T09:00", "2026-12-18T12:00", "2026-12-18T15:00", "2026-12-18T18:00", "2026-12-18T21:00"], "temperature_2m": [16.4, 22.8, 29.5, 31.2, 26.0, 20.3], "precipitation_probability": [5, 10, 35, 60, 75, 20]}}'
@@ -126,7 +126,7 @@ Parse the text with `json.loads()`. The three lists are parallel: position `i` i
 
 ### Exercise 5: City search
 
-Write a function `search_city(name, count=3)` that calls the geocoding endpoint and prints up to `count` matches, numbered from 1. If nothing is found, print a clear message instead of crashing. Call it for `"Hyderabad"` and for `"Qwertyville"`.
+Write a function `search_city(name, count=3)` that calls the geocoding endpoint and prints up to `count` matches, numbered from 1. If nothing is found, print a clear message instead of raising an exception. Call it for `"Hyderabad"` and for `"Qwertyville"`.
 
 Sample output (values will differ):
 
@@ -277,7 +277,7 @@ Create `my-code/weather_report.py`: a command-line program that asks for a city,
 - [ ] Timeouts, connection errors and HTTP errors each produce a clear one-line message, never a traceback
 - [ ] The report is saved to `reports/<city>_<YYYY-MM-DD>.json` (city name in lowercase), written with `indent=2`, `ensure_ascii=False` and `encoding="utf-8"`
 - [ ] The program runs from `if __name__ == "__main__":` (Day 12), so its functions can be imported and tested tomorrow
-- [ ] Add `reports/` to your `.gitignore`, because generated files do not belong in Git
+- [ ] Add `reports/` to your `.gitignore`, because generated output does not belong in version control
 
 **Sample run** (values will differ)
 
@@ -304,7 +304,7 @@ City: Qwertyville
 No place found for 'Qwertyville'.
 ```
 
-Turn off your Wi-Fi and run the program once more. It must print a clear message, not a traceback.
+Disconnect from the network and run the program again. It must print a one-line error message, not a traceback.
 
 **Extensions**
 

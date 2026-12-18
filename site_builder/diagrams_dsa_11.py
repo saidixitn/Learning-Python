@@ -32,23 +32,25 @@ def cells(d, x0, y, vals, cw=40, ch=36, tones=None, size=14, default="purple"):
         d.box(x0 + i * cw, y, cw, ch, f"`{v}`", r=0, tone=tones.get(i, default), size=size)
 
 
-@diagram(T, "## 1. The Emergency Room Problem")
+@diagram(T, "## 1. What a Priority Queue Is")
 def er_room():
-    d = D("er-room", 720, 330, "Four patients and a doctor. In a normal queue they are seen in arrival order: Asha with urgency 3, Ben with 1, Chen with 4, Dev with 2. In a priority queue the most urgent is seen first: Ben, then Dev, then Asha, then Chen. Urgency 1 is the most urgent.")
-    d.title("First come, or most urgent first?")
-    rows = [("Normal queue: first come, first served", [("Asha", 3), ("Ben", 1), ("Chen", 4), ("Dev", 2)]),
-            ("Priority queue: most urgent first", [("Ben", 1), ("Dev", 2), ("Asha", 3), ("Chen", 4)])]
-    for r, (label, people) in enumerate(rows):
-        y = 96 + r * 116
-        d.text(40, y - 26, label, anchor="start", size=14)
-        for i, (name, urg) in enumerate(people):
-            x = 440 - i * 120
-            d.box(x, y, 104, 44, name, tone="blue", size=14)
-            d.circle(x + 100, y + 2, 13, f"`{urg}`", tone="yellow" if urg == 1 else "orange", size=12)
-        d.arrow((560, y + 22), (592, y + 22))
-        d.box(596, y, 100, 44, "Doctor", tone="green", size=14)
-        d.text(482, y + 60, "next", size=12)
-    d.text(360, 312, "Badge = urgency, `1` is most urgent. A heap finds it in `O(log n)`", size=13)
+    d = D("er-room", 720, 340, "The same four patients, stored as (name, urgency) tuples in arrival order: (Asha, 3), (Ben, 1), (Chen, 4), (Dev, 2). A FIFO queue removes them with popleft in arrival order: Asha, Ben, Chen, Dev. A priority queue removes the smallest urgency first: Ben, Dev, Asha, Chen. Lower urgency numbers mean more urgent. Scanning a list for each pop costs O(n); a heap costs O(log n) per push and pop.")
+    d.title("FIFO order vs priority order")
+    arrivals = [(3, "Asha"), (1, "Ben"), (4, "Chen"), (2, "Dev")]
+    d.text(40, 66, "Pushed in arrival order", anchor="start", size=13)
+    for i, (u, name) in enumerate(arrivals):
+        d.box(40 + i * 150, 80, 138, 38, f"`(\"{name}\", {u})`", tone="blue", size=13)
+    rows = [("FIFO queue: `popleft()`", "arrival order", arrivals, "gray"),
+            ("Priority queue: pop", "smallest urgency first", sorted(arrivals), "purple")]
+    for r, (label, rule, items, tone) in enumerate(rows):
+        y = 170 + r * 84
+        d.text(40, y - 14, label, anchor="start", size=13)
+        d.text(680, y - 14, rule, anchor="end", size=12)
+        for i, (u, name) in enumerate(items):
+            d.box(40 + i * 150, y, 124, 38, f"`{name}`", tone="yellow" if (r == 1 and i == 0) else tone, size=13)
+            if i < 3:
+                d.arrow((168 + i * 150, y + 19), (186 + i * 150, y + 19))
+    d.text(360, 322, "List scan: `O(n)` per pop. Heap: `O(log n)` per push and pop", size=13)
     return d
 
 
@@ -221,8 +223,8 @@ def pushpop_replace():
 
 @diagram(T, "## 8. Max-Heaps with Negated Values")
 def negate():
-    d = D("negate", 720, 300, "Prices 30, 10, 50 and 20 are negated to -30, -10, -50 and -20. heapify makes the min-heap -50, -20, -30, -10, with -50 at the root. Negating the root again gives 50, the biggest price.")
-    d.title("Flip the sign, get a max-heap")
+    d = D("negate", 720, 300, "Prices 30, 10, 50 and 20 are negated to -30, -10, -50 and -20. heapify makes the min-heap -50, -20, -30, -10, with -50 at the root. Negating the root again gives 50, the largest price.")
+    d.title("Negated values give a max-heap")
     d.text(150, 92, "Prices", anchor="end", size=14)
     cells(d, 170, 74, [30, 10, 50, 20], cw=56, tones={2: "yellow"}, default="blue")
     d.arrow((282, 116), (282, 146))
@@ -233,7 +235,7 @@ def negate():
     d.arrow((198, 214), (198, 244))
     d.text(212, 229, "negate back", anchor="start", size=13)
     d.box(160, 248, 76, 36, "`50`", tone="green", size=15)
-    d.box(470, 150, 220, 70, "Biggest price becomes\nthe smallest number", tone="gray", size=13)
+    d.box(470, 150, 220, 70, "Largest price becomes\nthe smallest number", tone="gray", size=13)
     d.text(580, 262, "Push `-x`, read `-h[0]`", size=14)
     return d
 
@@ -261,8 +263,8 @@ def tuple_compare():
 
 @diagram(T, "## 10. Top K Largest with a Size-K Min-Heap")
 def top_k_stream():
-    d = D("top-k-stream", 720, 350, "Finding the top 3 song play counts from the stream 120, 45, 300, 87, 260, 15, 410, 99 with a min-heap of size 3. The first three are pushed. 87 beats 45 and replaces it. 260 beats 87 and replaces it. 15 is skipped. 410 beats 120 and replaces it. 99 is skipped. The heap ends with 260, 300 and 410; its root is always the weakest of the top 3.")
-    d.title("Keep only the best `3`")
+    d = D("top-k-stream", 720, 350, "Finding the 3 largest daily order counts from the stream 120, 45, 300, 87, 260, 15, 410, 99 with a min-heap of size 3. The first three are pushed. 87 beats 45 and replaces it. 260 beats 87 and replaces it. 15 is skipped. 410 beats 120 and replaces it. 99 is skipped. The heap ends with 260, 300 and 410; its root is always the smallest of the current top 3.")
+    d.title("Top `3` with a min-heap of size `3`")
     stream = [120, 45, 300, 87, 260, 15, 410, 99]
     heaps = [[120], [45, 120], [45, 120, 300], [87, 120, 300], [120, 260, 300], [120, 260, 300],
              [260, 300, 410], [260, 300, 410]]
@@ -280,29 +282,27 @@ def top_k_stream():
                 d.box(x + 8, 168 + j * 34, 64, 34, f"`{hp[j]}`", r=0, tone="yellow" if j == 0 else "purple", size=13)
             else:
                 d.box(x + 8, 168 + j * 34, 64, 34, None, r=0, dashed=True)
-    d.text(360, 296, "Yellow root = weakest of the top `3`. A new value only has to beat it", size=13)
+    d.text(360, 296, "Yellow root = smallest of the top `3`. Each new value is compared with it", size=13)
     d.text(360, 324, "Each item costs `O(log k)`, so `n` items cost `O(n log k)`", size=13)
     return d
 
 
 @diagram(T, "## 11. Kth Largest Element")
 def podium():
-    d = D("podium", 720, 320, "A three-place podium holds the top 3 scores: 90 in first place, 70 in second and 60 in third. The min-heap of the podium is 60, 70, 90, and its root 60 is the 3rd largest score. A new score of 80 beats 60, so 60 leaves and the podium becomes 70, 80, 90, with 70 as the new 3rd largest.")
-    d.title("The root is the bronze medal")
-    base = 260
-    for x, w, h, place, score, tone in ((70, 110, 80, "2nd", 70, "purple"), (180, 110, 110, "1st", 90, "purple"),
-                                         (290, 110, 56, "3rd", 60, "yellow")):
-        d.box(x, base - h, w, h, place, r=0, tone=tone, size=15)
-        d.circle(x + w / 2, base - h - 26, 22, f"`{score}`", tone=tone, size=14)
-    d.line((40, base), (430, base))
-    d.box(470, 70, 70, 40, "`80`", tone="blue", size=15)
-    d.text(560, 90, "arrives", anchor="start", size=13)
-    d.arrow((470, 106), (372, 172))
-    d.text(570, 140, "`80 > 60`: bronze leaves", size=13)
-    d.text(570, 186, "Heap `[60, 70, 90]`", size=14)
-    d.text(570, 214, "becomes `[70, 80, 90]`", size=14)
-    d.box(470, 238, 200, 40, "3rd largest: `70`", tone="green", size=14)
-    d.text(240, 296, "Min-heap of size `k`: `heap[0]` is the kth largest", size=13)
+    d = D("podium", 720, 330, "A min-heap of size 3 holding the three largest scores so far, 60, 70 and 90. Its root, 60, is the 3rd largest. The new score 80 is greater than the root, so heapreplace removes 60 and inserts 80, and 80 sinks below its smaller child 70. The heap becomes 70, 80, 90, and the new root 70 is the 3rd largest. A score below the root, such as 20, is discarded after one O(1) comparison.")
+    d.title("Size-`k` min-heap: the root is the kth largest")
+    d.text(150, 66, "`k = 3`, heap `[60, 70, 90]`", size=13)
+    heap_tree(d, [60, 70, 90], 150, 112, 180, dy=76, r=24, tones={0: "yellow"}, size=15)
+    d.text(150, 236, "`heap[0]` = 3rd largest: `60`", size=13)
+    d.box(290, 92, 140, 40, "new score `80`", tone="blue", size=13)
+    d.text(360, 152, "`80 > heap[0]`", size=13)
+    d.arrow((290, 180), (430, 180))
+    d.text(360, 200, "`heapreplace`", size=13)
+    d.text(360, 222, "`O(log k)`", size=12)
+    d.text(570, 66, "heap `[70, 80, 90]`", size=13)
+    heap_tree(d, [70, 80, 90], 570, 112, 180, dy=76, r=24, tones={0: "yellow", 1: "orange"}, size=15)
+    d.text(570, 236, "`heap[0]` = 3rd largest: `70`", size=13)
+    d.box(130, 270, 460, 40, "A score `<= heap[0]`, such as `20`, is discarded: `O(1)`", tone="gray", size=13)
     return d
 
 
@@ -338,16 +338,16 @@ def merge_k():
 
 @diagram(T, "## 13. Running Median with Two Heaps")
 def two_heaps():
-    d = D("two-heaps", 720, 320, "The numbers 5, 15, 1, 3 and 8 split into two heaps. The smaller half 5, 3, 1 is a max-heap with 5 on top. The bigger half 8, 15 is a min-heap with 8 on top. The two tops face each other at the middle. The smaller half has one extra item, so the median is its top, 5.")
-    d.title("Two halves, tops face the middle")
-    d.text(190, 66, "Smaller half: max-heap", size=14)
+    d = D("two-heaps", 720, 320, "The numbers 5, 15, 1, 3 and 8 split into two heaps. The lower half 5, 3, 1 is a max-heap with 5 on top. The upper half 8, 15 is a min-heap with 8 on top. The two tops are the values closest to the middle. The lower half has one extra item, so the median is its top, 5.")
+    d.title("Two heaps split at the median")
+    d.text(190, 66, "Lower half: max-heap", size=14)
     heap_tree(d, [5, 3, 1], 190, 110, 180, dy=70, r=22, tones={0: "yellow"}, size=15)
-    d.text(530, 66, "Bigger half: min-heap", size=14)
+    d.text(530, 66, "Upper half: min-heap", size=14)
     heap_tree(d, [8, 15], 530, 110, 180, dy=70, r=22, tones={0: "yellow"}, size=15)
     d.line((360, 54), (360, 210), dashed=True)
     d.arrow((222, 110), (340, 110))
     d.arrow((498, 110), (380, 110))
-    d.text(190, 236, "`low`: biggest on top", size=13)
+    d.text(190, 236, "`low`: largest on top", size=13)
     d.text(530, 236, "`high`: smallest on top", size=13)
     d.box(190, 258, 340, 40, "`low` has one extra: median = `5`", tone="green", size=14)
     return d
@@ -355,7 +355,7 @@ def two_heaps():
 
 @diagram(T, "### Keeping the halves balanced")
 def median_steps():
-    d = D("median-steps", 720, 350, "Adding 5, 15, 1, 3 and 8 one at a time. After 5: low holds 5, median 5. After 15: low 5, high 15, median 10. After 1: low 1 and 5, high 15, median 5. After 3: low 1 and 3, high 5 and 15, median 4. After 8: low 1, 3 and 5, high 8 and 15, median 5. The tops of both halves always sit next to the middle line.")
+    d = D("median-steps", 720, 350, "Adding 5, 15, 1, 3 and 8 one at a time. After 5: low holds 5, median 5. After 15: low 5, high 15, median 10. After 1: low 1 and 5, high 15, median 5. After 3: low 1 and 3, high 5 and 15, median 4. After 8: low 1, 3 and 5, high 8 and 15, median 5. The tops of both halves are always the values next to the middle.")
     d.title("Add one number, rebalance, read the tops")
     steps = [(5, [5], [], "5"), (15, [5], [15], "10.0"), (1, [1, 5], [15], "5"),
              (3, [1, 3], [5, 15], "4.0"), (8, [1, 3, 5], [8, 15], "5")]
@@ -401,7 +401,7 @@ def meeting_rooms():
 @diagram(T, "## 15. Heap Sort")
 def heap_sort():
     d = D("heap-sort", 720, 360, "Heap sort on 4, 10, 3, 5, 1. First the list becomes the max-heap 10, 5, 3, 4, 1. Then the root swaps with the last item of the heap part and the heap shrinks by one, four times. The sorted part grows from the right: 10, then 5 10, then 4 5 10, then 3 4 5 10, and finally the list is 1, 3, 4, 5, 10.")
-    d.title("Biggest to the back, one at a time")
+    d.title("Heap sort: move the maximum to the end")
     rows = [("max-heap", [10, 5, 3, 4, 1], 5), ("swap, sift", [5, 4, 3, 1, 10], 4),
             ("swap, sift", [4, 1, 3, 5, 10], 3), ("swap, sift", [3, 1, 4, 5, 10], 2),
             ("done", [1, 3, 4, 5, 10], 0)]

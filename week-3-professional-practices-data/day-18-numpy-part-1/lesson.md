@@ -1,10 +1,10 @@
 # Day 18: NumPy, Part 1
 
-So far you stored numbers in lists and processed them with loops. That works for ten items. AI work uses millions of numbers: a photo is a grid of pixel values, and a trained model is a set of large tables of numbers.
+**NumPy** (Numerical Python) is the standard Python library for numerical computing. Its core object is the array: a fixed-size, typed block of numbers that NumPy processes in compiled code, without a Python loop per element.
 
-**NumPy** (Numerical Python) stores numbers compactly and works on them very fast. pandas, scikit-learn and Matplotlib are all built on NumPy.
+Lists and loops are adequate for a few hundred values. Data and AI work routinely handles millions: an image is a grid of pixel values, a dataset is a table of thousands of rows, and a trained model is a set of large numeric matrices. pandas, scikit-learn and Matplotlib are all built on NumPy arrays, so the concepts in this lesson carry through the rest of the course.
 
-This lesson covers the NumPy array, creating arrays, arithmetic without loops, indexing, filtering with masks, and how much faster NumPy is than a loop.
+This lesson covers the array and its attributes, data types, creation functions, element-wise arithmetic, indexing and slicing, boolean masks, and a measured comparison of loop and array performance.
 
 **Time:** about 3 hours
 
@@ -48,6 +48,7 @@ By the end of this lesson you will be able to:
 | **Boolean mask** | An array of `True`/`False` values used to select the elements where it is `True` | `arr[arr > 100]` |
 | **Imputation** | Replacing missing or invalid values with estimated ones, such as the mean | fill `-999.0` with the average |
 | **Contiguous memory** | Storage in which elements sit side by side in one continuous block | how NumPy stores data |
+| **Parallel arrays** | Separate arrays of equal length in which the same position refers to the same record | `order_ids`, `minutes` |
 
 Terms covered earlier and used here: list (Day 5), slicing (Day 5), copy (Day 5), comprehension (Day 9), virtual environment and `pip` (Day 12).
 
@@ -70,7 +71,7 @@ Terms covered earlier and used here: list (Day 5), slicing (Day 5), copy (Day 5)
 
 ## 1. Setup
 
-NumPy is a **third-party package**: it does not come with Python, so you install it into your virtual environment. If you installed from Day 12's `requirements.txt`, NumPy is already there. Follow these steps at the start of every session in Weeks 3 and 4.
+NumPy is a **third-party package**: it is not part of the standard library, so it must be installed into your virtual environment. If you installed from Day 12's `requirements.txt`, NumPy is already present. Use these steps at the start of every session in Weeks 3 and 4.
 
 **Step 1: open a terminal in your repository folder** (the folder that contains the `.venv` folder you created on Day 12).
 
@@ -82,7 +83,7 @@ Windows (Command Prompt):   .venv\Scripts\activate.bat
 macOS / Linux:              source .venv/bin/activate
 ```
 
-The prompt now starts with `(.venv)`. This means `python` and `pip` now use the environment.
+The prompt now starts with `(.venv)`, which confirms that `python` and `pip` refer to the environment's copies.
 
 **Step 3: check whether NumPy is installed.**
 
@@ -98,7 +99,7 @@ If it prints `2.5.5`, go to Step 5. If it prints `ModuleNotFoundError: No module
 pip install numpy==2.5.5
 ```
 
-If NumPy is not in your `requirements.txt` yet, add the line `numpy==2.5.5`, so the project always uses the same version.
+If NumPy is not yet listed in `requirements.txt`, add the line `numpy==2.5.5`. Pinning the version means every machine that installs the project gets the same NumPy, so results are reproducible.
 
 **Step 5: create today's script.** Save your code in `my-code/`, for example `my-code/arrays.py`, and run it with `python my-code/arrays.py` while the environment is active.
 
@@ -116,13 +117,13 @@ Output:
 2.5.5
 ```
 
-`import numpy as np` imports the library under the short name `np`. Everyone uses this name, so documentation and tutorials all write `np.array`, `np.zeros` and so on. Every example in this lesson assumes this line is at the top of your script.
+`import numpy as np` imports the library and binds it to the short name `np`. This alias is a universal convention: the official documentation and almost all published code write `np.array`, `np.zeros` and so on. Every example in this lesson assumes this line is at the top of the script.
 
 ---
 
 ## 2. Why NumPy: Lists Are Not Built for Numbers
 
-Suppose a shop wants to double every price in a list:
+A Python list is a general-purpose container: it can hold any mix of objects, and its operators work on the list as a whole, not on the numbers inside it. The difference is visible as soon as you try to scale a list of prices:
 
 ![prices * 2 on a list repeats the list: 100, 250, 400, 100, 250, 400. The same on a NumPy array multiplies every number: 200, 500, 800.](images/list-vs-array.svg)
 
@@ -137,7 +138,7 @@ Output:
 [100, 250, 400, 100, 250, 400]
 ```
 
-For a list, `*` repeats the list. To multiply each number, you need a loop or a comprehension:
+For a list, `*` with an integer means repetition. Multiplying each number requires a loop or a comprehension:
 
 ```python
 prices = [100, 250, 400]
@@ -151,7 +152,7 @@ Output:
 [200, 500, 800]
 ```
 
-A NumPy array does the arithmetic on every element:
+A NumPy array defines arithmetic operators element by element:
 
 ```python
 prices = np.array([100, 250, 400])
@@ -169,13 +170,13 @@ Output:
 How it works:
 
 - `np.array()` creates a NumPy array from a list.
-- `prices * 2` multiplies each element by `2`. There is no loop in your code. NumPy runs a fast loop inside.
-- `prices * 1.18` adds 18 percent tax to every price at once. The results are floats, so they print with a decimal point.
-- NumPy prints arrays with spaces and no commas. That is how you tell an array from a list in output.
+- `prices * 2` multiplies each element by `2`. Your code contains no loop; NumPy performs the iteration in compiled C code.
+- `prices * 1.18` adds 18 percent tax to every price. The results are floats, so they print with a decimal point.
+- NumPy prints arrays with spaces and no commas, which distinguishes an array from a list in output.
 
 ### Why this matters for AI
 
-Almost all data in machine learning is stored as arrays of numbers:
+In machine learning, almost all data is represented as numeric arrays:
 
 | Data | Array form | Example shape |
 |---|---|---|
@@ -186,9 +187,9 @@ Almost all data in machine learning is stored as arrays of numbers:
 | The weights of one layer of a neural network | 2-D array | `(768, 3072)` |
 | A batch of 32 colour photos | 4-D array | `(32, 224, 224, 3)` |
 
-A trained model is a set of such arrays, and a prediction is arithmetic on them.
+A trained model is a set of such arrays, and making a prediction is arithmetic on them. Libraries such as PyTorch use their own array types, but these follow NumPy's design closely.
 
-Compared with a list, a NumPy array is:
+The main differences between a list and a NumPy array:
 
 | Property | List | NumPy array |
 |---|---|---|
@@ -202,7 +203,7 @@ Compared with a list, a NumPy array is:
 
 ## 3. The ndarray and Its Attributes
 
-NumPy's array type is called **ndarray** (N-dimensional array). It is a grid of elements that all have one data type. Each array has attributes that describe it.
+An **ndarray** (N-dimensional array) is NumPy's array type: a grid of elements, all of one data type, stored in a single block of memory. The grid can have one dimension (a sequence), two (a table) or more. Every array carries attributes that describe its structure, and checking them is the first step when you load unfamiliar data.
 
 ![A 2-D NumPy array with 3 rows and 4 columns. Its shape is (3, 4), ndim is 2 and size is 12. Every value has the same dtype.](images/ndarray.svg)
 
@@ -235,11 +236,11 @@ float64
 | `size` | total number of elements | `4` |
 | `dtype` | the **dtype** (data type) of every element | `float64` |
 
-The **shape** `(4,)` is a tuple with one item. The comma is how Python writes a one-item tuple (Day 5).
+The **shape** `(4,)` is a tuple with one item; the trailing comma is Python's syntax for a one-item tuple (Day 5).
 
 ### Two-dimensional arrays
 
-A list of lists becomes a two-dimensional (2-D) array: a table. This array holds the marks of four students (rows) in three subjects (columns: Maths, Physics, Chemistry):
+A list of equal-length lists becomes a two-dimensional (2-D) array, which represents a table. This array holds the marks of four students (rows) in three subjects (columns: Maths, Physics, Chemistry):
 
 ```python
 marks = np.array([
@@ -269,7 +270,7 @@ Output:
 int64
 ```
 
-The shape `(4, 3)` lists rows first, then columns. Each dimension is also called an **axis**. Axes are numbered from 0:
+The shape `(4, 3)` lists rows first, then columns. Each dimension is called an **axis**, and axes are numbered from 0:
 
 ```text
               axis 1 (columns) -->
@@ -283,11 +284,11 @@ axis 0  |  [[  78,    85,      92 ],     student 0
 - Axis 0 runs down the rows. Its length is 4.
 - Axis 1 runs across the columns. Its length is 3.
 
-In machine learning, the usual input is a 2-D array with one row per example and one column per feature. You will see this layout again in pandas (Day 20) and scikit-learn (Day 25).
+In machine learning, the standard input is a 2-D array with one row per example (a sample) and one column per feature. The same layout appears in pandas (Day 20) and scikit-learn (Day 25).
 
 ### Higher dimensions
 
-Arrays can have any number of dimensions. This 3-D array stores sales for two weeks, two shops and three days:
+Arrays can have any number of dimensions. This 3-D array stores daily sales for two weeks, two shops and three days:
 
 ```python
 sales = np.array([
@@ -305,13 +306,13 @@ Output:
 (2, 2, 3)
 ```
 
-Read the shape `(2, 2, 3)` from left to right: 2 weeks, each with 2 shops, each with 3 days.
+Read the shape `(2, 2, 3)` from left to right: 2 weeks, each containing 2 shops, each containing 3 days.
 
 ---
 
 ## 4. Data Types (dtype)
 
-A NumPy array is **homogeneous**: every element has the same type. This makes it fast, because NumPy never checks the type of each element.
+A **dtype** (data type) is the type shared by every element of an array, together with its size in memory. An array is **homogeneous**: it has exactly one dtype. This is what makes NumPy fast. Because every element has the same type and size, NumPy can process the block without checking each element's type, as Python must do for a list.
 
 ![Every element of an array gets one dtype. An array made from 1, 2 and 3.5 mixes integers and a float, so all become float64: 1., 2. and 3.5. An array made from 4, the string "5" and 3 contains one string, so all become strings '4', '5' and '3' with dtype <U21. amounts.astype(int) on 99.9, 149.5 and 10.2 cuts off the decimals, giving 99, 149 and 10; calling np.round first gives 100, 150 and 10.](images/dtype-upcast.svg)
 
@@ -319,7 +320,7 @@ A NumPy array is **homogeneous**: every element has the same type. This makes it
 whole = np.array([1, 2, 3])
 mixed = np.array([1, 2, 3.5])
 flags = np.array([True, False, True])
-words = np.array(["chai", "coffee"])
+words = np.array(["Pune", "Mumbai"])
 
 print(whole.dtype, mixed.dtype, flags.dtype, words.dtype)
 print(mixed)
@@ -334,11 +335,11 @@ int64 float64 bool <U6
 
 How it works:
 
-- `int64` is a 64-bit integer and `float64` is a 64-bit float. The number is how many bits each element uses (64 bits = 8 bytes).
-- `mixed` has integers and a float, so NumPy turned every element into a `float64`. This is called **upcasting**: mixed types all become the more general type, so nothing is lost. The printed `1.` means `1.0`.
-- `<U6` means text of at most 6 characters. NumPy can store text, but it is built for numbers.
+- `int64` is a 64-bit integer and `float64` is a 64-bit float. The number is the size of each element in bits (64 bits = 8 bytes).
+- `mixed` contains integers and a float, so NumPy converted every element to `float64`. This is **upcasting**: when types are mixed, all elements are converted to the more general type, so no value is lost. The printed `1.` means `1.0`.
+- `<U6` means Unicode text of at most 6 characters. NumPy can store text, but it is designed for numbers.
 
-If one string appears in a list of numbers, every element becomes a string:
+If a single string appears among numbers, every element becomes a string:
 
 ```python
 ratings = np.array([4, "5", 3])
@@ -353,7 +354,7 @@ Output:
 <U21
 ```
 
-The quotes show that these are strings, so arithmetic on them fails. Data read from text files often arrives as strings, so check the `dtype` of new data first.
+The quotes show that the elements are strings, so arithmetic on them fails. Data read from CSV files and web forms often arrives as text, which is why checking the `dtype` is a routine first step with new data.
 
 ### Converting types with `astype()`
 
@@ -379,11 +380,11 @@ Output:
 [100 150  10]
 ```
 
-`astype(int)` on floats does **truncation**: it cuts off the decimal part, so `99.9` becomes `99`, not `100`. To round to the nearest whole number, call `np.round()` first.
+`astype(int)` on floats performs **truncation**: it discards the decimal part, so `99.9` becomes `99`, not `100`. To round to the nearest whole number, call `np.round()` first. In financial data this distinction matters, because truncation always rounds positive amounts down.
 
 ### Choosing a dtype and measuring memory
 
-You can set the dtype when you create an array. The `nbytes` attribute shows how much memory the elements use:
+You can set the dtype when you create an array. The `nbytes` attribute gives the memory used by the elements, in bytes:
 
 ```python
 default_floats = np.zeros(1_000_000)
@@ -400,7 +401,7 @@ float64 8000000
 float32 4000000
 ```
 
-`1_000_000` is one million (the underscores only make it easier to read). A million `float64` values take 8 MB. A million `float32` values take 4 MB.
+`1_000_000` is one million; Python ignores underscores in numeric literals, so they serve only as digit separators. A million `float64` values take 8 MB and a million `float32` values take 4 MB. For large models and datasets, choosing a smaller dtype halves memory use at the cost of precision.
 
 Common dtypes:
 
@@ -416,7 +417,7 @@ Common dtypes:
 
 ## 5. Creating Arrays with Functions
 
-Typing every value of a large array is not practical. **Creation functions** build arrays for you.
+A **creation function** builds a new array from a description, such as a shape and a fill value, instead of from a list. They are used to allocate result arrays, generate coordinate ranges for charts, and initialise matrices, where typing the values out would be impractical.
 
 ![Four creation functions drawn as grids. np.zeros(5) is one row of five 0. values. np.ones((2, 3)) is 2 rows and 3 columns of 1. values. np.full((2, 4), 7) is 2 rows and 4 columns of 7. np.eye(3) is a 3 by 3 identity matrix: 1. on the diagonal and 0. everywhere else.](images/creation-functions.svg)
 
@@ -440,10 +441,10 @@ Output:
  [0. 0. 1.]]
 ```
 
-- `np.zeros(5)` creates five zeros. They are `float64` by default.
+- `np.zeros(5)` creates five zeros, which are `float64` by default.
 - For two or more dimensions, pass the shape as **one tuple**: `np.ones((2, 3))`, not `np.ones(2, 3)`.
-- `np.full(shape, value)` fills an array with any value.
-- `np.eye(3)` creates an identity matrix: ones on the diagonal and zeros elsewhere. (A matrix is a 2-D grid of numbers.)
+- `np.full(shape, value)` fills an array with a given value.
+- `np.eye(3)` creates an identity matrix: ones on the diagonal and zeros elsewhere. A matrix is a 2-D array of numbers; the identity matrix is the matrix equivalent of the number 1 in multiplication.
 
 ### Number ranges: `np.arange()` and `np.linspace()`
 
@@ -472,7 +473,7 @@ Output:
 | `np.arange(start, stop, step)` | like `range()`, but the step may be a float | excluded | the gap between values |
 | `np.linspace(start, stop, num)` | start, stop and how many values | included | how many values you need |
 
-`np.linspace()` is the usual way to create evenly spaced points, for example for a chart. When the step is a float, prefer `np.linspace()`. Floats are not exact (Day 2), so `np.arange()` can include or miss the last value by surprise.
+`np.linspace()` is the standard way to create evenly spaced points, for example the x-values of a chart. When the step would be a float, prefer `np.linspace()`: floats are not exact (Day 2), so with a float step `np.arange()` can unexpectedly include or omit the final value.
 
 ### Arrays shaped like another array
 
@@ -491,23 +492,23 @@ Output:
  [100 100 100]]
 ```
 
-`np.zeros_like(marks)` creates an array with the same shape and dtype as `marks`, filled with zeros. This is handy for a result array of the right size.
+`np.zeros_like(marks)` creates an array with the same shape and dtype as `marks`, filled with zeros. It is the usual way to allocate a result array that must match an existing one.
 
-Day 19 shows how to create random arrays.
+Day 19 covers random arrays.
 
 ---
 
 ## 6. Vectorised Arithmetic
 
-An **element-wise operation** is applied to each element separately. Working on whole arrays like this, instead of writing a Python loop, is called **vectorisation**.
+An **element-wise operation** is applied to each element separately, or to each pair of elements in matching positions. **Vectorisation** is the practice of expressing a computation as operations on whole arrays instead of a Python loop over elements. Vectorised code is shorter, closer to the mathematical formula, and typically one to two orders of magnitude faster.
 
 ![The celsius array 28.0, 31.5, 33.0, 29.5, 35.0, 36.5 and 30.0 goes through times 9 divided by 5 plus 32 on every element at once, giving the fahrenheit array 82.4, 88.7, 91.4, 85.1, 95.0, 97.7 and 86.0.](images/vectorised.svg)
 
 ### An array and a scalar
 
-A **scalar** is a single number. When you combine an array with a scalar, the scalar is applied to every element.
+A **scalar** is a single number. When an array is combined with a scalar, the operation is applied between the scalar and every element.
 
-Example: a weather app converts a week of temperatures from Celsius to Fahrenheit.
+Example: converting a week of temperature readings from Celsius to Fahrenheit.
 
 ```python
 celsius = np.array([28.0, 31.5, 33.0, 29.5, 35.0, 36.5, 30.0])
@@ -521,13 +522,13 @@ Output:
 [82.4 88.7 91.4 85.1 95.  97.7 86. ]
 ```
 
-`celsius * 9 / 5 + 32` is the same formula you would write for one number. NumPy applies it to all seven values.
+`celsius * 9 / 5 + 32` is the formula you would write for a single number; NumPy applies it to all seven values.
 
 ### Two arrays of the same shape
 
-When both arrays have the same shape, the operation pairs up elements in matching positions.
+When both arrays have the same shape, the operation pairs elements in matching positions.
 
-Example: a shop works out revenue per product from units sold and unit price.
+Example: revenue per product from units sold and unit price.
 
 ```python
 units = np.array([12, 30, 7, 18])
@@ -559,11 +560,11 @@ Output:
 [False False  True False  True  True False]
 ```
 
-A comparison is also element-wise. The result is an array of `bool` values. Section 9 uses these to filter data.
+Comparison operators are also element-wise, and the result is an array of `bool` values. Section 9 uses such arrays to filter data.
 
 ### Universal functions
 
-A **universal function** (ufunc) is a NumPy function that works element-wise. Use them instead of the `math` module, which works on only one number at a time.
+A **universal function** (ufunc) is a NumPy function that operates element-wise on arrays. Use ufuncs instead of the `math` module, whose functions accept only one number at a time.
 
 ```python
 values = np.array([1.0, 4.0, 9.0, 16.0])
@@ -586,7 +587,7 @@ Output:
 
 `np.log()` is the natural logarithm. `np.round(array, 2)` rounds every element to two decimal places.
 
-AI example: many models that sort things into two groups end with the **sigmoid function**, `1 / (1 + e^(-z))`. Here `e` is the number 2.718... and `z` is the model's raw score. The function turns any number into a value between 0 and 1, read as a probability. With NumPy, it works on many scores at once:
+An example from machine learning: binary classification models, which assign each input to one of two classes, usually end with the **sigmoid function**, `1 / (1 + e^(-z))`. Here `e` is Euler's number (2.718...) and `z` is the model's raw score. The function maps any real number to a value between 0 and 1, which is interpreted as a probability. With NumPy, it applies to a whole batch of scores in one expression:
 
 ```python
 scores = np.array([-2.0, 0.0, 2.0, 5.0])
@@ -600,11 +601,11 @@ Output:
 [0.119 0.5   0.881 0.993]
 ```
 
-`np.exp()` raises e to the power of each element. A score of `0.0` gives exactly `0.5`, and larger scores move towards `1`. On Day 25 you train a model (logistic regression) that uses this function.
+`np.exp()` raises e to the power of each element. A score of `0.0` gives exactly `0.5`; larger scores approach `1` and more negative scores approach `0`. On Day 25 you train a logistic regression model, which uses this function.
 
 ### Aggregation methods
 
-An **aggregation** reduces many values to one summary value. Arrays have aggregation methods:
+An **aggregation** reduces many values to one summary value. Arrays provide aggregation methods:
 
 ```python
 print(revenue.sum())
@@ -631,15 +632,15 @@ Output:
 | `argmin()`, `argmax()` | the **index** of the smallest or largest value |
 | `std()` | standard deviation: how spread out the values are (Day 19) |
 
-`argmax()` returned `2`, the position of `840.0`. With indexing, it answers questions such as "which product earned the most?". On Day 19 you will get totals per row or per column.
+`argmax()` returned `2`, the position of `840.0`. Combined with indexing, it answers questions such as "which product earned the most?". Day 19 extends aggregation to totals per row or per column.
 
 ---
 
 ## 7. Indexing and Slicing 1-D Arrays
 
-Indexing and slicing work as they do for lists (Day 5).
+Indexing selects one element by its position; slicing selects a range of positions with `start:stop:step`. Both use the same syntax as lists (Day 5). The important difference, covered at the end of this section, is what a slice returns.
 
-![Top: weekend, a slice of week from position 5 onwards, is a view. It looks at the last two cells of week, so setting the first element of weekend to 0 also changes week at position 5 from 12000 to 0. Bottom: the same slice followed by .copy() gets its own two cells, so setting its first element to 0 changes only the copy, and week still holds 12000.](images/view-vs-copy.svg)
+![Top: weekend, a slice of week from position 5 onwards, is a view. It refers to the same memory as the last two elements of week, so setting the first element of weekend to 0 also changes week at position 5 from 12000 to 0. Bottom: the same slice followed by .copy() has its own memory for its two elements, so setting its first element to 0 changes only the copy, and week still holds 12000.](images/view-vs-copy.svg)
 
 Example: daily step counts from a fitness tracker for one week, Monday to Sunday.
 
@@ -663,7 +664,7 @@ Output:
 [ 3900 12000  7600 10300  6500  8100  4200]
 ```
 
-You can also assign to an index or a slice:
+You can also assign to an index or to a slice:
 
 ```python
 steps[0] = 4500
@@ -677,11 +678,11 @@ Output:
 [ 4500  8100  6500 10300  7600     0     0]
 ```
 
-`steps[5:] = 0` sets every element of the slice to `0`. A list cannot do this.
+`steps[5:] = 0` assigns `0` to every element of the slice. A list does not support this: assigning a number to a list slice raises a `TypeError`.
 
 ### Fancy indexing
 
-**Fancy indexing** selects elements with a list of positions:
+**Fancy indexing** selects elements by passing a list (or array) of positions:
 
 ```python
 steps = np.array([4200, 8100, 6500, 10300, 7600, 12000, 3900])
@@ -694,11 +695,11 @@ Output:
 [4200 6500 7600]
 ```
 
-Note the double brackets: the outer pair is for indexing, and the inner pair is the list of positions.
+The outer brackets are the indexing operator; the inner brackets form the list of positions.
 
 ### Views and copies
 
-This is the key difference from lists. Slicing a list creates a new list. Slicing an array creates a **view**: a new array that shares the same data as the original. Changing the view changes the original.
+A **view** is a new array object that refers to the same data in memory as the original array. Slicing a list creates a new list with its own copies of the references. Slicing an array creates a view, so modifying the view modifies the original.
 
 ```python
 week = np.array([4200, 8100, 6500, 10300, 7600, 12000, 3900])
@@ -716,7 +717,7 @@ Output:
 [ 4200  8100  6500 10300  7600     0  3900]
 ```
 
-Changing `weekend[0]` also changed `week[5]`, because both look at the same memory. NumPy does this on purpose: slicing a huge dataset is instant, because no data is copied.
+Changing `weekend[0]` also changed `week[5]`, because both arrays refer to the same memory. This is a deliberate design choice: slicing a large dataset takes constant time and no extra memory, because no data is copied. The cost is that an unintended write through a view silently alters the source data.
 
 When you need an independent array, call `copy()`:
 
@@ -736,13 +737,13 @@ Output:
 [ 4200  8100  6500 10300  7600 12000  3900]
 ```
 
-Rule: slicing creates a view. Fancy indexing and boolean masks (Section 9) create copies. If you will change a slice but want to keep the original, use `copy()`.
+Rule: basic slicing returns a view; fancy indexing and boolean masks (Section 9) return copies. If you intend to modify a slice and must keep the original intact, call `copy()`.
 
 ---
 
 ## 8. Indexing 2-D Arrays
 
-In a 2-D array, give one index per axis, separated by a comma: `array[row, column]`.
+A 2-D array takes one index per axis, separated by a comma: `array[row, column]`. Each position can be a single index, a slice, or `:` for the whole axis.
 
 ![The marks array as a grid of 4 rows and 3 columns. marks[0, 2] is row 0, column 2, the value 92, shown shaded. marks[1] is the whole of row 1: 64, 70 and 58, shown with a dashed outline.](images/index-2d.svg)
 
@@ -782,13 +783,13 @@ Output:
 | `marks[:, 0]` | all rows, column 0 | every student's Maths mark |
 | `marks[1:3, 0:2]` | rows 1 and 2, columns 0 and 1 | a 2 x 2 block |
 
-A colon on its own means "everything along this axis". `marks[:, 0]` reads as "all rows, column 0".
+A colon on its own means "everything along this axis", so `marks[:, 0]` reads as "all rows, column 0".
 
-You may see `marks[0][2]` in other code. It gives the same value, but `marks[0, 2]` is the normal NumPy form.
+You may see `marks[0][2]` in other code. It returns the same value, but it indexes twice and creates an intermediate row array; `marks[0, 2]` is the standard NumPy form.
 
 ### Updating a column
 
-Example: a school adds 5 extra marks to Chemistry for every student.
+Example: a moderation adjustment adds 5 marks to every student's Chemistry mark.
 
 ```python
 updated = marks.copy()
@@ -805,17 +806,17 @@ Output:
  [ 55  62  54]]
 ```
 
-`copy()` keeps the original `marks` unchanged for the later examples.
+Working on `copy()` leaves the original `marks` unchanged for the later examples.
 
 ---
 
 ## 9. Boolean Masks
 
-A **boolean mask** is an array of `True` and `False` values with the same shape as the data. Indexing with a mask keeps the elements where the mask is `True`. This is how you filter data in NumPy, and pandas works the same way (Day 20).
+A **boolean mask** is an array of `True` and `False` values with the same shape as the data it selects from. Indexing an array with a mask returns the elements at the positions where the mask is `True`. Masks are NumPy's filtering mechanism, and pandas uses the same approach to filter rows (Day 20).
 
 ![The amounts array 250, 12000, 899, 45000, 150, 7800 and 23000. The mask amounts > 10000 is True at positions 1, 3 and 6, shown shaded. amounts[is_large] keeps only those values: 12000, 45000 and 23000.](images/boolean-mask.svg)
 
-Example: a payments app flags transactions above Rs. 10,000 for review.
+Example: a payments system flags transactions above Rs. 10,000 for review.
 
 ```python
 amounts = np.array([250, 12000, 899, 45000, 150, 7800, 23000])
@@ -839,15 +840,15 @@ Output:
 How it works:
 
 1. `amounts > 10000` builds the mask: one Boolean per transaction.
-2. `amounts[is_large]` keeps only the elements where the mask is `True`.
-3. `is_large.sum()` counts the `True` values, because `True` counts as `1` and `False` as `0`.
+2. `amounts[is_large]` returns only the elements where the mask is `True`.
+3. `is_large.sum()` counts the `True` values, because in arithmetic `True` is `1` and `False` is `0`.
 4. `is_large.mean()` gives the fraction of `True` values: 3 of 7 transactions are large.
 
-You can write the mask inside the brackets: `amounts[amounts > 10000]`. Read it as "amounts where amounts is greater than 10000".
+The mask can also be written inside the brackets: `amounts[amounts > 10000]`, read as "amounts where amounts is greater than 10000".
 
 ### Combining conditions
 
-Use `&` (and), `|` (or) and `~` (not). Each condition must be in parentheses.
+Combine masks with the element-wise operators `&` (and), `|` (or) and `~` (not). Each condition must be in parentheses.
 
 ```python
 medium = (amounts >= 500) & (amounts <= 10000)
@@ -867,14 +868,14 @@ Output:
 [  250 12000 45000   150 23000]
 ```
 
-Two rules to remember:
+Two rules apply:
 
-- Do not use `and`, `or` and `not` with arrays. They need a single `True` or `False`, but an array holds many values, so Python raises a `ValueError` (see Common Errors).
-- The parentheses are required. Python does `&` before `>=`, so `amounts >= 500 & amounts <= 10000` runs in the wrong order.
+- Do not use `and`, `or` and `not` with arrays. These keywords need a single truth value, and an array of several elements does not have one, so Python raises a `ValueError` (see Common Errors).
+- The parentheses are required. `&` has higher precedence than `>=`, so `amounts >= 500 & amounts <= 10000` is evaluated in the wrong order.
 
 ### Replacing values through a mask
 
-Example: a temperature sensor records `-999.0` when a reading fails. Before analysis, the failed readings are replaced with the average of the valid ones.
+Example: a temperature sensor records `-999.0` when a reading fails. Such placeholder values are common in sensor and survey data. Before analysis, the failed readings are replaced with the average of the valid ones.
 
 ```python
 readings = np.array([22.5, 23.1, -999.0, 24.0, -999.0, 23.6])
@@ -895,11 +896,11 @@ Output:
 [22.5 23.1 23.3 24.  23.3 23.6]
 ```
 
-The mean of all readings is useless, because the `-999.0` values drag it down. The mean of the valid readings prints as `23.299999999999997` because floats are not exact (Day 2). The array display rounds it to `23.3`. Filling missing values like this is called **imputation**. You will do it with pandas on Day 21.
+The mean of all readings is meaningless, because the `-999.0` placeholders pull it far below any real temperature. The mean of the valid readings prints as `23.299999999999997` because floats are not exact (Day 2); the array display rounds it to `23.3`. Replacing missing values with estimates in this way is called **imputation**. Day 21 does the same with pandas.
 
 ### Choosing values with `np.where()`
 
-`np.where(condition, value_if_true, value_if_false)` builds a new array by choosing between two values for each element. It is the array version of an `if`/`else`.
+`np.where(condition, value_if_true, value_if_false)` builds a new array by choosing, for each element, between two values. It is the vectorised equivalent of an `if`/`else` expression.
 
 ```python
 labels = np.where(amounts > 10000, "review", "ok")
@@ -930,7 +931,7 @@ True
 True
 ```
 
-`all()` returns `True` if every element is `True`. `any()` returns `True` if at least one element is `True`. The `ValueError` message in Common Errors suggests these.
+`all()` returns `True` if every element is `True`; `any()` returns `True` if at least one is. These are the methods the `ValueError` message in Common Errors refers to. They are useful for validation checks, such as confirming that no amount is negative before processing a batch.
 
 ### Selecting rows by a condition on one column
 
@@ -950,13 +951,13 @@ Output:
  [88 91 95]]
 ```
 
-"Select the rows where a column meets a condition" is the most common filter in data analysis.
+Selecting the rows where one column meets a condition is the basic filtering operation in data analysis, and pandas expresses it the same way.
 
 ---
 
 ## 10. Vectorisation versus Loops: Measuring the Speed
 
-The program below adds up the squares of the numbers 0 to 999,999 in three ways, and times each one with `time.perf_counter()`.
+The performance claim in Section 2 can be measured directly. The program below computes the sum of the squares of the numbers 0 to 999,999 in three ways and times each with `time.perf_counter()`.
 
 ![Why NumPy is faster. A list stores references to separate Python objects scattered across memory, and Python checks the type of each one. A NumPy array stores the numbers side by side in one block with one dtype, int64, and loops over them in compiled C. Sample times for the sum of squares of one million numbers: for loop 89.41 ms, list comprehension 70.58 ms, NumPy 2.56 ms.](images/contiguous-memory.svg)
 
@@ -998,21 +999,21 @@ NumPy vectorised   :    2.56 ms
 NumPy is about 35 times faster than the loop
 ```
 
-All three give the same answer, but NumPy is many times faster. Run it a few times: the numbers change, but NumPy stays far ahead. `int()` turns NumPy's result into a plain Python integer, so the three totals can be compared.
+All three produce the same total, and the vectorised version is an order of magnitude faster. Timings vary between runs and machines, but the ratio stays similar. `int()` converts NumPy's result to a plain Python integer so the three totals can be compared.
 
 ### Why NumPy is faster
 
-1. **One dtype.** In a list, every element is a separate Python object, and Python checks its type each time. In an array, all elements share one dtype, so the type is checked once.
-2. **Contiguous memory.** NumPy stores the numbers in **contiguous memory**: side by side in one block. A list points to objects spread around memory. The computer reads one block much faster.
-3. **Compiled loops.** The loop still happens, but inside NumPy's fast compiled code (written in C), not in Python.
+1. **One dtype.** In a list, every element is a separate Python object, and the interpreter checks its type at every operation. In an array, all elements share one dtype, so the type is resolved once for the whole operation.
+2. **Contiguous memory.** NumPy stores the numbers in **contiguous memory**: side by side in one block. A list stores references to objects scattered across memory. The processor reads a contiguous block far more efficiently, because it loads neighbouring values into its cache together.
+3. **Compiled loops.** The iteration still happens, but in NumPy's compiled C code rather than in the Python interpreter.
 
-Rule for the rest of the course: before you write a `for` loop over an array, look for a vectorised way to do it.
+Guideline for the rest of the course: before writing a `for` loop over an array, look for a vectorised expression.
 
 ---
 
 ## 11. Combined Example: Delivery Time Report
 
-A food delivery company records the delivery time (minutes) and distance (km) for twelve orders. A time of `-1` means the tracking failed. The program cleans the data and reports on it without a single loop.
+A food delivery company records the delivery time (minutes) and distance (km) for twelve orders. A time of `-1` means tracking failed for that order. The program cleans the data and produces a summary report using only array operations, with no loops.
 
 ![Three parallel arrays, order_ids, minutes and distance_km, where each position is one order. The mask valid = minutes > 0 is False only for order 106, whose time is -1. Applying the same mask to all three arrays removes position 5 from each, so the arrays stay aligned and 11 of 12 orders are kept.](images/parallel-mask.svg)
 
@@ -1055,12 +1056,12 @@ Speeds (km/h)    : [ 8.  10.   7.   7.3  8.7  8.5  7.6  9.1  8.5  6.   7. ]
 How it works:
 
 1. `np.arange(101, 113)` creates the order IDs 101 to 112.
-2. One mask, `valid`, is applied to all three arrays. Position 5 in each array is the same order, so they stay lined up after filtering.
-3. `distance_km / (minutes / 60)` turns minutes into hours and divides, giving the speed of every order at once.
+2. The three arrays are **parallel**: position 5 in each refers to the same order. Applying the one mask `valid` to all three keeps them aligned after filtering.
+3. `distance_km / (minutes / 60)` converts minutes to hours and divides, giving the speed of every order.
 4. `late` is a mask. Its `sum()` counts late orders, its `mean()` gives the late fraction, and `order_ids[late]` lists them.
-5. `argmax()` gives the position of the fastest order, used to index both `order_ids` and `speed_kmh`.
+5. `argmax()` gives the position of the fastest order, which then indexes both `order_ids` and `speed_kmh`.
 
-Filtering several separate arrays with one mask works, but it is easy to forget one. pandas (Day 20) keeps the columns together in one table.
+Filtering parallel arrays with a shared mask works, but forgetting to filter one array leaves it misaligned with the others. pandas (Day 20) avoids this by keeping the columns together in one table.
 
 ---
 
@@ -1152,7 +1153,7 @@ middle[0] = 99
 2. The array expression gives `[ 6 12 18]`, each element multiplied by 3. The list expression gives `[2, 4, 6, 2, 4, 6, 2, 4, 6]`, the list repeated three times.
 3. `[10 99 30 40]`. `middle` is a view of `prices`, so changing `middle[0]` changes `prices[1]`.
 4. `scores[(scores >= 40) & (scores < 90)]`. Each condition needs its own parentheses, and `&` replaces `and`.
-5. The array stores numbers of one dtype side by side in memory, and the loop runs in fast compiled code. A list loop runs in Python and checks the type of every element each time.
+5. The array stores numbers of one dtype side by side in memory, and the iteration runs in compiled C code. A loop over a list runs in the Python interpreter, which checks the type of every element at every step.
 
 </details>
 

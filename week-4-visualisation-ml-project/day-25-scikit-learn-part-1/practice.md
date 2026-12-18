@@ -81,7 +81,7 @@ First 3 test labels: [308, 13, 414]
 
 ### Exercise 4: One city only
 
-In the lesson, area alone gave a test R2 of 0.232, partly because prices differ so much between cities. Test this: keep only the rows where `city` is `"Pune"`, split them with `test_size=0.2` and `random_state=42`, and train a `LinearRegression` on `area_sqft` alone. Print the number of Pune rows, the slope, the intercept and the test R2.
+In the lesson, area alone gave a test R2 of 0.232, partly because prices differ so much between cities. To test this explanation, keep only the rows where `city` is `"Pune"`, split them with `test_size=0.2` and `random_state=42`, and train a `LinearRegression` on `area_sqft` alone. Print the number of Pune rows, the slope, the intercept and the test R2.
 
 Expected output:
 
@@ -92,7 +92,7 @@ Intercept: 0.17 lakh
 Test R2  : 0.309
 ```
 
-R2 is higher within one city, but still low. Add a comment to your script naming two other columns that could explain the rest.
+R2 is higher within one city, but still low. Add a comment to your script naming two other columns that could explain the remaining variation.
 
 <details><summary>Hint 1</summary>
 
@@ -142,7 +142,7 @@ Correct: 36 of 38
 Prediction for petal 4.5 x 1.5 cm: versicolor
 ```
 
-Two measurements give the same accuracy as all four. A few well-chosen features are often as good as many.
+Two measurements give the same accuracy as all four. A small set of informative features often performs as well as a large one.
 
 <details><summary>Hint 1</summary>
 
@@ -173,7 +173,7 @@ random_state=4: test R2 0.295
 Spread (max - min): 0.166
 ```
 
-The same model scores from 0.129 to 0.295, depending only on which 100 houses are in the test set. So one test score is an estimate, not an exact value. Day 26 introduces cross-validation, which deals with this.
+The same model scores anywhere from 0.129 to 0.295, depending only on which 100 houses are in the test set. A single test score is therefore an estimate, not an exact value. Day 26 introduces cross-validation, which addresses this by averaging the score over several splits.
 
 <details><summary>Hint 1</summary>
 
@@ -203,7 +203,7 @@ Expected output:
 {'Mumbai': 5}
 ```
 
-All five of the largest errors are Mumbai flats. This confirms the lesson: the model needs to know the city.
+All five of the largest errors are Mumbai flats, which confirms the finding in the lesson: the model needs the city as a feature.
 
 <details><summary>Hint 1</summary>
 

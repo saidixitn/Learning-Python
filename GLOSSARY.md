@@ -18,7 +18,7 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **`__str__`** | The special method that returns readable text for end users; used by `print()`, `str()` and f-strings | `Metro card of Riya (balance Rs. 200)` | [Day 13](week-2-structured-programs/day-13-oop-part-1/lesson.md) |
 | **Absolute path** | A path that starts at the root of a drive and identifies exactly one location | `C:\Users\Arjun\notes.txt` | [Day 11](week-2-structured-programs/day-11-files/lesson.md) |
 | **Accessor** | A pandas attribute that gives a column extra methods for one kind of data, such as text (`.str`) or dates (`.dt`) | `.str`, `.dt` | [Day 21](week-3-professional-practices-data/day-21-pandas-part-2/lesson.md) |
-| **Accumulator pattern** | Start a variable before the loop and add to it on each iteration | `total += price` | [Day 4](week-1-basics/day-04-loops/lesson.md) |
+| **Accumulator pattern** | A loop pattern in which a variable is initialised before the loop and updated on each iteration to build a result, such as a running total | `total += price` | [Day 4](week-1-basics/day-04-loops/lesson.md) |
 | **Accuracy** | The fraction of predictions that are correct | 36 correct of 38 is `0.947` | [Day 25](week-4-visualisation-ml-project/day-25-scikit-learn-part-1/lesson.md) |
 | **Activate** | To switch the current terminal to a virtual environment's `python` and `pip` | `.venv\Scripts\Activate.ps1` | [Day 12](week-2-structured-programs/day-12-modules-venv-git/lesson.md) |
 | **Activation function (ReLU)** | A function applied to a layer's outputs; ReLU replaces negative values with 0 | `np.maximum(outputs, 0)` | [Day 19](week-3-professional-practices-data/day-19-numpy-part-2/lesson.md) |
@@ -34,8 +34,8 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **API key** | A secret string that identifies your account to an API | stored in `.env` | [Day 15](week-3-professional-practices-data/day-15-apis/lesson.md) |
 | **API server** | A program that waits for HTTP requests and sends back responses, usually JSON | your prediction service | [Day 27](week-4-visualisation-ml-project/day-27-fastapi-pydantic/lesson.md) |
 | **Application object** | The `FastAPI` object on which every endpoint is registered | `app = FastAPI()` | [Day 27](week-4-visualisation-ml-project/day-27-fastapi-pydantic/lesson.md) |
-| **`apply()`** | Calls a function on every value (or every row) and collects the results | `orders["rating"].apply(rating_label)` | [Day 21](week-3-professional-practices-data/day-21-pandas-part-2/lesson.md) |
-| **argsort** | Returns the indices that would sort an array | `scores.argsort()` | [Day 19](week-3-professional-practices-data/day-19-numpy-part-2/lesson.md) |
+| **`apply()`** | A pandas method that calls a function on every value (or every row) and collects the results | `orders["rating"].apply(rating_label)` | [Day 21](week-3-professional-practices-data/day-21-pandas-part-2/lesson.md) |
+| **argsort** | A NumPy function that returns the indices that would sort an array | `scores.argsort()` | [Day 19](week-3-professional-practices-data/day-19-numpy-part-2/lesson.md) |
 | **Argument** | A value you pass to a function inside the parentheses | `"Hi"` in `print("Hi")` | [Day 1](week-1-basics/day-01-hello-python/lesson.md) |
 | **Argument unpacking** | Using `*` or `**` in a call to spread a sequence or a dictionary into separate arguments | `area(*size)`, `area(**settings)` | [Day 9](week-2-structured-programs/day-09-functions-advanced/lesson.md) |
 | **Arithmetic operator** | An operator that performs a mathematical calculation | `+ - * / // % **` | [Day 2](week-1-basics/day-02-numbers-text-input/lesson.md) |
@@ -45,7 +45,7 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **`assert` statement** | A statement that raises `AssertionError` if its condition is false | `assert total >= 0` | [Day 16](week-3-professional-practices-data/day-16-testing-type-hints/lesson.md) |
 | **`AssertionError`** | The exception raised when an `assert` condition is false | `AssertionError: balance is negative` | [Day 16](week-3-professional-practices-data/day-16-testing-type-hints/lesson.md) |
 | **Assignment** | Binding a name to a value using `=` | `age = 24` | [Day 1](week-1-basics/day-01-hello-python/lesson.md) |
-| **Attribute** | A name attached to an object and accessed with a dot, such as a method | `upper` in `"hi".upper()` | [Day 7](week-1-basics/day-07-review/lesson.md) |
+| **Attribute** | A name stored on an object and accessed with a dot; it can hold data or a method | `upper` in `"hi".upper()` | [Day 7](week-1-basics/day-07-review/lesson.md) |
 | **Augmented assignment** | An operator that updates a variable using its current value | `score += 5` | [Day 2](week-1-basics/day-02-numbers-text-input/lesson.md) |
 | **Authentication** | Proving to a server who you are, usually with an API key or token | the `Authorization` header | [Day 15](week-3-professional-practices-data/day-15-apis/lesson.md) |
 | **Auto-reload** | A development mode in which the server restarts automatically when you save a file | `--reload` | [Day 27](week-4-visualisation-ml-project/day-27-fastapi-pydantic/lesson.md) |
@@ -55,7 +55,7 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **Axis** | A numbered dimension of an array; axis 0 runs down the rows, axis 1 runs across the columns | `marks[:, 0]` reads along axis 0 | [Day 18](week-3-professional-practices-data/day-18-numpy-part-1/lesson.md) |
 | **`axis` argument** | Tells an aggregation which axis to collapse; that axis disappears from the result's shape | `sales.sum(axis=0)` | [Day 19](week-3-professional-practices-data/day-19-numpy-part-2/lesson.md) |
 | **Backend** | The part of Matplotlib that renders the chart to a window or a file | the default window backend | [Day 22](week-4-visualisation-ml-project/day-22-matplotlib/lesson.md) |
-| **Bar chart** | Rectangles whose lengths represent values for separate categories | orders per weekday | [Day 22](week-4-visualisation-ml-project/day-22-matplotlib/lesson.md) |
+| **Bar chart** | A chart that represents values for separate categories as bars whose lengths are proportional to the values | orders per weekday | [Day 22](week-4-visualisation-ml-project/day-22-matplotlib/lesson.md) |
 | **Bare `except`** | An `except` clause without an exception type; it catches everything, including `Ctrl + C` | `except:` | [Day 10](week-2-structured-programs/day-10-exceptions/lesson.md) |
 | **Base class** | A general class that more specific classes are built from; an `except` for a base class also catches all its subclasses | `Exception` | [Day 10](week-2-structured-programs/day-10-exceptions/lesson.md) |
 | **Base URL** | The common start shared by all endpoints of an API | `https://api.open-meteo.com/v1` | [Day 15](week-3-professional-practices-data/day-15-apis/lesson.md) |
@@ -78,9 +78,9 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **Broadcasting** | NumPy's rule for doing arithmetic on arrays of different but compatible shapes. The smaller array is stretched to match, without copying data | `(4, 3)` with `(3,)` | [Day 19](week-3-professional-practices-data/day-19-numpy-part-2/lesson.md) |
 | **Brute-force solution** | A straightforward solution that tries every possibility; correct but often slow | checking every pair with two loops | [Day 28](week-4-visualisation-ml-project/day-28-interview-practice/lesson.md) |
 | **Bug** | A mistake in a program that makes it crash or behave incorrectly | a missing `:` | [Day 7](week-1-basics/day-07-review/lesson.md) |
-| **Built-in function** | A function that comes with Python, ready to use | `print`, `len` | [Day 1](week-1-basics/day-01-hello-python/lesson.md) |
+| **Built-in function** | A function that is always available in Python without an import, such as `print()` or `len()` | `print`, `len` | [Day 1](week-1-basics/day-01-hello-python/lesson.md) |
 | **Built-in scope** | The scope that holds the names Python provides automatically | `print`, `len`, `list` | [Day 9](week-2-structured-programs/day-09-functions-advanced/lesson.md) |
-| **Bytes** | A sequence of small numbers (0 to 255); the form in which all data is stored on disk | `b'\xe2\x82\xb9'` | [Day 11](week-2-structured-programs/day-11-files/lesson.md) |
+| **Bytes** | A sequence of integers from 0 to 255; the form in which all data is stored on disk and sent over a network | `b'\xe2\x82\xb9'` | [Day 11](week-2-structured-programs/day-11-files/lesson.md) |
 | **Cache** | A saved copy of a result, reused instead of repeating the same work | a saved forecast file | [Day 15](week-3-professional-practices-data/day-15-apis/lesson.md) |
 | **Call stack** | The chain of function calls that are active at a given moment; a traceback prints it | `checkout()` called `order_total()` | [Day 10](week-2-structured-programs/day-10-exceptions/lesson.md) |
 | **Caller** | The code that calls a function and receives its return value | `size = area(4, 5)` | [Day 8](week-2-structured-programs/day-08-functions/lesson.md) |
@@ -94,7 +94,7 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **Channel** | One colour component of an image; RGB images have red, green and blue channels | `image[:, :, 0]` | [Day 19](week-3-professional-practices-data/day-19-numpy-part-2/lesson.md) |
 | **Character encoding** | The rules that convert text characters into bytes and back | UTF-8, cp1252 | [Day 11](week-2-structured-programs/day-11-files/lesson.md) |
 | **Clarifying question** | A question you ask to remove ambiguity before you start solving a problem | "Can the list be empty?" | [Day 28](week-4-visualisation-ml-project/day-28-interview-practice/lesson.md) |
-| **Class** | A blueprint that defines what data its objects hold and what they can do. In machine learning (Day 25), one of the categories a model can predict | `class MetroCard:`; `"spam"` | [Day 13](week-2-structured-programs/day-13-oop-part-1/lesson.md) |
+| **Class** | A definition of a type of object: the data its instances hold and the methods they support. In machine learning (Day 25), one of the categories a model can predict | `class MetroCard:`; `"spam"` | [Day 13](week-2-structured-programs/day-13-oop-part-1/lesson.md) |
 | **Class attribute** | A variable defined directly in the class body; it is shared by all instances of the class | `MINIMUM_FARE = 10` | [Day 13](week-2-structured-programs/day-13-oop-part-1/lesson.md) |
 | **Class body** | The indented block under the `class` line, which contains the class's attributes and methods | the methods of `MetroCard` | [Day 13](week-2-structured-programs/day-13-oop-part-1/lesson.md) |
 | **Class imbalance** | A situation in which one class is much rarer than the other | 5 fraud cases in 100 payments | [Day 26](week-4-visualisation-ml-project/day-26-scikit-learn-part-2/lesson.md) |
@@ -103,7 +103,7 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **Clean-up action** | Code that releases a resource, such as a file or a network connection, whatever happens | closing a connection in `finally` | [Day 10](week-2-structured-programs/day-10-exceptions/lesson.md) |
 | **Cleaning log** | A written record of every cleaning step, the reason for it and the number of rows affected | "Removed 3 duplicate rows" | [Day 24](week-4-visualisation-ml-project/day-24-eda-project/lesson.md) |
 | **Client** | The program that sends a request and waits for an answer | your Python script | [Day 15](week-3-professional-practices-data/day-15-apis/lesson.md) |
-| **Closure** | A nested function that remembers variables from the function that created it | `discount` remembers `percent` | [Day 17](week-3-professional-practices-data/day-17-generators-decorators/lesson.md) |
+| **Closure** | A nested function that keeps access to variables of its enclosing function after that function has returned | `discount` remembers `percent` | [Day 17](week-3-professional-practices-data/day-17-generators-decorators/lesson.md) |
 | **Coefficient** | The learned weight of one feature; for one feature it is the slope of the line | `model.coef_` | [Day 25](week-4-visualisation-ml-project/day-25-scikit-learn-part-1/lesson.md) |
 | **Colormap** | A mapping from numbers to colours | `cmap="coolwarm"` | [Day 23](week-4-visualisation-ml-project/day-23-seaborn/lesson.md) |
 | **Colour palette** | The list of colours seaborn uses for groups | `palette="colorblind"` | [Day 23](week-4-visualisation-ml-project/day-23-seaborn/lesson.md) |
@@ -136,7 +136,7 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **Cosine similarity** | A measure from -1 to 1 of how closely two vectors point in the same direction | similar sentences score near 1 | [Day 19](week-3-professional-practices-data/day-19-numpy-part-2/lesson.md) |
 | **Count plot** | A bar chart of how many rows fall into each category | `sns.countplot()` | [Day 23](week-4-visualisation-ml-project/day-23-seaborn/lesson.md) |
 | **`Counter`** | A dictionary subclass in the `collections` module that counts hashable items | `Counter("banana")` | [Day 12](week-2-structured-programs/day-12-modules-venv-git/lesson.md) |
-| **Counter pattern** | Start a variable at 0 and add 1 each time a condition is met | `count += 1` | [Day 4](week-1-basics/day-04-loops/lesson.md) |
+| **Counter pattern** | A loop pattern in which a variable starts at 0 and increases by 1 each time a condition is met | `count += 1` | [Day 4](week-1-basics/day-04-loops/lesson.md) |
 | **Counting pattern** | Building a dict of counts with `counts[x] = counts.get(x, 0) + 1` | word frequencies | [Day 6](week-1-basics/day-06-dicts-sets/lesson.md) |
 | **Crash** | A program stopping because of an unhandled exception | any traceback | [Day 7](week-1-basics/day-07-review/lesson.md) |
 | **Creation function** | A NumPy function that builds a new array from a description instead of from a list | `np.zeros(5)` | [Day 18](week-3-professional-practices-data/day-18-numpy-part-1/lesson.md) |
@@ -182,11 +182,11 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **Dispatch table** | A dictionary that maps keys to functions, used instead of a long `if`/`elif` chain | `operations["+"](2, 3)` | [Day 9](week-2-structured-programs/day-09-functions-advanced/lesson.md) |
 | **Distribution** | How the values of a variable are spread: where they cluster, how wide they range | most scores lie between 50 and 75 | [Day 22](week-4-visualisation-ml-project/day-22-matplotlib/lesson.md) |
 | **Docstring** | A string literal written as the first statement of a function body, describing what the function does | `"""Return the area of a rectangle."""` | [Day 8](week-2-structured-programs/day-08-functions/lesson.md) |
-| **Dot notation** | The syntax `object.method()` used to call a method | `email.strip()` | [Day 2](week-1-basics/day-02-numbers-text-input/lesson.md) |
+| **Dot notation** | The syntax `object.name`, which accesses an attribute of an object; `object.method()` calls a method | `email.strip()` | [Day 2](week-1-basics/day-02-numbers-text-input/lesson.md) |
 | **Dot product** | The sum of the products of matching elements of two vectors | `np.dot([1, 2], [3, 4])` is `11` (1 x 3 + 2 x 4) | [Day 19](week-3-professional-practices-data/day-19-numpy-part-2/lesson.md) |
 | **DPI** | Dots per inch; the resolution of a saved image | `dpi=150` | [Day 22](week-4-visualisation-ml-project/day-22-matplotlib/lesson.md) |
 | **DRY principle** | "Don't Repeat Yourself": each piece of logic should be written in exactly one place | one `price_with_gst()` instead of three copies | [Day 8](week-2-structured-programs/day-08-functions/lesson.md) |
-| **`.dt` accessor** | Gives a date column methods for its parts, such as month and weekday | `orders["order_date"].dt.month` | [Day 21](week-3-professional-practices-data/day-21-pandas-part-2/lesson.md) |
+| **`.dt` accessor** | A pandas accessor that gives a date column methods for its parts, such as month and weekday | `orders["order_date"].dt.month` | [Day 21](week-3-professional-practices-data/day-21-pandas-part-2/lesson.md) |
 | **dtype** | The data type shared by every element of an array | `int64`, `float64`, `bool` | [Day 18](week-3-professional-practices-data/day-18-numpy-part-1/lesson.md) |
 | **Duck typing** | Python's approach of caring about what an object can do (its methods) rather than what class it is | any object with `total()` works | [Day 14](week-2-structured-programs/day-14-oop-part-2-review/lesson.md) |
 | **`DummyRegressor`** | A scikit-learn model that ignores the features and predicts a constant, such as the mean | `DummyRegressor()` | [Day 29](week-4-visualisation-ml-project/day-29-30-capstone/lesson.md) |
@@ -194,7 +194,7 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **EAFP** | "Easier to Ask Forgiveness than Permission": attempt the operation and handle the exception if it fails | `try: prices[item]` | [Day 10](week-2-structured-programs/day-10-exceptions/lesson.md) |
 | **Early return** | A `return` placed before the end of the body, which exits as soon as the result is known | `if total >= 499: return 0` | [Day 8](week-2-structured-programs/day-08-functions/lesson.md) |
 | **Edge case** | An input at the limit of what a function accepts | `0`, an empty list, exactly `100` percent | [Day 16](week-3-professional-practices-data/day-16-testing-type-hints/lesson.md) |
-| **Element (item)** | One value stored in a list | `45` in `[87, 45, 92]` | [Day 5](week-1-basics/day-05-lists-tuples/lesson.md) |
+| **Element (item)** | One value stored in a sequence, such as a list | `45` in `[87, 45, 92]` | [Day 5](week-1-basics/day-05-lists-tuples/lesson.md) |
 | **Element-wise operation** | An operation applied separately to each element, or to each matching pair of elements | `a + b` | [Day 18](week-3-professional-practices-data/day-18-numpy-part-1/lesson.md) |
 | **`elif`** | Short for "else if"; checks another condition when the previous ones were false | `elif temp >= 30:` | [Day 3](week-1-basics/day-03-decisions/lesson.md) |
 | **`else`** | The branch that runs when no earlier condition was true | `else:` | [Day 3](week-1-basics/day-03-decisions/lesson.md) |
@@ -205,7 +205,7 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **Endpoint** | One specific URL of an API that performs one job | the forecast endpoint | [Day 15](week-3-professional-practices-data/day-15-apis/lesson.md) |
 | **Ensemble** | A model that combines the predictions of several models | a random forest | [Day 29](week-4-visualisation-ml-project/day-29-30-capstone/lesson.md) |
 | **Entry point** | The file you run to start a program | `main.py` | [Day 12](week-2-structured-programs/day-12-modules-venv-git/lesson.md) |
-| **enumerate()** | A built-in function that gives each element together with its position | `enumerate(playlist, start=1)` | [Day 5](week-1-basics/day-05-lists-tuples/lesson.md) |
+| **enumerate()** | A built-in function that returns each item of an iterable together with its index | `enumerate(playlist, start=1)` | [Day 5](week-1-basics/day-05-lists-tuples/lesson.md) |
 | **`.env` file** | A local text file of `NAME=value` lines that holds environment variables such as API keys; never committed | `WEATHER_API_KEY=abc123` | [Day 12](week-2-structured-programs/day-12-modules-venv-git/lesson.md) |
 | **Environment variable** | A named text value set outside the program, by the operating system or the terminal, that the program can read | `os.getenv("API_KEY")` | [Day 12](week-2-structured-programs/day-12-modules-venv-git/lesson.md) |
 | **`EOFError`** | The exception `input()` raises when the input ends, for example after `Ctrl + D` (macOS) or `Ctrl + Z` then `Enter` (Windows) | closing the input of a menu program | [Day 10](week-2-structured-programs/day-10-exceptions/lesson.md) |
@@ -223,7 +223,7 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **Exception handling** | Detecting an exception while the program runs and responding to it instead of crashing | `try: ... except ValueError: ...` | [Day 10](week-2-structured-programs/day-10-exceptions/lesson.md) |
 | **Exception hierarchy** | The tree of exception classes, in which a general class includes more specific ones | `LookupError` includes `KeyError` | [Day 10](week-2-structured-programs/day-10-exceptions/lesson.md) |
 | **Exception object** | The object that describes one error, including its message; `as` gives it a name | `except ValueError as error:` | [Day 10](week-2-structured-programs/day-10-exceptions/lesson.md) |
-| **Exclusive stop** | The stop value is never included in the result | `range(5)` ends at 4 | [Day 4](week-1-basics/day-04-loops/lesson.md) |
+| **Exclusive stop** | A stop value that is not included in the result, as in slicing and `range()` | `range(5)` ends at 4 | [Day 4](week-1-basics/day-04-loops/lesson.md) |
 | **Execution policy** | A PowerShell security setting that decides whether script files are allowed to run | `RemoteSigned` | [Day 12](week-2-structured-programs/day-12-modules-venv-git/lesson.md) |
 | **Exhausted** | Describes an iterator that has produced all its items; it produces nothing more | a `map` object after one loop | [Day 17](week-3-professional-practices-data/day-17-generators-decorators/lesson.md) |
 | **Exploratory data analysis (EDA)** | Examining a dataset with summaries and charts to understand its structure, quality and patterns before modelling | checking missing values, then plotting each column | [Day 24](week-4-visualisation-ml-project/day-24-eda-project/lesson.md) |
@@ -282,7 +282,7 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **`global` statement** | A statement that makes a name inside a function refer to the global variable | `global counter` | [Day 9](week-2-structured-programs/day-09-functions-advanced/lesson.md) |
 | **Global variable** | A variable assigned at the top level of a script, outside every function | `balance = 500` | [Day 8](week-2-structured-programs/day-08-functions/lesson.md) |
 | **Group-by aggregation** | Combining records that share a category into one total per category | spending per category | [Day 6](week-1-basics/day-06-dicts-sets/lesson.md) |
-| **`groupby()`** | Splits rows into groups that share a value, so each group can be summarised | `orders.groupby("city")` | [Day 21](week-3-professional-practices-data/day-21-pandas-part-2/lesson.md) |
+| **`groupby()`** | A pandas method that splits rows into groups that share a value, so that each group can be summarised | `orders.groupby("city")` | [Day 21](week-3-professional-practices-data/day-21-pandas-part-2/lesson.md) |
 | **Guard clause** | A check at the start of a function that raises or returns immediately when the input is invalid | `if amount <= 0: raise ValueError(...)` | [Day 10](week-2-structured-programs/day-10-exceptions/lesson.md) |
 | **Hash map pattern** | Storing items in a dictionary or set so that later lookups are fast (O(1) on average) instead of searching a list | Two Sum with a dict | [Day 28](week-4-visualisation-ml-project/day-28-interview-practice/lesson.md) |
 | **Hashable** | Has a fixed hash value, so it can be a dictionary key or a set item. Strings, numbers and tuples of these are hashable; lists are not | `"pune"`, `42`, `(1, 2)` | [Day 6](week-1-basics/day-06-dicts-sets/lesson.md) |
@@ -291,7 +291,7 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **Health check endpoint** | A simple, fast endpoint that monitoring tools call to confirm a service is running | `GET /health` | [Day 27](week-4-visualisation-ml-project/day-27-fastapi-pydantic/lesson.md) |
 | **Heatmap** | A grid of coloured cells in which the colour represents the value | correlation heatmap | [Day 23](week-4-visualisation-ml-project/day-23-seaborn/lesson.md) |
 | **Higher-order function** | A function that takes another function as an argument or returns one | `sorted(..., key=...)`, `map()` | [Day 9](week-2-structured-programs/day-09-functions-advanced/lesson.md) |
-| **Histogram** | Bars that count how many values fall into each range of a numeric column | spread of exam scores | [Day 22](week-4-visualisation-ml-project/day-22-matplotlib/lesson.md) |
+| **Histogram** | A chart whose bars show how many values fall into each range (bin) of a numeric column | spread of exam scores | [Day 22](week-4-visualisation-ml-project/day-22-matplotlib/lesson.md) |
 | **Homogeneous** | Made of elements that all have the same type | every element is a `float64` | [Day 18](week-3-professional-practices-data/day-18-numpy-part-1/lesson.md) |
 | **Host** | The name of the server in a URL | `api.open-meteo.com` | [Day 15](week-3-professional-practices-data/day-15-apis/lesson.md) |
 | **HTTP** | HyperText Transfer Protocol: the set of rules clients and servers use to exchange requests and responses | every web page and API call | [Day 15](week-3-professional-practices-data/day-15-apis/lesson.md) |
@@ -300,13 +300,13 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **HTTPS** | HTTP over an encrypted connection, so no one in between can read or change the data | `https://...` | [Day 15](week-3-professional-practices-data/day-15-apis/lesson.md) |
 | **Hue** | The parameter that maps a column to colour | `hue="internet_access"` | [Day 23](week-4-visualisation-ml-project/day-23-seaborn/lesson.md) |
 | **Hyperparameter** | A setting you choose before training, as opposed to a value the model learns | `max_depth=3` | [Day 26](week-4-visualisation-ml-project/day-26-scikit-learn-part-2/lesson.md) |
-| **Identifier** | The name you give to a variable (or function, class, etc.) | `total_price` | [Day 1](week-1-basics/day-01-hello-python/lesson.md) |
+| **Identifier** | The name given to a variable, function, class or other object in code | `total_price` | [Day 1](week-1-basics/day-01-hello-python/lesson.md) |
 | **Identity** | Whether two names refer to the very same object in memory; tested with the `is` operator | `card_a is card_b` | [Day 13](week-2-structured-programs/day-13-oop-part-1/lesson.md) |
 | **Identity operator (`is`)** | An operator that tests whether two names refer to the same object | `if cart is None:` | [Day 9](week-2-structured-programs/day-09-functions-advanced/lesson.md) |
 | **`if` statement** | A statement that runs a block only when its condition is true | `if age >= 18:` | [Day 3](week-1-basics/day-03-decisions/lesson.md) |
-| **`iloc`** | Selection of rows and columns by integer position | `orders.iloc[0, 2]` | [Day 20](week-3-professional-practices-data/day-20-pandas-part-1/lesson.md) |
+| **`iloc`** | The pandas indexer that selects rows and columns by integer position | `orders.iloc[0, 2]` | [Day 20](week-3-professional-practices-data/day-20-pandas-part-1/lesson.md) |
 | **Immutable** | Cannot be changed after it is created; strings are immutable | `name.upper()` returns a new string | [Day 2](week-1-basics/day-02-numbers-text-input/lesson.md) |
-| **`import` statement** | A statement that loads a module and makes its contents available | `import math` | [Day 12](week-2-structured-programs/day-12-modules-venv-git/lesson.md) |
+| **`import` statement** | A statement that loads a module (running its code once per program) and binds a name to the module or to names inside it | `import math` | [Day 12](week-2-structured-programs/day-12-modules-venv-git/lesson.md) |
 | **Imputation** | Replacing missing or invalid values with estimated ones, such as the mean | fill `-999.0` with the average | [Day 18](week-3-professional-practices-data/day-18-numpy-part-1/lesson.md) |
 | **In-place operation** | An operation that changes the original object instead of creating a new one | `scores.sort()` | [Day 5](week-1-basics/day-05-lists-tuples/lesson.md) |
 | **Indentation** | Spaces at the start of a line; in Python they define which block a line belongs to | 4 spaces | [Day 3](week-1-basics/day-03-decisions/lesson.md) |
@@ -327,16 +327,16 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **Integer (`int`)** | A whole number, positive, negative or zero | `42`, `-7` | [Day 2](week-1-basics/day-02-numbers-text-input/lesson.md) |
 | **Integer overflow** | A result too large for the dtype, which wraps around to a wrong value | `uint8` 250 + 10 gives `4` | [Day 19](week-3-professional-practices-data/day-19-numpy-part-2/lesson.md) |
 | **Intercept** | The value the line predicts when every feature is zero | `model.intercept_` | [Day 25](week-4-visualisation-ml-project/day-25-scikit-learn-part-1/lesson.md) |
-| **Interpreter** | The program that reads your Python code and runs it | the `python` command | [Day 1](week-1-basics/day-01-hello-python/lesson.md) |
+| **Interpreter** | The program that reads Python source code, compiles it to bytecode and executes it | the `python` command | [Day 1](week-1-basics/day-01-hello-python/lesson.md) |
 | **Interquartile range (IQR)** | The distance from Q1 to Q3; the range of the middle 50% of the values | 71 - 56 = 15 | [Day 23](week-4-visualisation-ml-project/day-23-seaborn/lesson.md) |
 | **Intersection (`&`)** | Items present in both sets | `a & b` | [Day 6](week-1-basics/day-06-dicts-sets/lesson.md) |
 | **Invariant** | A rule about an object's state that must always hold true | "the balance is never negative" | [Day 13](week-2-structured-programs/day-13-oop-part-1/lesson.md) |
 | **`isinstance()`** | A built-in function that checks whether an object is an instance of a given class | `isinstance(card, MetroCard)` | [Day 13](week-2-structured-programs/day-13-oop-part-1/lesson.md) |
-| **`isna()`** | A method that returns `True` wherever a value is missing | `orders["rating"].isna()` | [Day 21](week-3-professional-practices-data/day-21-pandas-part-2/lesson.md) |
+| **`isna()`** | A pandas method that returns `True` wherever a value is missing | `orders["rating"].isna()` | [Day 21](week-3-professional-practices-data/day-21-pandas-part-2/lesson.md) |
 | **`issubclass()`** | A built-in function that checks whether one class inherits from another | `issubclass(KeyError, LookupError)` is `True` | [Day 10](week-2-structured-programs/day-10-exceptions/lesson.md) |
 | **`iter()`** | A built-in function that returns an iterator for an iterable | `iter(payments)` | [Day 17](week-3-professional-practices-data/day-17-generators-decorators/lesson.md) |
-| **Iterable** | Any object that can give its items one at a time | a string, a `range`, a list | [Day 4](week-1-basics/day-04-loops/lesson.md) |
-| **Iterate** | To go through items one at a time | iterate over a string | [Day 4](week-1-basics/day-04-loops/lesson.md) |
+| **Iterable** | An object that can return its items one at a time, such as a list, string or file; a `for` loop works on any iterable | a string, a `range`, a list | [Day 4](week-1-basics/day-04-loops/lesson.md) |
+| **Iterate** | To process the items of an iterable one at a time | iterate over a string | [Day 4](week-1-basics/day-04-loops/lesson.md) |
 | **Iteration** | One single pass through the loop body | the third time the body runs | [Day 4](week-1-basics/day-04-loops/lesson.md) |
 | **Iterator** | An object that produces the items of a sequence one at a time and remembers its position | `iter([1, 2, 3])` | [Day 17](week-3-professional-practices-data/day-17-generators-decorators/lesson.md) |
 | **Iterator protocol** | The two methods that make an object an iterator: `__iter__()` and `__next__()` | a `Countdown` class | [Day 17](week-3-professional-practices-data/day-17-generators-decorators/lesson.md) |
@@ -363,7 +363,7 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **LEGB rule** | The order in which Python searches for a name: Local, Enclosing, Global, Built-in | inside a function, `len` is found last, in the built-in scope | [Day 9](week-2-structured-programs/day-09-functions-advanced/lesson.md) |
 | **Legend** | The box that explains which colour or style belongs to which series | `ax.legend()` | [Day 22](week-4-visualisation-ml-project/day-22-matplotlib/lesson.md) |
 | **`len()`** | A built-in function that returns the number of items in a value; for a string, the number of characters | `len("chai")` is `4` | [Day 2](week-1-basics/day-02-numbers-text-input/lesson.md) |
-| **Line chart** | Points joined by lines, used for values that change over an ordered sequence such as time | loss per epoch | [Day 22](week-4-visualisation-ml-project/day-22-matplotlib/lesson.md) |
+| **Line chart** | A chart of points joined by lines, used for values that change over an ordered sequence such as time | loss per epoch | [Day 22](week-4-visualisation-ml-project/day-22-matplotlib/lesson.md) |
 | **Linear regression** | A regression model that fits a straight-line relationship between features and target | `LinearRegression()` | [Day 25](week-4-visualisation-ml-project/day-25-scikit-learn-part-1/lesson.md) |
 | **Linear time, O(n)** | Running time proportional to the input size | one loop over a list | [Day 28](week-4-visualisation-ml-project/day-28-interview-practice/lesson.md) |
 | **List** | An ordered, mutable collection of values, written in square brackets | `[87, 45, 92]` | [Day 5](week-1-basics/day-05-lists-tuples/lesson.md) |
@@ -371,7 +371,7 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **Literal** | A value written directly in the code | `"Hello"`, `250` | [Day 1](week-1-basics/day-01-hello-python/lesson.md) |
 | **`Literal` type** | A type hint that allows only specific listed values | `Literal["Manual", "Automatic"]` | [Day 29](week-4-visualisation-ml-project/day-29-30-capstone/lesson.md) |
 | **Load-or-default pattern** | Trying to load saved data and falling back to a default value if the file is missing or damaged | return `[]` on `FileNotFoundError` | [Day 11](week-2-structured-programs/day-11-files/lesson.md) |
-| **`loc`** | Selection of rows and columns by label | `orders_by_id.loc[100004, "city"]` | [Day 20](week-3-professional-practices-data/day-20-pandas-part-1/lesson.md) |
+| **`loc`** | The pandas indexer that selects rows and columns by label | `orders_by_id.loc[100004, "city"]` | [Day 20](week-3-professional-practices-data/day-20-pandas-part-1/lesson.md) |
 | **Local variable** | A variable assigned inside a function (parameters included); it exists only while that call runs | `total` inside `cart_total()` | [Day 8](week-2-structured-programs/day-08-functions/lesson.md) |
 | **Localhost** | The name for your own computer on the network; its address is `127.0.0.1` | `http://127.0.0.1:8000` | [Day 27](week-4-visualisation-ml-project/day-27-fastapi-pydantic/lesson.md) |
 | **Logarithmic time, O(log n)** | Running time that grows by one step each time the input doubles | binary search | [Day 28](week-4-visualisation-ml-project/day-28-interview-practice/lesson.md) |
@@ -390,7 +390,7 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **`map()`** | A built-in function that applies a function to every item of an iterable | `map(int, ["1", "2"])` | [Day 9](week-2-structured-programs/day-09-functions-advanced/lesson.md) |
 | **Marker** | The symbol drawn at each data point | `marker="o"` | [Day 22](week-4-visualisation-ml-project/day-22-matplotlib/lesson.md) |
 | **`match` statement** | A statement that compares one value against a series of patterns | `match day:` | [Day 3](week-1-basics/day-03-decisions/lesson.md) |
-| **Matplotlib** | The core plotting library for Python | `import matplotlib.pyplot as plt` | [Day 22](week-4-visualisation-ml-project/day-22-matplotlib/lesson.md) |
+| **Matplotlib** | The standard plotting library for Python; seaborn and pandas plotting are built on it | `import matplotlib.pyplot as plt` | [Day 22](week-4-visualisation-ml-project/day-22-matplotlib/lesson.md) |
 | **Matrix multiplication** | Combining two matrices so that each result element is the dot product of a row and a column | `A @ B` | [Day 19](week-3-professional-practices-data/day-19-numpy-part-2/lesson.md) |
 | **Mean absolute error (MAE)** | The average size of the errors, ignoring their sign | `36.0` lakh | [Day 25](week-4-visualisation-ml-project/day-25-scikit-learn-part-1/lesson.md) |
 | **Mean squared error (MSE)** | The average of the squared errors; large errors count much more than small ones | `437.5` | [Day 26](week-4-visualisation-ml-project/day-26-scikit-learn-part-2/lesson.md) |
@@ -400,7 +400,7 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **Memoization** | Caching a function's results so that a repeated call with the same arguments returns the saved result | `@functools.cache` | [Day 17](week-3-professional-practices-data/day-17-generators-decorators/lesson.md) |
 | **Memory** | The fast, temporary storage (RAM) in which a running program keeps its variables; it is cleared when the program ends | the list `tasks` while the program runs | [Day 11](week-2-structured-programs/day-11-files/lesson.md) |
 | **Merge (join)** | Combining two DataFrames by matching values in a shared column | orders + restaurant names | [Day 21](week-3-professional-practices-data/day-21-pandas-part-2/lesson.md) |
-| **Method** | A function that belongs to an object and is called on that object | `name.upper()` | [Day 2](week-1-basics/day-02-numbers-text-input/lesson.md) |
+| **Method** | A function defined in a class and called on an instance of that class with dot notation, such as `name.upper()` | `name.upper()` | [Day 2](week-1-basics/day-02-numbers-text-input/lesson.md) |
 | **Method chaining** | Calling several methods one after another in one expression | `email.strip().lower()` | [Day 2](week-1-basics/day-02-numbers-text-input/lesson.md) |
 | **Method overriding** | Defining a method in a subclass with the same name as a method in the base class, so that the subclass version is used | `fee()` in `CardPayment` | [Day 14](week-2-structured-programs/day-14-oop-part-2-review/lesson.md) |
 | **Method resolution order (MRO)** | The order in which Python searches a class and its base classes for an attribute | `CardPayment`, `Payment`, `object` | [Day 14](week-2-structured-programs/day-14-oop-part-2-review/lesson.md) |
@@ -416,7 +416,7 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **Mutable** | Can be changed after it is created | lists | [Day 5](week-1-basics/day-05-lists-tuples/lesson.md) |
 | **Mutable default argument** | A list, dict or set used as a default value. It is created once and shared by every call, so use `None` as the default instead | `def add(item, cart=[]):` (avoid) | [Day 9](week-2-structured-programs/day-09-functions-advanced/lesson.md) |
 | **Named aggregation** | Naming each output column of `agg()` as `name=("column", "function")` | `revenue=("order_value", "sum")` | [Day 21](week-3-professional-practices-data/day-21-pandas-part-2/lesson.md) |
-| **Namespace** | A collection of names, such as those of one module. You reach them with a dot, so names from different modules never clash | `math.pi` | [Day 12](week-2-structured-programs/day-12-modules-venv-git/lesson.md) |
+| **Namespace** | A mapping from names to objects, such as the global names of a module or the local names of a function call; separate namespaces let the same name exist in different modules without conflict | `math.pi` | [Day 12](week-2-structured-programs/day-12-modules-venv-git/lesson.md) |
 | **`NaN`** | "Not a Number": the marker pandas uses for a missing value | an order with no rating | [Day 20](week-3-professional-practices-data/day-20-pandas-part-1/lesson.md) |
 | **ndarray** | NumPy's array type: an N-dimensional grid of elements that all share one data type | `np.array([1, 2, 3])` | [Day 18](week-3-professional-practices-data/day-18-numpy-part-1/lesson.md) |
 | **Negative class** | The other class, usually coded as 0 | normal payment, healthy | [Day 26](week-4-visualisation-ml-project/day-26-scikit-learn-part-2/lesson.md) |
@@ -436,8 +436,8 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **`NotImplementedError`** | The exception a base-class method raises to say "every subclass must provide its own version of this method" | `raise NotImplementedError` | [Day 14](week-2-structured-programs/day-14-oop-part-2-review/lesson.md) |
 | **Nullable integer (`Int64`)** | An integer dtype that can hold missing values, shown as `<NA>` | `orders["rating"].astype("Int64")` | [Day 21](week-3-professional-practices-data/day-21-pandas-part-2/lesson.md) |
 | **NumPy** | The core Python library for fast numerical computing with arrays | `import numpy as np` | [Day 18](week-3-professional-practices-data/day-18-numpy-part-1/lesson.md) |
-| **Object** | A piece of data stored in memory, together with its type. In Python, every value is an object | `"Pune"`, `[1, 2]`, `card` | [Day 2](week-1-basics/day-02-numbers-text-input/lesson.md) |
-| **Object-oriented interface** | Creating `fig` and `ax` objects and calling methods on them | `ax.plot(x, y)` | [Day 22](week-4-visualisation-ml-project/day-22-matplotlib/lesson.md) |
+| **Object** | A value in memory that has a type, an identity and data. In Python, every value is an object, including numbers, functions and modules | `"Pune"`, `[1, 2]`, `card` | [Day 2](week-1-basics/day-02-numbers-text-input/lesson.md) |
+| **Object-oriented interface** | The Matplotlib style of creating `fig` and `ax` objects and calling methods on them, rather than calling `plt` functions | `ax.plot(x, y)` | [Day 22](week-4-visualisation-ml-project/day-22-matplotlib/lesson.md) |
 | **Object-oriented programming (OOP)** | A way of organising code around objects, each of which combines data and the behaviour that works on that data | a `MetroCard` class with a `recharge()` method | [Day 13](week-2-structured-programs/day-13-oop-part-1/lesson.md) |
 | **Off-by-one error** | A bug in which a loop or index goes one step too far or stops one step too early | `range(1, len(x))` that skips index 0 | [Day 28](week-4-visualisation-ml-project/day-28-interview-practice/lesson.md) |
 | **One-hot encoding** | Converting one categorical column into several 0/1 columns, one per category | `city_Pune` | [Day 26](week-4-visualisation-ml-project/day-26-scikit-learn-part-2/lesson.md) |
@@ -447,7 +447,7 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **Operator overloading** | Defining special methods so that operators such as `+` or `<` work with your own objects | `__add__`, `__lt__` | [Day 14](week-2-structured-programs/day-14-oop-part-2-review/lesson.md) |
 | **Operator precedence** | The rules that decide which operator is evaluated first | `*` before `+` | [Day 2](week-1-basics/day-02-numbers-text-input/lesson.md) |
 | **Outlier** | A value far away from most of the data | one salary of Rs. 85 lakh | [Day 19](week-3-professional-practices-data/day-19-numpy-part-2/lesson.md) |
-| **Overfitting** | Memorising the training data, including its noise, so that the model performs badly on new data | train R2 1.000, test R2 -0.856 | [Day 26](week-4-visualisation-ml-project/day-26-scikit-learn-part-2/lesson.md) |
+| **Overfitting** | Fitting the training data, including its noise, so closely that the model performs badly on new data | train R2 1.000, test R2 -0.856 | [Day 26](week-4-visualisation-ml-project/day-26-scikit-learn-part-2/lesson.md) |
 | **Package** | A folder that contains modules and an `__init__.py` file, imported with dotted names | `toolkit.money` | [Day 12](week-2-structured-programs/day-12-modules-venv-git/lesson.md) |
 | **Packing** | Grouping several values into one tuple | `point = 3, 4` | [Day 5](week-1-basics/day-05-lists-tuples/lesson.md) |
 | **Pair plot** | A grid of charts showing every pairwise relationship between several columns | `sns.pairplot()` | [Day 23](week-4-visualisation-ml-project/day-23-seaborn/lesson.md) |
@@ -485,7 +485,7 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **Prediction** | The output a trained model produces for new input | `model.predict(new_houses)` | [Day 25](week-4-visualisation-ml-project/day-25-scikit-learn-part-1/lesson.md) |
 | **Print debugging** | Adding temporary `print()` calls to inspect variable values while the program runs | `print(f"DEBUG: {total!r}")` | [Day 7](week-1-basics/day-07-review/lesson.md) |
 | **Problem statement** | One or two sentences that state who needs what, from which inputs, and how success is measured | "Suggest a fair price from 8 car details, within Rs. 80,000 on average" | [Day 29](week-4-visualisation-ml-project/day-29-30-capstone/lesson.md) |
-| **Program** | A set of instructions that a computer follows in order | a `.py` file | [Day 1](week-1-basics/day-01-hello-python/lesson.md) |
+| **Program** | A sequence of instructions that a computer executes in a defined order | a `.py` file | [Day 1](week-1-basics/day-01-hello-python/lesson.md) |
 | **Project layout** | The standard arrangement of folders and files in a project | `src/`, `tests/`, `README.md` | [Day 12](week-2-structured-programs/day-12-modules-venv-git/lesson.md) |
 | **Project root** | The top folder of a project, from which every command is run | `used-car-price-estimator/` | [Day 29](week-4-visualisation-ml-project/day-29-30-capstone/lesson.md) |
 | **Prompt** | The text that `input()` displays to tell the user what to type | `"What is your name? "` | [Day 2](week-1-basics/day-02-numbers-text-input/lesson.md) |
@@ -522,14 +522,14 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **README** | The front page of a repository: what the project does, how to set it up, how to run it | `README.md` | [Day 29](week-4-visualisation-ml-project/day-29-30-capstone/lesson.md) |
 | **Reassignment** | Giving an existing variable a new value; the old value is replaced | `followers = 1521` | [Day 1](week-1-basics/day-01-hello-python/lesson.md) |
 | **Recall** | Of all the samples that really are positive, the fraction the model found | TP / (TP + FN) | [Day 26](week-4-visualisation-ml-project/day-26-scikit-learn-part-2/lesson.md) |
-| **Recursion** | A function calling itself to solve a smaller version of the same problem | `fib(n - 1) + fib(n - 2)` | [Day 17](week-3-professional-practices-data/day-17-generators-decorators/lesson.md) |
+| **Recursion** | A technique in which a function calls itself to solve a smaller instance of the same problem | `fib(n - 1) + fib(n - 2)` | [Day 17](week-3-professional-practices-data/day-17-generators-decorators/lesson.md) |
 | **Refactoring** | Changing the structure of code without changing what it does | moving repeated lines into a function | [Day 8](week-2-structured-programs/day-08-functions/lesson.md) |
 | **Reference** | A name's link to an object in memory; several names can refer to the same object | `b = a` | [Day 5](week-1-basics/day-05-lists-tuples/lesson.md) |
 | **Regression** | In testing, a bug in something that used to work, caused by a later change. In machine learning (Day 25), a task that predicts a number | a fix to GST breaks discounts; predicting a house price | [Day 16](week-3-professional-practices-data/day-16-testing-type-hints/lesson.md) |
 | **Regression line** | The straight line that best fits the points of a scatter plot | `sns.regplot()` | [Day 23](week-4-visualisation-ml-project/day-23-seaborn/lesson.md) |
 | **Relative path** | A path that Python interprets starting from the current working directory | `notes.txt` | [Day 11](week-2-structured-programs/day-11-files/lesson.md) |
 | **Remote** | A copy of the repository stored on another computer, usually GitHub | `origin` | [Day 12](week-2-structured-programs/day-12-modules-venv-git/lesson.md) |
-| **Repetition** | Multiplying a string by a whole number to repeat it | `"=" * 3` gives `===` | [Day 1](week-1-basics/day-01-hello-python/lesson.md) |
+| **Repetition** | Creating a new string by multiplying a string by an integer, which repeats it that many times | `"=" * 3` gives `===` | [Day 1](week-1-basics/day-01-hello-python/lesson.md) |
 | **Repository** | A project folder tracked by Git, including its complete history | `Learning-Python` | [Day 12](week-2-structured-programs/day-12-modules-venv-git/lesson.md) |
 | **`repr`** | The unambiguous representation of an object, as you would type it in code; `!r` in an f-string shows it | `'500'` versus `500` | [Day 7](week-1-basics/day-07-review/lesson.md) |
 | **Reproducibility** | Getting identical results each time the same code runs | fixed seed in a training script | [Day 19](week-3-professional-practices-data/day-19-numpy-part-2/lesson.md) |
@@ -551,10 +551,10 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **Runtime exception** | An exception raised while the program is running, when a specific line executes | `ZeroDivisionError` on `10 / 0` | [Day 7](week-1-basics/day-07-review/lesson.md) |
 | **Sample** | One example (one row) in a dataset | one house | [Day 25](week-4-visualisation-ml-project/day-25-scikit-learn-part-1/lesson.md) |
 | **Scalar** | A single number, as opposed to an array | `2` in `prices * 2` | [Day 18](week-3-professional-practices-data/day-18-numpy-part-1/lesson.md) |
-| **Scatter plot** | One dot per record, placed by two numeric values, used to show a relationship | study hours vs score | [Day 22](week-4-visualisation-ml-project/day-22-matplotlib/lesson.md) |
+| **Scatter plot** | A chart with one dot per record, positioned by two numeric values, used to show the relationship between them | study hours vs score | [Day 22](week-4-visualisation-ml-project/day-22-matplotlib/lesson.md) |
 | **scikit-learn** | The standard Python library for classical machine learning; imported as `sklearn` | `import sklearn` | [Day 25](week-4-visualisation-ml-project/day-25-scikit-learn-part-1/lesson.md) |
 | **Scope** | The region of a program in which a name is visible and can be used | a name created inside a function is visible only there | [Day 8](week-2-structured-programs/day-08-functions/lesson.md) |
-| **Script** | A file containing Python code, usually ending in `.py` | `hello.py` | [Day 1](week-1-basics/day-01-hello-python/lesson.md) |
+| **Script** | A Python file that is run directly as a program, rather than imported as a module | `hello.py` | [Day 1](week-1-basics/day-01-hello-python/lesson.md) |
 | **Seaborn** | A statistical visualisation library built on Matplotlib that plots directly from DataFrames | `import seaborn as sns` | [Day 23](week-4-visualisation-ml-project/day-23-seaborn/lesson.md) |
 | **Seed** | The starting value of a random number generator; the same seed always produces the same sequence | `random.seed(42)` | [Day 12](week-2-structured-programs/day-12-modules-venv-git/lesson.md) |
 | **Segment** | A subset of rows that share a property and are compared with other subsets | students who study more than 20 hours | [Day 24](week-4-visualisation-ml-project/day-24-eda-project/lesson.md) |
@@ -574,7 +574,7 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **Shadowing** | Hiding a name from an outer scope by assigning the same name in an inner scope; avoid it for built-in names | `list = [1, 2]` hides the built-in `list` (avoid) | [Day 9](week-2-structured-programs/day-09-functions-advanced/lesson.md) |
 | **Shallow copy** | A new outer container whose items are still shared with the original | `orders.copy()` | [Day 28](week-4-visualisation-ml-project/day-28-interview-practice/lesson.md) |
 | **Shape** | A tuple giving the length of the array along each axis | `(4, 3)` means 4 rows, 3 columns | [Day 18](week-3-professional-practices-data/day-18-numpy-part-1/lesson.md) |
-| **Short-circuit evaluation** | `and` and `or` stop evaluating as soon as the result is known | `len(pin) == 6 and pin[0] != "0"` | [Day 16](week-3-professional-practices-data/day-16-testing-type-hints/lesson.md) |
+| **Short-circuit evaluation** | The behaviour of `and` and `or`, which stop evaluating as soon as the result is known | `len(pin) == 6 and pin[0] != "0"` | [Day 16](week-3-professional-practices-data/day-16-testing-type-hints/lesson.md) |
 | **Side effect** | Any visible change a function makes other than returning a value, such as printing or modifying an object it received | `cart.append(item)` inside a function | [Day 8](week-2-structured-programs/day-08-functions/lesson.md) |
 | **Sigmoid function** | The function `1 / (1 + e^(-z))`, which maps any number to a value between 0 and 1 | `0` maps to `0.5` | [Day 18](week-3-professional-practices-data/day-18-numpy-part-1/lesson.md) |
 | **`SimpleImputer`** | A scikit-learn transformer that fills missing values with a statistic learned from the training data | `SimpleImputer(strategy="median")` | [Day 29](week-4-visualisation-ml-project/day-29-30-capstone/lesson.md) |
@@ -599,7 +599,7 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **Static type checker** | A tool that reads type hints and reports mismatches without running the program | mypy | [Day 16](week-3-professional-practices-data/day-16-testing-type-hints/lesson.md) |
 | **Status code** | A three-digit number in the response that reports the result | `200` success, `404` not found | [Day 15](week-3-professional-practices-data/day-15-apis/lesson.md) |
 | **`StopIteration`** | The exception an iterator raises when it has no more items | the end of a `for` loop | [Day 17](week-3-professional-practices-data/day-17-generators-decorators/lesson.md) |
-| **`.str` accessor** | Gives a text column string methods that work on every value at once | `orders["city"].str.strip()` | [Day 21](week-3-professional-practices-data/day-21-pandas-part-2/lesson.md) |
+| **`.str` accessor** | A pandas accessor that gives a text column string methods that work on every value at once | `orders["city"].str.strip()` | [Day 21](week-3-professional-practices-data/day-21-pandas-part-2/lesson.md) |
 | **`str` dtype** | The pandas 3 data type for text columns | the `city` column | [Day 20](week-3-professional-practices-data/day-20-pandas-part-1/lesson.md) |
 | **Stratified split** | A split that keeps the same class proportions in the training and test sets | `stratify=y` | [Day 25](week-4-visualisation-ml-project/day-25-scikit-learn-part-1/lesson.md) |
 | **Streaming** | Receiving or processing data piece by piece as it arrives, instead of all at once | an AI reply arriving word by word | [Day 17](week-3-professional-practices-data/day-17-generators-decorators/lesson.md) |
@@ -614,9 +614,9 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **`super()`** | A built-in function that gives access to the base class's methods from inside a subclass | `super().__init__(amount)` | [Day 14](week-2-structured-programs/day-14-oop-part-2-review/lesson.md) |
 | **Supervised learning** | Machine learning from examples that include the correct answer | past sales with their prices | [Day 25](week-4-visualisation-ml-project/day-25-scikit-learn-part-1/lesson.md) |
 | **Swagger UI** | An interactive web page, generated from the OpenAPI description, for trying an API | `/docs` | [Day 27](week-4-visualisation-ml-project/day-27-fastapi-pydantic/lesson.md) |
-| **Syntax** | The grammar rules of the language | a missing `)` is a syntax mistake | [Day 1](week-1-basics/day-01-hello-python/lesson.md) |
+| **Syntax** | The rules that define how valid code is written in a language | a missing `)` is a syntax mistake | [Day 1](week-1-basics/day-01-hello-python/lesson.md) |
 | **`SyntaxError`** | An error found while Python reads the code, before any line runs | a missing `)` | [Day 7](week-1-basics/day-07-review/lesson.md) |
-| **Tabular data** | Data arranged in rows (records) and columns (fields), like a spreadsheet | an orders table | [Day 20](week-3-professional-practices-data/day-20-pandas-part-1/lesson.md) |
+| **Tabular data** | Data arranged in rows (records) and columns (fields), as in a spreadsheet or a database table | an orders table | [Day 20](week-3-professional-practices-data/day-20-pandas-part-1/lesson.md) |
 | **Target** | The column the model learns to predict | `price_lakh` | [Day 25](week-4-visualisation-ml-project/day-25-scikit-learn-part-1/lesson.md) |
 | **Target variable** | The column you want to explain or later predict | `final_score` | [Day 24](week-4-visualisation-ml-project/day-24-eda-project/lesson.md) |
 | **Target vector (`y`)** | A one-dimensional column of target values, one per sample | `houses["price_lakh"]` | [Day 25](week-4-visualisation-ml-project/day-25-scikit-learn-part-1/lesson.md) |
@@ -630,7 +630,7 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **Third-party package** | A package written by someone other than the Python core team, installed separately | pandas, requests | [Day 12](week-2-structured-programs/day-12-modules-venv-git/lesson.md) |
 | **Tick** | A small mark on an axis; the number or text beside it is the tick label | `ax.set_xticks(epochs)` | [Day 22](week-4-visualisation-ml-project/day-22-matplotlib/lesson.md) |
 | **Time complexity** | How the running time of an algorithm grows as the input size grows | linear, quadratic | [Day 28](week-4-visualisation-ml-project/day-28-interview-practice/lesson.md) |
-| **`time.perf_counter()`** | Returns a high-precision clock reading in seconds, used to measure elapsed time | `end - start` | [Day 17](week-3-professional-practices-data/day-17-generators-decorators/lesson.md) |
+| **`time.perf_counter()`** | A function that returns a high-precision clock reading in seconds, used to measure elapsed time | `end - start` | [Day 17](week-3-professional-practices-data/day-17-generators-decorators/lesson.md) |
 | **Timeout** | The maximum number of seconds to wait for a server before giving up | `timeout=10` | [Day 15](week-3-professional-practices-data/day-15-apis/lesson.md) |
 | **`tmp_path`** | A built-in pytest fixture that gives each test a new, empty temporary folder | `tmp_path / "receipt.json"` | [Day 16](week-3-professional-practices-data/day-16-testing-type-hints/lesson.md) |
 | **`to_csv()`** | A method that writes a DataFrame to a CSV file | `orders.to_csv(path, index=False)` | [Day 21](week-3-professional-practices-data/day-21-pandas-part-2/lesson.md) |
@@ -658,7 +658,7 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **`TypeError`** | The exception raised when an operation is used with a type it does not support | `"Age: " + 24` | [Day 2](week-1-basics/day-02-numbers-text-input/lesson.md) |
 | **`uint8`** | Unsigned 8-bit integer dtype; stores whole numbers from 0 to 255 | pixel values | [Day 19](week-3-professional-practices-data/day-19-numpy-part-2/lesson.md) |
 | **`UnboundLocalError`** | The exception raised when a function reads a local variable before any value has been assigned to it | `visits += 1` inside a function | [Day 8](week-2-structured-programs/day-08-functions/lesson.md) |
-| **Underfitting** | Being too simple to capture the real pattern, so the model performs badly everywhere | train R2 0.192 | [Day 26](week-4-visualisation-ml-project/day-26-scikit-learn-part-2/lesson.md) |
+| **Underfitting** | A model being too simple to capture the real pattern, so that it performs badly on both training and new data | train R2 0.192 | [Day 26](week-4-visualisation-ml-project/day-26-scikit-learn-part-2/lesson.md) |
 | **Union (`\|`)** | All items present in either set | `a \| b` | [Day 6](week-1-basics/day-06-dicts-sets/lesson.md) |
 | **Union type** | A type hint that allows one of several types, written with `\|` | `int \| None` | [Day 16](week-3-professional-practices-data/day-16-testing-type-hints/lesson.md) |
 | **Unit test** | An automated test of one small unit, usually one function | testing `apply_discount` alone | [Day 16](week-3-professional-practices-data/day-16-testing-type-hints/lesson.md) |
@@ -676,18 +676,18 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **`ValidationError`** | The exception Pydantic raises when data does not match a model | `age="twenty"` | [Day 27](week-4-visualisation-ml-project/day-27-fastapi-pydantic/lesson.md) |
 | **Validity rule** | A condition that every value in a column must meet to be possible | attendance from 0 to 100 | [Day 24](week-4-visualisation-ml-project/day-24-eda-project/lesson.md) |
 | **Value** | A piece of data, such as a number or some text; in a dictionary (Day 6), the data stored under a key | `42`, `"Riya"` | [Day 1](week-1-basics/day-01-hello-python/lesson.md) |
-| **`value_counts()`** | Counts how often each distinct value appears, most frequent first | `orders["city"].value_counts()` | [Day 21](week-3-professional-practices-data/day-21-pandas-part-2/lesson.md) |
+| **`value_counts()`** | A pandas method that counts how often each distinct value appears, most frequent first | `orders["city"].value_counts()` | [Day 21](week-3-professional-practices-data/day-21-pandas-part-2/lesson.md) |
 | **`ValueError`** | The exception raised when a value has the right type but an unsuitable value | `int("hello")` | [Day 2](week-1-basics/day-02-numbers-text-input/lesson.md) |
-| **Variable** | A name that refers to a value stored in memory | `age` | [Day 1](week-1-basics/day-01-hello-python/lesson.md) |
+| **Variable** | A name that refers to an object in memory; assignment binds the name to the object | `age` | [Day 1](week-1-basics/day-01-hello-python/lesson.md) |
 | **Variance** | The average squared distance of values from the mean | `x.var()` | [Day 19](week-3-professional-practices-data/day-19-numpy-part-2/lesson.md) |
 | **Vectorisation** | Writing an operation on whole arrays instead of looping over elements in Python | `prices * 1.18` | [Day 18](week-3-professional-practices-data/day-18-numpy-part-1/lesson.md) |
 | **Version control** | A system that records changes to files over time, so you can review the history and return to any earlier state | Git | [Day 12](week-2-structured-programs/day-12-modules-venv-git/lesson.md) |
 | **Version pinning** | Fixing the exact version of each dependency with `==`, so every installation is identical | `numpy==2.5.5` | [Day 12](week-2-structured-programs/day-12-modules-venv-git/lesson.md) |
 | **View** | A new array object that shares the same data as the original array, so changing the view also changes the original | `arr[1:3]` | [Day 18](week-3-professional-practices-data/day-18-numpy-part-1/lesson.md) |
-| **View object** | A live, read-only window onto a dictionary's keys, values or pairs | `prices.items()` | [Day 6](week-1-basics/day-06-dicts-sets/lesson.md) |
+| **View object** | A live, read-only view of a dictionary's keys, values or pairs, which reflects later changes to the dictionary | `prices.items()` | [Day 6](week-1-basics/day-06-dicts-sets/lesson.md) |
 | **Violin plot** | A box plot combined with a KDE curve, showing the full shape of the distribution | `sns.violinplot()` | [Day 23](week-4-visualisation-ml-project/day-23-seaborn/lesson.md) |
 | **Virtual environment** | An isolated folder with its own Python executable and its own installed packages, used by one project | `.venv` | [Day 12](week-2-structured-programs/day-12-modules-venv-git/lesson.md) |
-| **Web framework** | A library that handles the repetitive work of a web server so you write only the logic | FastAPI | [Day 27](week-4-visualisation-ml-project/day-27-fastapi-pydantic/lesson.md) |
+| **Web framework** | A library that handles routing, request parsing and responses for a web application, so that you write only the application logic | FastAPI | [Day 27](week-4-visualisation-ml-project/day-27-fastapi-pydantic/lesson.md) |
 | **Weights and bias** | The learned numbers of a model layer: the layer computes `X @ W + b` | `W` shape `(3, 2)` | [Day 19](week-3-professional-practices-data/day-19-numpy-part-2/lesson.md) |
 | **while loop** | A loop that repeats as long as its condition is `True` | `while count <= 3:` | [Day 4](week-1-basics/day-04-loops/lesson.md) |
 | **Whisker** | The line from the box to the furthest value that is not an outlier | the lines above and below the box | [Day 23](week-4-visualisation-ml-project/day-23-seaborn/lesson.md) |
@@ -697,7 +697,7 @@ Every technical term introduced in the course, in alphabetical order. The First 
 | **Wrapper function** | The new function a decorator returns; it calls the original function | `def wrapper(*args, **kwargs):` | [Day 17](week-3-professional-practices-data/day-17-generators-decorators/lesson.md) |
 | **x-axis / y-axis** | The two number lines of an axes: horizontal (x) and vertical (y). Not the same as a NumPy axis (Day 18) | `ax.set_xlabel("Epoch")` | [Day 22](week-4-visualisation-ml-project/day-22-matplotlib/lesson.md) |
 | **`yield`** | A keyword that sends a value out of a generator and pauses it until the next request | `yield start` | [Day 17](week-3-professional-practices-data/day-17-generators-decorators/lesson.md) |
-| **`yield from`** | Yields every item of another iterable, one by one | `yield from order` | [Day 17](week-3-professional-practices-data/day-17-generators-decorators/lesson.md) |
+| **`yield from`** | An expression that yields every item of another iterable in turn | `yield from order` | [Day 17](week-3-professional-practices-data/day-17-generators-decorators/lesson.md) |
 | **Zero-based indexing** | Counting positions from 0, so the first element has index 0 | `scores[0]` is the first element | [Day 5](week-1-basics/day-05-lists-tuples/lesson.md) |
 | **`ZeroDivisionError`** | The exception raised when a number is divided by zero | `10 / 0` | [Day 10](week-2-structured-programs/day-10-exceptions/lesson.md) |
 | **`zip()`** | A built-in function that pairs up items from several iterables by position | `zip(names, scores)` | [Day 9](week-2-structured-programs/day-09-functions-advanced/lesson.md) |

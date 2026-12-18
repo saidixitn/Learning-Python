@@ -64,15 +64,15 @@ def params_to_url():
 
 @diagram("day-15-*", "## 10. Timeouts")
 def timeout_wait():
-    d = D("timeout-wait", 720, 344, "A timeline in seconds. With no timeout, the script waits forever if the server never answers. With timeout=10, requests gives up after 10 seconds and raises requests.exceptions.Timeout, which your except block can handle. With timeout=(3, 30), it allows 3 seconds to connect and 30 seconds to receive the data.")
-    d.title("A timeout stops the endless wait")
+    d = D("timeout-wait", 720, 344, "A timeline in seconds. With no timeout, the call blocks indefinitely if the server never answers. With timeout=10, requests gives up after 10 seconds and raises requests.exceptions.Timeout, which your except block can handle. With timeout=(3, 30), it allows 3 seconds to connect and 30 seconds to receive the data.")
+    d.title("A timeout puts an upper limit on the wait")
     x0, k = 210, 12
     rows = (("No timeout", 96), ("`timeout=10`", 176), ("`timeout=(3, 30)`", 256))
     for label, y in rows:
         d.text(x0 - 16, y, label, size=14, anchor="end")
     # no timeout: waits forever
     d.box(x0, 82, 480, 28, tone="red", r=0, dashed=True)
-    d.text(x0 + 240, 96, "Waiting... waiting... frozen forever", size=13)
+    d.text(x0 + 240, 96, "No response: the call blocks indefinitely", size=13)
     # timeout=10
     d.box(x0, 162, 10 * k, 28, tone="blue", r=0)
     d.text(x0 + 5 * k, 176, "`10` s", size=13)
@@ -164,8 +164,8 @@ def batch_request():
 # ------------------------------------------------------------------ Day 16
 @diagram("day-16-*", "## 1. Why Test Code Automatically")
 def test_checks_code():
-    d = D("test-checks-code", 720, 330, "What an automated test does. The test line assert apply_discount(1000, 10) == 900.0 first calls your function with 1000 and 10. The function returns 900.0. The test compares it with the expected 900.0: if they match the test passes, otherwise it fails and reports the wrong value. It runs in milliseconds, after every change.")
-    d.title("A test calls your code and checks the answer")
+    d = D("test-checks-code", 720, 330, "What an automated test does. The test line assert apply_discount(1000, 10) == 900.0 first calls the function with 1000 and 10. The function returns 900.0. The test compares it with the expected 900.0: if they match the test passes, otherwise it fails and reports the actual value. It runs in milliseconds, after every change.")
+    d.title("A test calls the code and checks the result")
     code = "assert apply_discount(1000, 10) == 900.0"
     s = 17
     x0 = (720 - len(code) * cw(s)) / 2
@@ -180,7 +180,7 @@ def test_checks_code():
         d.arrow((x + 172, 186), (x + 188, 186))
     d.box(590, 140, 110, 40, "Pass", tone="green", size=15)
     d.box(590, 194, 110, 40, "Fail", tone="red", size=15)
-    d.text(645, 256, "Fail shows the\nwrong value", size=12, lh=17)
+    d.text(645, 256, "Fail shows the\nactual value", size=12, lh=17)
     d.text(360, 306, "Runs in milliseconds, after every change", size=14)
     return d
 
@@ -188,7 +188,7 @@ def test_checks_code():
 @diagram("day-16-*", "## 2. Type Hints")
 def type_hint_anatomy():
     d = D("type-hint-anatomy", 720, 390, "The signature def apply_discount(price: float, percent: float) -> float: with labels. price: float and percent: float are parameters with type hints, and -> float is the return annotation. Below: the hints are read by you, by your editor, by a static type checker such as mypy, and by Pydantic and FastAPI. Python itself does not check them when the code runs.")
-    d.title("Type hints label what goes in and out")
+    d.title("Type hints declare input and output types")
     sig = "def apply_discount(price: float, percent: float) -> float:"
     s = 17
     c = cw(s)
@@ -212,7 +212,7 @@ def type_hint_anatomy():
 @diagram("day-16-*", "## 4. The assert Statement")
 def assert_flow():
     d = D("assert-flow", 720, 360, "assert condition, message. If the condition is True, nothing happens and the next line runs: assert balance >= 0 passes, so Check passed is printed. If it is False, Python raises AssertionError with the message: assert withdrawal <= balance fails because 800 is not at most 500, giving AssertionError: cannot withdraw 800, balance is 500.")
-    d.title("`assert` is silent when True, loud when False")
+    d.title("`assert` raises only when the condition is False")
     code = 'assert condition, "message"'
     s = 18
     x0 = (720 - len(code) * cw(s)) / 2
@@ -303,8 +303,8 @@ def pytest_raises():
 
 @diagram("day-16-*", "## 11. Writing Code That Is Easy to Test")
 def pure_vs_io():
-    d = D("pure-vs-io", 720, 340, "Split code into two kinds. A pure function such as format_report(place, forecast) -> str takes data and returns data, with no network, files or printing, so a test passes a small dictionary and checks the returned text. An input/output function such as get_forecast(latitude, longitude) -> dict talks to the outside world, here a weather API over the internet, so its answer changes every hour: keep it small.")
-    d.title("Pure functions are easy to test")
+    d = D("pure-vs-io", 720, 340, "Split code into two kinds. A pure function such as format_report(place, forecast) -> str takes data and returns data, with no network, files or printing, so a test passes a small dictionary and checks the returned text. An input/output function such as get_forecast(latitude, longitude) -> dict communicates with an external system, here a weather API over the internet, so its result changes every hour: keep it small.")
+    d.title("Separate pure logic from input/output")
     d.text(180, 66, "Pure: data in, data out", size=15)
     d.box(20, 92, 90, 50, "`dict`", tone="blue", size=14)
     d.arrow((114, 117), (136, 117))
@@ -313,14 +313,14 @@ def pure_vs_io():
     d.box(280, 92, 70, 50, "`str`", tone="blue", size=14)
     d.text(180, 186, "Same input, same output", size=13)
     d.text(180, 214, "No network, files or printing", size=13)
-    d.box(40, 250, 280, 50, "Easy: test with a\nhand-written dict", tone="green", size=13)
+    d.box(40, 250, 280, 50, "Test with a small\nhand-written dict", tone="green", size=13)
     d.line((372, 60), (372, 316), dashed=True)
-    d.text(546, 66, "I/O: talks to the world", size=15)
+    d.text(546, 66, "I/O: uses an external system", size=15)
     d.box(394, 86, 136, 62, "`get_`\n`forecast()`", tone="orange", size=13)
     d.arrow((534, 117), (592, 124), both=True)
     d.circle(642, 132, 46, "Weather\nAPI", size=13)
     d.text(546, 186, "Needs the internet", size=13)
-    d.text(546, 214, "Answer changes every hour", size=13)
+    d.text(546, 214, "Result changes every hour", size=13)
     d.box(406, 250, 280, 50, "Keep it small", tone="orange", size=13)
     return d
 
@@ -328,7 +328,7 @@ def pure_vs_io():
 # ------------------------------------------------------------------ Day 17
 @diagram("day-17-*", "## 2. What a for Loop Does")
 def for_loop_steps():
-    d = D("for-loop-steps", 720, 330, "What for amount in payments does behind the scenes. Step 1: it calls iter(payments) once to get an iterator. Step 2: it calls next(iterator). If an item comes back, step 3 runs the loop body, which prints Rs. 250, and the loop goes back to step 2. When next() raises StopIteration, the loop ends quietly. The output is Rs. 250, Rs. 1200 and Rs. 75.")
+    d = D("for-loop-steps", 720, 330, "What for amount in payments does internally. Step 1: it calls iter(payments) once to get an iterator. Step 2: it calls next(iterator). If an item comes back, step 3 runs the loop body, which prints Rs. 250, and the loop goes back to step 2. When next() raises StopIteration, the loop catches it and ends without an error. The output is Rs. 250, Rs. 1200 and Rs. 75.")
     d.title("Inside a `for` loop: `iter()` once, `next()` again and again")
     d.box(20, 66, 290, 70, tone="blue")
     d.text(36, 88, "`for amount in payments:`", size=14, anchor="start")
@@ -348,14 +348,14 @@ def for_loop_steps():
     d.text(560, 240, "Repeat", size=12)
     d.arrow((390, 204), (390, 262))
     d.text(380, 236, "`StopIteration`", size=12, anchor="end")
-    d.box(330, 266, 220, 44, "Loop ends quietly", tone="green", size=14)
+    d.box(330, 266, 220, 44, "Loop ends, no error", tone="green", size=14)
     return d
 
 
 @diagram("day-17-*", "## 3. Iterators Are Used Up")
 def iterator_used_up():
-    d = D("iterator-used-up", 720, 350, "numbers = map(int, prices) is an iterator over 450, 120 and 980. The first sum(numbers) walks through all three and returns 1550, leaving the position at the end. The second sum(numbers) finds nothing left and returns 0, and list(numbers) returns an empty list. No error is raised, so the bug is silent.")
-    d.title("An iterator can be walked only once")
+    d = D("iterator-used-up", 720, 350, "numbers = map(int, prices) is an iterator over 450, 120 and 980. The first sum(numbers) consumes all three and returns 1550, leaving the iterator at the end. The second sum(numbers) finds nothing left and returns 0, and list(numbers) returns an empty list. No error is raised, so the bug goes unnoticed.")
+    d.title("An iterator can be consumed only once")
     rows = (("First `sum(numbers)`", True, "`1550`", "green"),
             ("Second `sum(numbers)`", False, "`0`", "red"),
             ("`list(numbers)`", False, "`[]`", "red"))
@@ -371,7 +371,7 @@ def iterator_used_up():
         end = x0 + 3 * cw_
         if fresh:
             d.arrow((x0 + 8, y + 58), (end - 4, y + 58))
-            d.text(x0 + 1.5 * cw_, y + 72, "walks all three", size=11)
+            d.text(x0 + 1.5 * cw_, y + 72, "consumes all three", size=11)
         else:
             d.triangle(end + 12, y + 23, 16)
             d.text(end + 12, y + 50, "at end", size=11)
@@ -383,8 +383,8 @@ def iterator_used_up():
 
 @diagram("day-17-*", "## 6. Generator Expressions")
 def genexp_vs_list():
-    d = D("genexp-vs-list", 720, 350, "For the cart chai 20 times 3, samosa 15 times 4 and vada pav 25 times 2, a list comprehension in square brackets builds the whole list of subtotals 60, 60 and 50 first, then sum adds them: 170. A generator expression in round brackets hands sum one subtotal at a time, 60, then 60, then 50, and sum keeps a running total 60, 120, 170. No list of subtotals is built.")
-    d.title("`[ ]` builds a list, `( )` hands over one at a time")
+    d = D("genexp-vs-list", 720, 350, "For the cart chai 20 times 3, samosa 15 times 4 and vada pav 25 times 2, a list comprehension in square brackets builds the whole list of subtotals 60, 60 and 50 first, then sum adds them: 170. A generator expression in round brackets creates a generator object. sum() calls next() on it and receives one subtotal at a time, 60, then 60, then 50, keeping a running total of 60, 120, 170. No list of subtotals is built.")
+    d.title("`[ ]` builds a list, `( )` yields one value at a time")
     d.text(20, 74, "List comprehension:  `sum([price * quantity for ...])`", size=14, anchor="start")
     d.box(20, 92, 260, 64, tone="gray")
     d.text(32, 106, "Whole list stored first", size=11, anchor="start")
@@ -396,7 +396,7 @@ def genexp_vs_list():
     d.box(526, 100, 100, 46, "`170`", tone="green", size=16)
     d.line((20, 180), (700, 180), dashed=True)
     d.text(20, 206, "Generator expression:  `sum(price * quantity for ...)`", size=14, anchor="start")
-    d.box(20, 236, 110, 56, "Recipe\n`( ... )`", tone="gray", size=13)
+    d.box(20, 236, 110, 56, "Generator\nobject", tone="purple", size=13)
     totals = (60, 120, 170)
     for i, v in enumerate((60, 60, 50)):
         x = 160 + i * 180
@@ -405,7 +405,7 @@ def genexp_vs_list():
         d.arrow((x + 60, 264), (x + 84, 264))
         d.box(x + 88, 244, 56, 40, f"`{totals[i]}`", size=14, tone="green" if i == 2 else None)
         if i == 0:
-            d.text(x + 31, 234, "Value", size=11)
+            d.text(x + 31, 234, "`next()`", size=11)
             d.text(x + 116, 230, "Total", size=11)
     d.text(470, 316, "Running total inside `sum()`. No list of subtotals is built.", size=12)
     return d
@@ -413,8 +413,8 @@ def genexp_vs_list():
 
 @diagram("day-17-*", "## 9. Functions Are Objects")
 def closure_memory():
-    d = D("closure-memory", 720, 340, "make_discounter(percent) returns a new discount function each time it is called. make_discounter(20) gives festival_sale, which remembers percent = 20, and make_discounter(5) gives member_price, which remembers percent = 5. festival_sale(1000) returns 800.0 and member_price(1000) returns 950.0. A function that remembers variables like this is a closure.")
-    d.title("A closure remembers the value it was made with")
+    d = D("closure-memory", 720, 340, "Each call to make_discounter(percent) creates a new discount function object. make_discounter(20) returns festival_sale, whose closure cell holds percent = 20, and make_discounter(5) returns member_price, whose closure cell holds percent = 5. festival_sale(1000) returns 800.0 and member_price(1000) returns 950.0. A nested function that keeps variables from its enclosing scope is a closure.")
+    d.title("Each closure keeps its own enclosing variables")
     d.box(240, 60, 240, 50, "`make_discounter(percent)`", tone="orange", size=14)
     for i, (name, pct, out) in enumerate((("festival_sale", 20, "800.0"), ("member_price", 5, "950.0"))):
         x = 30 + i * 360
@@ -423,6 +423,7 @@ def closure_memory():
         d.box(x, 152, 300, 82, tone="green")
         d.text(x + 14, 172, f"`{name}`", size=14, anchor="start")
         d.text(x + 14, 206, "a `discount` function", size=12, anchor="start")
+        d.text(x + 232, 178, "closure cell", size=11)
         d.box(x + 176, 190, 112, 32, f"`percent = {pct}`", tone="yellow", size=12)
         d.text(x + 150, 262, f"`{name}(1000)`", size=14)
         d.arrow((x + 150, 278), (x + 150, 298))
@@ -432,8 +433,8 @@ def closure_memory():
 
 @diagram("day-17-*", "## 10. Decorators")
 def rebind_name():
-    d = D("rebind-name", 720, 340, "Before: the name send_otp points to the original function, which prints OTP sent to registered mobile number. After send_otp = announce(send_otp), the name send_otp points to the wrapper instead. The wrapper prints Calling send_otp, calls the original function it remembers as function, then prints Finished send_otp. The original function is not edited.")
-    d.title("`send_otp = announce(send_otp)` moves the name")
+    d = D("rebind-name", 720, 340, "Before: the name send_otp refers to the original function, which prints OTP sent to registered mobile number. After send_otp = announce(send_otp), the name send_otp refers to the wrapper instead. The wrapper prints Calling send_otp, calls the original function, which it holds in its closure as function, then prints Finished send_otp. The original function is not modified.")
+    d.title("`send_otp = announce(send_otp)` rebinds the name")
     d.text(130, 70, "Before", size=15)
     d.box(40, 96, 180, 36, "`send_otp`", r=18, tone="blue", size=14)
     d.arrow((130, 136), (130, 180))
@@ -481,20 +482,20 @@ def decorator_factory():
 
 @diagram("day-17-*", "## 13. Decorators You Will Use")
 def cache_lookup():
-    d = D("cache-lookup", 720, 360, "How @cache works on fib_cached(n). Each call first checks whether the result for n is already saved. If yes, a hit, it returns the saved result at once. If no, a miss, it computes the result, saves it and returns it. For fib_cached(32), each value from 0 to 32 is computed once: 33 misses and 30 hits, compared with more than 7 million calls for the plain fib(32).")
-    d.title("`@cache` saves each answer the first time")
+    d = D("cache-lookup", 720, 360, "How @cache works on fib_cached(n). Each call first looks up n in the cache, a dictionary keyed by the arguments. On a hit it returns the stored result without running the function. On a miss it runs the function, stores the result and returns it. For fib_cached(32), each value from 0 to 32 is computed once: 33 misses and 30 hits, compared with more than 7 million calls for the plain fib(32).")
+    d.title("`@cache` stores each result on the first call")
     d.box(20, 66, 180, 46, "`fib_cached(n)`", tone="blue", size=14)
     d.arrow((204, 89), (248, 89))
-    d.diamond(340, 89, 180, 70, "`n` saved\nalready?", size=13, tone="yellow")
+    d.diamond(340, 89, 180, 70, "`n` in the\ncache?", size=13, tone="yellow")
     d.arrow((430, 89), (480, 89))
     d.text(455, 74, "Yes", size=12)
-    d.box(484, 66, 216, 46, "Hit: return it at once", size=13, tone="green")
+    d.box(484, 66, 216, 46, "Hit: return result", size=13, tone="green")
     d.arrow((340, 126), (340, 164))
     d.text(354, 146, "No", size=12, anchor="start")
-    d.box(240, 168, 200, 46, "Miss: compute it", size=13)
+    d.box(240, 168, 200, 46, "Miss: run function", size=13)
     d.arrow((444, 191), (484, 191))
-    d.box(484, 168, 216, 46, "Save it, return it", size=13, tone="green")
-    d.text(20, 246, "Saved results", size=13, anchor="start")
+    d.box(484, 168, 216, 46, "Store result, return it", size=13, tone="green")
+    d.text(20, 246, "Cache contents", size=13, anchor="start")
     vals = (("0", "0"), ("1", "1"), ("2", "1"), ("3", "2"), ("...", "..."), ("32", "2178309"))
     x = 20
     for n, v in vals:
@@ -554,7 +555,7 @@ def creation_functions():
 
 @diagram("day-18-*", "## 7. Indexing and Slicing 1-D Arrays")
 def view_vs_copy():
-    d = D("view-vs-copy", 720, 400, "Top: weekend, a slice of week from position 5 onwards, is a view. It looks at the last two cells of week, so setting the first element of weekend to 0 also changes week at position 5 from 12000 to 0. Bottom: the same slice followed by .copy() gets its own two cells, so setting its first element to 0 changes only the copy, and week still holds 12000.")
+    d = D("view-vs-copy", 720, 400, "Top: weekend, a slice of week from position 5 onwards, is a view. It refers to the same memory as the last two elements of week, so setting the first element of weekend to 0 also changes week at position 5 from 12000 to 0. Bottom: the same slice followed by .copy() has its own memory for its two elements, so setting its first element to 0 changes only the copy, and week still holds 12000.")
     d.title("A slice is a view: it shares the data")
     week = [4200, 8100, 6500, 10300, 7600, 12000, 3900]
     x0, cw_ = 80, 64
@@ -562,7 +563,7 @@ def view_vs_copy():
     d.text(x0 - 10, 116, "`week`", size=14, anchor="end")
     for i, v in enumerate(week):
         d.box(x0 + i * cw_, 94, cw_, 44, f"`{0 if i == 5 else v}`", r=0, size=13, tone="yellow" if i == 5 else None)
-    d.hbracket(x0 + 5 * cw_ + 2, x0 + 7 * cw_ - 2, 142, "`weekend` looks here", size=12)
+    d.hbracket(x0 + 5 * cw_ + 2, x0 + 7 * cw_ - 2, 142, "`weekend` shares this memory", size=12)
     d.text(540, 104, "Same memory:", size=13, anchor="start")
     d.text(540, 130, "`week[5]` is now `0`", size=13, anchor="start")
     d.line((20, 196), (700, 196), dashed=True)
@@ -603,7 +604,7 @@ def slice_2d():
 @diagram("day-18-*", "## 10. Vectorisation versus Loops: Measuring the Speed")
 def contiguous_memory():
     d = D("contiguous-memory", 720, 400, "Why NumPy is faster. A list stores references to separate Python objects scattered across memory, and Python checks the type of each one. A NumPy array stores the numbers side by side in one block with one dtype, int64, and loops over them in compiled C. Sample times for the sum of squares of one million numbers: for loop 89.41 ms, list comprehension 70.58 ms, NumPy 2.56 ms.")
-    d.title("Why the array wins: one block, one dtype")
+    d.title("Why the array is faster: one block, one dtype")
     d.text(180, 66, "List", size=15)
     for i in range(5):
         d.box(40 + i * 56, 84, 56, 34, "`•`", r=0, size=14)
@@ -738,7 +739,7 @@ def matmul_shape():
 
 @diagram("day-19-*", "## 8. Simple Statistics")
 def mean_vs_median():
-    d = D("mean-vs-median", 720, 300, "Salaries in lakh on a number line: 4.5, 5.0, 5.2, 6.0, 6.5, 7.0 and one outlier, the founder's 85.0. The median, 6.0, sits in the middle of the cluster and describes a typical salary. The mean, 17.03, is pulled far to the right by the outlier and describes nobody.")
+    d = D("mean-vs-median", 720, 300, "Salaries in lakh on a number line: 4.5, 5.0, 5.2, 6.0, 6.5, 7.0 and one outlier, the founder's 85.0. The median, 6.0, sits in the middle of the cluster and represents a typical salary. The mean, 17.03, is pulled far to the right by the outlier and is higher than every salary except the founder's.")
     d.title("One outlier drags the mean, not the median")
     x0, k, y = 60, 20, 170
 
@@ -759,51 +760,50 @@ def mean_vs_median():
     d.box(X(6.0) - 70, 254, 140, 34, "Median `6.0`", tone="green", size=13)
     d.arrow((X(17.03), 92), (X(17.03), y - 12))
     d.box(X(17.03) - 80, 56, 160, 34, "Mean `17.03`", tone="yellow", size=13)
-    d.text(X(17.03) + 92, 74, "describes nobody", size=12, anchor="start")
+    d.text(X(17.03) + 92, 74, "above 6 of the 7 salaries", size=12, anchor="start")
     d.text(X(6.0) + 82, 271, "a typical salary", size=12, anchor="start")
     return d
 
 
 @diagram("day-19-*", "## 9. An Image as an Array")
 def uint8_overflow():
-    d = D("uint8-overflow", 720, 340, "uint8 holds only 0 to 255 and wraps around like a clock. A sun pixel of 204 plus 100 should be 304, but it goes past 255 and starts again from 0, landing on 48, because 304 minus 256 is 48. The fix: convert to int16, add 100, then np.clip to the range 0 to 255, which gives 255.")
-    d.title("`uint8` wraps around after `255`")
-    import math
-    cx, cy, r = 170, 196, 100
-    d.circle(cx, cy, r)
-
-    def pt(v, rr):
-        a = math.radians(v / 256 * 360)
-        return cx + rr * math.sin(a), cy - rr * math.cos(a)
-    for v in (0, 64, 128, 192):
-        x1, y1 = pt(v, r - 8)
-        x2, y2 = pt(v, r + 8)
-        d.line((round(x1, 1), round(y1, 1)), (round(x2, 1), round(y2, 1)))
-        tx, ty = pt(v, r - 28)
-        d.text(round(tx, 1), round(ty, 1), f"`{v}`", size=12)
-    for v, tone in ((204, "blue"), (48, "red")):
-        x, y = pt(v, r)
-        d.circle(round(x, 1), round(y, 1), 9, tone=tone)
-    sx, sy = pt(206, r + 22)
-    ex, ey = pt(46, r + 22)
-    d.shapes.append(f'<path d="M{sx:.1f},{sy:.1f} A{r + 22},{r + 22} 0 0 1 {ex:.1f},{ey:.1f}" class="dg-s" marker-end="url(#ah-{d.name})"/>')
-    lx, ly = pt(204, r)
-    d.text(round(lx - 16, 1), round(ly, 1), "`204`", size=13, anchor="end")
-    lx, ly = pt(48, r)
-    d.text(round(lx + 16, 1), round(ly, 1), "`48`", size=13, anchor="start")
-    d.text(cx, cy, "`+ 100`", size=14)
-    d.box(380, 66, 320, 80, "`204 + 100` should be `304`\nPast `255` it restarts at `0`\n`304 - 256` = `48`", tone="red", size=13)
-    d.text(540, 172, "The fix: a bigger dtype, then clip", size=13)
-    d.box(380, 196, 320, 62, "`np.clip(gray.astype(np.int16)`\n`        + 100, 0, 255)`", tone="blue", size=12)
-    d.arrow((540, 262), (540, 280))
-    d.box(480, 284, 120, 36, "`255`", tone="green", size=14)
+    d = D("uint8-overflow", 720, 360, "Integer overflow in binary. A uint8 value has 8 bits, worth 128 down to 1. 204 (11001100) plus 100 (01100100) is 304, which needs a ninth bit worth 256: 1 00110000. uint8 keeps only the lowest 8 bits, so the 256 bit is dropped and 00110000, which is 48, is stored. NumPy raises no error. The fix, on the right: convert to int16, where 304 fits, add 100, then np.clip to the range 0 to 255, which gives 255.")
+    d.title("`uint8` keeps only the lowest 8 bits")
+    weights = (256, 128, 64, 32, 16, 8, 4, 2, 1)
+    x0, cw_, ch_ = 140, 34, 34
+    for j, w in enumerate(weights):
+        d.text(x0 + j * cw_ + cw_ / 2, 74, f"`{w}`", size=10)
+    rows = (("`204`", 86, "0110011 00", "blue"), ("`+ 100`", 126, "0011001 00", "blue"),
+            ("`= 304`", 182, "1001100 00", None), ("stored `48`", 238, "0001100 00", "green"))
+    for label, y, bits, tone in rows:
+        bits = bits.replace(" ", "")
+        d.text(x0 - 12, y + ch_ / 2, label, size=13, anchor="end")
+        for j, b in enumerate(bits):
+            x = x0 + j * cw_
+            if j == 0 and label != "`= 304`":
+                d.box(x, y, cw_, ch_, None, r=0, dashed=True)
+            elif j == 0:
+                d.box(x, y, cw_, ch_, f"`{b}`", r=0, size=13, tone="red")
+            else:
+                d.box(x, y, cw_, ch_, f"`{b}`", r=0, size=13, tone=tone)
+    d.line((x0 - 70, 170), (x0 + 9 * cw_, 170))
+    d.arrow((x0 + cw_ / 2, 282), (x0 + cw_ / 2, 300))
+    d.text(x0 + cw_ / 2 - 6, 314, "The `256` bit does not fit and is dropped", size=12, anchor="start")
+    d.text(x0 + cw_ / 2 - 6, 334, "`304 - 256 = 48`, and NumPy raises no error", size=12, anchor="start")
+    d.text(590, 74, "The fix: widen, then clip", size=13)
+    d.box(470, 92, 240, 56, "`gray.astype(np.int16) + 100`\n`304` fits in `int16`", tone="blue", size=12)
+    d.arrow((590, 152), (590, 176))
+    d.box(470, 180, 240, 44, "`np.clip(..., 0, 255)`", tone="orange", size=12)
+    d.arrow((590, 228), (590, 252))
+    d.box(530, 256, 120, 40, "`255`", tone="green", size=14)
+    d.text(590, 316, "then `.astype(np.uint8)`", size=12)
     return d
 
 
 @diagram("day-19-*", "## 9. An Image as an Array")
 def image_pixels():
     d = D("image-pixels", 720, 360, "Left: the 5 by 5 grayscale array plus, shape (5, 5), with one number per pixel: 255 is white and 0 is black, forming a white plus sign. Right: a colour image of shape (120, 160, 3) has three channels, red, green and blue, so each pixel is three numbers; the sun pixel at row 35, column 120 is 255, 210 and 40.")
-    d.title("A picture is a grid of numbers")
+    d.title("An image is an array of pixel values")
     plus = [[255 if r == 2 or c == 2 else 0 for c in range(5)] for r in range(5)]
     x0, y0, s = 40, 76, 48
     for r in range(5):
@@ -880,8 +880,8 @@ def path_parents():
 
 @diagram("day-20-*", "## 6. First Look: `head`, `tail`, `info` and `describe`")
 def first_look():
-    d = D("first-look", 720, 374, "Four ways to look at a new DataFrame. head() shows the first 5 rows and tail() the last rows. info() lists every column with its non-null count and dtype, for example rating 441 non-null float64. describe() gives summary statistics for numeric columns, for example order_value has mean 385.65 and median 320.50.")
-    d.title("Look before you calculate")
+    d = D("first-look", 720, 374, "Four methods for inspecting a new DataFrame. head() shows the first 5 rows and tail() the last rows. info() lists every column with its non-null count and dtype, for example rating 441 non-null float64. describe() gives summary statistics for numeric columns, for example order_value has mean 385.65 and median 320.50.")
+    d.title("Inspect a new DataFrame before analysing it")
     x0, cw_, ch = 120, 36, 22
     for r in range(11):
         y = 70 + r * ch + (22 if r > 5 else 0)

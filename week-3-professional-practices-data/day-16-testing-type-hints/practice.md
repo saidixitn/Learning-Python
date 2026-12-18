@@ -2,11 +2,11 @@
 
 ## Instructions
 
-- Type every line yourself. Do not copy and paste.
-- Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 16 review`.
+- Type every line yourself rather than copying and pasting.
+- Work on each exercise for at least 20 minutes before opening a hint.
+- Hints are provided, not solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 16 review`.
 - Save each exercise in `my-code/`. From Exercise 3 onward, each exercise has two files: the module (for example `temperature.py`) and its test file (`test_temperature.py`).
-- Activate your virtual environment and install pytest if you have not already: `pip install pytest==9.2.0`.
+- Activate your virtual environment and install pytest if it is not installed yet: `pip install pytest==9.2.0`.
 - Run tests from inside `my-code/` with `python -m pytest`. To run one file only: `python -m pytest -q test_temperature.py`.
 - Every function you write today must have type hints and a docstring.
 - The times in pytest's output (`in 0.02s`) will differ on your computer.
@@ -17,7 +17,7 @@
 
 ### Exercise 1: Document a function
 
-The two functions below work, but have unclear names and no documentation. Rewrite them with type hints and docstrings. Rename `w` and `h` to `weight_kg` and `height_m`, so the units are clear. Give `bmi` a full Google-style docstring (summary, `Args:`, `Returns:`) and `bmi_category` a one-line docstring.
+The two functions below are correct but have unclear parameter names and no documentation. Rewrite them with type hints and docstrings. Rename `w` and `h` to `weight_kg` and `height_m`, so the names state the units. Give `bmi` a full Google-style docstring (summary, `Args:`, `Returns:`) and `bmi_category` a one-line docstring.
 
 ```python
 def bmi(w, h):
@@ -34,7 +34,7 @@ def bmi_category(value):
     return "Obese"
 ```
 
-Then print the BMI and category for 68 kg and 1.72 m, the annotations of `bmi`, and the docstring of `bmi_category`. Finally, call `help(bmi)` and read the result.
+Then print the BMI and category for 68 kg and 1.72 m, the annotations of `bmi`, and the docstring of `bmi_category`. Finally, call `help(bmi)` and check that it shows your signature and docstring.
 
 Expected output (before the `help()` text):
 
@@ -55,7 +55,7 @@ Annotations are stored in the function's `__annotations__` attribute and the doc
 
 Write a function `is_even(number: int) -> bool`. Below it, write four `assert` statements that check it with `4`, `0`, `7` and `-3`. Then print `All checks passed`.
 
-Next, after the `print()` call, add a fifth assertion that is wrong on purpose: it claims `is_even(7)` is `True`, with the message `is_even(7) should be True`. Run the file again.
+Next, after the `print()` call, add a fifth assertion that is deliberately wrong: it claims `is_even(7)` is `True`, with the message `is_even(7) should be True`. Run the file again.
 
 Expected output (last line of the error):
 
@@ -64,7 +64,7 @@ All checks passed
 AssertionError: is_even(7) should be True
 ```
 
-Then remove the wrong assertion, so the file runs cleanly again.
+Then remove the incorrect assertion so the file runs without errors.
 
 <details><summary>Hint</summary>
 
@@ -100,7 +100,7 @@ The formula is `celsius * 9 / 5 + 32`.
 
 <details><summary>Hint 2</summary>
 
-One of the four tests fails with `==` because floats are not exact. Run the tests, read the failure, and decide which comparison needs `pytest.approx`.
+One of the four tests fails with `==` because of float rounding. Run the tests, read the failure report, and decide which comparison needs `pytest.approx`.
 </details>
 
 ---
@@ -120,11 +120,11 @@ Expected output of `python -m pytest -q test_bank.py`:
 5 passed in 0.01s
 ```
 
-Then break the function on purpose (remove the balance check) and check that exactly one test fails with `DID NOT RAISE`. Put the check back afterwards.
+Then break the function deliberately (remove the balance check) and confirm that exactly one test fails with `DID NOT RAISE`. Restore the check afterwards.
 
 <details><summary>Hint</summary>
 
-`match=` searches the error message for the given text, so `match="insufficient"` is enough. Withdrawing exactly the balance must succeed and return `0`, so check `>` and not `>=`.
+`match=` searches the error message for the given text, so `match="insufficient"` is sufficient. Withdrawing exactly the balance must succeed and return `0`, so the condition is `>`, not `>=`.
 </details>
 
 ---
@@ -161,14 +161,14 @@ The list for the first test contains tuples such as `(90, "A")`. The second test
 
 <details><summary>Hint 2</summary>
 
-Run with `-v` to see each case listed with its inputs, such as `test_grade[89-B]`.
+Run with `-v` to list each case with its inputs, such as `test_grade[89-B]`.
 </details>
 
 ---
 
 ### Exercise 6: A fixture for order data
 
-Create `orders.py` for a food delivery dashboard, with the four functions below. Each takes a list of order dictionaries. Only orders with the status `"delivered"` count as revenue.
+Create `orders.py` for a food delivery dashboard, with the four functions below. Each takes a list of order dictionaries. Only orders with the status `"delivered"` count towards revenue.
 
 | Function | Returns |
 |---|---|
@@ -189,7 +189,7 @@ In `test_orders.py`, create a fixture named `orders` that returns this data. Wri
 ]
 ```
 
-The correct values: total revenue `1380.0`, average `460.0`, `orders_by_status(orders, "cancelled")` gives `[2]`, revenue by restaurant `{"Spice Route": 770.0, "Tandoor House": 610.0}`.
+The expected values: total revenue `1380.0`, average `460.0`, `orders_by_status(orders, "cancelled")` gives `[2]`, revenue by restaurant `{"Spice Route": 770.0, "Tandoor House": 610.0}`.
 
 Expected output of `python -m pytest -q test_orders.py`:
 
@@ -209,17 +209,17 @@ The type hint for the parameter can be `list[dict]`. For `revenue_by_restaurant`
 
 ### Exercise 7: Test first, then code
 
-A UPI ID (used for payments in India) looks like `riya.sharma@okbank`. For this exercise, a valid ID follows these rules:
+A UPI ID is the payment address used by India's Unified Payments Interface, in the form `riya.sharma@okbank`. For this exercise, a valid ID follows these rules:
 
 - It contains exactly one `@`.
 - The username (before `@`) has at least 3 characters, and uses only letters, digits, `.`, `-` and `_`.
 - The handle (after `@`) has at least 2 characters, and uses only letters.
 
-Work in TDD order:
+Follow the TDD cycle:
 
 1. Write `test_upi.py` first, with two parametrized tests. Valid IDs: `riya.sharma@okbank`, `9876543210@upi`, `arjun_99@paybank`. Invalid IDs: `riya@`, `@okbank`, `ri@okbank`, `riya sharma@okbank`, `riya@@okbank`, `riya@ok1bank`, `riyaokbank`.
-2. Create `upi.py` with `is_valid_upi_id(text: str) -> bool` that only returns `False`. Run the tests and see them fail (red).
-3. Write the real logic. Run the tests and see them pass (green).
+2. Create `upi.py` with `is_valid_upi_id(text: str) -> bool` that only returns `False`. Run the tests and confirm that the valid cases fail (red).
+3. Write the real logic. Run the tests and confirm that they all pass (green).
 
 Expected output at step 2 (`python -m pytest -q --tb=no test_upi.py`):
 
@@ -241,7 +241,7 @@ Expected output at step 3:
 
 <details><summary>Hint 1</summary>
 
-Check the number of `@` characters first with `text.count("@")`. Only then is it safe to split the text into exactly two parts.
+Check the number of `@` characters first with `text.count("@")`. Only after that check is it safe to split the text into exactly two parts.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -253,7 +253,7 @@ For the username, build a set of allowed characters and check that `set(username
 
 ### Exercise 8: Catch the bugs with tests
 
-This function splits a restaurant bill between people. It has more than one bug. Copy it into `bill.py` without changing it:
+This function splits a restaurant bill between several people. It contains more than one bug. Copy it into `bill.py` unchanged:
 
 ```python
 def split_bill(total, people, tip_percent=0):
@@ -265,7 +265,7 @@ def split_bill(total, people, tip_percent=0):
     return round(total + tip / people, 2)
 ```
 
-Do not study the code yet. Write tests in `test_bill.py` from the **docstring only**, using these examples:
+Do not read the function body yet. Write tests in `test_bill.py` from the **docstring only**, in the same way you would test a function written by someone else against its specification. Use these examples:
 
 | Call | Expected |
 |---|---|
@@ -292,16 +292,16 @@ FAILED test_bill.py::test_negative_total - Failed: DID NOT RAISE ValueError
 
 Your test names may differ. On Python 3.13 or older, the zero-people line says `float division by zero`.
 
-Now use the failure messages to find and fix every bug. Add type hints, and run the tests until all six pass.
+Now use the failure messages to locate and fix every bug. Add type hints, and run the tests until all six pass.
 
 <details><summary>Hint 1</summary>
 
-Compare `1200.0` with the expected `300.0`: the total was not divided at all. Think about operator order (Day 2): which operation does Python do first in `total + tip / people`?
+Compare `1200.0` with the expected `300.0`: the total was not divided at all. Consider operator precedence (Day 2): which operation does Python evaluate first in `total + tip / people`?
 </details>
 
 <details><summary>Hint 2</summary>
 
-The `ZeroDivisionError` means the input is never validated. Add checks at the top of the function that raise `ValueError` before any calculation.
+The `ZeroDivisionError` shows that the input is never validated. Add checks at the top of the function that raise `ValueError` before any calculation.
 </details>
 
 ---
@@ -313,7 +313,7 @@ Build a small, fully tested module for tracking expenses, in two files: `my-code
 **Requirements for `expenses.py`**
 
 - [ ] Every function has type hints and a docstring
-- [ ] `parse_amount(text: str) -> float` turns text into a number. It accepts `"450"`, `"Rs. 450"`, `"Rs.75"`, `"1,250.50"` and `" 99 "`. It raises `ValueError` for text that is empty, not a number, zero or negative
+- [ ] `parse_amount(text: str) -> float` converts text to a number. It accepts `"450"`, `"Rs. 450"`, `"Rs.75"`, `"1,250.50"` and `" 99 "`. It raises `ValueError` for text that is empty, not a number, zero or negative
 - [ ] `make_expense(item: str, category: str, amount: float) -> dict` returns `{"item": ..., "category": ..., "amount": ...}`. It strips spaces, stores the category in lowercase, and raises `ValueError` for an empty item name
 - [ ] `category_totals(expenses: list[dict]) -> dict[str, float]` returns the total per category
 - [ ] `top_category(expenses: list[dict]) -> str | None` returns the category with the highest total, or `None` for an empty list
@@ -356,7 +356,7 @@ test_expenses.py::test_load_missing_file_returns_empty_list PASSED       [100%]
 
 - Test your Day 15 weather project: move the text-building code into a pure function `format_report(place: dict, forecast: dict) -> str`, and test it with small hand-written dictionaries shaped like the API response. No test may call the internet.
 - Add `def monthly_summary(expenses: list[dict]) -> str` that returns a formatted multi-line report, and test the exact text it returns.
-- Run `python -m pytest --durations=3` to see your three slowest tests.
+- Run `python -m pytest --durations=3` to list your three slowest tests.
 
 ---
 
@@ -365,7 +365,7 @@ test_expenses.py::test_load_missing_file_returns_empty_list PASSED       [100%]
 - [ ] All 8 exercises completed (or attempted for 20 minutes with hints)
 - [ ] Tested Expense Toolkit project completed, with every test passing
 - [ ] Every function written today has type hints and a docstring
-- [ ] You have seen at least one test fail and used the report to find the bug
+- [ ] You have seen at least one test fail and used the report to locate the bug
 - [ ] Self-check score of 4/5 or higher
 - [ ] `pytest` added to `requirements.txt` with a pinned version
 - [ ] Code committed and pushed to GitHub

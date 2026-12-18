@@ -2,11 +2,11 @@
 
 ## Instructions
 
-- Type every line yourself. Do not copy and paste.
+- Type the code yourself instead of copying it. Writing it out is how the syntax becomes familiar.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are given, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 10 review`.
+- Only hints are given, not full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 10 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
-- Today's rule: no bare `except:` and no `except Exception:`. Catch specific types only.
+- Rule for today: no bare `except:` and no `except Exception:`. Catch only the specific types you expect.
 
 ---
 
@@ -14,7 +14,7 @@
 
 ### Exercise 1: Safe conversion
 
-Define `to_int(text)`. It returns the text converted to an `int`, or `None` if the conversion fails. Call it on each value in `["42", " 7 ", "-3", "4.5", "abc", ""]` and print the value and the result.
+Define `to_int(text)`. It returns the text converted to an `int`, or `None` if the conversion fails. This is a common helper when cleaning imported data, where some fields are blank or malformed. Call it on each value in `["42", " 7 ", "-3", "4.5", "abc", ""]` and print the value and the result.
 
 Expected output:
 
@@ -37,7 +37,7 @@ Put `return int(text)` in the `try` block and `return None` in the `except` clau
 
 ### Exercise 2: Unit price calculator
 
-A shop form gives the total price and the number of units as text. For each pair, convert both to `int` and print the unit price, or an error message. Handle `ZeroDivisionError` and `ValueError` in **separate** `except` clauses. For `ValueError`, print the exception's own message.
+An order form provides the total price and the number of units as text. For each pair, convert both to `int` and print the unit price, or an error message. Handle `ZeroDivisionError` and `ValueError` in **separate** `except` clauses. For `ValueError`, print the exception's own message.
 
 ```python
 entries = [("500", "4"), ("500", "0"), ("five hundred", "4"), ("500", "")]
@@ -62,7 +62,7 @@ Error: invalid literal for int() with base 10: ''
 
 ### Exercise 3: Predict the flow
 
-Read the code and write down exactly what it prints. Then run it and compare.
+Read the code and write down exactly what it prints. Then run it and compare the result with your prediction.
 
 ```python
 def check(text):
@@ -103,7 +103,7 @@ For `"x"`, the `except` clause runs `return "invalid"`. Does `finally` still run
 
 ### Exercise 4: Price input that never crashes
 
-Define `read_price(prompt)`. It keeps asking until the user enters a valid price, then returns it as a `float`. A valid price is a number that is zero or more. Use one message for text that is not a number and another for a negative number. After the function returns, print the price with two decimal places.
+Define `read_price(prompt)`. It asks repeatedly until the user enters a valid price, then returns it as a `float`. A valid price is a number that is zero or more. Use one message for text that is not a number and another for a negative number. After the function returns, print the price with two decimal places.
 
 Sample run:
 
@@ -247,7 +247,7 @@ Functions are objects (Day 9). A list of `(validator, field_name)` pairs lets on
 
 ### Exercise 8: Repair the error handling
 
-This function should average product ratings. It has bugs on purpose: it prints `0` three times. Run it, then rewrite it so that:
+This function should average product ratings. It contains deliberate bugs: as written, it prints `0` for all three calls. Run it, then rewrite it so that:
 
 - invalid ratings are skipped with the message `Skipping invalid rating: '<value>'`
 - an empty list, or a list with no valid ratings, returns `None`
@@ -280,7 +280,7 @@ None
 
 <details><summary>Hint 1</summary>
 
-Before fixing anything, remove the `try` and `except` lines for a moment and run it. The traceback shows a bug that the bare `except` was hiding. Write down what it was in a comment.
+Before fixing anything, remove the `try` and `except` lines temporarily and run the function. The traceback shows a bug that the bare `except` was hiding. Describe it in a comment.
 
 </details>
 
@@ -294,7 +294,7 @@ Collect the valid ratings in a list, with a `try` statement around each conversi
 
 ## Project: Safe Calculator
 
-Build `my-code/safe_calculator.py`, a calculator that reads expressions such as `12 * 4` and **never crashes**, whatever the user types.
+Build `my-code/safe_calculator.py`, a command-line calculator that reads expressions such as `12 * 4`. It must handle **any** input without stopping on a traceback.
 
 ### Requirements
 
@@ -352,7 +352,7 @@ In the main loop, one `except CalculatorError as error:` clause handles every ex
 
 ### Testing checklist
 
-Type each of these and check that none shows a traceback: an empty line, `abc`, `1 + `, `1 + 2 + 3`, `5 / 0`, `5 % 0`, `2 ** -1`, `-3 * -3` and `1e3 + 1`. Then press `Ctrl + C`. The input `10 ** 1000` is covered in Extension 1.
+Enter each of these and check that none produces a traceback: an empty line, `abc`, `1 + `, `1 + 2 + 3`, `5 / 0`, `5 % 0`, `2 ** -1`, `-3 * -3` and `1e3 + 1`. Then press `Ctrl + C`. The input `10 ** 1000` is covered in Extension 1.
 
 ### Extensions
 

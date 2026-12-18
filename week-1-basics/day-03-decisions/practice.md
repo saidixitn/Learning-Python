@@ -2,13 +2,13 @@
 
 ## Instructions
 
-- Type every program yourself. Do not copy and paste.
-- Try each exercise for at least 20 minutes before you open a hint.
-- There are hints, not full solutions. The code is yours to write.
-- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
+- Type each program yourself rather than copying it. Writing the code is what builds the skill.
+- Work on each exercise for at least 20 minutes before opening a hint.
+- The page gives hints, not solutions.
+- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on, and run it with `python ex1.py`.
 - In the sample runs, the text after a prompt is what the user types.
 
-**Test every branch.** Run each program with inputs that reach every `if`, `elif` and `else` branch. Include boundary values, such as exactly `18` in an age check.
+**Test every branch.** A conditional program is only verified when each `if`, `elif` and `else` branch has run at least once. Choose inputs that reach every branch, and include boundary values, such as exactly `18` in an age check, because off-by-one mistakes (`>` instead of `>=`) appear only there.
 
 ---
 
@@ -30,7 +30,7 @@ Number: 10
 
 <details><summary>Hint</summary>
 
-An even number leaves a remainder of `0` when divided by 2. Which operator gives the remainder?
+A number is even when dividing it by 2 leaves a remainder of `0`. Which operator returns the remainder?
 </details>
 
 ---
@@ -51,7 +51,7 @@ You are eligible to vote.
 
 <details><summary>Hint</summary>
 
-The years left are `18 - age`. Make sure an age of exactly 18 counts as eligible.
+The years remaining are `18 - age`. Check that an age of exactly 18 counts as eligible.
 </details>
 
 ---
@@ -74,7 +74,7 @@ Both numbers are equal.
 
 <details><summary>Hint</summary>
 
-There are three possible results, so you need three branches: `if`, `elif` and `else`.
+There are three possible outcomes, so the program needs three branches: `if`, `elif` and `else`.
 </details>
 
 ---
@@ -107,12 +107,12 @@ Invalid marks
 
 <details><summary>Hint 1</summary>
 
-Check for invalid marks in the first branch.
+Validate the input first: the first branch should handle marks outside 0 to 100.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Check the grades from highest to lowest. Only the first true branch runs, so each `elif` needs just one `>=` comparison.
+Test the grades from highest to lowest. Because only the first true branch runs, each `elif` needs a single `>=` comparison.
 </details>
 
 ---
@@ -125,7 +125,9 @@ Store the correct username (`riya`) and password (`chai@123`) in variables. Ask 
 - `Incorrect password` when the username is correct but the password is not
 - `User not found` when the username is wrong
 
-The username check must ignore letter case and extra spaces, so `"  RIYA "` matches `"riya"`. The password must match exactly.
+The username check must ignore letter case and surrounding spaces, so `"  RIYA "` matches `"riya"`. The password must match exactly.
+
+This exercise practises comparison and string normalisation only. Real applications never store or compare plain-text passwords; they store a salted hash of the password and compare hashes.
 
 ```
 Username:   RIYA 
@@ -141,7 +143,7 @@ Incorrect password
 
 <details><summary>Hint</summary>
 
-Clean the typed username with `.strip().lower()` before comparing it. Do not change the password: passwords are case-sensitive.
+Normalise the typed username with `.strip().lower()` before comparing it. Leave the password unchanged, because passwords are case-sensitive.
 </details>
 
 ---
@@ -150,7 +152,7 @@ Clean the typed username with `.strip().lower()` before comparing it. Do not cha
 
 Ask the user for a year. Print whether it is a leap year.
 
-The rule:
+The Gregorian calendar rule:
 
 - A year divisible by 4 is a leap year,
 - except when it is divisible by 100: then it is not,
@@ -175,7 +177,7 @@ Year: 2000
 
 <details><summary>Hint 2</summary>
 
-You can use an `if`/`elif` chain that checks 400 first, then 100, then 4. Or you can write one condition with `and` and `or`. Try both and check that they agree on all four test years.
+One approach is an `if`/`elif` chain that tests 400 first, then 100, then 4. Another is a single condition built with `and` and `or`. Write both and confirm that they agree on all four test years.
 </details>
 
 ---
@@ -184,7 +186,7 @@ You can use an `if`/`elif` chain that checks 400 first, then 100, then 4. Or you
 
 ### Exercise 7: Electricity bill
 
-Ask the user for the number of units used (a whole number). Work out the bill with these slab rates:
+Ask the user for the number of units used (a whole number). Calculate the bill with these slab rates, a tiered pricing scheme used by most Indian electricity boards:
 
 | Units | Rate |
 |---|---|
@@ -203,12 +205,12 @@ Test with 80, 100, 150 and 250 units. The bills should be Rs. 240.00, Rs. 300.00
 
 <details><summary>Hint 1</summary>
 
-Each slab charges only for the units inside it. For 150 units: the first 100 units at Rs. 3, then the other 50 units at Rs. 5.
+Each slab charges only for the units that fall inside it. For 150 units, the first 100 units cost Rs. 3 each and the remaining 50 cost Rs. 5 each.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Handle three cases: `units <= 100`, `units <= 200`, and everything above. In the higher cases the lower slabs are full, so their cost is fixed: 100 x 3 = 300 and 100 x 5 = 500. Use the format `:,.2f` to print `1,200.00`.
+Handle three cases: `units <= 100`, `units <= 200`, and everything above. In the higher cases the lower slabs are full, so their cost is fixed: 100 x 3 = 300 and 100 x 5 = 500. The format specifier `:,.2f` prints `1,200.00`.
 </details>
 
 ---
@@ -225,12 +227,12 @@ Player 1 wins
 
 <details><summary>Hint 1</summary>
 
-Check for invalid input first, then for a tie. Then write the three cases where player 1 wins. In every other case, player 2 wins.
+Validate the input first, then check for a tie. Then write the three cases in which player 1 wins; every remaining case is a win for player 2.
 </details>
 
 <details><summary>Hint 2</summary>
 
-To check a choice, use `in`: `choice in ("rock", "paper", "scissors")` gives `True` or `False`. The values in round brackets form a tuple, which you will learn on Day 5.
+To validate a choice, use the membership operator `in`: `choice in ("rock", "paper", "scissors")` returns `True` or `False`. The values in parentheses form a tuple, which Day 5 covers.
 </details>
 
 ---
@@ -274,18 +276,18 @@ Enjoy the film.
 
 Test at least these ages: `-5`, `2`, `3`, `11`, `12`, `59`, `60` and `65`, with both show times and both seat types.
 
-**Optional extension:** Accept the show time and seat type in any letter case and with extra spaces, so `Morning` and `  EVENING ` both work.
+**Optional extension:** Accept the show time and seat type in any letter case and with surrounding spaces, so `Morning` and `  EVENING ` both work. Real input is rarely clean, so normalising it before comparison is standard practice.
 
 ---
 
 ## Completion Checklist
 
-- [ ] All 8 exercises done, or tried for 20 minutes each with the hints
+- [ ] All 8 exercises completed, or attempted for 20 minutes each with the hints
 - [ ] Every branch of every exercise tested, including boundary values
 - [ ] Movie ticket counter project done and tested
 - [ ] Self-Check in the lesson scored 4 out of 5 or better
 - [ ] Code committed and pushed to GitHub
 
-For feedback, ask [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) for a "Day 3 review" and paste your code.
+For a code review, ask [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) for a "Day 3 review" and paste your code.
 
 Next: [Day 4: Loops](../day-04-loops/lesson.md)

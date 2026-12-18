@@ -3,10 +3,10 @@
 ## Instructions
 
 - Type every line yourself. Do not copy and paste.
-- Attempt each exercise for at least 20 minutes before opening a hint.
+- Work on each exercise for at least 20 minutes before opening a hint.
 - Only hints are given, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 9 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run it with `python ex1.py`.
-- Give every function a one-line docstring, as on Day 8.
+- Give every function a one-line docstring that states what it returns, as on Day 8.
 
 ---
 
@@ -48,7 +48,7 @@ Inside the function, `numbers` is a tuple. An empty tuple is falsy, so `if not n
 
 ### Exercise 2: HTML tag builder
 
-Web pages are written in HTML. An HTML element looks like `<a href="/docs">Read the docs</a>`. Define `build_tag(tag, text, **attributes)`. It returns the HTML for one element as a string. Each keyword argument becomes an attribute written as `name="value"`. Run these lines:
+An HTML element consists of a tag name, optional attributes and content, for example `<a href="/docs">Read the docs</a>`. Web frameworks and template engines generate such strings from function calls. Define `build_tag(tag, text, **attributes)`. It returns the HTML for one element as a string. Each keyword argument becomes an attribute written as `name="value"`. Run these lines:
 
 ```python
 print(build_tag("p", "Hello"))
@@ -106,7 +106,7 @@ The second list drops items, so its `if` goes at the end. The third keeps every 
 
 ### Exercise 4: Shop inventory
 
-A grocery shop stores its stock as a dictionary:
+A grocery shop stores its stock levels in a dictionary that maps each item to the quantity on hand:
 
 ```python
 stock = {"rice": 40, "dal": 0, "oil": 12, "sugar": 0, "tea": 5}
@@ -136,7 +136,7 @@ All three loop over `stock.items()`, which gives `(item, quantity)` pairs. The s
 
 ### Exercise 5: Cricket leaderboard
 
-Each tuple holds a batter's name, runs and balls faced:
+Each tuple holds one batter's name, runs scored and balls faced:
 
 ```python
 batters = [("Riya", 54, 38), ("Arjun", 72, 60), ("Meera", 54, 30),
@@ -176,7 +176,7 @@ names = ["Riya", "Arjun", "Meera", "Kabir"]
 marks_text = ["88", "AB", "35", "72"]
 ```
 
-`"AB"` means the student was absent. Build and print the three results below **twice**: first with `zip()`, `filter()` and `map()`, then with comprehensions. Both versions must print the same output.
+Marks arrive as text, and `"AB"` means the student was absent. Build and print the three results below **twice**: first with `zip()`, `filter()` and `map()`, then with comprehensions. Both versions must print the same output.
 
 1. a list of `(name, mark_text)` pairs for the students who were present
 2. a dictionary that maps each present student to their mark as an `int`
@@ -214,7 +214,7 @@ Looping over a dictionary gives its keys. Use `filter()` on the dictionary of ma
 
 ### Exercise 7: The shared course list
 
-A learning platform registers students. Every new student is added to the "Python Basics" course. This code has a bug:
+A learning platform registers students, and every new student is enrolled in the "Python Basics" course. The following code contains a bug:
 
 ```python
 def register(name, courses=[]):
@@ -257,7 +257,7 @@ Use `None` as the default and create the list inside the body. A bare `*` in the
 
 ### Exercise 8: Text transformation pipeline
 
-Build a dispatch table: a dictionary named `TRANSFORMS` that maps the names `"strip"`, `"lower"`, `"upper"`, `"title"` and `"reverse"` to functions. Use `str.strip`, `str.lower` and so on, and a lambda for `"reverse"`.
+Build a dispatch table, a dictionary named `TRANSFORMS` that maps the names `"strip"`, `"lower"`, `"upper"`, `"title"` and `"reverse"` to functions. Use `str.strip`, `str.lower` and so on, and a lambda for `"reverse"`.
 
 Then define `apply_all(text, *names)`. It applies the named changes to `text` in order and returns the result. For an unknown name, it prints `Unknown transform: <name>` and skips it. Run these lines:
 
@@ -296,7 +296,7 @@ Inside `apply_all()`, loop over `names`, look up each function and set `text = f
 
 ## Project: Order Data Cleaner
 
-Real data is messy: extra spaces, mixed capital letters, commas inside numbers, empty fields and invalid values. Cleaning it is the first step of every data project. Today you build a cleaner with plain functions and comprehensions. On Days 20 and 21 you will do the same with pandas.
+Raw data from forms and exports usually contains extra spaces, inconsistent capitalisation, thousands separators inside numbers, empty fields and invalid values. Cleaning it is the first step of most data projects. In this project you write a cleaner with plain functions and comprehensions; on Days 20 and 21 you will do the same work with pandas.
 
 Create `my-code/order_cleaner.py` and start with this data:
 
@@ -347,7 +347,7 @@ Align the columns with format specifiers such as `{customer:<13}` and `{amount:>
 
 <details><summary>Hint 1</summary>
 
-In `parse_amount()`, remove the commas with `replace()`, then check the result with `isdigit()`. `"-50".isdigit()` is `False`, because `-` is not a digit. Day 10 shows a better way, using exceptions.
+In `parse_amount()`, remove the commas with `replace()`, then check the result with `isdigit()`. `"-50".isdigit()` is `False`, because `-` is not a digit. Day 10 shows a more robust approach that uses exceptions.
 
 </details>
 
@@ -366,7 +366,7 @@ To check that `clean_order()` does not change its input, print `raw_orders[0]` a
 ### Extensions
 
 1. Add `report_line(*parts, sep=" | ")`, which joins any number of strings into one line. Use it to print `Orders: 4 | Customers: 3 | Cities: 2`. Note that `sep`, placed after `*parts`, is keyword-only.
-2. Print the ID of each dropped order and the reason, for example `103: missing customer`. Good data cleaning always reports what it removed and why.
+2. Print the ID of each dropped order and the reason, for example `103: missing customer`. A cleaning step should report what it removed and why, so that dropped records can be checked later.
 
 ---
 

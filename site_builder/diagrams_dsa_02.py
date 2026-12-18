@@ -5,30 +5,30 @@ T = "topic-02-*"
 INK = "var(--dg-ink,#1b1b1a)"
 
 
-@diagram(T, "## 1. Seats in a Cinema Row")
+@diagram(T, "## 1. What an Array Is")
 def cinema_row():
-    d = D("cinema-row", 720, 320, "A cinema row of seven numbered seats, 0 to 6, holding Asha, Ben, an empty seat, Chen, Dev, an empty seat and Eva. To reach seat 3 you do not walk past the others: start of the row plus 3 times the seat width gives its place in one step. A Python list works the same way.")
-    d.title("A list is a row of numbered seats")
-    d.box(170, 56, 380, 12, None, r=6, tone="gray")
-    d.text(360, 84, "Screen", size=12)
-    people = ["Asha", "Ben", None, "Chen", "Dev", None, "Eva"]
-    x0, cw = 115, 70
-    d.text(x0 - 12, 132, "`row`", anchor="end")
-    for i, p in enumerate(people):
+    d = D("cinema-row", 720, 320, "A list stored as one contiguous block of seven equal 8-byte slots starting at address 1000. Slot i is at address 1000 plus i times 8, so row[3] is found at 1024 with one multiplication and one addition, without visiting slots 0, 1 and 2. Each slot holds a reference to a value: Asha, Ben, None, Chen, Dev, None, Eva.")
+    d.title("Index to address in one calculation")
+    values = ["Asha", "Ben", "None", "Chen", "Dev", "None", "Eva"]
+    x0, cw = 160, 70
+    d.text(x0 - 14, 80, "address", anchor="end", size=13)
+    d.text(x0 - 14, 122, "`row`", anchor="end")
+    d.text(x0 - 14, 166, "index", anchor="end", size=13)
+    for i, v in enumerate(values):
         x = x0 + i * cw
-        tone = "yellow" if i == 3 else ("gray" if p is None else "blue")
-        d.box(x + 4, 104, cw - 8, 56, p or "empty", r=8, tone=tone, size=13)
-        d.text(x + cw / 2, 178, f"`{i}`", size=13)
-    d.text(x0 - 12, 178, "index", anchor="end", size=12)
-    d.box(170, 214, 380, 42, "`row[3]` = start + `3` x seat width", tone="orange", size=14)
-    d.arrow((360, 212), (360, 190))
-    d.text(360, 290, "No walking past seats `0`, `1`, `2`: one sum finds any seat", size=14)
+        tone = "yellow" if i == 3 else ("gray" if v == "None" else "blue")
+        d.text(x + cw / 2, 80, f"`{1000 + 8 * i}`", size=12)
+        d.box(x, 98, cw, 48, f"`{v}`", r=0, tone=tone, size=13)
+        d.text(x + cw / 2, 166, f"`{i}`", size=13)
+    d.hbracket(x0, x0 + 3 * cw, 182, label="`3 x 8` bytes from the start", size=13)
+    d.box(130, 230, 460, 42, "`row[3]` is at `1000 + 3 x 8` = `1024`", tone="orange", size=14)
+    d.text(360, 298, "No scan of slots `0`, `1`, `2`: any index is `O(1)`", size=14)
     return d
 
 
 @diagram(T, "### How a Python List Is Stored")
 def list_memory():
-    d = D("list-memory", 720, 320, "The list seats is one block of four equal slots side by side. Each slot holds an arrow, called a reference, to an object stored elsewhere. Slots 0 and 1 both point to the same string Asha, slot 2 points to the number 42 and slot 3 points to another list [1, 2].")
+    d = D("list-memory", 720, 320, "The list seats is one block of four equal slots side by side. Each slot holds a reference to an object stored elsewhere. Slots 0 and 1 both refer to the same string Asha, slot 2 refers to the integer 42 and slot 3 refers to another list [1, 2].")
     d.title("Slots hold arrows, objects live elsewhere")
     x0, cw = 150, 60
     d.text(x0 - 12, 112, "`seats`", anchor="end")
@@ -51,7 +51,7 @@ def list_memory():
 
 @diagram(T, "## 2. Indexing and Negative Indexing")
 def neg_index():
-    d = D("neg-index", 720, 280, "Five names, Asha to Eva, with two numbers on each slot. Counting from the front the indexes are 0 to 4. Counting from the back they are minus 5 to minus 1, so row[-1] is Eva, the same slot as row[4]. row[5] is past the end and raises IndexError.")
+    d = D("neg-index", 720, 280, "Five names, Asha to Eva, with two indexes on each slot. Counting from the front the indexes are 0 to 4. Counting from the back they are -5 to -1, so row[-1] is Eva, the same slot as row[4]. row[5] is past the end and raises IndexError.")
     d.title("Two ways to number the same slots")
     names = ["Asha", "Ben", "Chen", "Dev", "Eva"]
     x0, cw = 170, 84
@@ -69,7 +69,7 @@ def neg_index():
 
 @diagram(T, "## 3. Slicing and Its Cost")
 def slice_copy():
-    d = D("slice-copy", 720, 300, "The list row holds six names. The slice row[1:4] takes the items at indexes 1, 2 and 3, Ben, Chen and Dev, and copies them into a brand-new list called middle. Copying k items costs O(k) time and O(k) space, and the original list is unchanged.")
+    d = D("slice-copy", 720, 300, "The list row holds six names. The slice row[1:4] takes the items at indexes 1, 2 and 3, Ben, Chen and Dev, and copies them into a new list called middle. Copying k items costs O(k) time and O(k) space, and the original list is unchanged.")
     d.title("A slice is a new list")
     names = ["Asha", "Ben", "Chen", "Dev", "Eva", "Farah"]
     x0, cw = 150, 80
@@ -89,7 +89,7 @@ def slice_copy():
 
 @diagram(T, "## 4. Inserting and Deleting in the Middle")
 def insert_shift():
-    d = D("insert-shift", 720, 360, "Inserting Zara at index 2 of Asha, Ben, Chen, Dev, Eva. Step 1: Chen, Dev and Eva each move one slot to the right, leaving slot 2 free. Step 2: Zara is written into slot 2. Inserting at index i moves n minus i items, so insert(0, x) moves all of them.")
+    d = D("insert-shift", 720, 360, "Inserting Zara at index 2 of Asha, Ben, Chen, Dev, Eva. Step 1: Chen, Dev and Eva each move one slot to the right, leaving slot 2 free. Step 2: Zara is written into slot 2. Inserting at index i moves n - i items, so insert(0, x) moves all of them.")
     d.title("`insert(2, \"Zara\")` shifts the rest right")
     x0, cw = 180, 76
     rows = [("Before", ["Asha", "Ben", "Chen", "Dev", "Eva", None]),
@@ -119,7 +119,7 @@ def insert_shift():
 
 @diagram(T, "## 5. 2-D Grids: Lists of Lists")
 def grid_hall():
-    d = D("grid-hall", 720, 330, "The cinema hall as a grid. The outer list hall has three slots, one per row, and each slot points to a row list of six seats holding 1 for booked or 0 for free. hall[1] picks row 1, then [3] picks seat 3 in that row. Visiting every cell costs O(rows times cols).")
+    d = D("grid-hall", 720, 330, "A seat map stored as a grid. The outer list hall has three slots, one per row, and each slot refers to a row list of six seats holding 1 for booked or 0 for free. hall[1] selects row 1, then [3] selects seat 3 in that row. Visiting every cell costs O(rows x cols).")
     d.title("A grid is a list of rows")
     gx, gy, cw, ch = 220, 92, 56, 44
     hall = [[1, 1, 0, 0, 1, 1], [0, 1, 1, 1, 1, 0], [0, 0, 0, 1, 0, 0]]
@@ -145,7 +145,7 @@ def grid_hall():
 
 @diagram(T, "### The Aliasing Trap")
 def alias_trap():
-    d = D("alias-trap", 720, 330, "Left: [[0] * 3] * 3 makes an outer list whose three slots all point to one single row, so setting bad[0][0] to 9 shows a 9 in every row. Right: the list comprehension builds a new row for each slot, so only the first row changes.")
+    d = D("alias-trap", 720, 330, "Left: [[0] * 3] * 3 makes an outer list whose three slots all refer to one single row, so setting bad[0][0] to 9 shows a 9 in every row. Right: the list comprehension builds a new row for each slot, so only the first row changes.")
     d.title("Three arrows to one row, or three rows")
     d.text(180, 66, "`[[0] * 3] * 3`", size=15)
     for r in range(3):
@@ -172,7 +172,7 @@ def alias_trap():
 
 @diagram(T, "## 6. Strings Are Immutable Sequences")
 def string_immutable():
-    d = D("string-immutable", 720, 320, "The string ticket holds SEAT-A7. Trying ticket[5] = B raises TypeError because strings cannot change. Instead a new string fixed is built: the first five characters and the last one are copied and a new B goes in the middle. ticket itself is unchanged.")
+    d = D("string-immutable", 720, 320, "The string ticket holds SEAT-A7. Trying ticket[5] = B raises TypeError because strings are immutable. Instead a new string fixed is built: the first five characters and the last one are copied and a new B goes in the middle. ticket itself is unchanged.")
     d.title("Strings never change: you build a new one")
     x0, cw = 200, 48
     d.text(x0 - 12, 94, "`ticket`", anchor="end")
@@ -193,7 +193,7 @@ def string_immutable():
 
 @diagram(T, "## 7. Building Strings with join")
 def join_vs_plus():
-    d = D("join-vs-plus", 720, 320, "Left: building ABCD with s = s + piece copies the whole string every time: 1, then 2, then 3, then 4 characters, which adds up to about n squared over 2 copies. Right: join takes the list of pieces A, B, C and D and copies each one once into a single result, which is O(n).")
+    d = D("join-vs-plus", 720, 320, "Left: building ABCD with s = s + piece copies the whole string every time: 1, then 2, then 3, then 4 characters, which adds up to about n^2 / 2 copies. Right: join takes the list of pieces A, B, C and D and copies each one once into a single result, which is O(n).")
     d.title("`+=` copies again and again, `join` copies once")
     d.text(180, 66, "`s = s + piece`", size=15)
     x0, cw = 70, 34
@@ -218,7 +218,7 @@ def join_vs_plus():
 
 @diagram(T, "## 8. Prefix Sums")
 def prefix_sums():
-    d = D("prefix-sums", 720, 370, "Daily ticket sales 12, 7, 3, 9, 15, 4, 8 and their prefix sum array 0, 12, 19, 22, 31, 46, 50, 58, where each prefix value is the one before plus that day's sales. The total of days 2 to 5, highlighted, is prefix[6] minus prefix[2], which is 50 minus 19, 31: one subtraction.")
+    d = D("prefix-sums", 720, 370, "Daily ticket sales 12, 7, 3, 9, 15, 4, 8 and their prefix sum array 0, 12, 19, 22, 31, 46, 50, 58, where each prefix value is the previous one plus that day's sales. The total of days 2 to 5, highlighted, is prefix[6] - prefix[2], which is 50 - 19 = 31: one subtraction.")
     d.title("Running totals answer any range in one step")
     sales = [12, 7, 3, 9, 15, 4, 8]
     prefix = [0, 12, 19, 22, 31, 46, 50, 58]
@@ -266,7 +266,7 @@ def rotate_reversal():
 
 @diagram(T, "### Move Zeroes")
 def move_zeroes():
-    d = D("move-zeroes", 720, 400, "Moving zeroes to the end of 0 4 0 0 7 2 0 5. The read pointer r visits every slot; the write pointer w marks where the next non-zero goes. When r finds 4, 7, 2 and then 5, each is swapped into slot w, which then moves on. The result is 4 7 2 5 0 0 0 0.")
+    d = D("move-zeroes", 720, 400, "Moving zeroes to the end of 0 4 0 0 7 2 0 5. The read pointer r visits every slot; the write pointer w marks where the next non-zero goes. When r finds 4, 7, 2 and then 5, each is swapped into slot w, which then advances. The result is 4 7 2 5 0 0 0 0.")
     d.title("Read pointer scans, write pointer fills")
     x0, cw, ch = 220, 52, 34
     rows = [("Start", [0, 4, 0, 0, 7, 2, 0, 5], 0, 0),
@@ -297,7 +297,7 @@ def move_zeroes():
 
 @diagram(T, "## 10. Kadane's Maximum Subarray")
 def kadane():
-    d = D("kadane", 720, 370, "Kadane's algorithm on the daily profits -2, 1, -3, 4, -1, 2, 1, -5, 4. Under each day, cur is the best run ending that day and best is the best seen so far. On days 1 and 3 the old run was worse than the day alone, so a new run starts. best reaches 6 with the run 4, -1, 2, 1.")
+    d = D("kadane", 720, 370, "Kadane's algorithm on the daily profits -2, 1, -3, 4, -1, 2, 1, -5, 4. Under each day, cur is the best sum of a subarray ending that day and best is the best seen so far. On days 1 and 3 the previous run was worse than the day alone, so a new run starts. best reaches 6 with the run 4, -1, 2, 1.")
     d.title("Extend the run, or start again")
     profit = [-2, 1, -3, 4, -1, 2, 1, -5, 4]
     cur = [-2, 1, -2, 4, 3, 5, 6, 1, 5]
@@ -402,7 +402,7 @@ def palindrome():
 
 @diagram(T, "### Anagrams by Counting")
 def anagram_counts():
-    d = D("anagram-counts", 720, 370, "Counting letters to test anagrams. Each letter of listen adds 1 to its slot, so e, i, l, n, s and t each hold 1. Each letter of silent takes 1 away, and every slot ends at 0, so they are anagrams. For rat and car the slots for c and t end at minus 1 and 1, so they are not.")
+    d = D("anagram-counts", 720, 370, "Counting letters to test anagrams. Each letter of listen adds 1 to its slot, so e, i, l, n, s and t each hold 1. Each letter of silent subtracts 1, and every slot ends at 0, so they are anagrams. For rat and car the slots for c and t end at -1 and 1, so they are not.")
     d.title("Add for one word, take away for the other")
     gx, cw, ch = 340, 52, 32
     letters = "eilnst"
@@ -432,7 +432,7 @@ def anagram_counts():
 
 @diagram(T, "## 13. Worked Problem: Best Time to Buy and Sell")
 def buy_sell():
-    d = D("buy-sell", 720, 350, "Prices 7, 1, 5, 3, 6, 4 over six days. Under each day are the lowest price so far, the profit if you sell that day, and the best profit so far. The lowest price drops to 1 on day 1; selling on day 4 at 6 gives the best profit, 5.")
+    d = D("buy-sell", 720, 350, "Prices 7, 1, 5, 3, 6, 4 over six days. Under each day are the lowest price so far, the profit from selling that day, and the best profit so far. The lowest price drops to 1 on day 1; selling on day 4 at 6 gives the best profit, 5.")
     d.title("Remember the cheapest day so far")
     prices = [7, 1, 5, 3, 6, 4]
     lowest = [7, 1, 1, 1, 1, 1]
@@ -461,7 +461,7 @@ def buy_sell():
 
 @diagram(T, "## 14. Worked Problem: Product of Array Except Self")
 def product_except_self():
-    d = D("product-except-self", 720, 350, "For nums 2, 3, 4, 5, pass 1 fills the product of everything to the left of each slot, 1, 2, 6, 24. Pass 2 multiplies by the product of everything to the right, 60, 20, 5, 1. The answer is 60, 40, 30, 24. For index 1 that is 2 times 20, everything except the 3.")
+    d = D("product-except-self", 720, 350, "For nums 2, 3, 4, 5, pass 1 fills the product of everything to the left of each slot, 1, 2, 6, 24. Pass 2 multiplies by the product of everything to the right, 60, 20, 5, 1. The answer is 60, 40, 30, 24. For index 1 that is 2 x 20, everything except the 3.")
     d.title("Left products times right products")
     x0, cw = 200, 80
     rows = [("`nums`", 70, [2, 3, 4, 5]), ("left of `i`", 130, [1, 2, 6, 24]),

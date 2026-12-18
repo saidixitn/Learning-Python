@@ -8,26 +8,37 @@ T = "topic-01-*"
 
 @diagram(T, "## 1. Why Speed Depends on Input Size")
 def phone_book():
-    d = D("phone-book", 720, 340, "Two ways to find Mehta in a phone book. Reading page by page from A checks 13 letters before reaching M. Opening in the middle and keeping one half each time narrows A to Z, then A to N, then G to N, then K to N, and finds M in 4 looks.")
-    d.title("Two ways to find \"Mehta\"")
-    d.text(40, 70, "Page by page", anchor="start", size=15)
-    for i, ch in enumerate("ABCDEFGHIJKLM"):
-        d.box(40 + i * 40, 88, 40, 40, f"`{ch}`", r=0, tone="yellow" if ch == "M" else "gray", size=14)
-    d.text(574, 108, "`13` looks", anchor="start", size=15)
-    d.text(40, 162, "Open in the middle, keep one half", anchor="start", size=15)
-    rows = [(40, 520, "A-Z", "Open N: go left"), (40, 260, "A-N", "Open G: go right"),
-            (170, 130, "G-N", "Open K: go right"), (235, 65, "K-N", "Open M: found")]
-    for r, (x, w, lab, note) in enumerate(rows):
-        y = 180 + r * 32
-        d.box(x, y, w, 26, f"`{lab}`", r=2, tone="green" if r == 3 else "blue", size=13)
-        d.text(578, y + 13, note, anchor="start", size=13)
-    d.text(360, 318, "`4` looks instead of `13`. At a million pages: `20` instead of a million", size=13)
+    d = D("phone-book", 720, 370, "Searching a sorted list of 16 customer IDs for 63. A linear scan checks indexes 0 to 12, 13 checks. Binary search checks the middle and discards half each time: index 7, then 11, then 13, then 12, 4 checks. At n equals 1,000 the scan needs up to 1,000 checks and binary search 10; at one million, 1,000,000 against 20.")
+    d.title("Find `63` in a sorted list of 16 IDs")
+    ids = [3, 8, 12, 17, 21, 26, 30, 34, 41, 47, 52, 58, 63, 70, 77, 85]
+    x0, cw = 24, 36
+    probes = {7: 1, 11: 2, 13: 3, 12: 4}
+    for i in range(16):
+        d.text(x0 + i * cw + cw / 2, 84, f"`{i}`", size=10)
+    for row, label in enumerate(("Linear scan: compare from index 0", "Binary search: compare the middle, discard half")):
+        y = 98 + row * 88
+        d.text(x0, y - 16 if row else 62, label, anchor="start", size=13)
+        for i, v in enumerate(ids):
+            if row == 0:
+                tone = "green" if i == 12 else "orange" if i < 12 else "gray"
+            else:
+                tone = "green" if i == 12 else "orange" if i in probes else "gray"
+            d.box(x0 + i * cw, y, cw, 34, f"`{v}`", r=0, tone=tone, size=12)
+            if row == 0 and i <= 12:
+                d.text(x0 + i * cw + cw / 2, y + 48, f"`{i + 1}`", size=11)
+            if row == 1 and i in probes:
+                d.text(x0 + i * cw + cw / 2, y + 48, f"`#{probes[i]}`", size=11)
+        d.text(x0 + 16 * cw + 12, y + 17, "`13` checks" if row == 0 else "`4` checks", anchor="start", size=13)
+    rows = [["`n`", "linear scan", "binary search"], ["`1,000`", "`1,000`", "`10`"], ["`1,000,000`", "`1,000,000`", "`20`"]]
+    d.grid(120, 262, rows, 150, 30, size=12,
+           tones={(0, 0): "gray", (0, 1): "gray", (0, 2): "gray", (2, 1): "red", (2, 2): "green", (1, 2): "green"})
+    d.text(584, 307, "worst-case\nchecks", size=12, anchor="start")
     return d
 
 
 @diagram(T, "## 2. Counting Steps, Not Seconds")
 def count_steps():
-    d = D("count-steps", 720, 300, "largest() touches each number once and does about two steps per number. A list of 10 takes 21 steps, 100 takes 201 steps and 1,000 takes 2,001 steps: ten times the input gives ten times the steps.")
+    d = D("count-steps", 720, 300, "largest() reads each number once and does about two steps per number. A list of 10 takes 21 steps, 100 takes 201 steps and 1,000 takes 2,001 steps: ten times the input gives ten times the steps.")
     d.title("Each item costs about 2 steps")
     nums = [4, 17, 9, 23, 8]
     d.text(110, 91, "`numbers`", anchor="end", size=15)
@@ -47,7 +58,7 @@ def count_steps():
 
 @diagram(T, "## 3. Big O Notation")
 def growth_curves():
-    d = D("growth-curves", 720, 370, "Five growth curves drawn on the same axes. O(1) stays flat. O(log n) rises slowly. O(n) is a straight line. O(n log n) bends upward. O(n squared) shoots off the top almost at once.")
+    d = D("growth-curves", 720, 370, "Five growth curves on the same axes. O(1) is a horizontal line. O(log n) rises slowly and flattens. O(n) is a straight line. O(n log n) curves upward. O(n squared) rises steeply and leaves the chart first.")
     d.title("How the step count grows")
     x0, y0, w, h = 80, 320, 540, 250
     d.arrow((x0, y0), (x0 + w + 20, y0))
@@ -143,20 +154,30 @@ def linear_scan():
 
 @diagram(T, "## 6. O(n^2): Quadratic Time")
 def handshakes():
-    d = D("handshakes", 720, 330, "Four people, A, B, C and D, each shake hands with everyone else: six handshakes, one line per pair. A table shows the count growing: 10 people make 45 handshakes, 100 make 4,950 and 1,000 make 499,500, about n times n over 2.")
-    d.title("Everyone shakes hands with everyone")
-    pos = {"A": (120, 100), "B": (270, 100), "C": (270, 240), "D": (120, 240)}
-    names = list(pos)
-    for i in range(4):
-        for j in range(i + 1, 4):
-            d.line(pos[names[i]], pos[names[j]])
-    for n, (x, y) in pos.items():
-        d.circle(x, y, 26, f"`{n}`", tone="blue")
-    d.text(195, 300, "4 people: `6` handshakes", size=14)
-    rows = [["people", "handshakes"], ["`4`", "`6`"], ["`10`", "`45`"], ["`100`", "`4,950`"], ["`1,000`", "`499,500`"]]
+    d = D("handshakes", 720, 370, "A 5 by 5 grid of index pairs for the list 3, 8, 1, 9, 8. The nested loops compare only the cells above the diagonal, where j is greater than i: 10 pairs. The loop stops early at the seventh pair, (1, 4), where both values are 8, so pairs 8 to 10 are never compared. A table shows the pair count: 10 items give 45 pairs, 100 give 4,950 and 1,000 give 499,500, which is n times n minus 1 over 2.")
+    d.title("Nested loops compare every pair `i < j`")
+    vals = [3, 8, 1, 9, 8]
+    x0, y0, c = 130, 100, 44
+    d.text(x0 + 2.5 * c, 62, "`j` (value)", size=13)
+    d.text(x0 - 62, y0 + 2.5 * c, "`i`", size=13)
+    for k, v in enumerate(vals):
+        d.text(x0 + k * c + c / 2, 86, f"`{k}` ({v})", size=11)
+        d.text(x0 - 8, y0 + k * c + c / 2, f"`{k}` ({v})", size=11, anchor="end")
+    order = 0
+    for i in range(5):
+        for j in range(5):
+            if j > i:
+                order += 1
+                found = (i, j) == (1, 4)
+                d.box(x0 + j * c, y0 + i * c, c, c, f"`{order}`", r=0, size=12, dashed=order > 7,
+                      tone="green" if found else "orange" if order < 7 else None)
+            else:
+                d.box(x0 + j * c, y0 + i * c, c, c, None, r=0, tone="gray")
+    d.text(x0 + 2.5 * c, 336, "`10` pairs in all; returns `True` at `#7`", size=13)
+    rows = [["`n`", "pairs"], ["`5`", "`10`"], ["`10`", "`45`"], ["`100`", "`4,950`"], ["`1,000`", "`499,500`"]]
     tones = {(0, 0): "gray", (0, 1): "gray", (4, 1): "red", (3, 1): "yellow"}
-    d.grid(410, 70, rows, 130, 40, size=13, tones=tones)
-    d.text(540, 290, "about `n * n / 2`", size=14)
+    d.grid(450, 90, rows, 115, 38, size=13, tones=tones)
+    d.text(565, 300, "`n(n - 1) / 2` = `O(n^2)`", size=14)
     return d
 
 

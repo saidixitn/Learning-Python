@@ -2,10 +2,10 @@
 
 ## Instructions
 
-- Type every program yourself. Do not copy and paste.
-- Try each exercise for at least 20 minutes before opening a hint.
-- There are hints, not full solutions.
-- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run it with `python ex1.py`.
+- Type every program yourself rather than copying it; writing the code is how the syntax becomes familiar.
+- Work on each exercise for at least 20 minutes before opening a hint.
+- The hints point to the technique to use. They are not full solutions.
+- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on, and run it with `python ex1.py`.
 
 ---
 
@@ -32,7 +32,7 @@ momos
 
 <details><summary>Hint</summary>
 
-Counting starts at 0, so the third food is at index `2`. The last element is at index `-1`. The slices you need look like `[:3]`, `[-2:]` and `[::-1]`.
+Indexing is zero-based, so the third food is at index `2` and the last element is at index `-1`. The slices you need have the form `[:3]`, `[-2:]` and `[::-1]`.
 
 </details>
 
@@ -58,7 +58,7 @@ Sorted : [95, 92, 88, 78, 67, 52, 45]
 
 <details><summary>Hint</summary>
 
-`max()`, `min()`, `sum()` and `len()` do most of the work. For the sorted list, use `sorted()` with `reverse=True`, so the original list stays the same. Use the `.2f` format from Day 2 for the decimal places.
+`max()`, `min()`, `sum()` and `len()` provide every value except the sorted list. For that, use `sorted()` with `reverse=True`, which returns a new list and leaves `marks` in its original order. Format the average with the `.2f` format specifier from Day 2.
 
 </details>
 
@@ -79,13 +79,13 @@ Sorted: ['ai', 'engineering', 'fun', 'makes', 'python']
 
 <details><summary>Hint 1</summary>
 
-`split()` turns the sentence into a list of words.
+`split()` with no argument converts the sentence into a list of words.
 
 </details>
 
 <details><summary>Hint 2</summary>
 
-For the longest word, loop over the words and keep a variable with the longest word so far. Replace it whenever you find a longer one. Write this loop yourself before trying the shortcut `max(words, key=len)`.
+For the longest word, loop over the list and keep a variable that holds the longest word found so far, replacing it whenever a longer word appears. Write this loop yourself first; afterwards, compare it with the built-in shortcut `max(words, key=len)`.
 
 </details>
 
@@ -114,7 +114,7 @@ If no price is below the budget, print `No items within your budget.`
 
 <details><summary>Hint</summary>
 
-Use the filter pattern: start with an empty list, loop over the prices, and `append()` only the ones below the budget. An empty list counts as false (like the empty string on Day 3), so `if not matches:` is `True` when nothing matched. Check this before calling `min()`, because `min()` on an empty list raises a `ValueError`.
+Use the filter pattern: create an empty list, loop over the prices, and `append()` only those below the budget. An empty list is falsy (Day 3), so `if not matches:` is true when nothing matched. Test this before calling `min()`, because `min()` on an empty list raises a `ValueError`.
 
 </details>
 
@@ -136,7 +136,7 @@ Expected output:
 
 <details><summary>Hint</summary>
 
-Loop over the emails. Before appending an address to the new list, check with `not in` that it is not already there.
+Loop over the emails and build a new list. Before appending an address, use `not in` to check that the new list does not already contain it. This keeps the first occurrence of each address and preserves the original order.
 
 </details>
 
@@ -158,13 +158,13 @@ Print the three highest scorers, highest first, in this format:
 
 <details><summary>Hint 1</summary>
 
-Look at how the IPL leaderboard example in the lesson sorts a list of tuples by the second element with `key=`.
+The IPL leaderboard example in the lesson sorts a list of tuples by their second element with the `key` argument. The same approach works here.
 
 </details>
 
 <details><summary>Hint 2</summary>
 
-After sorting, take the first three with a slice. Use `enumerate(..., start=1)` for the rank, and unpack each tuple into a name and a score. `{name:<5}` pads the name to 5 spaces so the dashes line up.
+After sorting, take the first three elements with a slice. Use `enumerate(..., start=1)` for the rank and unpack each tuple into a name and a score. The format specifier `{name:<5}` left-aligns the name in a field 5 characters wide, so the dashes line up.
 
 </details>
 
@@ -192,13 +192,13 @@ Also test with `racecar` (palindrome) and `Taco cat` (palindrome).
 
 <details><summary>Hint 1</summary>
 
-First clean the text: make it lowercase and remove the spaces with `replace(" ", "")`.
+Normalise the text first: convert it to lowercase and remove the spaces with `replace(" ", "")`.
 
 </details>
 
 <details><summary>Hint 2</summary>
 
-Then compare the cleaned text with its reverse (`[::-1]`).
+Then compare the normalised text with its reverse, `[::-1]`.
 
 </details>
 
@@ -232,23 +232,23 @@ Diagonal: [3, 2, 5]
 
 <details><summary>Hint 1</summary>
 
-Each row is a list, so `sum(row)` and `max(row)` work inside a loop over the grid. Collect the row sums with an empty list and `append()`.
+Each row is a list, so `sum(row)` and `max(row)` work inside a loop over the grid. Collect the row sums in a new list with `append()`.
 
 </details>
 
 <details><summary>Hint 2</summary>
 
-The diagonal elements are `grid[0][0]`, `grid[1][1]` and `grid[2][2]`: the row and column numbers are the same. Which `range()` gives you those numbers?
+The diagonal elements are `grid[0][0]`, `grid[1][1]` and `grid[2][2]`: the row index equals the column index. Decide which `range()` produces those indexes.
 
 </details>
 
-A grid of numbers like this is called a **matrix**. Machine learning models store their numbers in very large matrices. On Day 18, the NumPy library makes this kind of work shorter and faster.
+A rectangular grid of numbers is a **matrix**. Machine learning models store their parameters and data in very large matrices. From Day 18, the NumPy library performs these operations with far less code and much faster than Python loops.
 
 ---
 
 ## Project: Shopping List Manager
 
-Create `my-code/shopping_list.py`. It shows a menu, asks for a choice, and keeps running until the user picks Quit.
+Create `my-code/shopping_list.py`: a command-line program that displays a menu, reads the user's choice, performs the action, and repeats until the user chooses Quit. It combines the list methods, string cleaning and the menu loop from Days 2 to 5.
 
 **Menu:**
 
@@ -291,7 +291,7 @@ Choose: 6
 Goodbye. You have 1 item(s) to buy.
 ```
 
-**Optional extension:** let the user add several items at once, separated by commas, such as `milk, eggs, bread`. Use `split(",")`, then clean each piece before adding it.
+**Optional extension:** allow several items to be added at once as a comma-separated string, such as `milk, eggs, bread`. Split the input with `split(",")`, then clean each piece before adding it.
 
 ---
 

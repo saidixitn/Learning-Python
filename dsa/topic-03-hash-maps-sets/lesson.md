@@ -1,6 +1,6 @@
 # Topic 3: Hash Maps and Sets
 
-A hash map finds, adds and removes an item in O(1) time on average. In Python the hash map is the dictionary, and the set is its keys-only partner. They turn many O(n^2) solutions into O(n) ones. This topic first shows how a hash map works inside. Then it teaches six common patterns: two sum, frequency counting, grouping by a key, longest consecutive sequence, prefix sums with a map, and caching.
+A hash map stores key-value pairs and finds, inserts or deletes a key in O(1) time on average. Python's `dict` is a hash map, and `set` is a hash map that stores keys only. Replacing a repeated list search with a hash lookup is the most common way to turn an O(n^2) solution into an O(n) one. This topic first explains how a hash map works internally: hash functions, buckets, collisions and resizing. It then covers six problem patterns built on dictionaries and sets: two sum, frequency counting, grouping by a key, longest consecutive sequence, prefix sums with a map, and memoisation.
 
 **Time:** about 3 hours
 
@@ -9,40 +9,40 @@ A hash map finds, adds and removes an item in O(1) time on average. In Python th
 By the end of this topic you will be able to:
 
 - Explain how a hash function and the `%` operator turn a key into a bucket index
-- Draw how collisions are handled by chaining and by open addressing
-- Explain load factor, resizing, and why dictionary operations are O(1) on average
+- Draw how collisions are resolved by chaining and by open addressing
+- Explain load factor and resizing, and why dictionary operations are O(1) on average and O(n) in the worst case
 - Explain why dictionary keys and set items must be hashable, and fix an unhashable key
 - State the cost of common dictionary and set operations
-- Use union, intersection and difference on sets
+- Use union, intersection, difference and symmetric difference on sets
 - Count with `Counter` and group with `defaultdict`
 - Solve two sum, first unique character, group anagrams, longest consecutive sequence and subarray sum equals k in O(n)
-- Speed up a slow recursive function with a memo dictionary
+- Speed up a recursive function with a memo dictionary
 
 ## Key Terms
 
 | Term | Meaning | Example |
 |---|---|---|
-| **Hash map** | A structure that stores key-value pairs and finds a value from its key in O(1) on average | a Python `dict` |
-| **Set** | A collection of unique items with O(1) average membership tests | `{"tea", "coffee"}` |
-| **Key** | The value you look things up by; it must be unique in the map | `"Dune"` |
-| **Hash function** | A function that turns a key into a whole number, always the same number for the same key | `hash(42)` is `42` |
-| **Hash value** | The number a hash function returns | `2141736` |
-| **Bucket** | One slot of the table that a key can be stored in | bucket 4 of 8 |
-| **Bucket index** | The hash value reduced to a slot number | `hash_value % 8` |
-| **Collision** | Two different keys landing in the same bucket | `"Dune"` and `"Ulysses"` both in bucket 0 |
-| **Chaining** | Handling collisions by keeping a small list in each bucket | bucket 0 holds two pairs |
-| **Open addressing** | Handling collisions by moving on to another free slot | try bucket 1, then 2 |
-| **Probe** | One try at a slot while looking for a free one or for a key | slot 7 is taken, so probe slot 0 |
-| **Load factor** | Items stored divided by the number of buckets | 6 items / 8 buckets = 0.75 |
-| **Resize (rehash)** | Making a bigger table and putting every key into its new bucket | 8 buckets become 16 |
-| **Hashable** | Has a hash value that never changes, so it can be a key | strings, numbers, tuples |
-| **`Counter`** | A dictionary that counts things, from `collections` | `Counter("aab")` |
-| **`defaultdict`** | A dictionary that creates a default value for a missing key | `defaultdict(list)` |
+| **Hash map** | A data structure that stores key-value pairs in an array of buckets and computes each key's position from the key; lookup is O(1) on average | a Python `dict` |
+| **Set** | An unordered collection of unique, hashable items, stored as a hash map without values | `{"tea", "coffee"}` |
+| **Key** | The value used to look up an entry; each key appears at most once in a map | `"Dune"` |
+| **Hash function** | A function that maps a key to an integer, always the same integer for equal keys | `hash(42)` is `42` |
+| **Hash value** | The integer a hash function returns for a key | `2141736` |
+| **Bucket** | One slot of the underlying array where entries can be stored | bucket 4 of 8 |
+| **Bucket index** | The hash value reduced to a valid slot number | `hash_value % 8` |
+| **Collision** | Two different keys mapping to the same bucket index | `"Dune"` and `"Ulysses"` both in bucket 0 |
+| **Chaining** | Resolving collisions by storing a list of entries in each bucket | bucket 0 holds two pairs |
+| **Open addressing** | Resolving collisions by storing each entry in its own slot and searching other slots when the computed one is taken | try slot 1, then slot 2 |
+| **Probe** | One inspection of a slot while searching for a free slot or for a key | slot 7 is taken, so probe slot 0 |
+| **Load factor** | The number of stored entries divided by the number of buckets | 6 entries / 8 buckets = 0.75 |
+| **Resize (rehash)** | Allocating a larger array and reinserting every key at its new bucket index | 8 buckets become 16 |
+| **Hashable** | Having a hash value that never changes during the object's lifetime, with equal objects having equal hashes | `str`, `int`, `tuple` of hashables |
+| **`Counter`** | A `dict` subclass from `collections` that maps each item to its count | `Counter("aab")` |
+| **`defaultdict`** | A `dict` subclass that creates a default value the first time a missing key is accessed | `defaultdict(list)` |
 | **Union, intersection, difference** | Items in either set, in both sets, in the first set only | `a \| b`, `a & b`, `a - b` |
 | **Symmetric difference** | Items in exactly one of the two sets | `a ^ b` |
-| **Space-for-time trade-off** | Using extra memory to make an algorithm faster | a `seen` dict turns O(n^2) into O(n) |
-| **Complement** | The value that pairs with the current one to reach a target | `target - x` |
-| **Memoisation** | Saving the results of function calls in a dictionary to reuse them | a cache of `fib(n)` |
+| **Space-for-time trade-off** | Using extra memory to reduce running time | a `seen` dict turns O(n^2) into O(n) |
+| **Complement** | The value that, combined with the current one, reaches the target | `target - x` |
+| **Memoisation** | Storing the results of function calls, keyed by their arguments, so repeated calls return the stored result | a cache of `fib(n)` |
 
 Terms used from earlier: dictionary, set, `get()` and the counting pattern (Day 6); tuple (Day 5); `Counter` (Day 12); recursion and memoization with `@functools.cache` (Day 17); brute-force solution (Day 28); Big O, amortized time and average case (Topic 1); prefix sums (Topic 2).
 
@@ -55,21 +55,21 @@ Terms used from earlier: dictionary, set, `get()` and the counting pattern (Day 
 <details>
 <summary>Answers</summary>
 
-1. O(n) for a list, which checks items one by one, and O(1) on average for a set (Topic 1).
-2. `0`, the default, and the dictionary is not changed (Day 6).
+1. O(n) for a list, which compares items one at a time, and O(1) on average for a set (Topic 1).
+2. `0`, the default. The dictionary is not changed (Day 6).
 3. `prefix[right + 1] - prefix[left]` (Topic 2).
 
 </details>
 
 ---
 
-## 1. A Library Catalogue and a Coat Check
+## 1. What a Hash Map Is
 
-At a theatre coat check, you hand over your coat and get ticket 47. The attendant hangs the coat on hook 47. When you come back, they do not search every hook. They read the number and walk straight to hook 47. A library works the same way: the catalogue turns a book title into a shelf number, so you go straight to the right shelf.
+A **hash map** is a data structure that stores key-value pairs in an array of **buckets** and computes the bucket for each key from the key itself. Because the position is computed rather than searched for, finding, inserting or deleting a key takes the same small number of steps whether the map holds ten keys or ten million: O(1) on average. A coat check relies on the same principle: the ticket number identifies the hook, so nobody searches the rack.
 
-![Top: at a coat check, ticket 47 sends the attendant straight to hook 47 out of hooks 45 to 49. Bottom: in a hash map, the key Dune goes through hash and remainder by 8, which points straight to bucket 0 of 8 buckets, where Shelf 12 is stored. No searching in either case.](images/coat-check.svg)
+![Two ways to find Hamlet. Top: in a list of (title, shelf) pairs, Python compares Hamlet with Dune, Emma and Ulysses before it matches on the fourth comparison, which is O(n). Bottom: in a hash map, Hamlet goes through hash and remainder by 8 to bucket 7 of 8, where one key comparison finds Shelf 8, which is O(1) on average.](images/coat-check.svg)
 
-A **hash map** does this for any key. It turns the key into a number, and the number says which **bucket** of a table to use. Finding, adding or removing a key takes the same few steps whether the map holds ten keys or ten million: O(1) on average. A Python dictionary is a hash map, and a set is a hash map that stores keys with no values.
+In Python, `dict` is a hash map and `set` is a hash map that stores keys without values. A library catalogue that maps each title to its shelf is a typical use:
 
 ```python
 catalogue = {"Dune": "Shelf 12", "Emma": "Shelf 3", "Ulysses": "Shelf 27"}
@@ -78,7 +78,7 @@ print("Dune" in catalogue, "Hamlet" in catalogue)
 catalogue["Hamlet"] = "Shelf 8"
 print(len(catalogue))
 
-on_loan = {"Dune", "Emma"}             # a set: just the keys
+on_loan = {"Dune", "Emma"}             # a set: keys only
 print("Emma" in on_loan)
 ```
 
@@ -91,28 +91,28 @@ True False
 True
 ```
 
-Compare this with a list of pairs. To find `"Emma"` in a list you check items one by one, which is O(n). With a hash map, the key itself tells you where to look.
+Storing the same data as a list of `(title, shelf)` pairs would make every lookup a linear scan: Python compares the target with each title in turn, which is O(n). A hash map avoids the scan because the key determines where the entry is stored.
 
 ---
 
 ## 2. What Hashing Is
 
-A **hash function** takes a key and returns a whole number called its **hash value**. It is like the catalogue that turns a book title into a shelf number.
+A **hash function** maps a key to an integer called its **hash value**. The hash map uses that integer to decide where the key is stored, so the same key must always produce the same integer.
 
-![Three keys, Dune, Emma and Ulysses, go into the toy_hash function, which mixes in every character. Out come three whole numbers: 2141736, 2163804 and 78645046960. The same key always gives the same number.](images/hash-function.svg)
+![Three keys, Dune, Emma and Ulysses, go into the toy_hash function, which combines every character. It returns three integers: 2141736, 2163804 and 78645046960. The same key always gives the same integer.](images/hash-function.svg)
 
-A good hash function has two jobs:
+A hash function used by a hash map has two requirements:
 
-- **Same key, same number, every time.** Otherwise you could store a key and never find it again.
-- **Different keys, usually different numbers.** So keys spread out over the table.
+- **Deterministic.** Equal keys must produce equal hash values. Otherwise a stored key could not be found again.
+- **Well distributed.** Different keys should usually produce different values, so that keys spread evenly over the buckets.
 
-Here is a small hash function for strings. It mixes each character into a running total. Python's own `hash()` is more complex, but works on the same idea.
+The function below is a simple string hash. It folds each character's code point into a running total, multiplying by 31 at each step so that the order of characters affects the result. Python's built-in `hash()` uses a stronger algorithm, but the principle is the same.
 
 ```python
 def toy_hash(key):
     total = 0
     for char in key:
-        total = total * 31 + ord(char)   # mix in each character
+        total = total * 31 + ord(char)   # combine each character into the total
     return total
 
 for title in ["Dune", "Emma", "Ulysses"]:
@@ -129,9 +129,9 @@ Ulysses 78645046960
 True
 ```
 
-Hashing a key of length `k` costs O(k). For short keys such as names and numbers this is treated as O(1).
+Hashing a key of length `k` costs O(k), because every character is read. For the short keys used in practice, such as names, IDs and small tuples, this cost is treated as constant, which is why dictionary operations are quoted as O(1). CPython also caches the hash of each string object after the first computation.
 
-Python's built-in `hash()` gives small whole numbers their own value, and equal tuples the same value:
+Python's built-in `hash()` returns small integers unchanged, and equal tuples always have equal hashes:
 
 ```python
 print(hash(42), hash(True), hash((1, 2)) == hash((1, 2)))
@@ -143,11 +143,11 @@ Output:
 42 1 True
 ```
 
-`hash("Dune")` gives a different number each time you start Python. This is on purpose, for security. Inside one run the number never changes, which is all a dictionary needs.
+`hash("Dune")` returns a different value each time the interpreter starts. This is hash randomisation, a defence against attackers who send many keys chosen to collide. Within one run the value never changes, which is all a dictionary requires.
 
 ### From Hash to Bucket Index
 
-A hash value can be very large, but the table has only a few buckets. The remainder operator `%` folds any number into the range `0` to `size - 1`: `hash_value % 8` is always between 0 and 7. That remainder is the **bucket index**.
+Hash values can be very large, but the bucket array is small. The remainder operator maps any integer into the range `0` to `size - 1`: `hash_value % 8` is always between 0 and 7. That remainder is the **bucket index**.
 
 ![Each hash value is reduced with remainder by 8 to a bucket index from 0 to 7. Dune and Ulysses both give 0, Emma gives 4 and Hamlet gives 7. Two keys in bucket 0 is a collision.](images/bucket-index.svg)
 
@@ -168,17 +168,17 @@ Ulysses  bucket 0
 Hamlet   bucket 7
 ```
 
-Computing the index is one hash and one `%`: O(1). Reading a bucket is also O(1), like `my_list[i]`, because the buckets are stored in a list. Notice that `"Dune"` and `"Ulysses"` both landed in bucket 0.
+Computing the index costs one hash and one `%`, which is O(1). Reading the bucket is also O(1), because the buckets are stored in an array and accessed by index, like `my_list[i]`. Note that `"Dune"` and `"Ulysses"` both map to bucket 0.
 
 ---
 
 ## 3. Collisions and Chaining
 
-A **collision** happens when two different keys get the same bucket index. There are more possible keys than buckets, so collisions cannot be avoided. A hash map must handle them.
+A **collision** occurs when two different keys produce the same bucket index. Since there are far more possible keys than buckets, collisions are unavoidable, and every hash map needs a strategy to resolve them.
 
-![A table of 8 buckets using chaining. Bucket 0 holds a chain of two pairs, Dune 12 then Ulysses 27. Bucket 3 holds Jaws, bucket 4 holds Emma, and bucket 7 holds Hamlet then Kim. To get Ulysses, hash to bucket 0, check Dune, which does not match, then Ulysses, which does: 27.](images/chaining.svg)
+![A table of 8 buckets using chaining. Bucket 0 holds a chain of two pairs, Dune 12 then Ulysses 27. Bucket 3 holds Jaws, bucket 4 holds Emma, and bucket 7 holds Hamlet then Kim. To get Ulysses, hash to bucket 0, compare with Dune, which does not match, then with Ulysses, which does, and return 27.](images/chaining.svg)
 
-The simplest fix is **chaining**: each bucket holds a small list of `(key, value)` pairs. To find a key, go to its bucket and check the few pairs there. If the keys are spread out well, each bucket holds only one or two pairs, so the check is still O(1) on average.
+**Chaining** stores a list of `(key, value)` pairs in each bucket. A lookup computes the bucket index, then compares the target with each key in that bucket's list. When keys are well distributed, each list holds one or two pairs, so the comparison step is still O(1) on average.
 
 ```python
 class ChainedMap:
@@ -192,7 +192,7 @@ class ChainedMap:
         bucket = self._bucket(key)
         for i, (stored_key, _) in enumerate(bucket):
             if stored_key == key:
-                bucket[i] = (key, value)           # the key exists: update it
+                bucket[i] = (key, value)           # existing key: replace the value
                 return
         bucket.append((key, value))
 
@@ -221,21 +221,21 @@ Output:
 27
 ```
 
-`get()` compares keys with `==` after finding the bucket. The hash only says where to look. The key comparison confirms the match.
+The hash only identifies the bucket to search. `get()` then confirms the match with `==`, because two different keys can share a bucket. This is why a hashable type must define equality consistently with its hash.
 
-**Worst case.** If every key lands in the same bucket, one chain holds all `n` pairs and each lookup is O(n). Good hash functions make this very rare. So we say "O(1) on average, O(n) in the worst case".
+**Worst case.** If every key maps to the same bucket, one chain holds all `n` pairs and each lookup is a linear scan, O(n). A good hash function makes this extremely unlikely for ordinary data, so dictionary operations are described as O(1) on average and O(n) in the worst case.
 
 ### Open Addressing
 
-The other fix keeps every pair directly in the table, one per slot. If a key's slot is taken, **probe** (try) the next slot, and the next, until a free one turns up. After the last slot, go back to slot 0. This is **open addressing** with linear probing. Finding a key follows the same path until it finds the key or an empty slot.
-
 ![Linear probing in a table of 8 slots. Kim hashes to slot 7, which Hamlet holds, so it tries slot 0, Dune, and slot 1, Ulysses, wrapping round the end, and lands in free slot 2 on the fourth try. A table below lists each key's wanted slot and the slot it got: only Ulysses and Kim moved.](images/probing.svg)
+
+**Open addressing** stores every entry directly in the array, one per slot. If the computed slot is occupied, the map **probes** further slots in a fixed order until it finds a free one; with linear probing that order is the next slot, then the one after, wrapping from the last slot back to slot 0. A lookup follows the same probe sequence until it finds the key or reaches an empty slot.
 
 ```python
 def probe_insert(table, key):
     i = toy_hash(key) % len(table)
     steps = 0
-    while table[i] is not None:          # slot taken: try the next one
+    while table[i] is not None:          # slot taken: probe the next one
         i = (i + 1) % len(table)         # wrap around at the end
         steps += 1
     table[i] = key
@@ -259,23 +259,23 @@ Jaws (3, 0)
 ['Dune', 'Ulysses', 'Kim', 'Jaws', 'Emma', None, None, 'Hamlet']
 ```
 
-`"Kim"` wanted slot 7, but `"Hamlet"` had it. Slots 0 and 1 were also taken, so it settled in slot 2 after 3 probes. As the table fills up, probe paths get longer. Python's `dict` uses open addressing with a different jumping pattern, and it never lets the table get too full.
+`"Kim"` hashed to slot 7, which `"Hamlet"` already held. Slots 0 and 1 were also occupied, so it was placed in slot 2 after 3 extra probes. Probe sequences grow longer as the table fills, which is why open-addressing tables are kept well below full. CPython's `dict` uses open addressing with a pseudo-random probe sequence rather than linear probing.
 
 ---
 
 ## 4. Load Factor and Resizing
 
-The **load factor** is the number of items divided by the number of buckets. At 0.25 most buckets are empty and lookups are fast. Near 1.0 almost every lookup hits a collision. So a hash map keeps the load factor low by **resizing**. When the table gets too full, it makes a table about twice as big. Then it **rehashes** every key into its new bucket, because `hash % 16` is not the same as `hash % 8`.
+The **load factor** is the number of stored entries divided by the number of buckets. At a load factor of 0.25 most buckets are empty and collisions are rare; close to 1.0, almost every insert or lookup collides. A hash map therefore **resizes** when the load factor passes a threshold: it allocates an array about twice as large and **rehashes** every key into it. Every key must be reinserted because its index depends on the array size: `hash % 16` generally differs from `hash % 8`.
 
 ![Resizing a table of 8 buckets holding 6 keys, a load factor of 0.75, into 16 buckets. Every key is rehashed: Dune moves from 0 to 8, Ulysses stays in 0, Jaws stays in 3, Emma moves from 4 to 12, Hamlet stays in 7 and Kim moves from 7 to 15. The two collisions split apart and the load drops to 0.375.](images/resize.svg)
 
-Python's dictionary resizes when it is about two-thirds full. The simulation below uses a limit of 0.75:
+CPython's `dict` resizes when it is about two-thirds full. The simulation below uses a threshold of 0.75 and counts how many keys are moved during 100 inserts:
 
 ```python
 buckets, items, moved = 8, 0, 0
 for _ in range(100):
     items += 1
-    if items / buckets > 0.75:          # too full: double and rehash everything
+    if items / buckets > 0.75:          # over the threshold: double and rehash
         buckets *= 2
         moved += items
         print(f"after item {items:>3}: grow to {buckets:>3} buckets, rehash {items} keys")
@@ -293,9 +293,9 @@ after item  97: grow to 256 buckets, rehash 97 keys
 191 keys moved for 100 inserts
 ```
 
-One resize costs O(n), but resizes get rarer as the table grows. In total fewer than `2n` keys are moved for `n` inserts, so each insert is **O(1) amortized**, just like `list.append()` in Topic 1.
+A single resize costs O(n), but because the capacity doubles each time, resizes become rarer as the map grows. Over `n` inserts fewer than `2n` keys are moved in total, so each insert costs **O(1) amortized**, the same argument as for `list.append()` in Topic 1.
 
-Resizing also splits up collisions. Keys that shared a bucket in a table of 8 often go to different buckets in a table of 16:
+Resizing also separates keys that collided. Keys that shared a bucket in a table of 8 often map to different buckets in a table of 16:
 
 ```python
 for title in ["Dune", "Ulysses", "Hamlet", "Kim"]:
@@ -315,19 +315,21 @@ Kim      7 -> 15
 
 ## 5. Why Keys Must Be Hashable
 
-Imagine you store a key, and later the key itself changes. Its hash changes too, so the map looks in a different bucket. The pair still sits in the old bucket, so the value is lost. To prevent this, Python only accepts **hashable** keys: values whose hash can never change. These are values that cannot change: numbers, strings, tuples of hashable values, and `frozenset`. Lists, dictionaries and sets can change, so they cannot be keys or set items.
+An object is **hashable** if its hash value never changes during its lifetime and equal objects have equal hashes. Dictionaries and sets require this because a key's position is fixed when it is inserted. If a key could change after insertion, its hash would change, later lookups would search a different bucket, and the stored entry could no longer be found.
 
-![The key Dune is stored in bucket 0. If the key could change to Duna, its hash would point to bucket 4, which is empty, so the value would be lost. That is why Python refuses changeable keys such as lists with TypeError: unhashable type list, and only allows keys such as str, int and tuple.](images/lost-key.svg)
+![The key Dune is stored in bucket 0. If the key could change to Duna, its hash would point to bucket 4, which is empty, so the entry could not be found. Python prevents this by rejecting mutable keys such as lists with TypeError: unhashable type list, and accepting immutable keys such as str, int and tuple.](images/lost-key.svg)
+
+For the built-in types, hashable means immutable: `int`, `float`, `str`, `bytes`, `frozenset`, and tuples whose items are all hashable. Mutable containers, `list`, `dict` and `set`, are unhashable and cannot be dictionary keys or set items.
 
 ```python
 seats = {}
 seats[(2, 5)] = "Asha"                # a tuple key: row 2, seat 5
 print(seats[(2, 5)])
 try:
-    seats[[2, 5]] = "Ben"             # a list key
+    seats[[2, 5]] = "Arjun"           # a list key
 except TypeError:
     print("TypeError: a list cannot be a key")
-print(tuple(sorted("listen")))        # a list turned into a hashable key
+print(tuple(sorted("listen")))        # a list converted to a hashable key
 ```
 
 Output:
@@ -338,9 +340,9 @@ TypeError: a list cannot be a key
 ('e', 'i', 'l', 'n', 's', 't')
 ```
 
-Python's own error message contains the words `unhashable type: 'list'`. When you need a list as a key, convert it to a tuple. Grid positions `(row, col)` and sorted letters are the most common tuple keys.
+Python's own error message reads `TypeError: unhashable type: 'list'`. When a key needs to hold several values, convert it to a tuple. Grid coordinates `(row, col)` and sorted letters are the most common tuple keys.
 
-Here is the lost-key problem with the toy hash. If the key `"Dune"` could change into `"Duna"` after being stored, its bucket would change from 0 to 4:
+The toy hash shows what would go wrong. If the key `"Dune"` could be changed to `"Duna"` after insertion, its bucket would change from 0 to 4, and a lookup would search the wrong bucket:
 
 ```python
 print(bucket_index("Dune", 8), bucket_index("Duna", 8))
@@ -356,14 +358,14 @@ Output:
 
 ## 6. Dictionary Operations and Their Cost
 
-Every dictionary operation that works on one key follows the same steps: hash the key, find the bucket, compare keys. That is why they are all O(1) on average.
+Every dictionary operation on a single key performs the same three steps: hash the key, locate its bucket, and compare keys there. Each step is O(1) on average, so lookup, insertion and deletion are all O(1) on average.
 
 ![Two lookups in stock. For mango: hash, go to bucket 2, which holds apple and mango, compare keys, find mango and return 12. For kiwi: hash, go to bucket 0, which is empty, so d[kiwi] raises KeyError while get returns the default 0. Every step is O(1) on average.](images/lookup-steps.svg)
 
 ```python
 stock = {"apple": 40, "mango": 12}
 print(stock.get("kiwi", 0))           # missing key: return the default
-stock.setdefault("kiwi", 0)           # add the key only if it is missing
+stock.setdefault("kiwi", 0)           # insert the key only if it is missing
 stock["kiwi"] += 5
 print(stock.pop("apple"), stock)
 for fruit, quantity in stock.items(): # O(n): visits every pair
@@ -389,17 +391,17 @@ kiwi 5
 | `d.copy()`, `dict(d)` | O(n) | O(n) |
 | `v in d.values()` | **O(n)**: values are not hashed | O(n) |
 
-Two facts to remember. A dictionary keeps keys in the order they were first added. Only keys are hashed, so searching the values is an O(n) scan.
+Two properties are worth remembering. Since Python 3.7, a dictionary preserves insertion order: iteration returns keys in the order they were first added. And only keys are hashed, so searching by value is a linear scan.
 
 ---
 
 ## 7. Sets and Set Algebra
 
-A **set** is a hash map with keys only. It stores each item once, and `add()`, `discard()` and `in` are O(1) on average. Sets are good for two jobs: removing duplicates and comparing groups.
+A **set** is an unordered collection of unique, hashable items, implemented as a hash map without values. `add()`, `discard()` and `in` are O(1) on average. Sets serve two main purposes in practice: removing duplicates and comparing collections, for example finding customers present in two data sources or IDs that appear in one export but not another.
 
-![Left: two clubs drawn as overlapping circles. Chess only has Asha and Ben, both clubs have Chen and Dev, drama only has Eva. Right: four small diagrams with the answer shaded. Union a or b is everyone. Intersection a and b is Chen and Dev. Difference a minus b is Asha and Ben. Symmetric difference is Asha, Ben and Eva.](images/venn.svg)
+![Left: two club membership sets drawn as overlapping circles. Chess only has Asha and Ben, both clubs have Chen and Dev, drama only has Eva. Right: four small diagrams with the result shaded. Union a or b is everyone. Intersection a and b is Chen and Dev. Difference a minus b is Asha and Ben. Symmetric difference is Asha, Ben and Eva.](images/venn.svg)
 
-Picture two school clubs. Who is in either club? Who is in both? Who is only in chess? Who is in exactly one club? That last group is the **symmetric difference**.
+The four set operations below compare the membership lists of two clubs. The **symmetric difference** is the set of members who belong to exactly one club.
 
 ```python
 chess = {"Asha", "Ben", "Chen", "Dev"}
@@ -419,16 +421,16 @@ Output:
 ['Asha', 'Ben', 'Eva']
 ```
 
-The sets are printed with `sorted()` because a set of strings has no fixed order. It can print differently each run.
+Each result is passed to `sorted()` because the iteration order of a set of strings depends on the string hashes, which change between runs.
 
-| Operation | Meaning | Cost |
+| Operation | Meaning | Average cost |
 |---|---|---|
 | `a \| b` | union | O(len(a) + len(b)) |
 | `a & b` | intersection | O(min(len(a), len(b))) |
 | `a - b` | difference | O(len(a)) |
 | `a <= b` | is `a` a subset of `b`? | O(len(a)) |
 
-To remove duplicates **and** keep the first-seen order, use a dictionary. Dictionaries remember order:
+To remove duplicates while keeping first-seen order, use `dict.fromkeys()`, since dictionaries preserve insertion order and sets do not:
 
 ```python
 visits = ["home", "cart", "home", "pay", "cart"]
@@ -447,11 +449,11 @@ Output:
 
 ## 8. Counter and defaultdict
 
-Two tools from the `collections` module save you from writing the same dictionary code again.
+The `collections` module provides two `dict` subclasses for the most frequent dictionary patterns: counting occurrences and grouping values under a key.
 
-![Six votes, tea, coffee, tea, juice, tea, coffee, go into Counter, which builds a count for each drink: tea 3, coffee 2, juice 1, drawn as bars. most_common(2) returns tea 3 and coffee 2, and a missing key such as water counts as 0.](images/counter-tally.svg)
+![Six survey answers, tea, coffee, tea, juice, tea, coffee, go into Counter, which builds a count for each drink: tea 3, coffee 2, juice 1, drawn as bars. most_common(2) returns tea 3 and coffee 2, and a missing key such as water counts as 0.](images/counter-tally.svg)
 
-A **`Counter`** counts things. Give it any sequence and it maps each item to how many times it appears. A missing item counts as 0 instead of raising `KeyError`.
+A **`Counter`** maps each item of an iterable to the number of times it occurs. Accessing a missing item returns 0 instead of raising `KeyError`, and two counters compare equal when they hold the same counts.
 
 ```python
 from collections import Counter, defaultdict
@@ -471,7 +473,7 @@ Output:
 True
 ```
 
-A **`defaultdict`** creates a starting value the first time you touch a missing key. `defaultdict(list)` starts each key with an empty list, so you can group items without checking whether the key exists:
+A **`defaultdict`** calls a factory function to create a value the first time a missing key is accessed. `defaultdict(list)` creates an empty list for each new key, so items can be appended without first checking whether the key exists:
 
 ```python
 by_letter = defaultdict(list)
@@ -486,7 +488,7 @@ Output:
 {'a': ['apple', 'avocado'], 'b': ['banana', 'blueberry'], 'c': ['cherry']}
 ```
 
-Building a `Counter` of `n` items is O(n) time. It uses O(u) space, where `u` is the number of different items. `most_common()` sorts the counts, so it costs up to O(u log u).
+Building a `Counter` from `n` items takes O(n) time and O(u) space, where `u` is the number of distinct items. `most_common()` with no argument sorts all counts, O(u log u); `most_common(k)` uses a heap and costs O(u log k).
 
 ---
 
@@ -494,18 +496,18 @@ Building a `Counter` of `n` items is O(n) time. It uses O(u) space, where `u` is
 
 ![Two sum on prices 8, 3, 11, 5, 7 with target 12, one row per step. Each step computes need equals 12 minus x and checks the seen dictionary. Steps 0 to 3 find nothing and add x with its index to seen. At step 4, x is 7, need is 5, and 5 is in seen at index 3, so the answer is [3, 4].](images/two-sum.svg)
 
-**Problem.** Given a list of numbers and a target, return the indexes of two different items that add up to the target, or `[]` if there are none. Real-world version: you have a gift card worth exactly 12 and want two items whose prices use it all.
+**Problem.** Given a list of numbers and a target, return the indexes of two different items whose sum equals the target, or `[]` if no such pair exists. A practical form: given a list of item prices and a voucher of exactly 12, find two items that use the full amount.
 
-**Brute force.** Check every pair: O(n^2).
+**Brute force.** Check every pair of indexes: O(n^2) time, O(1) space.
 
-**Better idea.** Walk through the list once. For each number `x`, the partner you need is its **complement**, `target - x`. Keep a dictionary that maps each number already seen to its index. If the complement is in it, you are done. If not, add `x` and move on.
+**Hash map approach.** For each number `x`, the partner it needs is its **complement**, `target - x`. Scan the list once and keep a dictionary that maps each value already seen to its index. If the complement is in the dictionary, the pair is found; otherwise record `x` and continue.
 
 ```python
 def two_sum(nums, target):
     seen = {}                        # value -> index
     for i, x in enumerate(nums):
         need = target - x
-        if need in seen:             # O(1) lookup instead of a second loop
+        if need in seen:             # O(1) lookup replaces the inner loop
             return [seen[need], i]
         seen[x] = i
     return []
@@ -524,19 +526,19 @@ Output:
 []
 ```
 
-**Complexity.** O(n) time, O(n) space for the dictionary. This is the classic **space-for-time trade-off**: extra memory buys a much faster answer.
+**Complexity.** O(n) time and O(n) extra space for the dictionary. This is a standard **space-for-time trade-off**: O(n) additional memory removes the O(n) inner loop.
 
-Why check before adding? In the last call, `6` needs another `6`. The `6` is not yet in `seen` when it is checked, so it cannot pair with itself.
+The lookup happens before `x` is recorded. In the last call, `6` needs another `6`; because the current `6` is not yet in `seen` when it is checked, an item can never be paired with itself.
 
 ---
 
 ## 10. Pattern: Frequency Counting
 
-Many problems are really "count, then answer a question about the counts". **First unique character:** return the index of the first character that appears exactly once, or -1 if there is none.
+Many problems reduce to counting occurrences and then answering a question about the counts. **First unique character:** return the index of the first character that occurs exactly once in a string, or -1 if there is none.
 
 ![First unique character in swiss. Pass 1 counts the letters: s 3, w 1, i 1. Pass 2 walks the string again from the left: s has count 3, so skip it; w has count 1, so return its index, 1.](images/first-unique.svg)
 
-Make two passes. Pass 1 counts every character. Pass 2 walks the string again in order and returns the first character whose count is 1.
+The solution makes two passes. The first pass counts every character. The second walks the string in its original order and returns the first index whose character has a count of 1.
 
 ```python
 def first_unique(text):
@@ -555,9 +557,9 @@ Output:
 1 2 -1
 ```
 
-**Complexity.** O(n) time. The counter holds one entry per different character. For lowercase letters that is at most 26 entries, so the space is O(1).
+**Complexity.** O(n) time. The counter holds one entry per distinct character, so its space is O(min(n, a)) for an alphabet of size `a`. For lowercase English letters `a` is 26, which makes the space O(1).
 
-The same count-then-ask shape solves: "is this a valid anagram?", "which item appears more than half the time?", "can this ransom note be built from the letters of a magazine?", and "top k most frequent words" (Topic 11 uses a heap for that last step).
+The same count-then-query structure solves several common problems: checking whether two strings are anagrams, finding the majority element, checking whether one string's letters can be supplied by another, and finding the k most frequent words (Topic 11 uses a heap for the final step).
 
 ---
 
@@ -565,9 +567,9 @@ The same count-then-ask shape solves: "is this a valid anagram?", "which item ap
 
 ![Grouping anagrams. Each word, eat, tea, tan, ate, nat and bat, is turned into a key by sorting its letters: aet, aet, ant, aet, ant and abt. Words with the same key go into the same list: aet holds eat, tea and ate; ant holds tan and nat; abt holds bat.](images/group-anagrams.svg)
 
-**Group anagrams:** given a list of words, put words made of the same letters in the same group. The same idea groups orders by customer, or photos by date.
+**Group anagrams:** given a list of words, put words made of the same letters into the same group. The general technique, grouping records by a computed key, is used for grouping orders by customer, log lines by error code, or transactions by date.
 
-The idea is to compute a **key** that is the same for every word in a group and different between groups. For anagrams, sorting the letters gives such a key: `"eat"`, `"tea"` and `"ate"` all become `"aet"`. Then group with a `defaultdict(list)`.
+The approach is to define a **key function** that returns the same value for every member of a group and different values for different groups. For anagrams, the sorted letters form such a key: `"eat"`, `"tea"` and `"ate"` all become `"aet"`. A `defaultdict(list)` then collects the words under their keys.
 
 ```python
 def group_anagrams(words):
@@ -585,14 +587,14 @@ Output:
 [['eat', 'tea', 'ate'], ['tan', 'nat'], ['bat']]
 ```
 
-**Complexity.** For `n` words of length up to `k`, sorting each word costs O(k log k), so the total is O(n k log k) time and O(n k) space. A faster key is a tuple of 26 letter counts, which takes O(k) to build, for O(n k) in total.
+**Complexity.** For `n` words of length at most `k`, sorting each word costs O(k log k), so the total is O(n k log k) time and O(n k) space. A key built from letter counts avoids the sort: a tuple of 26 counts takes O(k) to build, giving O(n k) in total.
 
 ```python
 def count_key(word):
     counts = [0] * 26
     for char in word:
         counts[ord(char) - ord("a")] += 1
-    return tuple(counts)                 # a list cannot be a key, a tuple can
+    return tuple(counts)                 # a list is unhashable; a tuple is hashable
 
 print(count_key("tea") == count_key("ate"), count_key("tea") == count_key("tan"))
 ```
@@ -609,13 +611,13 @@ True False
 
 ![The login days 100, 4, 200, 1, 3, 2, 101 drawn on a number line. Days in the set are blue and missing days are dashed. Only 1, 100 and 200 start a streak, because the day before each is missing. Counting up from each start gives streaks of 4, 2 and 1, so the answer is 4.](images/streaks.svg)
 
-**Problem.** Given unsorted whole numbers, return the length of the longest run of consecutive values, in O(n). Example: a fitness app stores the day numbers on which you exercised, in any order, and shows your longest streak.
+**Problem.** Given an unsorted list of integers, return the length of the longest run of consecutive values, in O(n) time. For example, an app stores the day numbers on which a user logged in, in no particular order, and reports the user's longest streak of consecutive days.
 
-Sorting first would work, but sorting is O(n log n). A set gives an O(n) solution:
+Sorting first would work but costs O(n log n). A set gives an O(n) solution:
 
-1. Put every number in a set, so "is this day here?" is O(1).
-2. A day starts a streak only if the day before it is not in the set.
-3. From each start, count upwards while the next day is in the set.
+1. Put every number in a set, so that each membership test is O(1) on average.
+2. A number starts a run only if the number before it is not in the set.
+3. From each start, count upwards while the next number is in the set.
 
 ```python
 def longest_streak(days):
@@ -641,7 +643,7 @@ Output:
 0
 ```
 
-**Why is it O(n) when there is a loop inside a loop?** The inner `while` only runs from the start of a streak. Every number belongs to exactly one streak. So the inner loop takes at most `n` steps in total, not `n` steps each time. O(n) time, O(n) space.
+**Why the nested loop is O(n).** The inner `while` loop runs only from the first number of each run, and every number belongs to exactly one run. Across the whole function, the inner loop therefore advances at most `n` times in total, not `n` times per outer iteration. The function is O(n) time and O(n) space.
 
 ---
 
@@ -649,15 +651,15 @@ Output:
 
 ![Counting subarrays that total 7 in 3, 4, 7, 2, -3, 1, 4, 2. Under each item: the running total, the earlier total needed, total minus 7, and the count so far. The need is found at items 1, 2, 5 and 7, giving count 4. The four runs are 3 4, then 7, then 7 2 -3 1, then 1 4 2.](images/subarray-k.svg)
 
-**Problem.** Count the subarrays (runs of items next to each other) whose total is exactly `k`. The numbers may be negative. Example: given a shop's daily gains and losses, how many runs of days made exactly 7?
+**Problem.** Count the subarrays (contiguous runs of items) whose sum is exactly `k`. The numbers may be negative. For example, given a shop's daily profit and loss figures, count the runs of consecutive days whose net result is exactly 7.
 
-**Brute force.** Try every start and end, keeping a running total: O(n^2).
+**Brute force.** Try every start index and extend the end while keeping a running sum: O(n^2) time.
 
-**Better idea.** Combine prefix sums (Topic 2) with a dictionary. The total of a run is the difference of two prefix sums. So a run ending here totals `k` exactly when some **earlier** prefix sum equals `total - k`. Walk once and keep the running `total`. Keep a dictionary that counts how many times each prefix total has appeared. At each step, add the count of `total - k`.
+**Prefix sums with a map.** The sum of a subarray equals the difference between two prefix sums (Topic 2). A subarray ending at the current index therefore sums to `k` exactly when some earlier prefix sum equals `total - k`, where `total` is the current prefix sum. Scan once, maintain `total`, and keep a dictionary that counts how many times each prefix sum has occurred. At each step, add the count stored for `total - k`.
 
 ```python
 def count_subarrays(nums, k):
-    seen = {0: 1}                     # prefix total -> how many times seen
+    seen = {0: 1}                     # prefix sum -> number of times seen
     total = count = 0
     for number in nums:
         total += number
@@ -676,7 +678,7 @@ Output:
 2
 ```
 
-`seen` starts as `{0: 1}` because the empty prefix, before any item, has total 0. Without it, a run that starts at index 0 would be missed. Here is the walk step by step:
+`seen` starts as `{0: 1}` to represent the empty prefix before the first item, whose sum is 0. Without it, subarrays that begin at index 0 would not be counted. The trace below prints the state after each item:
 
 ```python
 nums, k = [3, 4, 7, 2, -3, 1, 4, 2], 7
@@ -702,17 +704,17 @@ number= 4  total=18  need 11  found 0  count=3
 number= 2  total=20  need 13  found 1  count=4
 ```
 
-The four runs are `[3, 4]`, `[7]`, `[7, 2, -3, 1]` and `[1, 4, 2]`. **Complexity:** O(n) time, O(n) space. A sliding window (Topic 4) cannot solve this when numbers can be negative; the prefix sum map can.
+The four subarrays are `[3, 4]`, `[7]`, `[7, 2, -3, 1]` and `[1, 4, 2]`. **Complexity:** O(n) time and O(n) space. A sliding window (Topic 4) only works when all numbers are non-negative, because a negative number breaks the rule that extending the window increases the sum; the prefix-sum map has no such restriction.
 
 ---
 
 ## 14. Caching with a Dictionary
 
-A slow function that is called many times with the same input can remember its answers in a dictionary. This is called **memoisation**, or caching.
+![The call tree of fib(5). Without a memo it has 15 calls, and fib(3), fib(2) and fib(1) are computed repeatedly. With a memo, fib(5), fib(4), fib(3), fib(2), fib(1) and fib(0) are each computed once, the second calls to fib(1), fib(2) and fib(3) are memo hits that return immediately, and the six dashed calls below the hits never happen.](images/memo-tree.svg)
 
-![The call tree of fib(5). Without a memo it has 15 calls, and fib(3), fib(2) and fib(1) are worked out again and again. With a memo, fib(5), fib(4), fib(3), fib(2), fib(1) and fib(0) are each solved once, the second calls to fib(1), fib(2) and fib(3) are instant cache hits, and the six dashed calls below the hits never happen.](images/memo-tree.svg)
+**Memoisation** is the technique of storing each result of a function in a dictionary keyed by its arguments, so that a repeated call returns the stored result instead of recomputing it. It applies to pure functions, whose result depends only on their arguments, and pays off when the same arguments recur many times.
 
-The Fibonacci numbers are the classic example: `fib(n) = fib(n - 1) + fib(n - 2)`. The plain recursive version works out the same values many times. `count_calls(n)` counts how many calls `fib_slow(n)` makes:
+The Fibonacci sequence, `fib(n) = fib(n - 1) + fib(n - 2)`, is the standard example. The plain recursive version computes the same values many times. `count_calls(n)` returns the number of calls `fib_slow(n)` makes:
 
 ```python
 def fib_slow(n):
@@ -723,10 +725,10 @@ def count_calls(n):                   # calls made by fib_slow(n)
 
 memo = {}
 def fib_fast(n):
-    if n in memo:                     # already solved: O(1)
+    if n in memo:                     # already computed: O(1) lookup
         return memo[n]
     result = n if n < 2 else fib_fast(n - 1) + fib_fast(n - 2)
-    memo[n] = result                  # remember it for next time
+    memo[n] = result                  # store the result for later calls
     return result
 
 print(fib_slow(20), count_calls(20))
@@ -742,9 +744,9 @@ Output:
 2880067194370816120
 ```
 
-The slow version makes 21,891 calls for `n = 20` and is O(2^n). The memo version solves each `n` once, so it is O(n) time and O(n) space. `fib_slow(90)` would run for years. `fib_fast(90)` finishes at once.
+`fib_slow(20)` makes 21,891 calls; the number of calls grows exponentially, roughly as 1.618^n, and is usually stated with the simpler upper bound O(2^n). The memoised version computes each value from 0 to n once, so it runs in O(n) time and uses O(n) space for the memo plus O(n) for the recursion depth. `fib_slow(90)` would not finish in a practical amount of time; `fib_fast(90)` returns immediately.
 
-Python can add the memo dictionary for you with the `@functools.cache` decorator. Topic 13 builds on this idea for dynamic programming.
+The `@functools.cache` decorator (Day 17) adds the memo dictionary automatically. Topic 13 extends this idea to dynamic programming.
 
 ---
 
@@ -756,9 +758,11 @@ Python can add the memo dictionary for you with the `@functools.cache` decorator
 | Add | O(1) amortized at the end | O(1) amortized | O(1) amortized |
 | Remove a given item | O(n) | O(1) average, by key | O(1) average |
 | Look up by position or key | O(1) by index | O(1) average by key | not supported |
-| Keep order | yes | first-added order | no |
+| Keep order | yes | insertion order | no |
 | Allow duplicates | yes | keys unique | no |
 | Items must be hashable | no | keys only | yes |
+
+All "O(1) average" entries for dicts and sets are O(n) in the worst case, when many keys collide.
 
 ### Which pattern fits?
 
@@ -778,16 +782,16 @@ Python can add the memo dictionary for you with the `@functools.cache` decorator
 
 | Feature | Hash map idea | Cost |
 |---|---|---|
-| Logging in: find the user by email | dict from email to user record | O(1) |
-| A shopping cart | dict from product ID to quantity | O(1) per change |
-| Spotting a duplicate upload | set of file hashes | O(1) per file |
-| "Trending" hashtags | `Counter` of tags in the last hour | O(1) per tag |
-| A web cache, such as Redis | key to stored page or result | O(1) per lookup |
-| Grouping orders by customer for an invoice | `defaultdict(list)` | O(n) |
+| Logging in: find the user by email | dict from email to user record | O(1) average |
+| A shopping cart | dict from product ID to quantity | O(1) average per change |
+| Detecting a duplicate upload | set of file content hashes | O(1) average per file |
+| Trending hashtags | `Counter` of tags seen in the last hour | O(1) average per tag |
+| A key-value cache such as Redis | key to stored page or result | O(1) average per lookup |
+| Grouping orders by customer for invoicing | `defaultdict(list)` | O(n) for n orders |
 | Mutual friends | set intersection | O(min(a, b)) |
-| A database index on an ID column | a hash index from ID to row | O(1) per lookup |
+| A database hash index on an ID column | hash index from ID to row | O(1) average per lookup |
 
-When a program is slow because it keeps searching a list, the usual fix is to build a dict or a set once, then look things up in O(1).
+When a program is slow because it searches a list repeatedly inside a loop, the usual fix is to build a dict or set from that list once, in O(n), and then perform each lookup in O(1) on average.
 
 ---
 
@@ -795,15 +799,15 @@ When a program is slow because it keeps searching a list, the usual fix is to bu
 
 | Code | Error | Cause | Fix |
 |---|---|---|---|
-| `d[[1, 2]] = "x"` | `TypeError: unhashable type: 'list'` | lists can change, so they have no fixed hash | use a tuple: `d[(1, 2)] = "x"` |
-| `{1, 2}` added to a set | `TypeError: unhashable type: 'set'` | sets can change | use `frozenset({1, 2})` |
+| `d[[1, 2]] = "x"` | `TypeError: unhashable type: 'list'` | lists are mutable, so they have no fixed hash | use a tuple: `d[(1, 2)] = "x"` |
+| `my_set.add({1, 2})` | `TypeError: unhashable type: 'set'` | sets are mutable | use `frozenset({1, 2})` |
 | `counts[word] += 1` on a plain dict | `KeyError` for a new word | the key does not exist yet | `counts.get(word, 0) + 1`, or use `Counter` |
-| `print({"b", "a"})` in a test | output changes from run to run | sets of strings have no fixed order | `print(sorted(my_set))` |
+| `print({"b", "a"})` in a test | output changes from run to run | string hashes are randomised per run, so set order varies | `print(sorted(my_set))` |
 | `if value in d.values():` in a loop | slow: O(n) each time | values are not hashed | keep a second dict or set keyed by value |
-| two sum adds `x` before checking | pairs an item with itself | `x` is already in `seen` | check `target - x` first, then add `x` |
-| `seen = {}` in subarray sum equals k | misses runs that start at index 0 | the empty prefix (total 0) is not counted | start with `seen = {0: 1}` |
-| `for k in d: del d[k]` | `RuntimeError: dictionary changed size during iteration` | changing a dict while looping over it | loop over `list(d)` or build a new dict |
-| `memo = {}` inside the recursive function | no speed-up | a new empty memo on every call | create the memo once, outside the function |
+| two sum records `x` before checking | pairs an item with itself | `x` is already in `seen` when it is looked up | check `target - x` first, then record `x` |
+| `seen = {}` in subarray sum equals k | misses subarrays that start at index 0 | the empty prefix (sum 0) is not counted | start with `seen = {0: 1}` |
+| `for k in d: del d[k]` | `RuntimeError: dictionary changed size during iteration` | modifying a dict while iterating over it | iterate over `list(d)` or build a new dict |
+| `memo = {}` inside the recursive function | no speed-up | each call creates a new, empty memo | create the memo once, outside the function |
 
 ---
 
@@ -816,8 +820,9 @@ first | second; first & second; first - second; first ^ second  # either, both, 
 Counter(items).most_common(k)                                  # count, then top k
 groups = defaultdict(list); groups[key_of(item)].append(item)  # group by a key
 # keys must be hashable: str, int, tuple, frozenset. Not list, dict, set.
-# index = hash(key) % buckets. Collisions: chaining (lists) or open addressing (probe).
-# Load factor = items / buckets. Too full: resize and rehash. O(1) amortized.
+# index = hash(key) % buckets. Collisions: chaining (lists) or open addressing (probing).
+# Load factor = entries / buckets. Over the threshold: resize and rehash. Insert is O(1) amortized.
+# Average O(1) per key operation; worst case O(n) when keys collide.
 # two sum: need = target - x; check seen, then seen[x] = i
 # longest streak: only count up from x when x - 1 is not in the set
 # subarray sum k: seen = {0: 1}; count += seen.get(total - k, 0)
@@ -832,7 +837,7 @@ Answer each question before opening the answers.
 
 **1.** Why can a tuple be a dictionary key but a list cannot? How do you use a list of numbers as a key?
 
-**2.** A hash table has 8 buckets and holds 6 keys. What is its load factor? If the table resizes when the load factor goes over 0.75, as in the simulation in Section 4, what happens on the next insert?
+**2.** A hash table has 8 buckets and holds 6 keys. What is its load factor? If the table resizes when the load factor exceeds 0.75, as in the simulation in Section 4, what happens on the next insert?
 
 **3.** What are the time and space complexity of `two_sum` with a dictionary? What was the brute-force complexity?
 
@@ -843,11 +848,11 @@ Answer each question before opening the answers.
 <details>
 <summary>Answers</summary>
 
-1. A dictionary finds a key by its hash. A tuple cannot change, so its hash never changes. A list can change, which would change its hash and lose the key, so Python refuses it. Convert it first: `lookup[tuple(nums)] = value`.
-2. 6 / 8 = 0.75. The next insert makes it 7 / 8 = 0.875, which is over 0.75, so the table grows to 16 buckets and every key is rehashed into its new bucket. That one insert costs O(n); spread over all inserts it is O(1) amortized.
-3. O(n) time and O(n) space with a dictionary. The brute force over every pair is O(n^2) time and O(1) space.
-4. So each streak is counted once, from its first number. Without the check, counting would start from every number in the streak, which makes the whole function O(n^2) on one long streak.
-5. The empty prefix before the first item has total 0. With `{0: 1}`, a run that starts at index 0 and totals `k` is found when `total - k == 0`. With `{}`, those runs are missed.
+1. A dictionary locates a key by its hash, so the hash must not change after insertion. A tuple of hashable items is immutable, so its hash is fixed. A list is mutable; if it changed after insertion, its hash would change and the entry could not be found, so Python rejects it. Convert the list first: `lookup[tuple(nums)] = value`.
+2. 6 / 8 = 0.75. The next insert raises it to 7 / 8 = 0.875, which exceeds 0.75, so the table grows to 16 buckets and every key is rehashed into its new bucket. That insert costs O(n); averaged over all inserts the cost is O(1) amortized.
+3. O(n) time and O(n) space with a dictionary. The brute-force check of every pair is O(n^2) time and O(1) space.
+4. So that each run is counted once, starting from its first number. Without the check, counting would start from every number in a run, which makes the function O(n^2) on a single long run.
+5. The empty prefix before the first item has sum 0. With `{0: 1}`, a subarray that starts at index 0 and sums to `k` is found when `total - k == 0`. With `{}`, those subarrays are missed.
 
 </details>
 

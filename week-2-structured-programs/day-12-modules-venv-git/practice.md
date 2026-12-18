@@ -2,14 +2,14 @@
 
 ## Instructions
 
-- Type every line yourself. Do not copy and paste.
-- Attempt each exercise for at least 20 minutes before opening a hint.
-- You get hints, not full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 12 review`.
+- Type every line yourself rather than copying and pasting; typing the commands is how they become familiar.
+- Work on each exercise for at least 20 minutes before opening a hint.
+- The hints point you in the right direction but do not give full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 12 review`.
 - Save Python exercises in `my-code/` as `ex1.py`, `ex2.py`, and so on.
 - Exercises 3, 4 and 8 use several files. Make a subfolder for each (`my-code/ex3/`, `my-code/ex4/`, `my-code/ex8/`) and run the main file from inside it. For example, on Windows: `cd my-code\ex3`, then `python use_converters.py`. On macOS: `cd my-code/ex3`, then `python3 use_converters.py` (or `python` if the course environment is active).
-- Exercises 5 and 7 happen in the terminal. Do them in folders **outside** the course repository, so they do not affect it.
+- Exercises 5 and 7 take place in the terminal. Do them in folders **outside** the course repository, so they cannot affect it.
 - Finish Section 13 of the lesson (the setup for Weeks 3 and 4) before Exercise 6 and the project.
-- Never name a file after a module you import (`random.py`, `statistics.py`, `json.py`).
+- Never name a file after a module you import (`random.py`, `statistics.py`, `json.py`); the file would shadow the module.
 
 ---
 
@@ -17,7 +17,7 @@
 
 ### Exercise 1: Dice simulator with a seed
 
-Use the `random` module. Set the seed to `2026`, then roll two six-sided dice five times. Print each roll, and at the end print the average total.
+Simulations and machine learning experiments use a fixed seed so that their results can be reproduced. Use the `random` module: set the seed to `2026`, then roll two six-sided dice five times. Print each roll, and at the end print the average total.
 
 Expected output:
 
@@ -30,7 +30,7 @@ Roll 5: 5 + 5 = 10
 Average total: 7.6
 ```
 
-Run the program three times. The output must be the same each time. Then remove the seed line and run it again to see the difference.
+Run the program three times; the output must be identical each time. Then remove the seed line and run it again to see the difference.
 
 <details><summary>Hint 1</summary>
 
@@ -46,7 +46,7 @@ Add each roll's total to a running total, and divide it by 5 after the loop.
 
 ### Exercise 2: Course countdown
 
-Use `date` and `timedelta` from the `datetime` module. The course started on 8 December 2026 and has 30 days. Day 1 is the start date itself. So that the output is always the same, use the fixed date 19 December 2026 as "today" (not `date.today()` yet).
+Use `date` and `timedelta` from the `datetime` module. The course started on 8 December 2026 and has 30 days, and day 1 is the start date itself. To make the output reproducible, use the fixed date 19 December 2026 as "today" instead of `date.today()`. Fixing the date in this way is also how date logic is tested in real projects.
 
 Expected output:
 
@@ -57,11 +57,11 @@ Days remaining : 18
 Course ends    : Wednesday, 06 January 2027
 ```
 
-When it works, replace the fixed date with `date.today()` and check your own progress.
+Once it works, replace the fixed date with `date.today()` and check your own progress.
 
 <details><summary>Hint 1</summary>
 
-Subtracting two dates gives a `timedelta`. Its `.days` attribute is a whole number. On the start date the difference is 0, but it is day 1.
+Subtracting two dates gives a `timedelta`, whose `.days` attribute is an integer. On the start date the difference is 0, but it is day 1.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -79,7 +79,7 @@ In `my-code/ex3/`, create a module `converters.py` with three functions:
 - `km_to_miles(km)`: returns the distance in miles (1 km = 0.621371 miles), rounded to 2 decimal places
 - `kg_to_pounds(kg)`: returns the weight in pounds (1 kg = 2.20462 lb), rounded to 2 decimal places
 
-At the end of `converters.py`, add a main guard that prints one quick check of each function. Then create `use_converters.py` in the same folder. Import the module with the alias `conv` and print:
+At the end of `converters.py`, add a main guard that prints one quick check of each function. Then create `use_converters.py` in the same folder, import the module with the alias `conv`, and print:
 
 ```
 0 C = 32.0 F
@@ -90,7 +90,7 @@ At the end of `converters.py`, add a main guard that prints one quick check of e
 70 kg = 154.32 lb
 ```
 
-The quick checks must **not** appear in this output. Run `converters.py` directly to check that they appear there.
+The quick checks must **not** appear in this output. Run `converters.py` directly to confirm that they appear there.
 
 <details><summary>Hint 1</summary>
 
@@ -99,7 +99,7 @@ The quick checks must **not** appear in this output. Run `converters.py` directl
 
 <details><summary>Hint 2</summary>
 
-Code inside `if __name__ == "__main__":` runs only when you run that file itself.
+Code inside `if __name__ == "__main__":` runs only when that file is run directly, not when it is imported.
 </details>
 
 ---
@@ -108,7 +108,7 @@ Code inside `if __name__ == "__main__":` runs only when you run that file itself
 
 ### Exercise 4: A text analysis package
 
-In `my-code/ex4/`, create a package named `textkit` with this structure:
+Word counts and word lengths are basic features in text analysis. In `my-code/ex4/`, create a package named `textkit` with this structure:
 
 ```
 ex4/
@@ -154,7 +154,7 @@ The `string` module has a constant `string.punctuation` that contains every punc
 
 ### Exercise 5: Virtual environment drill
 
-Do this in the terminal, in a practice folder outside the course repository. Check each result before you move on. Write the commands you used in `my-code/ex5_notes.txt`. Paths are shown for Windows, with macOS in brackets.
+This drill covers the full life cycle of a virtual environment: create, activate, install, record, deactivate, delete and rebuild. Work in the terminal, in a practice folder outside the course repository, and check each result before you move on. Record the commands you used in `my-code/ex5_notes.txt`. Paths are shown for Windows, with macOS in brackets.
 
 1. Create the folder `Documents\venv-practice` (macOS: `Documents/venv-practice`) and move into it with `cd`.
 2. Create a virtual environment named `.venv`. Check that `.venv\Scripts` contains `python.exe` and `Activate.ps1` (macOS: `.venv/bin` contains `python` and `activate`).
@@ -163,10 +163,10 @@ Do this in the terminal, in a practice folder outside the course repository. Che
 5. Install `requests` version `2.34.2`. The last line must start with `Successfully installed`.
 6. Run `python -m pip list`. You should see `requests`, the four packages it needs, and `pip`.
 7. Save the installed packages to `requirements.txt` with `pip freeze`. On Windows, use the `Out-File` form from the lesson. On macOS, use the `>` form. Open the file and check that it has the line `requests==2.34.2`.
-8. Deactivate. Run `python -c "import requests"` (macOS: `python3 -c "import requests"`) and note what happens. The result depends on whether `requests` is also installed in your main Python.
+8. Deactivate. Run `python -c "import requests"` (macOS: `python3 -c "import requests"`) and note what happens. The result depends on whether `requests` is also installed in your system Python.
 9. Delete the `.venv` folder. Create a new environment, activate it, and install everything from `requirements.txt` with one command. Check with `python -m pip list` that the same packages are back.
 
-Step 9 is the most important: you can delete an environment at any time, and `requirements.txt` rebuilds it exactly.
+Step 9 demonstrates the key property of a virtual environment: it is disposable, and `requirements.txt` rebuilds it exactly.
 
 <details><summary>Hint 1</summary>
 
@@ -175,14 +175,14 @@ All the commands are in Sections 8, 9 and 10 of the lesson. Use `python -m pip`,
 
 <details><summary>Hint 2</summary>
 
-Deactivate first, or Windows may refuse to delete files that are in use. To delete the folder in PowerShell: `Remove-Item -Recurse -Force .venv`. On macOS: `rm -rf .venv`. Both delete at once, without the Recycle Bin or Trash, so check the folder name before you press Enter.
+Deactivate first, or Windows may refuse to delete files that are in use. To delete the folder in PowerShell, run `Remove-Item -Recurse -Force .venv`; on macOS, run `rm -rf .venv`. Both delete permanently, bypassing the Recycle Bin or Trash, so check the folder name before you press Enter.
 </details>
 
 ---
 
 ### Exercise 6: Settings from a `.env` file
 
-Make sure the course environment is active, because this exercise needs `python-dotenv`. In the **main folder of the course repository** (`Learning-Python`), create a `.env` file:
+Applications read their settings from the environment so that the same code can run with different configurations. Make sure the course environment is active, because this exercise needs `python-dotenv`. In the **root folder of the course repository** (`Learning-Python`), create a `.env` file:
 
 ```
 STUDENT_NAME=Arjun
@@ -190,7 +190,7 @@ DAILY_GOAL_HOURS=3
 SECRET_TOKEN=practice-token-not-real
 ```
 
-Write `my-code/ex6.py`. It loads the file with `load_dotenv()` and prints the settings. Never print the token in full: show its first 4 characters, then one `*` for each remaining character.
+Write `my-code/ex6.py`. It loads the file with `load_dotenv()` and prints the settings. The token must never be printed in full: show its first 4 characters, then one `*` for each remaining character, the way many services display API keys.
 
 Expected output (with the values above):
 
@@ -205,11 +205,11 @@ Then:
 
 1. Run `git status` and check that `.env` does **not** appear. If it does, stop and fix `.gitignore` before you commit anything.
 2. Create `.env.example` in the same folder, with the same names and made-up values. Check that it **does** appear in `git status`.
-3. Remove the `DAILY_GOAL_HOURS` line from `.env`. Make your program use a default of 2 hours when it is missing.
+3. Remove the `DAILY_GOAL_HOURS` line from `.env`, and make your program use a default of 2 hours when it is missing.
 
 <details><summary>Hint 1</summary>
 
-`os.getenv()` always returns a string or `None`. Convert the hours with `int()` before multiplying.
+`os.getenv()` returns a string, `None`, or the default you pass. Convert the hours with `int()` before multiplying.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -223,7 +223,7 @@ Then:
 
 ### Exercise 7: Git from the beginning
 
-Create the folder `Documents\git-practice` (macOS: `Documents/git-practice`), outside the course repository, and open a terminal in it. Never run `git init` inside `Learning-Python` or its subfolders: that would put a repository inside a repository.
+This exercise takes a new project from an empty folder to three commits. Create the folder `Documents\git-practice` (macOS: `Documents/git-practice`), outside the course repository, and open a terminal in it. Never run `git init` inside `Learning-Python` or its subfolders: that would create a repository nested inside another.
 
 1. Run `git init`.
 2. Create `.gitignore` first, containing `.venv/`, `__pycache__/` and `.env`.
@@ -246,7 +246,7 @@ Optional: create an empty repository on GitHub and push this practice repository
 
 <details><summary>Hint 1</summary>
 
-Run `git status` before and after every `git add` and `git commit`. It shows how files move from "untracked" to "staged" to "committed".
+Run `git status` before and after every `git add` and `git commit`. It shows each file's state: untracked, modified, staged, or committed with no changes.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -320,7 +320,7 @@ print(line("Spread", spread(scores)))
 print(line("Grade", grade(averge(scores))))
 ```
 
-The program has **four** bugs. Three raise errors. The fourth prints extra lines that do not belong in the output. Run `main.py`, read the last line of each error, fix one bug at a time, and run again.
+Import errors are among the most common errors in real projects, and each has a recognisable message. The program has **four** bugs: three raise errors, and the fourth prints extra lines that do not belong in the output. Run `main.py`, read the last line of each error, fix one bug at a time, and run it again.
 
 Expected output after all fixes:
 
@@ -338,19 +338,19 @@ Import names are case-sensitive, even on Windows, where file names are not.
 
 <details><summary>Hint 2</summary>
 
-`main.py` needs the standard library `statistics` module (for `median`) and also your own `spread` function. They cannot both be called `statistics`. Rename your file, update the import, and delete the `__pycache__` folder.
+`main.py` needs both the standard library `statistics` module (for `median`) and your own `spread` function, and they cannot both be called `statistics`. Rename your file, update the import, and delete the `__pycache__` folder.
 </details>
 
 <details><summary>Hint 3</summary>
 
-The two extra lines at the top come from `score_tools.py`. Importing a module runs all of its top-level code. Which pattern from Section 4 prevents that?
+The two extra lines at the top come from `score_tools.py`, because importing a module runs all of its top-level code. Which pattern from Section 4 prevents that?
 </details>
 
 ---
 
 ## Project: Expense Tracker, Organised
 
-Reorganise the Day 11 expense tracker into the standard project layout: a package, an entry point, a pinned `requirements.txt`, a `.env` setting and a README. The program works almost the same; only the structure changes.
+Reorganise the Day 11 expense tracker into the standard project layout: a package, an entry point, a pinned `requirements.txt`, a `.env` setting and a README. The behaviour stays almost the same; the structure changes. This kind of restructuring, called refactoring, is routine when a script grows into a project.
 
 Create the project in `my-code/expense-tracker/`. It is part of the course repository, so do **not** run `git init` inside it.
 
@@ -419,7 +419,7 @@ Goodbye.
 
 <details><summary>Hint 1</summary>
 
-Start by copying your Day 11 functions into the new files, then fix the imports. In `main.py`, `from expense_tracker import reports, storage` works because Python first searches the folder of the script you run (`src/`).
+Start by copying your Day 11 functions into the new files, then fix the imports. In `main.py`, `from expense_tracker import reports, storage` works because the folder of the script you run (`src/`) is the first entry of `sys.path`.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -429,7 +429,8 @@ Start by copying your Day 11 functions into the new files, then fix the imports.
 
 <details><summary>Hint 3</summary>
 
-`path.parent.mkdir(exist_ok=True)` creates the folder that will hold the file. With `exist_ok=True`, it does nothing if the folder already exists.
+`path.parent.mkdir(exist_ok=True)` creates the folder that will hold the file. With `exist_ok=True`, it does nothing if the folder already exists, instead of raising `FileExistsError`.
+
 </details>
 
 **Extensions**
