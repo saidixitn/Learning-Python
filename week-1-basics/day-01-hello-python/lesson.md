@@ -259,6 +259,8 @@ Choose names that describe the value. `total_price` is easier to understand than
 
 An **f-string** (formatted string literal) is a string with the letter `f` before the opening quote. Inside it, any expression placed in curly braces `{ }` is evaluated and its result is inserted into the text.
 
+![An f-string template with the variables name and age. Python replaces each pair of braces with the value, giving the text Hi Asha, you are 24.](images/f-string.svg)
+
 ```python
 name = "Riya"
 followers = 1520

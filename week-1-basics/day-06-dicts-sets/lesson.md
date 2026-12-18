@@ -371,6 +371,8 @@ Output:
 
 A frequent task is counting how many times each item appears. The dictionary maps each item to its count.
 
+![The text chai coffee chai tea chai coffee is split into six words. Each word goes through counts[word] = counts.get(word, 0) + 1, which fills a dictionary: chai 3, coffee 2, tea 1.](images/count-words.svg)
+
 ```python
 text = "chai coffee chai tea chai coffee"
 counts = {}
@@ -426,6 +428,8 @@ How it works:
 ## 6. Nested Data Structures
 
 A **nested data structure** is a collection that contains other collections. The most common form in real data is a **list of dictionaries**: one dictionary per record.
+
+![The list orders holds three dictionaries for orders 101 Biryani 320, 102 Pizza 450 and 103 Dosa 120. orders[1]["price"] first picks the dictionary at index 1, then the value for the key price, which is 450.](images/list-of-dicts.svg)
 
 ```python
 orders = [

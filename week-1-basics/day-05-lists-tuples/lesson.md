@@ -346,6 +346,8 @@ True
 
 Python offers two ways to sort, and the difference between them is important.
 
+![Left: scores.sort() reorders the same list in place and returns None. Right: sorted(scores) builds a new sorted list and the original scores list stays the same.](images/sort-vs-sorted.svg)
+
 The **method** `sort()` sorts the list **in place**. An **in-place operation** changes the original object rather than creating a new one.
 
 ```python
@@ -409,6 +411,8 @@ Never write `scores = scores.sort()`. It sorts the list and then replaces it wit
 ## 7. Strings and Lists: `split()` and `join()`
 
 Converting between strings and lists is a very frequent task, especially when processing text.
+
+![The text "milk,eggs,bread" is split on commas into a list of three strings: milk, eggs and bread. Joining that list with ", " gives back one string: "milk, eggs, bread".](images/split-join.svg)
 
 The string method `split()` breaks a string into a list of strings. With no argument, it splits on whitespace. With an argument, it splits on that separator.
 

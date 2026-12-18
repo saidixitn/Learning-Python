@@ -68,6 +68,8 @@ Terms used here but taught earlier: *Series*, *DataFrame*, *index*, *`NaN`*, *`l
 
 Cleaning follows a repeatable order. Each step is a decision about what the data **means**, not only a technical operation:
 
+![The six data cleaning steps in order: inspect with info, missing values with isna, duplicates with duplicated, text with the str methods, types with astype, and validate and save with to_csv. Never edit the raw file.](images/cleaning-flow.svg)
+
 | Step | Question to ask | pandas tools |
 |---|---|---|
 | 1. Inspect | What is in the data, and what looks wrong? | `info()`, `describe()`, `unique()` |
@@ -950,6 +952,8 @@ On 496 rows, both are fast. On 5 million rows, the same ratio is the difference 
 ## 11. Pivot Tables
 
 A **pivot table** summarises data in a grid: the values of one column become the rows, the values of another become the columns, and each cell holds an aggregate. If you have used pivot tables in a spreadsheet, this is the same idea in code.
+
+![A small example of pivot_table. A long table of orders with city and payment_method becomes a grid with one row per city and one column per payment method. Each cell counts the orders, so Pune paid by UPI twice.](images/pivot-table.svg)
 
 ```python
 payment_by_city = orders.pivot_table(

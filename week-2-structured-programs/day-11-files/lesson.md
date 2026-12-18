@@ -99,6 +99,8 @@ Every file operation follows the same three steps:
 
 A **path** is the location of a file or folder. On Windows, a path looks like this:
 
+![A folder tree from C:\Users\Arjun\Documents down through Learning-Python and day-11-files to sample-files\orders.csv and the my-code folder. An absolute path starts at the drive; a relative path starts from the current working directory.](images/paths-tree.svg)
+
 ```
 C:\Users\Arjun\Documents\Learning-Python\week-2-structured-programs\day-11-files\sample-files\orders.csv
 ```
@@ -812,6 +814,8 @@ Spreadsheet programs show this as an empty row between every data row. No except
 ## 8. JSON Files
 
 On Day 6 you used `json.loads()` to **parse** JSON text into a dictionary. JSON is also the standard format for saving structured data such as settings, user profiles and API responses, because it keeps the structure of nested dictionaries and lists, and it keeps types: numbers stay numbers, and `True` stays `true`.
+
+![json.dump() turns the Python dict for Riya Sharma into JSON text, where False becomes false and None becomes null. json.load() reads the text back into the same dict.](images/json-roundtrip.svg)
 
 Converting a Python object into text or bytes so that it can be stored or sent is called **serialisation**. Rebuilding the object from that text is called **deserialisation**.
 

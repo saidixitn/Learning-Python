@@ -79,6 +79,8 @@ By the end of this lesson you will be able to:
 
 A **module** is a Python file whose functions, classes and variables can be used by other code. Python comes with hundreds of modules, called the **standard library**. You have already used three of them: `json`, `csv` and `pathlib`.
 
+![The math module holds sqrt(), pi and ceil(). The line import math brings the module into your program, which then calls math.sqrt(144) and gets 12.0.](images/import-module.svg)
+
 The **`import` statement** loads a module:
 
 ```python
@@ -411,6 +413,8 @@ After the first import, you may see a new folder named **`__pycache__`** next to
 ## 4. `__name__` and the Main Guard
 
 Every module has a special variable called **`__name__`**. Python sets it automatically:
+
+![Running python pricing.py sets __name__ to "__main__", so the code under the main guard runs. When shop.py runs import pricing, __name__ is "pricing", so the guarded code is skipped.](images/main-guard.svg)
 
 - When you **run** a file directly, its `__name__` is the string `"__main__"`.
 - When a file is **imported**, its `__name__` is the module's name, for example `"pricing"`.

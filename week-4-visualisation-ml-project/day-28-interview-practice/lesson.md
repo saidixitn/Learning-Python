@@ -251,6 +251,8 @@ The next four sections show the patterns behind these replacements.
 
 The **hash map pattern** stores items in a dictionary or set as you go, so that each later lookup takes O(1) time.
 
+![two_sum walks the prices 450, 1200, 799, 350, 2100 and 650 with a budget of 1000, storing each price and its index in the dictionary seen. At index 5 the price is 650, so it needs 350. 350 is already in seen at index 3, so it returns (3, 5).](images/two-sum.svg)
+
 Real-world example: a shopping app offers a gift card worth Rs. 1000 and suggests two products whose prices add up exactly to the card value. This is the classic interview problem "Two Sum".
 
 ```python
@@ -406,6 +408,8 @@ How it works:
 ## 9. Pattern 4: Sliding Window
 
 A **sliding window** keeps a running result over a fixed-size range of a sequence. When the range moves one position, you add the item that enters and subtract the item that leaves, instead of recomputing everything.
+
+![A sliding window of 3 days over ten daily step counts. The first window, days 0 to 2, totals 18,800. Sliding one day adds 12,000 and subtracts 4,200, giving 26,600. The best window, days 5 to 7, shaded, totals 28,500.](images/sliding-window.svg)
 
 Real-world example: a fitness app shows a user's best total step count over any `k` consecutive days.
 

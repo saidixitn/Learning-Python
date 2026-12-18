@@ -444,6 +444,8 @@ The rules:
 
 When one function calls another, which calls another, the chain of active calls is called the **call stack**. If a function raises an exception and does not handle it, the exception moves up to the function that called it, then to that function's caller, and so on. This is **propagation**. If no function on the way catches it, the program crashes and the traceback prints the whole chain.
 
+![The call stack for checkout.py: module calls checkout, which calls order_total, which calls parse_quantity. int("three") fails there, and the ValueError travels back down through each caller. With no try anywhere, the program stops with a traceback.](images/call-stack.svg)
+
 The file `checkout.py` contains:
 
 ```python

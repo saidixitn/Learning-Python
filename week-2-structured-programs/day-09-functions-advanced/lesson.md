@@ -761,6 +761,8 @@ Reminder from Day 5: `sorted(items)` returns a new list, while `items.sort()` so
 
 ## 10. `map()`, `filter()` and `zip()`
 
+![map turns the texts "120", "80" and "45" into the numbers 120, 80 and 45; filter keeps only the emails that contain @; zip pairs names with scores into tuples like ("Riya", 88).](images/map-filter-zip.svg)
+
 ### `map()`
 
 **`map(function, iterable)`** applies a function to every item:
@@ -835,6 +837,8 @@ Meera: 72
 ## 11. List Comprehensions
 
 A **comprehension** builds a new collection from an iterable in a single expression. The most common kind is the **list comprehension**.
+
+![The list comprehension [round(price * 1.18) for price in prices] has three parts: the expression that goes into the new list, the name for each item, and the list the items come from. It turns [120, 80, 450, 999, 35] into [142, 94, 531, 1179, 41].](images/list-comp.svg)
 
 Compare a loop with the equivalent comprehension:
 

@@ -169,6 +169,8 @@ The useless model is 95 percent accurate, because 95 percent of payments are nor
 
 A clinic screens 10 patients for a disease (1 = has the disease, 0 = healthy). A **confusion matrix** counts the four possible outcomes:
 
+![The confusion matrix for 10 patients. Rows are the actual class and columns the predicted class. True negatives 5 and true positives 2 are on the shaded diagonal of correct answers. There is 1 false positive and 2 false negatives, so recall is 2 out of 4, which is 0.5.](images/confusion-matrix.svg)
+
 ```python
 from sklearn.metrics import confusion_matrix
 
@@ -302,6 +304,8 @@ Overfitting is worst when the features carry little real information, as here, w
 ## 4. Feature Scaling
 
 Some models are sensitive to the scale of the features. This section uses the breast cancer dataset bundled with scikit-learn: 569 tumour samples, each described by 30 measurements from a medical image, and labelled malignant or benign.
+
+![Before scaling, mean area runs from 143.5 to 2,501, a long bar, while mean smoothness runs from 0.053 to 0.163, too small to see. After StandardScaler, both columns are centred on 0 with a similar spread: mean 0 and standard deviation 1.](images/feature-scaling.svg)
 
 Create `my-code/cancer_model.py`:
 
@@ -522,6 +526,8 @@ Threshold 0.2: recall 0.976, precision 0.911
 ## 6. One-Hot Encoding
 
 On Day 25, the house model could not use `city`, because models accept only numbers. `city` is a **categorical feature**: its values are categories, not quantities.
+
+![One-hot encoding. The city column Pune, Mumbai, Chennai, Pune becomes three 0 or 1 columns: city_Chennai, city_Mumbai and city_Pune. Each row has a single 1, shaded, in the column of its own city.](images/one-hot.svg)
 
 Why not simply number the cities, with Mumbai = 1, Pune = 2 and Chennai = 3? Because the model would treat the numbers as quantities. It would conclude that Chennai is "three times Mumbai" and that Pune lies "between" them. These relationships do not exist.
 

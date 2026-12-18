@@ -1,5 +1,22 @@
 # Commit History
 
+## 2026-12-18 — 50 more lesson diagrams, and the Day 28 lesson page fixed
+- What changed:
+  - Added 50 new hand-drawn diagrams, so lessons now have 93 in all. Each one sits next to the idea it explains. Examples:
+    - Days 1-7: f-strings, floor division and remainder, truth tables, truthy and falsy values, `range()`, `break` and `continue`, nested loops, `sort()` vs `sorted()`, `split()` and `join()`, the counting pattern, lists of dictionaries, reading a traceback.
+    - Days 8-17: parameters and arguments, `print()` vs `return`, `map`/`filter`/`zip`, list comprehensions, the call stack, paths, JSON, modules, the main guard, `__init__` and `self`, composition, polymorphism, status codes, JSON responses, parametrize, fixtures, iterators, lazy generators.
+    - Days 18-29: vectorised maths, 2-D indexing, boolean masks, reshape, the dot product, Series, `loc`/`iloc`, the cleaning workflow, pivot tables, features and target, `predict_proba`, the confusion matrix, feature scaling, one-hot encoding, URL parameters, Pydantic validation, two-sum with a dict, the sliding window, the two-day capstone plan.
+  - The drawing script now loads extra diagram files, one for each group of lessons.
+  - Fixed a bug: Day 28's folder is named "...interview-practice". The builder took its lesson page for a practice page, so the lesson page showed the practice content. The builder now records which kind of page each one is instead of guessing from the address.
+- Why: You asked for more pictures to make the ideas easier to understand. The bug hid the whole Day 28 lesson.
+- Files: site_builder/diagrams.py, site_builder/diagrams_w1.py, site_builder/diagrams_w2.py, site_builder/diagrams_w3.py, site_builder/build.py, 26 lesson.md files and their images/ folders
+- Checked:
+  - Every new diagram was drawn to a picture file and checked for text that overlaps or gets cut off.
+  - All 93 show on the site, with 0 broken links.
+  - Checked in light and dark themes.
+  - None of the 68 pages scrolls sideways at phone width.
+  - The Day 28 lesson now has its own title, its diagrams and its 7 runnable examples.
+
 ## 2026-12-18 — Colours for Common Errors tables and code in text
 - What changed: In Common Errors tables, the wrong code is red, the error message is orange, the cause is purple and the fix is green. The column titles use the same colours. Code words in normal text and in other tables use the soft blue from the home page.
 - Why: You asked for these to use the home page colours instead of plain grey.

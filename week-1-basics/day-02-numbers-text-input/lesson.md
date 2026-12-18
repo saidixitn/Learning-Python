@@ -146,6 +146,8 @@ Two rules to remember:
 
 ### Real-world example: floor division and modulo
 
+![17 slices shared by 5 friends. The slices make three full rounds of 5, so 17 // 5 is 3, and 2 slices are left over, so 17 % 5 is 2. Together, 17 equals 5 times 3 plus 2.](images/floor-mod.svg)
+
 **Floor division** and **modulo** are used together to split a quantity into whole units and a remainder. A film running time is a common case:
 
 ```python
@@ -320,6 +322,8 @@ How to read the format specifier `:,.2f`:
 ## 4. Working with Strings
 
 ### Concatenation and repetition
+
+![Concatenation: "Virat" plus a space plus "Kohli" gives "Virat Kohli". Repetition: "Go " times 3 gives "Go Go Go " with three copies side by side.](images/str-plus-times.svg)
 
 **Concatenation** joins strings end to end with `+`. Repetition, which you met on Day 1, repeats a string with `*`.
 

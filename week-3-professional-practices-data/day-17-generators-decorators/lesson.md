@@ -71,6 +71,8 @@ Iterables and iteration were covered on Day 4, list, dict and set comprehensions
 
 On Day 4 you learned that an iterable is any object you can loop over: a list, a string, a dictionary, a `range`, a file. An iterable is a source of items. It does not, by itself, remember where a loop has reached.
 
+![For payments = [250, 1200, 75], each call to next(iterator) takes one item: 250, then 1200, then 75. A fourth call finds nothing left and raises StopIteration.](images/iterator-next.svg)
+
 An **iterator** is the object that does the walking. It produces the items one at a time and remembers its position. You get an iterator from an iterable with the built-in function **`iter()`**, and request the next item with **`next()`**:
 
 ```python
@@ -324,6 +326,8 @@ How it works:
 ## 5. Lazy Evaluation and Memory
 
 A generator produces each value only when it is requested. This is called **lazy evaluation**. A list is the opposite: it creates and stores every value in advance.
+
+![The list squares_list makes and stores all one million values at once and takes 8,448,728 bytes. The generator squares_gen is a small recipe that makes one value only when asked and takes 200 bytes.](images/lazy-memory.svg)
 
 The difference matters when there is a lot of data:
 

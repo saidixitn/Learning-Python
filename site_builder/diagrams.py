@@ -1105,9 +1105,22 @@ def place(md: str, heading: str, link: str) -> str:
     return "\n".join(lines)
 
 
+EXTRA_MODULES = ("diagrams_w1", "diagrams_w2", "diagrams_w3")
+
+
+def all_diagrams() -> list:
+    """The diagrams in this file plus those in the extra modules (one per group of lessons)."""
+    import importlib
+    base = importlib.import_module("site_builder.diagrams")  # the same registry the extra modules add to
+    for name in EXTRA_MODULES:
+        if (Path(__file__).parent / f"{name}.py").exists():
+            importlib.import_module(f"site_builder.{name}")
+    return base.REGISTRY
+
+
 def main() -> None:
     by_file: dict[Path, list] = {}
-    for day_glob, heading, fn in REGISTRY:
+    for day_glob, heading, fn in all_diagrams():
         d = fn()
         lesson = lesson_path(day_glob)
         img_dir = lesson.parent / "images"
@@ -1126,7 +1139,7 @@ def main() -> None:
     for fn in ART:
         d = fn()
         (art_dir / f"{d.name}.svg").write_text(d.svg(), encoding="utf-8")
-    print(f"Drew {len(REGISTRY)} diagrams in {len(by_file)} lessons and {len(ART)} site illustrations")
+    print(f"Drew {sum(len(v) for v in by_file.values())} diagrams in {len(by_file)} lessons and {len(ART)} site illustrations")
 
 
 if __name__ == "__main__":

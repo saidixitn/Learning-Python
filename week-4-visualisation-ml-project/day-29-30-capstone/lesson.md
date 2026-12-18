@@ -165,6 +165,8 @@ DATA_PATH = PROJECT_ROOT / "data" / "used_cars.csv"
 
 ## 4. The Two-Day Plan
 
+![The ten capstone milestones as a timeline. Day 29: set up, load and inspect, clean, features and EDA, train models. Day 30: evaluate, save the model, serve the API, test, and publish.](images/two-day-plan.svg)
+
 | Day | Milestone | Output | Time |
 |---|---|---|---|
 | 29 | 1. Set up the project | folders, virtual environment, `requirements.txt`, `.gitignore`, first commit | 25 min |

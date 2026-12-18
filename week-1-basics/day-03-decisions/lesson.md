@@ -238,6 +238,8 @@ The second branch can never run: every value that is `>= 90` is also `>= 40`, so
 
 ## 6. Logical Operators: `and`, `or`, `not`
 
+![A truth table for a and b, a or b, and not a. a and b is True only when both are True. a or b is True when at least one is True. not a flips a.](images/logic-truth-table.svg)
+
 **Logical operators** combine or invert Boolean values.
 
 | Operator | Result is `True` when | Real-world example |
@@ -361,6 +363,8 @@ Each level of nesting adds 4 more spaces of indentation. Code with three or more
 ## 8. Truthy and Falsy Values
 
 A condition does not have to be a Boolean. Python can evaluate any value in a condition. Values that are treated as true are called **truthy**. Values that are treated as false are called **falsy**.
+
+![Falsy values: False, 0, 0.0, the empty string and None. Truthy values: True, 1, -5, "hi", a string with one space and the string "0".](images/truthy-falsy.svg)
 
 | Falsy values | Truthy values |
 |---|---|

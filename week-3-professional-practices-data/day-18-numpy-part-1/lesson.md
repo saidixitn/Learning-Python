@@ -488,6 +488,8 @@ Random arrays are created with a random number generator, which Day 19 covers in
 
 An **element-wise operation** is applied to each element separately. Writing code with such operations on whole arrays, instead of a Python loop, is called **vectorisation**.
 
+![The celsius array 28.0, 31.5, 33.0, 29.5, 35.0, 36.5 and 30.0 goes through times 9 divided by 5 plus 32 on every element at once, giving the fahrenheit array 82.4, 88.7, 91.4, 85.1, 95.0, 97.7 and 86.0.](images/vectorised.svg)
+
 ### An array and a scalar
 
 A **scalar** is a single number. When you combine an array with a scalar, the scalar is applied to every element.
@@ -727,6 +729,8 @@ Rule: slicing creates a view; fancy indexing and boolean masks (section 9) creat
 
 In a 2-D array, you give one index per axis, separated by a comma: `array[row, column]`.
 
+![The marks array as a grid of 4 rows and 3 columns. marks[0, 2] is row 0, column 2, the value 92, shown shaded. marks[1] is the whole of row 1: 64, 70 and 58, shown with a dashed outline.](images/index-2d.svg)
+
 ```python
 marks = np.array([
     [78, 85, 92],
@@ -791,6 +795,8 @@ The `copy()` keeps the original `marks` unchanged for the later examples.
 ## 9. Boolean Masks
 
 A **boolean mask** is an array of `True` and `False` values with the same shape as the data. Indexing an array with a mask selects the elements where the mask is `True`. This is how you filter data in NumPy, and pandas uses the same idea (Day 20).
+
+![The amounts array 250, 12000, 899, 45000, 150, 7800 and 23000. The mask amounts > 10000 is True at positions 1, 3 and 6, shown shaded. amounts[is_large] keeps only those values: 12000, 45000 and 23000.](images/boolean-mask.svg)
 
 Real-world example: a payments app flags UPI transactions above Rs. 10,000 for review.
 

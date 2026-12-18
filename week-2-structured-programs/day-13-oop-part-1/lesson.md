@@ -178,6 +178,8 @@ The difference between `==` and `is` matters later in this lesson. `==` asks "do
 
 An empty card is not useful. Each card needs an owner and a balance from the moment it is created. You provide them with the **initialiser**, a method named `__init__`:
 
+![The MetroCard class builds two objects: MetroCard("Riya", 200) gives riya_card with owner Riya and balance 200, and MetroCard("Arjun", 50) gives arjun_card with owner Arjun and balance 50. Inside __init__, self is the object being built.](images/metro-card.svg)
+
 ```python
 class MetroCard:
     def __init__(self, owner, balance):
@@ -627,6 +629,8 @@ A note on double underscores: a name such as `self.__balance` (two leading under
 ## 8. Objects Working Together: Composition
 
 Real programs contain several classes whose objects hold references to one another. Building an object out of other objects is called **composition**, and it models a "has-a" relationship: a cart has lines, and each line has a product.
+
+![A Cart for Kavya holds three CartLine objects. Each CartLine has a quantity and a Product: Basmati rice at 450 times 2, Sunflower oil at 180 times 1, and Tea powder at 120 times 3.](images/composition.svg)
 
 This example models a grocery delivery order:
 

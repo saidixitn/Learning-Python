@@ -188,6 +188,8 @@ The last column of the cumulative sum along axis 1 equals each store's weekly to
 
 To **reshape** an array is to give it a new shape that holds the same elements in the same order. The total number of elements must stay the same.
 
+![np.arange(12) is one row of 12 numbers, 0 to 11. reshape(3, 4) puts the same numbers into 3 rows and 4 columns, filling row by row, so row 1 holds 4, 5, 6 and 7.](images/reshape.svg)
+
 ```python
 numbers = np.arange(12)
 
@@ -622,6 +624,8 @@ Output:
 ---
 
 ## 7. Matrix Multiplication with `@`
+
+![The dot product of quantities 2, 1 and 3 with prices 60.0, 150.0 and 56.0. Each pair is multiplied, giving 120, 150 and 168, and the products are added to give 438.0, which is quantities @ prices.](images/dot-product.svg)
 
 ### The dot product
 

@@ -121,6 +121,8 @@ On the first iteration `i` is `0`, on the second `i` is `1`, and so on. When `ra
 
 `range()` accepts up to three arguments: `range(start, stop, step)`.
 
+![Number boxes 0 to 6. range(1, 6) starts at 1 and stops before 6, so it gives 1, 2, 3, 4 and 5. The stop value 6 is not included.](images/range-stop.svg)
+
 - **start** is the first value. It defaults to `0`.
 - **stop** is the limit. It is **exclusive**: the sequence ends before reaching it.
 - **step** is the gap between values. It defaults to `1`. A negative step counts down.
@@ -342,6 +344,8 @@ Rule: every `while` loop body must contain something that can eventually make th
 
 Two statements let you change the normal flow of a loop:
 
+![Two loops over items 1 to 5. With continue, item 3 is skipped and the loop goes on to 4 and 5. With break, items 1 to 3 run, the loop stops after 3, and items 4 and 5 never run.](images/break-continue.svg)
+
 | Statement | Effect | Real-world example |
 |---|---|---|
 | `break` | exits the loop immediately; no further iterations run | stop searching once the item is found |
@@ -464,6 +468,8 @@ In the second run, `break` ends the loop, so the `else` block is skipped. Note t
 ## 9. Nested Loops
 
 A **nested loop** is a loop placed inside the body of another loop. For every single iteration of the outer loop, the inner loop runs completely.
+
+![The 3 by 3 multiplication grid. The outer loop picks row 1, 2, 3 going down. For each row the inner loop runs col 1, 2, 3 across, printing row times col. The inner body runs 9 times.](images/nested-grid.svg)
 
 ```python
 # A 3 x 3 multiplication grid

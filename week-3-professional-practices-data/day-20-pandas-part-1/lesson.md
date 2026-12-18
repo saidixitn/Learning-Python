@@ -133,6 +133,8 @@ Output:
 
 A **Series** is a one-dimensional labelled array: a sequence of values together with an **index**, the labels that identify each value.
 
+![The parts of a Series. The shaded index column holds 0 to 4, made by pandas because no index was given. The values column holds 120, 135, 98, 160 and 210. The data type is int64.](images/series.svg)
+
 ```python
 import pandas as pd
 
@@ -658,6 +660,8 @@ Attribute access also fails for column names containing spaces, such as `"order 
 ## 8. Selecting Rows: `loc` and `iloc`
 
 pandas has two row selectors, and the difference between them matters:
+
+![orders_by_id has the order IDs 100001, 100002 and 100003 as its index labels, at positions 0, 1 and 2. iloc[1] picks position 1 and loc[100002] picks the label 100002. Here both give the same shaded row: North Indian, 547.](images/loc-iloc.svg)
 
 - **`iloc`** selects by integer **position**: the first row, the tenth row. "i" stands for integer.
 - **`loc`** selects by **label**: the row whose index label is `100004`.

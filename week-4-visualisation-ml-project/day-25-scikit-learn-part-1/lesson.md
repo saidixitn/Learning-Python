@@ -157,6 +157,8 @@ Notes:
 
 Today's main dataset is `datasets/house_prices.csv`: 500 flats from five Indian cities, each with its sale price in lakh. Create the file `my-code/house_model.py`. Sections 3 to 7 all continue in this one file; run it after each section.
 
+![The first three rows of the house table. The five feature columns, area_sqft, bedrooms, bathrooms, age_years and parking, form X. The shaded price_lakh column is the target y. Each row, one flat, is one sample.](images/features-target.svg)
+
 The dataset is in the `datasets/` folder at the root of the repository. Your script is three folders below the root (`my-code` inside `day-25-...` inside `week-4-...`), so the path is built with `pathlib` from the script's own location:
 
 ```python
@@ -534,6 +536,8 @@ The general lesson: **a model can only learn from the information you give it.**
 ## 8. Classification with Logistic Regression
 
 For classification, this section uses the iris dataset, which is bundled with scikit-learn, so no download is needed. It contains 150 iris flowers from three species, with four measurements per flower. The task: predict the species from the measurements.
+
+![A new flower with measurements 5.0, 3.4, 1.5 and 0.2 goes into predict_proba. It gives one probability per class: setosa 0.972, versicolor 0.028 and virginica 0.000. The model predicts the class with the highest probability, setosa.](images/predict-proba.svg)
 
 Create a new file, `my-code/iris_classifier.py`:
 

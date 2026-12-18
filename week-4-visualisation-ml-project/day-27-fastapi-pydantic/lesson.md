@@ -370,6 +370,8 @@ Learn to read `loc` first. It tells you exactly which value was wrong and whethe
 
 A **query parameter** is a `name=value` pair after the `?` in a URL. Several pairs are joined with `&`:
 
+![Two URLs. In /orders/101 the last part, 101, is a path parameter that fills order_id. In /restaurants?city=Pune&min_rating=4.0&limit=5 the part after the question mark is the query string: name=value pairs joined by ampersands.](images/url-params.svg)
+
 ```
 /restaurants?city=Pune&min_rating=4.0&limit=5
 ```
@@ -474,6 +476,8 @@ A client program reads the status code first. A correct code allows the client t
 ## 10. Pydantic Models
 
 Path and query parameters handle a few simple values. Real requests often carry a structured object, such as an order with several fields. **Pydantic** describes such objects with classes.
+
+![Data goes into the Customer model, where age is declared as int. The text "31" is converted safely to the integer 31. The text "twenty" cannot be converted, so Pydantic raises a ValidationError.](images/pydantic-validate.svg)
 
 A **Pydantic model** is a class that inherits from `BaseModel` (inheritance, Day 14). Each class attribute with a type hint becomes a field. Pydantic works on its own, without FastAPI, so start there. Create `models_demo.py`:
 

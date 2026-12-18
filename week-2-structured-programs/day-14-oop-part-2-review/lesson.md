@@ -226,6 +226,8 @@ A note on security: `CardPayment` deliberately stores only the last four digits.
 
 Because every payment class has the same methods, one loop can process all of them without knowing which kind each one is:
 
+![The same call, payment.receipt(), runs a different version for each class: UPIPayment adds a fee of Rs. 0, CardPayment adds 2 percent, and CashOnDelivery adds Rs. 40.](images/polymorphism.svg)
+
 ```python
 payments = [
     UPIPayment(850, "riya@okbank"),

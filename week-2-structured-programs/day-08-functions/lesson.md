@@ -256,6 +256,8 @@ Without `pass`, Python raises `IndentationError: expected an indented block afte
 
 A function becomes useful when it can work with different data on each call. You make that possible with parameters.
 
+![The parameter name sits in the def line of greet, the argument "Riya" sits in the call, and Python copies the argument into the parameter as if name = "Riya" ran first.](images/params-args.svg)
+
 ```python
 def greet(name):
     print(f"Hello, {name}. Welcome to Week 2.")
@@ -446,6 +448,8 @@ None
 ## 5. `print()` Versus `return`
 
 Confusing these two is the most common mistake beginners make with functions. Compare two versions of the same function:
+
+![Left: add_and_print shows 5 on the screen but the caller gets None, so x + 10 fails. Right: add_and_return hands 5 back to the caller, so y holds 5 and y + 10 works.](images/print-vs-return.svg)
 
 ```python
 def add_and_print(a, b):

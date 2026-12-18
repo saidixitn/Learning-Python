@@ -180,6 +180,8 @@ Notice that `Shop calculator` was printed. Lines 1 to 6 ran normally; the except
 
 ### Reading a traceback from the bottom up
 
+![The traceback from shop.py. The File line shows which file and line, line 7. The next line shows the code that failed, total = price * qty. The last line, TypeError and its message, is the part to read first.](images/traceback-parts.svg)
+
 | Part | Meaning |
 |---|---|
 | `TypeError` | the **error type**: the category of the problem |

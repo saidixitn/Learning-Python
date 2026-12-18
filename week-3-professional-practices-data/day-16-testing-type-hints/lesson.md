@@ -563,6 +563,8 @@ The functions in `pricing.py` round their results to 2 decimal places, so compar
 
 Testing `apply_discount` thoroughly needs many input combinations. Writing a separate test function for each would repeat the same code. **Parametrize** runs one test function once for each set of inputs:
 
+![One test function, test_apply_discount_cases, gets a table of five cases of price, percent and expected, such as 1000, 10, 900.0 and 299, 15, 254.15. Each row runs as its own test and is reported as PASSED.](images/parametrize-cases.svg)
+
 ```python
 @pytest.mark.parametrize(
     "price, percent, expected",
@@ -621,6 +623,8 @@ Bugs gather at the edges. A function that works for 10 percent can still fail fo
 ## 10. Fixtures
 
 Several tests often need the same input data. A **fixture** is a function marked with `@pytest.fixture` that prepares that data. A test requests a fixture by listing the fixture's name as a parameter, and pytest calls the fixture and passes in its return value:
+
+![The sample_cart fixture returns a list of three cart items. test_cart_total and test_cart_total_after_discount ask for it by naming sample_cart as a parameter, and each gets a fresh copy. test_cart_total_empty does not ask for it.](images/fixtures.svg)
 
 ```python
 @pytest.fixture

@@ -204,11 +204,11 @@ class Site:
         order = []
         for d in self.days:
             label = "Days 29-30" if d["num"] == 29 else f"Day {d['num']}"
-            order.append((f"{label}: {d['title']}", d["path"], d))
-            order.append((f"{label} practice", d["path"] + "practice/", d))
+            order.append((f"{label}: {d['title']}", d["path"], d, "lesson"))
+            order.append((f"{label} practice", d["path"] + "practice/", d, "practice"))
         runnable = 0
-        for i, (_, path, d) in enumerate(order):
-            kind = "lesson" if not path.endswith("practice/") else "practice"
+        # The kind is stored, not guessed from the URL: Day 28's folder name itself ends in "practice".
+        for i, (_, path, d, kind) in enumerate(order):
             rel = d["dir"].relative_to(ROOT).as_posix() + f"/{kind}.md"
             r = self.render(rel)
             runnable += r.runnable

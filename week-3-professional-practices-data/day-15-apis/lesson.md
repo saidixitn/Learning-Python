@@ -164,6 +164,8 @@ Calls to AI model APIs are `POST` requests, because you send a body containing y
 
 Every response starts with a **status code**: a three-digit number that reports the result. The first digit tells you the category.
 
+![Status codes by first digit: 2xx success such as 200 and 201, 3xx redirection that requests follows for you, 4xx client errors such as 400, 401, 403, 404 and 429, and 5xx server errors such as 500 and 503.](images/status-codes.svg)
+
 | Range | Category | Meaning |
 |---|---|---|
 | `2xx` | Success | the request worked |
@@ -417,6 +419,8 @@ Many APIs accept filters as extra parameters. Open-Meteo's geocoding endpoint ac
 ## 9. Reading a JSON Response
 
 Data APIs often return several lists of the same length, where position `i` in each list belongs to the same record. These are called parallel lists. The built-in `zip()` function walks through several lists together, producing one tuple per position.
+
+![response.json() turns the response text into a nested dict called data. data["daily"] is a dict, data["daily"]["temperature_2m_max"] is the list [31.0, 31.4, 31.9], and [0] picks the first item, 31.0.](images/json-response.svg)
 
 This request asks for a three-day forecast of the daily high, low and chance of rain:
 
