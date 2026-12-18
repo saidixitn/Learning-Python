@@ -1,5 +1,11 @@
 # Commit History
 
+## 2026-12-18 — Terminal commands in the code panel
+- What changed: Blocks that hold only terminal commands now appear in the dark code panel, with a "Terminal" label and a Copy button. Examples are `pip install ...`, activating `.venv` and `python -c ...`. Comment lines such as "# Windows (PowerShell)" are shown in grey italics. Error messages and program output keep the light box.
+- Why: Commands looked like program output. They should look like code that you copy and run.
+- Files: site_builder/render.py
+- Checked: 0 broken links. 24 command blocks across the course now use the code panel. Checked on the Day 20 page.
+
 ## 2026-12-18 — Folder layouts in the code panel
 - What changed: Blocks that show a folder layout now appear in the dark code panel, with a "Folders" label and a Copy button. Notes such as "<- your script" are shown in grey italics. Program output still uses the light box.
 - Why: The folder layouts looked like program output. They are something to read and copy.

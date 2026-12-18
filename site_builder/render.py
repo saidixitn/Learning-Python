@@ -56,6 +56,20 @@ def _is_tree(code: str) -> bool:
     return bool(lines) and lines[0].endswith("/") and any(ln.endswith("/") for ln in lines[1:])
 
 
+CMD_RE = re.compile(
+    r"^(?:(?:Windows|macOS|Linux)[^:\n]*:\s+)?"
+    r"(?:\.venv[\\/]|(?:pip3?|python3?|py|source|cd|git|uvicorn|pytest|mkdir|deactivate|curl|code|ls|dir)(?:\s|$))",
+    re.I,
+)
+
+
+def _is_commands(code: str) -> bool:
+    """True when every line is a terminal command or a # comment (not output or an error message)."""
+    lines = [ln.strip() for ln in code.splitlines() if ln.strip()]
+    cmds = [ln for ln in lines if not ln.startswith("#")]
+    return bool(cmds) and all(CMD_RE.match(ln) and " : " not in ln for ln in cmds)
+
+
 def _code_html(lang: str, code: str) -> tuple[str, bool]:
     """Return the HTML for one fenced block and whether it got a Run button."""
     lang = lang.lower()
@@ -68,6 +82,10 @@ def _code_html(lang: str, code: str) -> tuple[str, bool]:
             # A folder layout is something to read and copy, not program output: show it in the code panel.
             kind, label = "plain tree", "Folders"
             body = re.sub(r"(&lt;-.*)$", r'<span class="tree-note">\1</span>', body, flags=re.M)
+        elif kind == "out" and _is_commands(code):
+            # Commands to type in a terminal: same code panel, with comment lines dimmed.
+            kind, label = "plain", "Terminal"
+            body = re.sub(r"^(\s*#.*)$", r'<span class="tree-note">\1</span>', body, flags=re.M)
         bar = f'<div class="code-bar"><span class="lang">{label}</span><button class="cb copy" type="button">Copy</button></div>' if label else ""
         return f'<div class="code {kind}">{bar}<pre><code>{body}</code></pre></div>', False
 
