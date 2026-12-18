@@ -131,6 +131,11 @@ def render_markdown(text: str, rewrite_url) -> Rendered:
     # Only real <a>/<img> tags: text inside code is escaped (&lt;a ...) and must stay untouched.
     out = re.sub(r"<(?:a|img)\s[^>]*>", lambda tag: re.sub(r'\b(href|src)="([^"]*)"', link, tag.group(0)), out)
     out = re.sub(r"<table>", '<div class="tbl"><table>', out).replace("</table>", "</table></div>")
+    # Task lists ("- [ ] ...") become tick boxes, like Notion to-dos.
+    def _box(mark: str) -> str:
+        return f'<input type="checkbox" class="todo-box" aria-label="Mark as done"{" checked" if mark.strip() else ""}>'
+    out = re.sub(r"<li>\[([ xX])\]\s*", lambda m: f'<li class="todo">{_box(m.group(1))} ', out)
+    out = re.sub(r"<li>(\s*<p>)\[([ xX])\]\s*", lambda m: f'<li class="todo">{m.group(1)}{_box(m.group(2))} ', out)
 
     title = ""
     toc: list[tuple[str, str]] = []

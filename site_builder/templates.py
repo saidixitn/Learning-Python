@@ -1,7 +1,19 @@
 """HTML templates for every page type. Plain f-strings, no template engine."""
 from __future__ import annotations
 
+import re
+from functools import lru_cache
 from html import escape as e
+from pathlib import Path
+
+ART_DIR = Path(__file__).resolve().parent / "assets" / "art"
+
+
+@lru_cache(maxsize=None)
+def art(name: str) -> str:
+    """Inline one ink illustration so it follows the page theme."""
+    svg = (ART_DIR / f"{name}.svg").read_text(encoding="utf-8")
+    return re.sub(r'\swidth="\d+" height="\d+"', "", svg, count=1)
 
 ICON_LOGO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7 3 12l5 5M16 7l5 5-5 5M13.5 4.5l-3 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 ICON_SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
@@ -57,7 +69,7 @@ def layout(*, site, title: str, description: str, path: str, body: str, page: st
 <link rel="icon" href="{base}assets/favicon.svg" type="image/svg+xml">
 {THEME_BOOT}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Instrument+Sans:wght@400..700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Instrument+Sans:wght@400..700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="{base}assets/style.css?v={site['v']}">
 <script src="{base}assets/app.js?v={site['v']}" defer></script>{runner_js}
 </head>
@@ -66,7 +78,7 @@ def layout(*, site, title: str, description: str, path: str, body: str, page: st
 <header class="hd"><div class="wrap hd-in">
 <a class="brand" href="{base}" aria-label="learningpython home">{ICON_LOGO}<span>learningpython</span></a>
 <nav class="nav" id="nav" aria-label="Main">
-<a href="{base}#contents" data-nav="course">Course</a>
+<a href="{base}#parts" data-nav="course">Course</a>
 <a href="{base}playground/" data-nav="playground">Playground</a>
 <a href="{base}glossary/" data-nav="glossary">Glossary</a>
 <a href="{base}setup/" data-nav="setup">Setup</a>
@@ -180,7 +192,7 @@ def day_page(*, site, day, kind, rendered, prev, nxt):
 {done}
 {pager}
 </div>"""
-    links = [("Lesson", base + day["path"]), ("Practice", base + day["path"] + "practice/"), ("All chapters", base + "#contents")]
+    links = [("Lesson", base + day["path"]), ("Practice", base + day["path"] + "practice/"), ("All chapters", base + "#parts")]
     extra = chip_nav(base, rendered.toc, prev, nxt, f"{label}: {day['title']}", links)
     return body, extra
 
@@ -231,29 +243,48 @@ TAG_COLOURS = {
 WEEK_TAG = {1: "gray", 2: "brown", 3: "blue", 4: "green"}
 
 
+FEATURED = [
+    (1, "t-variables", "Store values in variables and build clear output with f-strings."),
+    (4, "t-loops", "Repeat work with for and while loops, and stop them at the right time."),
+    (5, "t-lists", "Keep items in order, then index, slice, sort and copy them safely."),
+    (8, "t-functions", "Package logic into reusable functions with inputs and return values."),
+    (13, "t-classes", "Model real things as objects with their own data and behaviour."),
+    (20, "t-pandas", "Load a CSV into a DataFrame, then select, filter and sort the rows."),
+    (22, "t-charts", "Turn numbers into line, bar and scatter charts with Matplotlib."),
+    (25, "t-ml", "Train your first model with scikit-learn and measure how good it is."),
+]
+ICON_BOOK = FEATURE_ICONS[0]
+ICON_TERM = FEATURE_ICONS[1]
+ICON_GLOSS = '<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="21" cy="21" r="12"/><path d="m30 30 11 11"/></svg>'
+ICON_GEAR = '<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="6"/><path d="M24 5v7M24 36v7M5 24h7M36 24h7M10.6 10.6l5 5M32.4 32.4l5 5M10.6 37.4l5-5M32.4 15.6l5-5"/></svg>'
+
+
 def home(*, site, weeks, stats, sample_code) -> str:
     base = site["base"]
-    w1 = weeks[0]
-    side = "".join(
-        f'<a href="{base}{d["path"]}"{" class=on" if d["num"] == 5 else ""}><span class="n">{d["num"]:02d}</span>{e(d["title"])}</a>'
-        for d in w1["days"]
-    )
-    feats = [
-        ("Written, not recorded", "Lessons you read at your own pace. Every Python term is defined the first time it appears, with a real example."),
-        ("Runs in your browser", "Press Run under any example. Python, pandas and scikit-learn load right in the page, with nothing to install."),
-        ("Hints, never answers", f"{stats['exercises']} exercises with hints that open one at a time. The solution is always yours to write."),
+    days = {d["num"]: d for w in weeks for d in w["days"]}
+    quick = [
+        (ICON_BOOK, "Lessons", base + "week-1-basics/day-01-hello-python/"),
+        (ICON_TERM, "Playground", base + "playground/"),
+        (ICON_GLOSS, "Glossary", base + "glossary/"),
+        (ICON_GEAR, "Setup", base + "setup/"),
     ]
-    features = "".join(f'<div class="feature">{FEATURE_ICONS[i]}<h2>{t}</h2><p>{p}</p></div>' for i, (t, p) in enumerate(feats))
+    quick_html = "".join(f'<a class="qcard" href="{h}">{i}<span>{t}</span></a>' for i, t, h in quick)
 
-    def part(w):
+    def path_card(w):
         first, last = w["days"][0]["num"], w["days"][-1]["num"]
         last = 30 if last == 29 else last
         return (
-            f'<section class="part"><h3 class="part-t"><a href="{base}{w["path"]}">{ROMAN[w["num"]]}. {e(w["theme"])}</a>'
-            f'<span class="tag {WEEK_TAG[w["num"]]}">Days {first}-{last}</span></h3>'
-            f'<ol class="ch-list">{chapter_rows(base, w["days"])}</ol></section>'
+            f'<a class="pcard" href="{base}{w["path"]}"><span class="pcard-i">{WEEK_ICONS[w["num"]]}</span>'
+            f'<h3>{ROMAN[w["num"]]}. {e(w["theme"])} <span aria-hidden="true">&rarr;</span></h3>'
+            f'<p>{e(w["blurb"])}</p><span class="meta">{len(w["days"])} lessons &middot; Days {first}-{last}</span></a>'
         )
-    contents = f'<div>{part(weeks[0])}{part(weeks[1])}</div><div>{part(weeks[2])}{part(weeks[3])}</div>'
+    paths = "".join(path_card(w) for w in weeks)
+
+    feat = "".join(
+        f'<a class="fcard" href="{base}{days[n]["path"]}"><span class="fcard-art">{art(name)}</span>'
+        f'<span class="fcard-n">Day {n}</span><h3>{e(days[n]["title"])}</h3><p>{e(text)}</p><span class="meta">About 3 hours</span></a>'
+        for n, name, text in FEATURED
+    )
 
     rows = []
     for w in weeks:
@@ -265,36 +296,41 @@ def home(*, site, weeks, stats, sample_code) -> str:
                 f'<td><span class="tag {WEEK_TAG[w["num"]]}">{ROMAN[w["num"]]}. {e(w["theme"])}</span></td>'
                 f'<td><span class="tag gray status" data-day-status><span class="dot"></span>Not started</span></td></tr>'
             )
+    nums = [("30", "days"), (str(stats["exercises"]), "exercises"), (str(stats["runnable"]), "runnable examples"), (str(stats["terms"]), "glossary terms")]
+    nums_html = "".join(f'<div><strong>{n}</strong><span>{l}</span></div>' for n, l in nums)
     return f"""
 <section class="hero wrap">
+<div class="hero-txt">
 <h1>Learn Python, from zero to AI-ready.</h1>
-<p class="lead">A 30-day course in written lessons. Every example runs right here in your browser, from <code>print()</code> to pandas and scikit-learn.</p>
+<p class="lead">A free 30-day course in written lessons. Every example runs right here in your browser, from <code>print()</code> to pandas and scikit-learn.</p>
 <div class="cta-row"><a class="btn btn-pri btn-lg" href="{base}week-1-basics/day-01-hello-python/" data-continue>Start Day 1</a><a class="btn btn-sec btn-lg" href="{base}playground/">Open the Playground</a></div>
-<p class="hero-meta">Free &middot; {stats["runnable"]} runnable examples &middot; {stats["terms"]} glossary terms</p>
+</div>
+<div class="hero-art">{art("hero")}</div>
 </section>
 
-<div class="wrap">
-<div class="showcase" aria-label="Preview of a lesson page">
-<div class="window">
-<div class="win-bar"><span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="win-tab">Day 5: Lists and Tuples</span><span class="win-path">I. Python Fundamentals / Day 5</span></div>
-<div class="win-body">
-<nav class="win-side" aria-label="Part I chapters"><span class="lbl">I. Python Fundamentals</span>{side}</nav>
-<div class="win-page">
-<p class="win-h">Lists and Tuples</p>
-<div class="props"><span>Part</span><div><span class="tag gray">I. Fundamentals</span></div><span>Uses</span><div><span class="tag gray">list</span><span class="tag gray">tuple</span><span class="tag gray">sort</span></div><span>Project</span><div>Shopping List Manager</div></div>
-<p>A list keeps items in order. You can sort it, slice it and loop over it. Try it: press Run.</p>
-<div class="code py runnable"><div class="code-bar"><span class="lang">Python</span><button class="cb edit" type="button">Edit</button><button class="cb run" type="button">Run</button></div>
-<pre><code>{sample_code[0]}</code></pre><textarea class="src" hidden spellcheck="false">{e(sample_code[1])}</textarea></div>
-</div>
-</div>
-</div>
-</div>
-<div class="features">{features}</div>
-</div>
+<section class="wrap strip">
+<p class="strip-t">What is inside</p>
+<div class="nums">{nums_html}</div>
+<div class="quick">{quick_html}</div>
+</section>
 
-<section class="sec wrap" id="contents">
-<div class="sec-hd"><h2>Contents</h2><p>Four parts, thirty days. Each chapter is one day: a lesson, eight exercises and a project.</p></div>
-<div class="contents">{contents}</div>
+<section class="sec wrap" id="parts">
+<div class="sec-hd"><h2>Four parts, thirty days</h2><p>Take them in order. Each part ends with a review and a project that uses everything so far.</p></div>
+<div class="pgrid">{paths}</div>
+</section>
+
+<section class="sec wrap split">
+<div>
+<h2>Run Python in your browser</h2>
+<p>Every example has a Run button. Python, pandas, Matplotlib and scikit-learn load right in the page, so you can try code before you install anything. Change it, break it, run it again.</p>
+<a class="btn btn-pri" href="{base}playground/">Open the Playground</a>
+</div>
+<div class="split-art">{art("playground-art")}</div>
+</section>
+
+<section class="sec wrap" id="featured">
+<div class="sec-hd row"><div><h2>Featured lessons</h2><p>Eight days that teach the ideas you will use most.</p></div><a class="btn btn-pri btn-sm" href="{base}#tracker">View all</a></div>
+<div class="fgrid">{feat}</div>
 </section>
 
 <section class="sec wrap" id="tracker">
@@ -308,10 +344,13 @@ def home(*, site, weeks, stats, sample_code) -> str:
 </div>
 </section>
 
-<section class="closing wrap">
-<h2>Start with Day 1.</h2>
-<p>It takes about three hours. All you need is this browser.</p>
-<a class="btn btn-pri btn-lg" href="{base}week-1-basics/day-01-hello-python/" data-continue>Start Day 1</a>
+<section class="sec wrap last">
+<div class="sec-hd"><h2>Keep learning</h2></div>
+<div class="kgrid">
+<a class="kcard" href="{base}how-to-study/"><h3>How to study</h3><p>A daily routine for the three hours, how to use hints, and what to do when you get stuck.</p><span class="more">Read the guide &rarr;</span></a>
+<a class="kcard" href="{base}glossary/"><h3>Glossary</h3><p>Every term from the course, {stats["terms"]} in all, each with a plain definition and an example.</p><span class="more">Look up a term &rarr;</span></a>
+<a class="kcard" href="{base}setup/"><h3>Set up your computer</h3><p>Install Python, VS Code and Git when you reach Day 12, so you can run code outside the browser.</p><span class="more">Start setup &rarr;</span></a>
+</div>
 </section>
 """
 

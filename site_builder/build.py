@@ -113,11 +113,28 @@ def _inline_diagrams(html_text: str, base: str) -> str:
     return SVG_IMG.sub(swap, html_text)
 
 
+H2_RE = re.compile(r'<h2 id="([^"]+)">(.*?)</h2>', re.S)
+
+
+def _openers(html_text: str, day: str) -> str:
+    """Section headings open like book chapters: a small "5.2" above a large centred title."""
+    def swap(m: re.Match) -> str:
+        hid, inner = m.groups()
+        num = re.match(r"(\d+)\.\s*(.*)", inner, re.S)
+        label, title = (f"{day}.{num.group(1)}", num.group(2)) if num else ("", inner)
+        n = f'<span class="sec-n">{label}</span>' if label else ""
+        return f'<h2 id="{hid}" class="opener">{n}{title}</h2>'
+    return H2_RE.sub(swap, html_text)
+
+
 def _render_job(job):
     rel, routes, base = job
     src = ROOT / rel
     r = render_markdown(src.read_text(encoding="utf-8"), make_rewriter(src, routes, base))
     r.html = _inline_diagrams(r.html, base)
+    day = re.search(r"/day-(\d+)", rel)
+    if day:
+        r.html = _openers(r.html, str(int(day.group(1))))
     return rel, r
 
 
@@ -254,7 +271,7 @@ class Site:
         from pygments.lexers import PythonLexer
         sample = (highlight(HERO_CODE, PythonLexer(), HtmlFormatter(nowrap=True)), HERO_CODE)
         body = T.home(site=self.cfg, weeks=self.weeks, stats=stats, sample_code=sample)
-        self.write("", "Learn Python in 30 Days: Free Course for AI Engineers", f"A free 30-day Python course with written lessons, {stats['exercises']} hint-only exercises and Python that runs in your browser, from basics to pandas, scikit-learn and FastAPI.", body, page="home", runner=True)
+        self.write("", "Learn Python in 30 Days: Free Course for AI Engineers", f"A free 30-day Python course with written lessons, {stats['exercises']} hint-only exercises and Python that runs in your browser, from basics to pandas, scikit-learn and FastAPI.", body, page="home")
 
     def build_extra(self) -> None:
         self.write("playground/", "Python Playground: Run Python in Your Browser | Learning Python", "Write and run Python in your browser with NumPy, pandas, Matplotlib and scikit-learn. No install needed. Course datasets included.", T.playground(site=self.cfg), page="playground", attrs=' data-cwd=""', runner=True)

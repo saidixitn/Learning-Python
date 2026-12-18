@@ -1,5 +1,24 @@
 # Commit History
 
+## 2026-12-18 — Academy-style home page, chapter-style sections, tick boxes, better dark mode
+- What changed:
+  - The home page now follows a learning-academy layout:
+    - the headline on the left with a hand-drawn illustration on the right
+    - a row of course numbers and quick-link cards
+    - the four parts as grey cards
+    - a "Run Python in your browser" section with its own drawing
+    - eight featured lessons as cards with small line drawings
+    - the course tracker, then "Keep learning" cards
+  - Main buttons are blue.
+  - Each lesson section now opens like a book chapter: a small number such as "5.2" above a large centred title, with wide space above and below.
+  - Lesson text uses the Source Serif 4 font with more space between paragraphs.
+  - Checklists ("[ ]") are now tick boxes that remember what you ticked.
+  - Dark mode uses softer text, calmer tags and a code panel that stands apart from the page.
+  - Fixed three contrast and spacing issues from the design scan.
+- Why: You shared Notion pages as references for the layout, section headings and text, and said dark mode looked bad.
+- Files: site_builder/templates.py, site_builder/build.py, site_builder/render.py, site_builder/diagrams.py, site_builder/assets/style.css, site_builder/assets/app.js, site_builder/assets/art/*.svg
+- Checked: 0 broken links. Checked at 1024px and 375px wide in light and dark themes. None of the 68 pages scrolls sideways on a phone. 38 tick boxes on the Day 14 practice page work and are saved. The design scan is clean.
+
 ## 2026-12-18 — Dark editor-style code blocks
 - What changed: Code blocks, practice editors and the Playground are now a dark editor panel with bright syntax colours, in both light and dark themes. Output boxes are white with a thin border, so results stand apart from code. The warm beige greys are now neutral greys.
 - Why: You said the beige code block colour looked bad.

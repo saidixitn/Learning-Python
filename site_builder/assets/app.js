@@ -107,6 +107,21 @@
     }
   }
 
+  /* tick boxes in checklists: saved per page in this browser */
+  var boxes = $$(".todo-box");
+  if (boxes.length) {
+    var tkey = "lp-todo:" + location.pathname, ticked = store.get(tkey, []);
+    var paintBox = function (b) { b.closest("li").classList.toggle("is-checked", b.checked); };
+    boxes.forEach(function (b, i) {
+      if (ticked.indexOf(i) > -1) b.checked = true;
+      paintBox(b);
+      b.addEventListener("change", function () {
+        paintBox(b);
+        store.set(tkey, boxes.map(function (x, k) { return x.checked ? k : -1; }).filter(function (k) { return k > -1; }));
+      });
+    });
+  }
+
   /* glossary filter */
   var gl = $("[data-gl-filter]");
   if (gl) {

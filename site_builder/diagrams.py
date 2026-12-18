@@ -89,6 +89,10 @@ class D:
         if label:
             self.text(cx, cy + s * .12, label, size)
 
+    def disc(self, cx, cy, r, colour):
+        """A solid colour circle, like the accent dots in the illustrations."""
+        self.shapes.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{colour}"/><circle cx="{cx}" cy="{cy}" r="{r}" class="dg-s"/>')
+
     def line(self, *pts, dashed=False):
         d = " ".join(f"{x},{y}" for x, y in pts)
         extra = ' stroke-dasharray="5 6"' if dashed else ""
@@ -920,6 +924,159 @@ def capstone():
     return d
 
 
+
+# ------------------------------------------------------------------ site illustrations
+# Drawn in the same ink style, saved to site_builder/assets/art/ and inlined by the templates.
+BLUE, RED, YELLOW = "var(--dg-blue,#2f7de1)", "var(--dg-red,#ef5a3c)", "var(--dg-yellow,#f6c445)"
+ART: list = []
+
+
+def art(fn):
+    ART.append(fn)
+    return fn
+
+
+@art
+def hero():
+    d = D("hero", 520, 420, "An ink drawing of a laptop showing Python code, a cup of chai, a stack of books, a light bulb and a ticked box.")
+    d.circle(275, 215, 150, fill=True)
+    d.disc(92, 92, 58, RED)
+    d.circle(92, 84, 22)
+    d.box(83, 106, 18, 14, r=2)
+    d.line((86, 113), (98, 113))
+    d.line((86, 84), (92, 92), (98, 84))
+    d.disc(452, 330, 56, BLUE)
+    d.box(430, 308, 44, 44, r=4)
+    d.line((439, 330), (449, 341), (466, 316))
+    d.box(140, 112, 262, 176, r=10)
+    d.box(153, 125, 236, 148, r=4)
+    d.text(168, 152, "`for day in range(30):`", anchor="start", size=15)
+    d.text(168, 178, "`    learn(day)`", anchor="start", size=15)
+    d.text(168, 204, "`    practise(day)`", anchor="start", size=15)
+    d.box(168, 222, 9, 16, r=0, fill=True)
+    d.path("M108 288 L434 288 L456 312 L86 312 Z", paper=True)
+    d.line((240, 300), (300, 300))
+    d.path("M398 150 L462 150 L455 204 Q452 214 442 214 L418 214 Q408 214 405 204 Z", fill=True, paper=True)
+    d.path("M460 160 Q486 164 476 188 Q470 198 456 196")
+    d.shapes.append('<ellipse cx="430" cy="218" rx="46" ry="8" class="dg-p"/><ellipse cx="430" cy="218" rx="46" ry="8" class="dg-s"/>')
+    for x in (418, 432, 446):
+        d.path(f"M{x} 138 q-7 -9 0 -17 q7 -9 0 -18")
+    d.box(30, 334, 128, 22, r=2)
+    d.box(42, 356, 112, 22, r=2, fill=True)
+    d.box(24, 378, 140, 24, r=2)
+    d.text(94, 345, "Python", size=12)
+    d.text(94, 390, "pandas", size=12)
+    for x1, y1, x2, y2 in ((500, 90, 512, 80), (492, 70, 494, 56), (512, 104, 520, 104)):
+        d.line((x1, y1), (x2, y2))
+    return d
+
+
+@art
+def playground_art():
+    d = D("playground-art", 520, 330, "An ink drawing of a code window running pandas, with an arrow to a chart window showing bars and a line.")
+    d.box(16, 36, 262, 196, r=8)
+    d.line((16, 66), (278, 66))
+    for x in (34, 50, 66):
+        d.circle(x, 51, 5)
+    d.text(36, 96, "`import pandas as pd`", anchor="start", size=14)
+    d.text(36, 122, "`df = pd.read_csv(path)`", anchor="start", size=14)
+    d.text(36, 148, "`df.plot(kind=\"bar\")`", anchor="start", size=14)
+    d.shapes.append(f'<rect x="36" y="180" width="96" height="34" rx="17" fill="{BLUE}"/><rect x="36" y="180" width="96" height="34" rx="17" class="dg-s"/>')
+    d.shapes.append('<path d="M74 188 L92 197 L74 206 Z" class="dg-p"/><path d="M74 188 L92 197 L74 206 Z" class="dg-s"/>')
+    d.arrow((292, 140), (330, 140))
+    d.box(340, 70, 166, 170, r=8)
+    d.line((360, 92), (360, 216), (490, 216))
+    for i, h in enumerate((44, 78, 60, 104)):
+        d.box(372 + i * 28, 216 - h, 20, h, fill=True, r=0)
+    d.path("M366 196 L392 170 L420 182 L448 138 L478 120")
+    d.disc(470, 282, 26, YELLOW)
+    d.line((462, 282), (468, 289), (480, 274))
+    d.text(140, 276, "Press run, see the result", size=14)
+    return d
+
+
+def _thumb(name, alt):
+    return D(name, 200, 120, alt)
+
+
+@art
+def t_variables():
+    d = _thumb("t-variables", "A name tag pointing to a value box.")
+    d.box(18, 44, 64, 32, r=16)
+    d.arrow((84, 60), (116, 60))
+    d.box(120, 38, 62, 44, fill=True)
+    return d
+
+
+@art
+def t_loops():
+    d = _thumb("t-loops", "A box with an arrow looping around it.")
+    d.box(72, 40, 56, 40, fill=True)
+    d.path("M60 36 A52 36 0 1 1 52 70")
+    d.arrow((56, 64), (52, 72))
+    return d
+
+
+@art
+def t_lists():
+    d = _thumb("t-lists", "A row of five list cells, two of them shaded.")
+    for i in range(5):
+        d.box(25 + i * 30, 42, 30, 36, fill=i in (1, 2), r=0)
+    for i in range(5):
+        d.line((40 + i * 30, 30), (40 + i * 30, 36))
+    return d
+
+
+@art
+def t_functions():
+    d = _thumb("t-functions", "Arrows going into a shaded box and one arrow coming out.")
+    d.arrow((14, 46), (66, 54))
+    d.arrow((14, 76), (66, 66))
+    d.box(70, 34, 62, 52, fill=True)
+    d.arrow((134, 60), (184, 60))
+    return d
+
+
+@art
+def t_classes():
+    d = _thumb("t-classes", "A shaded blueprint box linked to three smaller boxes.")
+    d.box(70, 14, 60, 36, fill=True)
+    for x in (24, 82, 140):
+        d.line((100, 50), (x + 18, 74))
+        d.box(x, 74, 36, 30)
+    return d
+
+
+@art
+def t_pandas():
+    d = _thumb("t-pandas", "A small table with a shaded header row and a shaded column.")
+    cells = {(0, 0), (0, 1), (0, 2), (0, 3), (1, 2), (2, 2), (3, 2)}
+    for r in range(4):
+        for c in range(4):
+            d.box(40 + c * 30, 22 + r * 20, 30, 20, fill=(r, c) in cells, r=0)
+    return d
+
+
+@art
+def t_charts():
+    d = _thumb("t-charts", "A small chart with shaded bars and a rising line.")
+    d.line((36, 18), (36, 100), (170, 100))
+    for i, h in enumerate((30, 52, 40, 68)):
+        d.box(50 + i * 28, 100 - h, 18, h, fill=True, r=0)
+    d.path("M44 88 L72 64 L100 72 L128 40 L160 26")
+    return d
+
+
+@art
+def t_ml():
+    d = _thumb("t-ml", "Scattered points with a straight line fitted through them.")
+    d.line((30, 16), (30, 102), (176, 102))
+    for x, y in ((48, 86), (62, 80), (78, 72), (92, 74), (108, 60), (124, 56), (138, 44), (156, 38)):
+        d.circle(x, y, 4, fill=True)
+    d.line((40, 92), (170, 32))
+    return d
+
+
 # ------------------------------------------------------------------ write + link
 def lesson_path(day_glob: str) -> Path:
     return next(ROOT.glob(f"week-*/{day_glob}/lesson.md"))
@@ -964,7 +1121,12 @@ def main() -> None:
             md = re.sub(rf"\n\n!\[[^\]]*\]\(images/{re.escape(name)}\.svg\)", "", md)  # refresh alt text
             md = place(md, heading, link)
         lesson.write_text(md, encoding="utf-8")
-    print(f"Drew {len(REGISTRY)} diagrams in {len(by_file)} lessons")
+    art_dir = Path(__file__).resolve().parent / "assets" / "art"
+    art_dir.mkdir(exist_ok=True)
+    for fn in ART:
+        d = fn()
+        (art_dir / f"{d.name}.svg").write_text(d.svg(), encoding="utf-8")
+    print(f"Drew {len(REGISTRY)} diagrams in {len(by_file)} lessons and {len(ART)} site illustrations")
 
 
 if __name__ == "__main__":
