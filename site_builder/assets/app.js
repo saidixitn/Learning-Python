@@ -1,4 +1,4 @@
-/* Learning Python: theme, menu, search, progress, table of contents, glossary filter. */
+/* Learning Python: theme, menu, search, progress, chapter pill, glossary filter. */
 (function () {
   "use strict";
   var base = document.body.dataset.base || "/";
@@ -42,34 +42,23 @@
   /* progress */
   var ALL = []; for (var i = 1; i <= 29; i++) ALL.push("d" + (i < 10 ? "0" : "") + i);
   var done = store.get("lp-done", []);
-  var DAYS_PER_WEEK = { 1: ["d01", "d07"], 2: ["d08", "d14"], 3: ["d15", "d21"], 4: ["d22", "d29"] };
   function dayCount(list) { return list.reduce(function (n, id) { return n + (id === "d29" ? 2 : 1); }, 0); }
   function paintProgress() {
     $$("[data-day-row]").forEach(function (el) {
       var on = done.indexOf(el.dataset.dayRow) > -1;
       el.classList.toggle("is-done", on);
-      var s = $("[data-day-status]", el); if (s) s.textContent = on ? "Done" : "Not started";
-    });
-    $$("[data-week-progress]").forEach(function (el) {
-      var r = DAYS_PER_WEEK[el.dataset.weekProgress];
-      var n = done.filter(function (id) { return id >= r[0] && id <= r[1]; });
-      el.textContent = n.length ? dayCount(n) + " done" : "";
+      var s = $("[data-day-status]", el);
+      if (s) { s.className = "tag status " + (on ? "green" : "gray"); s.lastChild.textContent = on ? "Done" : "Not started"; }
     });
     var count = dayCount(done);
-    var band = $("#progress-band");
-    if (band) {
-      band.hidden = !count;
-      $("[data-progress-count]").textContent = count;
-      $("[data-progress-bar]").style.width = (count / 30 * 100) + "%";
-    }
+    $$("[data-progress-count]").forEach(function (el) { el.textContent = count; });
     var next = ALL.filter(function (id) { return done.indexOf(id) < 0; })[0];
-    var link = next ? $('[data-day-row="' + next + '"] a, a[data-day-row="' + next + '"]') : null;
+    var link = next ? $('[data-day-row="' + next + '"] a') : null;
     $$("[data-continue]").forEach(function (b) {
       if (!count) return;
-      if (!next) { b.textContent = "Course complete"; b.href = base + "#weeks"; return; }
+      if (!next) { b.textContent = "Course complete"; b.href = base + "#tracker"; return; }
       b.textContent = "Continue Day " + parseInt(next.slice(1), 10);
       if (link) b.href = link.getAttribute("href");
-      else b.href = base + "#weeks";
     });
     $$("[data-done]").forEach(function (b) {
       var on = done.indexOf(b.dataset.done) > -1;
@@ -87,18 +76,35 @@
   });
   paintProgress();
 
-  /* table of contents highlight */
-  var tocLinks = $$(".toc a");
-  if (tocLinks.length && "IntersectionObserver" in window) {
-    var map = {};
-    tocLinks.forEach(function (l) { map[decodeURIComponent(l.hash.slice(1))] = l; });
-    var heads = Object.keys(map).map(function (id) { return document.getElementById(id); }).filter(Boolean);
-    var current;
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (en.isIntersecting) current = en.target.id; });
-      if (current) { tocLinks.forEach(function (l) { l.classList.remove("is-on"); }); map[current].classList.add("is-on"); }
-    }, { rootMargin: "-80px 0px -70% 0px" });
-    heads.forEach(function (h) { io.observe(h); });
+  /* header border once scrolled */
+  var hd = $(".hd");
+  if (hd) {
+    var onScroll = function () { hd.classList.toggle("is-scrolled", window.scrollY > 8); };
+    window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  }
+
+  /* floating chapter pill: shows the section you are reading, opens a list of sections */
+  var chip = $("[data-chip]"), pop = $("#chip-pop");
+  if (chip && pop) {
+    var label = $("[data-chip-label]"), start = label.textContent;
+    var secLinks = $$("a[data-sec]", pop);
+    var setPop = function (open) { pop.hidden = !open; chip.setAttribute("aria-expanded", String(open)); };
+    chip.addEventListener("click", function (e) { e.stopPropagation(); setPop(pop.hidden); });
+    pop.addEventListener("click", function (e) { if (e.target.closest("a")) setPop(false); });
+    document.addEventListener("click", function (e) { if (!pop.hidden && !pop.contains(e.target)) setPop(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") setPop(false); });
+    if (secLinks.length && "IntersectionObserver" in window) {
+      var byId = {}; secLinks.forEach(function (l) { byId[l.dataset.sec] = l; });
+      var heads = secLinks.map(function (l) { return document.getElementById(l.dataset.sec); }).filter(Boolean);
+      var io = new IntersectionObserver(function () {
+        var cur = null;
+        for (var i = 0; i < heads.length; i++) { if (heads[i].getBoundingClientRect().top < 140) cur = heads[i]; else break; }
+        secLinks.forEach(function (l) { l.classList.remove("is-on"); });
+        if (cur) { byId[cur.id].classList.add("is-on"); label.textContent = byId[cur.id].textContent; }
+        else label.textContent = start;
+      }, { rootMargin: "-100px 0px -60% 0px", threshold: [0, 1] });
+      heads.forEach(function (h) { io.observe(h); });
+    }
   }
 
   /* glossary filter */

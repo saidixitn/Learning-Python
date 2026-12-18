@@ -262,6 +262,8 @@ dtype: int64
 
 A **DataFrame** is a two-dimensional labelled table. Each column is a Series, and all columns share the same index. The most direct way to create one is from a dictionary of lists, where each key is a column name and each list holds that column's values:
 
+![The parts of a DataFrame. Column names run along the top, the index runs down the left side, each row is one record, and each single column is a Series.](images/dataframe.svg)
+
 ```python
 menu = pd.DataFrame({
     "dish": ["Masala Dosa", "Chicken Tikka", "Veg Biryani", "Gulab Jamun"],

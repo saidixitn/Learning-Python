@@ -140,6 +140,8 @@ Real-world example: a payment app checks that an amount is valid (greater than z
 
 The general form of a **function definition** is:
 
+![A function takes input, does work and gives output. Calling area(3, 4) sends 3 and 4 into the function, which returns 3 times 4, which is 12.](images/function.svg)
+
 ```
 def function_name(parameters):
     statements
@@ -629,6 +631,8 @@ Real-world note: library functions often have dozens of parameters with defaults
 ---
 
 ## 8. Scope: Local and Global Variables
+
+![Global scope holds rate equal to 8. Inside it, the local scope of calc holds total. Code inside calc can read rate, but code outside cannot see total.](images/scope.svg)
 
 **Scope** is the region of a program in which a name can be used. Every function creates its own scope.
 

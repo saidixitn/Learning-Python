@@ -245,6 +245,8 @@ Python deletes this name when the `except` clause ends. Using it afterwards rais
 
 The complete `try` statement has four parts:
 
+![How try, except, else and finally run. Python runs the try block. If an error happens, except runs. If not, else runs. finally runs in both cases.](images/try-flow.svg)
+
 ```
 try:
     code that might raise an exception
@@ -346,6 +348,8 @@ On Day 11, the `with` statement will close files for you automatically, using th
 ## 5. The Exception Hierarchy
 
 Exception types are classes, and they are organised as a tree. A general class sits above more specific ones. This is a simplified part of the **exception hierarchy**:
+
+![Part of the exception family tree. BaseException is at the top. Exception sits under it, with ValueError, TypeError, LookupError and OSError below. KeyError and IndexError are kinds of LookupError. FileNotFoundError is a kind of OSError.](images/exception-tree.svg)
 
 ```
 BaseException

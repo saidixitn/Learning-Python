@@ -46,6 +46,8 @@ By the end of this lesson you will be able to:
 
 A **program** is a list of instructions that a computer follows exactly, from top to bottom. The computer does not guess what you meant. It does precisely what is written.
 
+![A program runs in three steps: your code file, the Python interpreter reading it line by line, and the output it prints.](images/program-flow.svg)
+
 Each complete instruction is called a **statement**. Python reads a script and executes its statements one after another. The software that does this reading and executing is called the **interpreter**. When you type `python hello.py` in the terminal, you are asking the interpreter to run the file `hello.py`.
 
 Python is widely used in data science and artificial intelligence because its syntax is close to plain English and it has a large collection of libraries for these fields.
@@ -143,6 +145,8 @@ You can also place `#` in front of a line to disable it temporarily while testin
 ## 4. Variables and Assignment
 
 A **variable** is a name that refers to a value stored in the computer's memory. You create one with an **assignment statement**:
+
+![Three variables. The names city, price and in_stock each point to a value: the text Pune, the whole number 250 and the boolean True.](images/variables.svg)
 
 ```python
 name = "Riya"

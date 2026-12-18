@@ -288,6 +288,8 @@ for i in range(3)
 
 ## 6. A Five-Step Debugging Method
 
+![Five debugging steps in a loop: read the error, find the line, check the values, fix one thing, run again. If it is still broken, go back to step one.](images/debugging.svg)
+
 **Debugging** is the process of finding the cause of a bug and fixing it. When code does not work, do not change things at random. Random changes can hide the original bug and introduce new ones. Follow these steps instead.
 
 ### Step 1: Read the error

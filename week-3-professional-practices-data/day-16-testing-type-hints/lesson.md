@@ -736,6 +736,8 @@ Type hints help here as well: a signature such as `def format_report(place: dict
 
 So far you wrote code first and tests second. **Test-driven development (TDD)** reverses the order:
 
+![The test-driven development cycle. Red: write a test that fails. Green: write just enough code to pass it. Refactor: clean the code while the test stays green. Then repeat.](images/tdd.svg)
+
 1. **Red**: write a test for behaviour that does not exist yet. Run it and watch it fail.
 2. **Green**: write the simplest code that makes the test pass.
 3. **Refactor**: improve the code's structure, running the tests after each change to confirm nothing broke.

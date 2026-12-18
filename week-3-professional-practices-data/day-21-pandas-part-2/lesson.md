@@ -585,6 +585,8 @@ Name: count, dtype: int64
 
 On Day 6 you totalled spending per category with a loop and a dictionary. That operation is called a group-by aggregation, and **`groupby()`** performs it in one line. It follows three steps, known as **split-apply-combine**:
 
+![groupby works in three steps. Split the rows into groups by city. Apply a function, here the mean, to each group. Combine the results into one small table: Delhi 4.0, Goa 4.6, Pune 4.4.](images/groupby.svg)
+
 ```
 split                       apply (sum)       combine
 Pune      350, 220, 410  ->  980          ->  Bengaluru   ...
@@ -703,6 +705,8 @@ Output:
 ## 9. Combining Tables with `merge()`
 
 The orders table stores only a `restaurant_id` for each order. The restaurant names and opening years are kept in a separate file, `restaurants.csv`, with one row per restaurant. Storing each restaurant's details once, and referring to them by ID, is how databases avoid repeating the same information in thousands of rows.
+
+![merge joins two tables on a shared key column. Orders has order_id and cust_id. Customers has cust_id and name. Matching rows on cust_id gives one table with order_id, cust_id and name.](images/merge.svg)
 
 ```python
 restaurants = pd.read_csv(DATA_DIR / "restaurants.csv")

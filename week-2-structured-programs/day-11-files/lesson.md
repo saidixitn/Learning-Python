@@ -244,6 +244,8 @@ A **raw string** is a string literal prefixed with `r`. Inside it, a backslash i
 
 The built-in function `open()` opens a file and returns a **file object**, which has methods for reading and writing.
 
+![The with statement opens a file, lets you read or write it, then closes it automatically, even if an error happens in the middle.](images/with-open.svg)
+
 ```python
 open(path, mode, encoding="utf-8")
 ```

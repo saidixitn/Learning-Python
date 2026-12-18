@@ -604,6 +604,8 @@ The solution is a separate environment for each project.
 
 A **virtual environment** is an isolated folder that contains its own Python executable and its own `site-packages` folder. Packages installed while the environment is active go into that folder only. Each project has its own environment, so projects can never conflict.
 
+![One Python on your computer, two projects. Each project has its own .venv folder with its own packages, so project A can use pandas 2 while project B uses pandas 3.](images/venv.svg)
+
 The convention is to create the environment inside the project folder and to name it `.venv`. The leading dot marks it as a tool folder rather than your own code, and most editors and `.gitignore` templates recognise the name.
 
 The steps below use PowerShell, the default terminal in VS Code on Windows. Do not run them yet: read the whole section first. You will perform them in Section 13.
@@ -939,6 +941,8 @@ How it works:
 ---
 
 ## 12. Git: Version Control Basics
+
+![The Git workflow. git add moves changes from your working folder to the staging area. git commit saves them in your local repository. git push sends them to GitHub.](images/git-flow.svg)
 
 **Version control** is a system that records changes to files over time, so that you can review the history and return to any earlier state. **Git** is the most widely used version control system. Every software team uses it, and your GitHub profile, with its history of commits, is part of your portfolio as an engineer.
 

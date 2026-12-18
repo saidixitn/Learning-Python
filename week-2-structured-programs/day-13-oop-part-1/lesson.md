@@ -69,6 +69,8 @@ Terms you already know and will use today: **method** and **dot notation** (Day 
 
 Consider a metro smart card. It has an owner and a balance. You can recharge it, and the balance falls each time you tap it at a gate. With the tools from Weeks 1 and 2, you would store the card in a dictionary and write functions that receive it:
 
+![A class is a blueprint. The BankAccount class describes owner, balance and deposit. Three objects made from it each hold their own data: Asha with 5000, Ravi with 1200 and Meera with 800.](images/class-objects.svg)
+
 ```python
 card = {"owner": "Riya", "balance": 200}
 

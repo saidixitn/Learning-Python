@@ -70,6 +70,8 @@ By the end of this lesson you will be able to:
 
 A **dictionary** (type `dict`) stores data as **key-value pairs**. Each **key** is a name, and each **value** is the data stored under that name. A printed dictionary works the same way: you look up a word (the key) to find its meaning (the value).
 
+![A dictionary named student. Each key points to its value: name to Asha, age to 21 and city to Pune. You look values up by key, not by position.](images/dict.svg)
+
 You write a dictionary literal with curly braces. Each pair is written as `key: value`, and pairs are separated by commas:
 
 ```python
@@ -531,6 +533,8 @@ Output:
 ## 7. Sets
 
 A **set** is a mutable collection of **unique** items. It has two defining properties:
+
+![Two overlapping sets. a holds python, sql and excel. b holds sql, excel and tableau. The shaded overlap, sql and excel, is the intersection a & b. Both circles together are the union a | b.](images/sets-venn.svg)
 
 - **No duplicates.** Adding an item that is already present has no effect.
 - **Unordered.** Items have no fixed position, so there is no indexing and no slicing.

@@ -78,6 +78,8 @@ Terms used from earlier lessons (not redefined here): DataFrame, Series and `gro
 
 In **traditional programming**, a person writes the rule and the computer applies it. Here is a hand-written rule for estimating the price of a flat:
 
+![Traditional programming: you write the rules, give data, and get answers. Machine learning: you give data and the answers, and training produces the rules, called a model.](images/ml-vs-rules.svg)
+
 ```python
 def estimate_price_rule(area_sqft):
     """A rule written by a person: Rs. 9,000 per square foot."""
@@ -241,6 +243,8 @@ A third family, **unsupervised learning**, works without labels; for example, it
 ## 4. Training Set and Test Set
 
 Imagine a teacher who gives students the exact questions of the final examination to practise with. Every student scores 100 percent, but the result says nothing about whether they understood the subject. To measure real understanding, the examination must contain questions the students have not seen.
+
+![train_test_split divides the rows: 80 percent for training, which the model learns from with fit, and 20 percent for testing, which it never sees until you score it.](images/train-test.svg)
 
 The same is true for models. A model can memorise the examples it was trained on. What matters is how well it performs on new data, which is called **generalisation**. You therefore split the data in two:
 

@@ -65,6 +65,8 @@ By the end of this lesson you will be able to:
 
 So far, every statement in your scripts has run exactly once, from top to bottom. A **loop** is a statement that runs a block of code repeatedly. You write the instructions once, and Python repeats them as many times as needed.
 
+![A loop flowchart. Python checks whether there are items left. If yes it runs the loop body and comes back to check again. If no, it leaves the loop and continues.](images/loop-flow.svg)
+
 Each single pass through the loop is called an **iteration**. To **iterate** over a collection means to go through its items one at a time.
 
 Loops appear in nearly every real application:

@@ -446,6 +446,8 @@ On Day 15 you used `",".join(str(lat) for lat, lon in cities.values())`. The arg
 
 Generators can be connected so that each one consumes the output of the previous one. This is a **pipeline**. Each step does one job, and items flow through the whole chain one at a time.
 
+![A generator pipeline. Lines flow one at a time from read_lines, through only_errors, through parse, into the final count. The whole file is never held in memory.](images/gen-pipeline.svg)
+
 Real-world example: a web server writes one line per request to a log file. The steps below parse the lines and keep only the failed requests:
 
 ```python
@@ -660,6 +662,8 @@ discount
 ## 10. Decorators
 
 A **decorator** is a function that takes a function and returns a new function with added behaviour. The new function is called the **wrapper function**: it runs some code, calls the original function, and can run more code afterwards.
+
+![A decorator wraps a function. @timer adds code before the call, starting a clock, and after it, printing the time taken. The original function inside is unchanged.](images/decorator.svg)
 
 ### Decorating by hand
 

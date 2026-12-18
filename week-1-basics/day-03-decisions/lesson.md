@@ -188,6 +188,8 @@ With `if` and `else`, exactly one of the two branches runs: never both, and neve
 
 ## 5. `elif`: More Than Two Branches
 
+![An if, elif, else chain checked from top to bottom with score equal to 72. 72 is not 90 or more, not 75 or more, but is 60 or more, so grade C runs and the rest are skipped.](images/elif-flow.svg)
+
 **`elif`** is short for "else if". It adds another condition to check when the earlier conditions were false. Python tests the conditions from top to bottom, runs the block of the **first** condition that is true, and skips all the remaining branches.
 
 ### Real-world example: a weather message

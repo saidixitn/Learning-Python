@@ -404,6 +404,8 @@ Real-world example: a web server function written as `def get_messages(user, mes
 
 ## 6. Scope in Depth: The LEGB Rule
 
+![The LEGB rule. Python looks for a name in four nested scopes, from the inside out: Local, then Enclosing, then Global, then Built-in.](images/legb.svg)
+
 ### Nested functions and the enclosing scope
 
 A **nested function** is a function defined inside another function. It can read the variables of the outer function:

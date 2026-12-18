@@ -76,6 +76,8 @@ Terms used from earlier days: HTTP method, status code, URL and JSON (Day 15); d
 
 An **API server** is a program that runs continuously, waits for HTTP requests, and answers each one with a response. On Day 15 you used servers written by other people. Today you write one.
 
+![A prediction API. The client sends JSON to POST /predict. FastAPI checks it with a Pydantic model, sends bad input back as a 422 error, passes good input to the trained model, and returns the prediction as JSON.](images/api-server.svg)
+
 The path of a single request:
 
 ```

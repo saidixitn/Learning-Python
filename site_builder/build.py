@@ -28,10 +28,42 @@ SITE_URL = "https://saidixitn.github.io/Learning-Python"
 REPO = "https://github.com/saidixitn/Learning-Python"
 DATA_EXT = {".csv", ".json", ".txt"}
 WEEK_THEMES = {
-    1: ("Fundamentals", "Variables, decisions, loops and the four built-in collections."),
+    1: ("Python Fundamentals", "Variables, decisions, loops and the four built-in collections."),
     2: ("Structured Programs", "Functions, errors, files, modules, virtual environments, Git and classes."),
     3: ("Practices and Data", "APIs, testing, generators, then NumPy and pandas for real data."),
-    4: ("Visualisation, ML and Project", "Charts, exploratory analysis, scikit-learn, FastAPI and a capstone."),
+    4: ("ML and Project", "Charts, exploratory analysis, scikit-learn, FastAPI and a capstone."),
+}
+# Day number -> (project you build, tools it uses as (name, colour group)).
+PROJECTS = {
+    1: ("Profile Card", [("print", "core"), ("f-strings", "core")]),
+    2: ("Bill Splitter", [("input", "core"), ("int / float", "core")]),
+    3: ("Movie Ticket Counter", [("if / elif", "core")]),
+    4: ("Number Guessing Game", [("for", "core"), ("while", "core")]),
+    5: ("Shopping List Manager", [("list", "core"), ("tuple", "core")]),
+    6: ("Contact Book", [("dict", "core"), ("set", "core")]),
+    7: ("Python Quiz Game", [("try / except", "test"), ("review", "skill")]),
+    8: ("Contact Book v2", [("def", "core"), ("return", "core")]),
+    9: ("Order Data Cleaner", [("*args", "core"), ("comprehensions", "core")]),
+    10: ("Safe Calculator", [("exceptions", "test")]),
+    11: ("Expense Tracker", [("csv", "data"), ("json", "data")]),
+    12: ("Expense Tracker, Organised", [("venv", "tooling"), ("pip", "tooling"), ("git", "tooling")]),
+    13: ("Bank Account System", [("class", "core"), ("objects", "core")]),
+    14: ("Expense Tracker", [("inheritance", "core"), ("review", "skill")]),
+    15: ("Weather Report CLI", [("requests", "api"), ("JSON", "data")]),
+    16: ("Tested Expense Toolkit", [("pytest", "test"), ("type hints", "tooling")]),
+    17: ("Server Log Analyzer", [("generators", "core"), ("decorators", "core")]),
+    18: ("Air Quality Statistics", [("NumPy", "data")]),
+    19: ("Image Filter Lab", [("NumPy", "data"), ("broadcasting", "data")]),
+    20: ("Cuisine Snapshot Tool", [("pandas", "data")]),
+    21: ("Restaurant Scorecard", [("pandas", "data"), ("groupby", "data")]),
+    22: ("Class Report Chart", [("Matplotlib", "viz")]),
+    23: ("What Drives Final Scores", [("Seaborn", "viz")]),
+    24: ("Data Job Market Report", [("pandas", "data"), ("EDA", "viz")]),
+    25: ("House Price Predictor", [("scikit-learn", "ml"), ("regression", "ml")]),
+    26: ("Premium Listing Classifier", [("scikit-learn", "ml"), ("classification", "ml")]),
+    27: ("Wine Class Prediction API", [("FastAPI", "api"), ("Pydantic", "api")]),
+    28: ("Timed Problem Set", [("interviews", "skill"), ("debugging", "test")]),
+    29: ("Used Car Price Estimator", [("pandas", "data"), ("scikit-learn", "ml"), ("FastAPI", "api")]),
 }
 HERO_CODE = """scores = [78, 92, 65, 88, 71]
 scores.sort(reverse=True)
@@ -66,10 +98,27 @@ def make_rewriter(src: Path, routes: dict, base: str):
     return rewrite
 
 
+SVG_IMG = re.compile(r'<p>\s*<img alt="([^"]*)" src="([^"]+/images/[^"/]+\.svg)"\s*/?>\s*</p>')
+
+
+def _inline_diagrams(html_text: str, base: str) -> str:
+    """Draw lesson diagrams inline so they use the page's fonts and theme colours."""
+    def swap(m: re.Match) -> str:
+        path = ROOT / m.group(2)[len(base):]
+        if not path.is_file():
+            return m.group(0)
+        svg = path.read_text(encoding="utf-8")
+        svg = re.sub(r'\swidth="\d+" height="\d+"', "", svg, count=1)
+        return f'<figure class="dg">{svg}</figure>'
+    return SVG_IMG.sub(swap, html_text)
+
+
 def _render_job(job):
     rel, routes, base = job
     src = ROOT / rel
-    return rel, render_markdown(src.read_text(encoding="utf-8"), make_rewriter(src, routes, base))
+    r = render_markdown(src.read_text(encoding="utf-8"), make_rewriter(src, routes, base))
+    r.html = _inline_diagrams(r.html, base)
+    return rel, r
 
 
 class Site:
@@ -97,6 +146,7 @@ class Site:
                 num = int(re.match(r"day-(\d+)", ddir.name).group(1))
                 day = {"num": num, "id": f"d{num:02d}", "dir": ddir, "week": week, "path": f"{wdir.name}/{ddir.name}/",
                        "title": h1.split(":", 1)[1].strip() if ":" in h1 else h1}
+                day["project"], day["tags"] = PROJECTS[num]
                 week["days"].append(day)
                 self.days.append(day)
                 rel = f"{wdir.name}/{ddir.name}"
@@ -150,9 +200,9 @@ class Site:
             label = "Days 29-30" if d["num"] == 29 else f"Day {d['num']}"
             title = f"{label}: {d['title']}" if kind == "lesson" else f"{label} Practice: {d['title']}"
             desc = self.description(rel, f"{label} of a free 30-day Python course for future AI engineers: {d['title']}.")
-            body = T.day_page(site=self.cfg, day=d, kind=kind, rendered=r, prev=prev, nxt=nxt)
+            body, extra = T.day_page(site=self.cfg, day=d, kind=kind, rendered=r, prev=prev, nxt=nxt)
             attrs = f' data-day="{d["id"]}" data-kind="{kind}" data-cwd="{d["path"]}my-code"'
-            self.write(path, f"{title} | Learning Python", desc, body, page=kind, attrs=attrs, runner=True)
+            self.write(path, f"{title} | Learning Python", desc, body, page=kind, attrs=attrs, runner=True, extra=extra)
             self.add_search(title, self.base + path, "Lesson" if kind == "lesson" else "Practice", r)
         return runnable
 
@@ -209,7 +259,7 @@ class Site:
     def build_extra(self) -> None:
         self.write("playground/", "Python Playground: Run Python in Your Browser | Learning Python", "Write and run Python in your browser with NumPy, pandas, Matplotlib and scikit-learn. No install needed. Course datasets included.", T.playground(site=self.cfg), page="playground", attrs=' data-cwd=""', runner=True)
         self.search.append({"t": "Playground", "u": self.base + "playground/", "k": "Tool", "x": "Run any Python"})
-        nf = f'<section class="page-hd wrap nf"><h1>This page does not exist.</h1><p class="lead">The link may be old, or the address has a typo.</p><div class="cta-row"><a class="btn btn-pri" href="{self.base}">Go to the course</a><button class="btn btn-sec" type="button" data-search-open>Search</button></div></section>'
+        nf = f'<section class="page-hd wrap nf"><span class="ch-num">404</span><h1>This page does not exist.</h1><p class="lead">The link may be old, or the address has a typo.</p><div class="cta-row"><a class="btn btn-pri" href="{self.base}">Go to the course</a><button class="btn btn-sec" type="button" data-search-open>Search</button></div></section>'
         self.write("404.html", "Page not found | Learning Python", "This page does not exist.", nf, page="nf")
 
     # ---------- assets ----------

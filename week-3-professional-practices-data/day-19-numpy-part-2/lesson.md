@@ -99,6 +99,8 @@ import numpy as np
 
 On Day 18, `sum()` and `mean()` reduced a whole array to one number. Real questions are usually more specific: "What is each store's total?" or "What is each day's total?". The **`axis` argument** answers them.
 
+![sum with axis=0 adds down each column and gives one total per column: 23, 22, 22, 15. sum with axis=1 adds across each row and gives one total per row: 31, 29, 22.](images/axis-sum.svg)
+
 Real-world example: a chain of three stores records its daily sales (in Rs. thousand) for one week.
 
 ```python
@@ -290,6 +292,8 @@ Output:
 ## 4. Broadcasting
 
 On Day 18, arithmetic worked on an array and a scalar, or on two arrays of the same shape. **Broadcasting** is the set of rules that lets NumPy combine arrays of different shapes. NumPy stretches the smaller array across the larger one, without actually copying the data.
+
+![Broadcasting. Adding a row of three numbers, 10, 20 and 30, to a 3 by 3 array. NumPy stretches the row down to match the array, without copying it, then adds element by element.](images/broadcasting.svg)
 
 ### A row applied to every row
 

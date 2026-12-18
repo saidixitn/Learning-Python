@@ -108,6 +108,8 @@ One lakh is Rs. 1,00,000, so a `price_lakh` of `4.5` means Rs. 4,50,000.
 
 Build the capstone as a **separate project in its own folder and its own GitHub repository**, outside the course repository. An employer should be able to open it without scrolling past 28 days of exercises.
 
+![How the capstone fits together. used_cars.csv feeds train.py, which cleans the data, builds features and trains a pipeline. It saves model.joblib. app.py loads that file and serves predictions at POST /predict. Tests check both the model and the API.](images/capstone.svg)
+
 ```
 used-car-price-estimator/
     data/

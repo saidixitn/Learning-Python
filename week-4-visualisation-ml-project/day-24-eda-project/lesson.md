@@ -83,6 +83,8 @@ The principle behind all three is often summarised as "garbage in, garbage out":
 
 An EDA follows a fixed sequence. Each step depends on the one before it.
 
+![The eight EDA steps: write the questions, first look, quality checks, clean and log, univariate analysis, bivariate analysis, segments, and write the findings.](images/eda-flow.svg)
+
 | Step | Purpose | Main tools |
 |---|---|---|
 | 1. Ask questions | Decide what you need to find out | a written list |

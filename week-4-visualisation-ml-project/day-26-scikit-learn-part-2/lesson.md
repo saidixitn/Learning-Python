@@ -239,6 +239,8 @@ Which one matters depends on the cost of each mistake:
 
 A student who memorises last year's question paper word for word may score full marks on that paper and fail a new one. A student who only skimmed the textbook fails both. The goal is a student who understood the subject. Models show the same three behaviours:
 
+![Three models on the same points. Underfitting: a straight line misses the curve. A good fit follows the trend. Overfitting: a wiggly line passes through every point, including the noise.](images/fit-curves.svg)
+
 - **Underfitting**: the model is too simple to capture the pattern. It scores poorly on training and test data alike.
 - **Overfitting**: the model memorises the training data, including its random noise. It scores very well on the training data and poorly on new data.
 - A good fit: similar, reasonably high scores on both.
@@ -406,6 +408,8 @@ Which models need scaling: models that use distances or gradual numerical steps 
 ## 5. Pipelines
 
 Calling `fit_transform()` on the training data and `transform()` on the test data by hand is easy to get wrong, especially with several steps. A **pipeline** chains transformers and a final model into one object. Calling `fit()` on the pipeline fits every step in order on the training data. Calling `predict()` applies the same transformations and then the model. Continue in `cancer_model.py`:
+
+![A pipeline chains steps into one object. Raw data goes through a scaler, then into the model. Calling fit or predict on the pipeline runs every step in order.](images/ml-pipeline.svg)
 
 ```python
 from sklearn.metrics import confusion_matrix
@@ -669,6 +673,8 @@ The eight original columns became 16 model inputs: 5 scaled numeric columns, 5 c
 ## 8. Cross-Validation
 
 In Day 25, Exercise 7, the same model scored anywhere from 0.129 to 0.295 depending on which rows ended up in the test set. One split gives one noisy measurement. There is a second problem: if you try many models and keep the one with the best test score, you have used the test set to make a decision, and its score is no longer an honest measurement.
+
+![Five-fold cross-validation. The data is cut into five folds. Each round, a different fold is the test set and the other four train the model. The five scores are averaged.](images/cross-val.svg)
 
 **Cross-validation** addresses both problems, using the training data only. With 5-fold cross-validation:
 

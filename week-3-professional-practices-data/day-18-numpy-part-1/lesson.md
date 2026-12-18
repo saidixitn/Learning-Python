@@ -197,6 +197,8 @@ Compared with a list, a NumPy array is:
 
 The array type in NumPy is called **ndarray**, short for N-dimensional array. It is a grid of elements that all share one data type. Each array carries attributes that describe it.
 
+![A 2-D NumPy array with 3 rows and 4 columns. Its shape is (3, 4), ndim is 2 and size is 12. Every value has the same dtype.](images/ndarray.svg)
+
 ```python
 temps = np.array([31.5, 33.0, 29.8, 35.2])
 

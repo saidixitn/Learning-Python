@@ -5,9 +5,9 @@
     "ignoreValues": [
       {
         "rule": "overused-font",
-        "value": "plus jakarta sans",
+        "value": "instrument sans",
         "createdAt": "2026-12-18T10:41:29.442Z",
-        "reason": "User asked for the free-dev-tools design, which uses Plus Jakarta Sans"
+        "reason": "Approved Notion-style redesign: Instrument Sans for interface and headings, paired with Newsreader serif for lesson text and hand-lettered diagrams"
       },
       {
         "rule": "cramped-padding",

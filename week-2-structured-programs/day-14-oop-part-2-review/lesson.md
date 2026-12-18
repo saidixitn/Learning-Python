@@ -87,6 +87,8 @@ At the start of Week 2 you could write scripts that run from top to bottom. You 
 
 An online shop accepts several kinds of payment. Every payment has an amount, a fee and a total, and every payment prints a receipt. Most of the logic is identical; only the fee differs. Writing a separate, complete class for each kind would repeat the same code several times, and a bug fixed in one copy would remain in the others.
 
+![Inheritance. SavingsAccount and CurrentAccount are both kinds of Account. They inherit deposit and withdraw from Account and add their own features: interest for savings, an overdraft limit for current.](images/inheritance.svg)
+
 **Inheritance** solves this. You write the shared logic once, in a **base class**, and then create **subclasses** that inherit everything and change only what is different.
 
 ```python

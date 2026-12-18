@@ -62,6 +62,7 @@ The website is built from the Markdown notes by a small Python script, `site_bui
 | `site_builder/build.py` | Turns every `.md` file into a page, plus search, sitemap and the link check |
 | `site_builder/render.py` | Markdown to HTML, colour-coded code, Run buttons |
 | `site_builder/templates.py` | The HTML for each page type |
+| `site_builder/diagrams.py` | Draws the lesson diagrams (SVG, hand-drawn ink style) into each day's `images/` folder and links them in the lesson. Run `python -m site_builder.diagrams` after changing one |
 | `site_builder/assets/` | Styles, scripts, and `runner.js`, which runs Python in the browser with Pyodide |
 | `site_builder/editor/` | Source for `assets/editor.js`, the code editor (CodeMirror 6). Rebuild it only to change the editor: `npm ci && npm run build` |
 

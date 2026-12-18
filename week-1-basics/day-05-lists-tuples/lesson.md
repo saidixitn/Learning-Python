@@ -102,6 +102,8 @@ Lists are used everywhere: items in a shopping cart, messages in a chat, rows in
 
 To read one element, write the list name followed by the index in square brackets.
 
+![The list scores holds 87, 45, 92, 60 and 71. Positive indexes count from 0 on the left. Negative indexes count from -1 on the right. The slice scores[1:4] takes positions 1, 2 and 3.](images/list-index.svg)
+
 ```python
 playlist = ["Kesariya", "Believer", "Naatu Naatu", "Blinding Lights"]
 
@@ -512,6 +514,8 @@ Output:
 ## 9. Aliasing and Copying
 
 This section explains a behaviour that causes real bugs in professional code. Read it carefully.
+
+![Left: after b = a, both names point to the same list, so a change through b shows in a. Right: after b = a.copy(), b points to a separate list.](images/aliasing.svg)
 
 ```python
 a = [1, 2, 3]

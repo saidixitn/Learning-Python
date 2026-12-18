@@ -108,6 +108,8 @@ If you see `ModuleNotFoundError: No module named 'matplotlib'`, the virtual envi
 
 Every Matplotlib chart has two main objects:
 
+![A Matplotlib figure is the whole canvas. The axes inside it is the chart area, with a title, x axis label, y axis label, tick marks and a legend.](images/figure-axes.svg)
+
 - A **Figure** is the whole image, or the whole window on screen. Think of it as a blank sheet of paper.
 - An **Axes** is one plotting area on that sheet. It has its own **x-axis** (horizontal) and **y-axis** (vertical), its own title and its own data. A figure can contain one axes or many.
 

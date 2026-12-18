@@ -72,6 +72,8 @@ By the end of this lesson you will be able to:
 
 When a food delivery app shows you a list of restaurants, the list is not stored on your phone. The app sends a message to a computer owned by the company, and that computer sends the list back. Two roles are involved:
 
+![Your Python program is the client. It sends an HTTP request, GET /weather?city=Pune, to a server. The server sends back a response with status 200 OK and JSON data.](images/http.svg)
+
 - The **client** sends the question. Your phone app is a client. From today, your Python script is a client.
 - The **server** receives the question, does the work and sends the answer.
 
@@ -98,6 +100,8 @@ This lesson uses **Open-Meteo**, a free weather API that needs no account and no
 ## 2. Anatomy of a URL
 
 A **URL** (Uniform Resource Locator) is the full address of what you are requesting. Here is a real Open-Meteo URL that asks for the current temperature in Pune:
+
+![The parts of a URL: the scheme https, the host api.example.com, the path /v1/weather, and the query string city=Pune&units=metric after the question mark.](images/url.svg)
 
 ```
 https://api.open-meteo.com/v1/forecast?latitude=18.52&longitude=73.86&current=temperature_2m

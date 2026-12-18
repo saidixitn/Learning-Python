@@ -111,6 +111,8 @@ Common edge cases to consider for almost every problem:
 
 ## 3. Big O Notation
 
+![How running time grows as input size n grows. O(1) stays flat. O(log n) grows slowly. O(n) grows in a straight line. O(n squared) climbs steeply.](images/big-o.svg)
+
 **Time complexity** describes how the running time of an **algorithm** (a precise sequence of steps that solves a problem) grows as the input grows. **Big O notation** is the standard way to write it. It answers one question: if the input becomes ten times larger, roughly how much longer does the program take?
 
 | Big O | Name | Ten times more input means | Example |
@@ -357,6 +359,8 @@ Two passes over the list, each O(n), give O(n) in total. The naive version, whic
 ## 8. Pattern 3: Two Pointers
 
 The **two-pointer technique** uses two indexes that move through a sequence, often one from each end, so that one pass replaces a nested loop.
+
+![Two pointers on a sorted list. Left starts at the smallest value and right at the largest. If the sum is too small, move left inward. If it is too big, move right inward.](images/two-pointers.svg)
 
 Example: check whether a phrase is a palindrome (reads the same forwards and backwards), ignoring case, spaces and punctuation.
 

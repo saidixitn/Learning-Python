@@ -76,6 +76,8 @@ Answer these questions from Day 1 before you continue.
 
 Every value in Python is an **object**, and every object has a **data type**. The type decides what the value represents and which operations are allowed on it. A price, a name and a yes/no answer are different kinds of data, so Python stores them as different types.
 
+![The four basic data types: int for whole numbers like 42, float for decimals like 3.14, str for text like chai, and bool for True or False.](images/data-types.svg)
+
 | Type | Full name | Examples | Typical use |
 |---|---|---|---|
 | `int` | integer | `42`, `-7`, `0` | likes on a post, runs in a cricket match |
@@ -522,6 +524,8 @@ Read `int(input(...))` from the inside out. First `input()` returns the text `"2
 ---
 
 ## 6. Type Conversion
+
+![input() always returns text. The text 42 must be converted with int() before you can do maths with it, giving the number 42 and then 84.](images/type-conversion.svg)
 
 **Type conversion**, also called **casting**, means creating a value of one type from a value of another type. Python provides a built-in function for each basic type:
 
