@@ -1,5 +1,11 @@
 # Commit History
 
+## 2026-12-18 — Calmer inline code and the old logo
+- What changed: Code inside sentences (like `pd`) now uses the normal text colour instead of red, is sized to match the lesson font, and has tighter padding, so it no longer leaves a gap before punctuation. Removed the extra "Output" label inside output boxes, because the lesson already says "Output:" just above them. Brought back the old `</>` learningpython logo.
+- Why: You said inline code looked bad in paragraphs and preferred the old logo.
+- Files: site_builder/assets/style.css, site_builder/templates.py
+- Checked: Build has 0 broken links. Checked in light and dark themes on Day 20.
+
 ## 2026-12-18 — Notion-style redesign and lesson diagrams
 - What changed: Redesigned the whole website in a calm, document style. It is light by default, with a dark theme. It uses three fonts: Instrument Sans for the interface, the Newsreader serif for lesson text, and JetBrains Mono for code. The home page has a centred headline, a working lesson preview in an app window, three features with line icons, a book-style Contents in four parts (I to IV), and a course tracker table with coloured tags and a status for each day. Lesson pages open like a book chapter: the day number, a large centred title, and Lesson/Practice tabs. Notes are now grey callouts, tables are clean database tables, and a floating pill at the bottom shows the section you are reading, opens a list of all sections, and moves to the previous or next day. The code editor and code blocks use light and dark colour themes. Added 43 diagrams across 28 lessons (flowcharts, memory boxes, data grids, charts), drawn in a hand-drawn ink style with dotted shading and hand-lettered labels. They are drawn by `site_builder/diagrams.py`, saved as SVG files next to each lesson (so they show on GitHub too), and drawn inline on the site so they follow dark mode. Code no longer shows font ligatures (`>=` stays as typed).
 - Why: You asked for a Notion-like page style and for diagrams that explain each idea with pictures.

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from html import escape as e
 
+ICON_LOGO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7 3 12l5 5M16 7l5 5-5 5M13.5 4.5l-3 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 ICON_SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
 ICON_MOON = '<svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'
 ICON_SUN = '<svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
@@ -63,7 +64,7 @@ def layout(*, site, title: str, description: str, path: str, body: str, page: st
 <body data-page="{page}" data-base="{base}"{attrs}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="hd"><div class="wrap hd-in">
-<a class="brand" href="{base}" aria-label="Learning Python home"><span class="brand-mark" aria-hidden="true">py</span><span>Learning Python</span></a>
+<a class="brand" href="{base}" aria-label="learningpython home">{ICON_LOGO}<span>learningpython</span></a>
 <nav class="nav" id="nav" aria-label="Main">
 <a href="{base}#contents" data-nav="course">Course</a>
 <a href="{base}playground/" data-nav="playground">Playground</a>
@@ -82,7 +83,7 @@ def layout(*, site, title: str, description: str, path: str, body: str, page: st
 {body}
 </main>
 <footer class="ft"><div class="wrap ft-in">
-<div><a class="brand" href="{base}"><span class="brand-mark" aria-hidden="true">py</span><span>Learning Python</span></a>
+<div><a class="brand" href="{base}">{ICON_LOGO}<span>learningpython</span></a>
 <p>A 30-day Python course for future AI engineers. Written lessons, hint-only practice, and Python that runs in your browser.</p></div>
 <div class="ft-cols">
 <div><span class="lbl">Course</span><a href="{base}week-1-basics/">I. Python Fundamentals</a><a href="{base}week-2-structured-programs/">II. Structured Programs</a><a href="{base}week-3-professional-practices-data/">III. Practices and Data</a><a href="{base}week-4-visualisation-ml-project/">IV. ML and Project</a></div>
