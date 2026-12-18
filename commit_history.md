@@ -1,5 +1,11 @@
 # Commit History
 
+## 2026-12-18 — Folder layouts in the code panel
+- What changed: Blocks that show a folder layout now appear in the dark code panel, with a "Folders" label and a Copy button. Notes such as "<- your script" are shown in grey italics. Program output still uses the light box.
+- Why: The folder layouts looked like program output. They are something to read and copy.
+- Files: site_builder/render.py, site_builder/assets/style.css
+- Checked: 0 broken links. The folder layouts on 5 pages now use the code panel, including Day 20.
+
 ## 2026-12-18 — Academy-style home page, chapter-style sections, tick boxes, better dark mode
 - What changed:
   - The home page now follows a learning-academy layout:

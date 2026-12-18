@@ -50,6 +50,12 @@ class Rendered:
     runnable: int = 0
 
 
+def _is_tree(code: str) -> bool:
+    """True for a folder layout: it starts with a folder name and lists at least one more folder."""
+    lines = [ln.rstrip() for ln in code.splitlines() if ln.strip()]
+    return bool(lines) and lines[0].endswith("/") and any(ln.endswith("/") for ln in lines[1:])
+
+
 def _code_html(lang: str, code: str) -> tuple[str, bool]:
     """Return the HTML for one fenced block and whether it got a Run button."""
     lang = lang.lower()
@@ -58,6 +64,10 @@ def _code_html(lang: str, code: str) -> tuple[str, bool]:
     if lang != "python":
         kind = "out" if not lang or lang == "text" else "plain"
         label = {"powershell": "PowerShell", "json": "JSON", "markdown": "Markdown"}.get(lang, "")
+        if kind == "out" and _is_tree(code):
+            # A folder layout is something to read and copy, not program output: show it in the code panel.
+            kind, label = "plain tree", "Folders"
+            body = re.sub(r"(&lt;-.*)$", r'<span class="tree-note">\1</span>', body, flags=re.M)
         bar = f'<div class="code-bar"><span class="lang">{label}</span><button class="cb copy" type="button">Copy</button></div>' if label else ""
         return f'<div class="code {kind}">{bar}<pre><code>{body}</code></pre></div>', False
 
