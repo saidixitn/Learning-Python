@@ -1,5 +1,11 @@
 # Commit History
 
+## 2026-12-18 — Course website on GitHub Pages
+- What changed: Added a website built from the notes, in the free-dev-tools design (dark and light themes, Plus Jakarta Sans and JetBrains Mono). Every Python example has Run, Edit and Copy buttons and runs in the browser with Pyodide (Python 3.14, NumPy, pandas, Matplotlib, Seaborn, scikit-learn). Charts appear under the code, `input()` opens a box, course datasets load on their own, and runaway loops stop after 10 seconds. Practice pages have a code editor under each exercise that saves as you type. Added a Playground with a CodeMirror editor (colours, line numbers, auto-indent, bracket matching), a filterable glossary, Ctrl+K search, progress tracking with "Mark day complete", a link checker, and a GitHub Actions workflow that builds and publishes the site.
+- Why: Read the course as a website and practise without installing anything first.
+- Files: site_builder/*, .github/workflows/deploy.yml, requirements-site.txt, .gitignore, README.md
+- Checked: Build takes about 2 seconds for 69 pages; 0 broken links. In the browser, the Day 4, 20, 22, 23 and 25 examples were run in order: outputs matched the lesson text, charts rendered, and the only errors were the lessons' own error demos and template blocks.
+
 ## 2026-12-18 — Final fixes for Days 27–30
 - What changed: Small corrections to the Day 27, Day 28 and Days 29–30 lessons, found during the final checks of their code examples.
 - Why: Make every shown output match what the code really prints. Terms already taught on Days 25–26 were removed from the Days 27–30 Key Terms tables (they now point back), and the glossary was rebuilt.

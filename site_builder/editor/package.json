@@ -1,0 +1,18 @@
+{
+  "name": "learning-python-editor",
+  "private": true,
+  "description": "Builds assets/editor.js (CodeMirror 6 for Python). Run: npm ci && npm run build",
+  "scripts": {
+    "build": "esbuild entry.js --bundle --minify --format=esm --target=es2020 --outfile=../assets/editor.js --legal-comments=none"
+  },
+  "devDependencies": {
+    "@codemirror/autocomplete": "6.20.4",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-python": "6.2.1",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.3",
+    "@lezer/highlight": "1.2.5",
+    "esbuild": "0.28.2"
+  }
+}

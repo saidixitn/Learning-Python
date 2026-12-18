@@ -4,6 +4,8 @@ A self-study course that teaches Python from the beginning, without videos. Each
 
 By Day 30 you should be able to write Python programs on your own, analyse data, train a simple machine learning model, and serve it through an API.
 
+**Read it as a website:** [saidixitn.github.io/Learning-Python](https://saidixitn.github.io/Learning-Python/). Every example has a Run button: Python runs in your browser, with no install. There is also a Playground, a searchable glossary, and progress tracking.
+
 ---
 
 ## Course Outline
@@ -29,6 +31,7 @@ Learning-Python/
 ├── docs/
 │   └── STYLE-GUIDE.md   How the lessons are written
 ├── datasets/            CSV files used in Weeks 3 and 4
+├── site_builder/        Builds the website from these notes (see below)
 ├── week-1-basics/
 │   ├── README.md        Week overview
 │   └── day-01-hello-python/
@@ -47,6 +50,30 @@ Each day has the same three parts:
 1. **`lesson.md`**: the notes. Read them and type every example yourself.
 2. **`practice.md`**: eight exercises at three levels of difficulty, with hints but no solutions, followed by a project.
 3. **`my-code/`**: where you save your work. Commit and push it every day.
+
+---
+
+## The Website
+
+The website is built from the Markdown notes by a small Python script, `site_builder/`. GitHub Actions rebuilds and publishes it on every push to `main` (`.github/workflows/deploy.yml`). You only ever edit the `.md` files.
+
+| Part | What it does |
+|---|---|
+| `site_builder/build.py` | Turns every `.md` file into a page, plus search, sitemap and the link check |
+| `site_builder/render.py` | Markdown to HTML, colour-coded code, Run buttons |
+| `site_builder/templates.py` | The HTML for each page type |
+| `site_builder/assets/` | Styles, scripts, and `runner.js`, which runs Python in the browser with Pyodide |
+| `site_builder/editor/` | Source for `assets/editor.js`, the code editor (CodeMirror 6). Rebuild it only to change the editor: `npm ci && npm run build` |
+
+To preview it on your own computer (after Day 12):
+
+```powershell
+pip install -r requirements-site.txt
+python -m site_builder build --base /
+python -m http.server 8000 --directory _site
+```
+
+Then open http://localhost:8000. Run `python -m site_builder check` to find broken links.
 
 ---
 
