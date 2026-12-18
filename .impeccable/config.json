@@ -1,0 +1,23 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "createdAt": "2026-12-18T10:41:29.442Z",
+        "reason": "User asked for the free-dev-tools design, which uses Plus Jakarta Sans"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "_site/**/*.html"
+        ],
+        "createdAt": "2026-12-18T10:42:36.815Z",
+        "reason": "False positive: every hit is the .tbl table wrapper; its cells have 9px 14px padding, so text is inset"
+      }
+    ]
+  }
+}

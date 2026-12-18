@@ -1,5 +1,10 @@
 # Commit History
 
+## 2026-12-18 — Website design review fixes
+- What changed: Removed the small uppercase labels above page titles and section headings (the breadcrumb and tabs already say where you are). Quote boxes now use a full border instead of a side bar. Small labels are at least 12px. Comments in PowerShell blocks have stronger contrast. Heading sizes step up more clearly on phones. Recorded two design-check exceptions in .impeccable/config.json: the Plus Jakarta Sans font (chosen to match free-dev-tools) and a table-padding false positive.
+- Why: Fixes from the automated design check.
+- Files: site_builder/templates.py, site_builder/build.py, site_builder/assets/style.css, .impeccable/config.json
+
 ## 2026-12-18 — Course website on GitHub Pages
 - What changed: Added a website built from the notes, in the free-dev-tools design (dark and light themes, Plus Jakarta Sans and JetBrains Mono). Every Python example has Run, Edit and Copy buttons and runs in the browser with Pyodide (Python 3.14, NumPy, pandas, Matplotlib, Seaborn, scikit-learn). Charts appear under the code, `input()` opens a box, course datasets load on their own, and runaway loops stop after 10 seconds. Practice pages have a code editor under each exercise that saves as you type. Added a Playground with a CodeMirror editor (colours, line numbers, auto-indent, bracket matching), a filterable glossary, Ctrl+K search, progress tracking with "Mark day complete", a link checker, and a GitHub Actions workflow that builds and publishes the site.
 - Why: Read the course as a website and practise without installing anything first.

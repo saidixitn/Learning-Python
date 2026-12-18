@@ -121,7 +121,6 @@ def day_page(*, site, day, kind, rendered, prev, nxt) -> str:
     return f"""
 <section class="page-hd wrap">
 {crumbs([("Home", base), (week["short"], base + week["path"]), (label, None)])}
-<p class="eyebrow mono">{e(week["short"]).upper()} &middot; {label.upper()} &middot; {kind.upper()}</p>
 <h1>{e(rendered.title or day["title"])}</h1>
 {tabs}
 {run_note}
@@ -136,12 +135,11 @@ def day_page(*, site, day, kind, rendered, prev, nxt) -> str:
 </section>"""
 
 
-def simple_page(*, site, rendered, eyebrow: str, crumb: str, extra_top: str = "") -> str:
+def simple_page(*, site, rendered, crumb: str, extra_top: str = "") -> str:
     base = site["base"]
     return f"""
 <section class="page-hd wrap">
 {crumbs([("Home", base), (crumb, None)])}
-<p class="eyebrow mono">{e(eyebrow).upper()}</p>
 <h1>{e(rendered.title)}</h1>
 {extra_top}
 </section>
@@ -166,7 +164,6 @@ def week_page(*, site, week, rendered) -> str:
     return f"""
 <section class="page-hd wrap">
 {crumbs([("Home", base), (week["short"], None)])}
-<p class="eyebrow mono">{e(week["short"]).upper()} &middot; DAYS {week["days"][0]["num"]}-{30 if week["days"][-1]["num"] == 29 else week["days"][-1]["num"]}</p>
 <h1>{e(week["title"])}</h1>
 <div class="day-list">{"".join(rows)}</div>
 </section>
@@ -196,7 +193,6 @@ def home(*, site, weeks, stats, sample_code: str) -> str:
 <section class="hero">
 <div class="wrap hero-in">
 <div class="hero-copy">
-<p class="eyebrow mono"><span class="dot"></span>30-day course &middot; runs in your browser</p>
 <h1>Python from zero to <span class="acc">AI-ready</span> in 30 days.</h1>
 <p class="lead">Written lessons with real Python terms, explained plainly. Eight hint-only exercises and a project every day. Every example runs right here in the page, from <code>print()</code> to pandas and scikit-learn.</p>
 <div class="cta-row"><a class="btn btn-pri btn-lg" href="{base}week-1-basics/day-01-hello-python/" data-continue>Start Day 1</a><a class="btn btn-sec btn-lg" href="{base}playground/">Open the Playground</a></div>
@@ -225,13 +221,13 @@ def home(*, site, weeks, stats, sample_code: str) -> str:
 </section>
 
 <section class="wrap band" id="weeks">
-<div class="sec-hd"><p class="eyebrow mono">The course</p><h2>Four weeks, one skill at a time</h2>
+<div class="sec-hd"><h2>Four weeks, one skill at a time</h2>
 <p class="muted">Week 1 needs only a browser. On Day 12 you set up Python on your own computer for the data and machine learning weeks.</p></div>
 <div class="wk-grid">{"".join(cards)}</div>
 </section>
 
 <section class="wrap band">
-<div class="sec-hd"><p class="eyebrow mono">Every day</p><h2>Read, practise, build</h2></div>
+<div class="sec-hd"><h2>Read, practise, build</h2></div>
 <ol class="steps">
 <li><span class="mono step-n">01</span><h3>Lesson</h3><p class="muted">Key terms defined in plain words, worked examples with their real output, common errors with fixes, and a five-question self-check.</p></li>
 <li><span class="mono step-n">02</span><h3>Practice</h3><p class="muted">Eight exercises across three levels. Hints open one at a time. There are no full solutions, so the thinking stays yours.</p></li>
@@ -240,7 +236,7 @@ def home(*, site, weeks, stats, sample_code: str) -> str:
 </section>
 
 <section class="wrap band">
-<div class="sec-hd"><p class="eyebrow mono">What you will use</p><h2>The tools AI engineers use daily</h2></div>
+<div class="sec-hd"><h2>The tools AI engineers use daily</h2></div>
 <ul class="chips">{chips}</ul>
 </section>
 """
@@ -249,9 +245,8 @@ def home(*, site, weeks, stats, sample_code: str) -> str:
 def playground(*, site) -> str:
     return """
 <section class="page-hd wrap">
-<p class="eyebrow mono"><span class="dot"></span>PLAYGROUND &middot; PYTHON 3.14 IN YOUR BROWSER</p>
 <h1>Write and run any Python</h1>
-<p class="lead">Your code saves in this browser as you type. NumPy, pandas, Matplotlib, Seaborn and scikit-learn load when you import them.</p>
+<p class="lead">Python 3.14 running in your browser. Your code saves as you type. NumPy, pandas, Matplotlib, Seaborn and scikit-learn load when you import them.</p>
 </section>
 <section class="wrap pg-wrap">
 <div class="code py runnable playground" data-input="1" data-playground>

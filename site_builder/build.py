@@ -175,10 +175,10 @@ class Site:
     def build_simple(self) -> None:
         pages = [("SETUP.md", "setup/", "Setup", "Guide"), ("HOW-TO-STUDY.md", "how-to-study/", "How to study", "Guide"),
                  ("datasets/README.md", "datasets/", "Datasets", "Reference")]
-        for rel, path, crumb, eyebrow in pages:
+        for rel, path, crumb, kind in pages:
             r = self.render(rel)
-            self.write(path, f"{r.title} | Learning Python", self.description(rel, r.title), T.simple_page(site=self.cfg, rendered=r, eyebrow=eyebrow, crumb=crumb), page="doc", runner=bool(r.runnable))
-            self.add_search(r.title, self.base + path, eyebrow, r)
+            self.write(path, f"{r.title} | Learning Python", self.description(rel, r.title), T.simple_page(site=self.cfg, rendered=r, crumb=crumb), page="doc", runner=bool(r.runnable))
+            self.add_search(r.title, self.base + path, kind, r)
 
     def build_glossary(self) -> int:
         r = self.render("GLOSSARY.md")
@@ -194,7 +194,7 @@ class Site:
 
         r.html = re.sub(r"<tr>(\s*<td[^>]*>)(.*?)</td>", lambda m: row(m) + "</td>", r.html, flags=re.S)
         filt = f'<div class="gl-filter"><input type="search" placeholder="Filter {count} terms" aria-label="Filter glossary terms" data-gl-filter><span class="mono muted" data-gl-count></span></div>'
-        body = T.simple_page(site=self.cfg, rendered=r, eyebrow=f"Reference · {count} terms", crumb="Glossary", extra_top=filt)
+        body = T.simple_page(site=self.cfg, rendered=r, crumb="Glossary", extra_top=filt)
         self.write("glossary/", f"Python Glossary: {count} Terms Explained | Learning Python", f"Every Python, data and machine learning term from the 30-day course, {count} in all, each with a plain definition and an example.", body, page="glossary")
         return count
 
@@ -209,7 +209,7 @@ class Site:
     def build_extra(self) -> None:
         self.write("playground/", "Python Playground: Run Python in Your Browser | Learning Python", "Write and run Python in your browser with NumPy, pandas, Matplotlib and scikit-learn. No install needed. Course datasets included.", T.playground(site=self.cfg), page="playground", attrs=' data-cwd=""', runner=True)
         self.search.append({"t": "Playground", "u": self.base + "playground/", "k": "Tool", "x": "Run any Python"})
-        nf = f'<section class="page-hd wrap nf"><p class="eyebrow mono">404 · NOT FOUND</p><h1>This page does not exist.</h1><p class="lead">The link may be old, or the address has a typo.</p><div class="cta-row"><a class="btn btn-pri" href="{self.base}">Go to the course</a><button class="btn btn-sec" type="button" data-search-open>Search</button></div></section>'
+        nf = f'<section class="page-hd wrap nf"><h1>This page does not exist.</h1><p class="lead">The link may be old, or the address has a typo.</p><div class="cta-row"><a class="btn btn-pri" href="{self.base}">Go to the course</a><button class="btn btn-sec" type="button" data-search-open>Search</button></div></section>'
         self.write("404.html", "Page not found | Learning Python", "This page does not exist.", nf, page="nf")
 
     # ---------- assets ----------
