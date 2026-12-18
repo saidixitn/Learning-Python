@@ -73,7 +73,7 @@ kbd{font:500 .75rem var(--mono);padding:1px 6px;border-radius:4px;background:var
 .hd.is-scrolled{border-bottom-color:var(--line)}
 .hd-in{height:var(--hd);display:flex;align-items:center;gap:20px}
 .brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-weight:650;font-size:1.02rem;letter-spacing:-.02em}
-.brand svg{width:22px;height:22px;color:var(--accent);flex:none}
+.brand svg{width:26px;height:26px;flex:none;border-radius:6px}
 .nav{display:flex;gap:2px;margin-left:8px}
 .nav a{padding:6px 10px;border-radius:var(--r);text-decoration:none;font-size:.92rem;color:var(--ink-2)}
 .nav a:hover{background:var(--hover)}
@@ -210,7 +210,8 @@ kbd{font:500 .75rem var(--mono);padding:1px 6px;border-radius:4px;background:var
 .prose hr{border:0;border-top:1px solid var(--line);margin:44px 0}
 .prose img{display:block;margin:26px auto;border-radius:var(--r-2);border:1px solid var(--line);background:#fff}
 /* hand-drawn diagrams (inline SVG, follow the theme) */
-.dg{--dg-ink:var(--ink);--dg-paper:var(--bg);margin:36px 0 34px;padding:0}
+[data-theme="dark"] .dg{--dg-c-blue:#1f3a55;--dg-c-green:#1f3d2c;--dg-c-yellow:#4a3f17;--dg-c-red:#4d2422;--dg-c-purple:#3a2d50;--dg-c-orange:#4b3219;--dg-c-gray:#2c2c2c}
+.dg{--dg-ink:var(--ink);--dg-paper:var(--bg);--dg-c-blue:#dceafb;--dg-c-green:#dcf0e0;--dg-c-yellow:#fdf0bf;--dg-c-red:#fbdcd8;--dg-c-purple:#ebe2f7;--dg-c-orange:#fde5cc;--dg-c-gray:#efefed;margin:36px 0 34px;padding:0}
 .dg svg{display:block;width:100%;height:auto;max-width:720px;margin:0 auto;overflow:visible}
 .prose blockquote{display:flex;gap:12px;margin:0 0 20px;padding:16px 18px 16px 16px;background:var(--surface);border-radius:var(--r);font-size:1.05rem}
 .prose blockquote::before{content:"";flex:none;width:20px;height:20px;margin-top:3px;background:var(--muted);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v6M12 7.5v.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v6M12 7.5v.5'/%3E%3C/svg%3E") center/contain no-repeat}

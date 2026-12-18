@@ -1,5 +1,14 @@
 # Commit History
 
+## 2026-12-18 — New logo, favicon and share image
+- What changed:
+  - New logo mark: a blue tile with a white `</>`, in the home page blue. It appears in the header next to "learningpython".
+  - The favicon uses the same mark, in SVG, ICO and 32px PNG, plus a 180px icon for phones.
+  - Added a 1200x630 share image, so a shared link shows the logo, the headline and the hero drawing.
+- Why: You asked for a logo and favicon.
+- Files: site_builder/templates.py, site_builder/assets/style.css, site_builder/assets/favicon.svg, favicon.ico, favicon-32.png, apple-touch-icon.png, og-image.png
+- Checked: 0 broken links. All five icon and image files load. The logo looks right in light and dark themes.
+
 ## 2026-12-18 — 50 more lesson diagrams, and the Day 28 lesson page fixed
 - What changed:
   - Added 50 new hand-drawn diagrams, so lessons now have 93 in all. Each one sits next to the idea it explains. Examples:
