@@ -1,6 +1,6 @@
 # Day 27: FastAPI and Pydantic
 
-On Day 15 you were the **client**: your Python script sent requests to a weather service and read the JSON it returned. Today you build the other side, the server. A trained model saved in a `.joblib` file is useful only to you. Once it sits behind an API, any website, mobile app or other program can send it data and receive a prediction. This lesson covers FastAPI, the web framework used to build such APIs in Python, and Pydantic, the library that checks every piece of incoming data before your code touches it. At the end you train a small model and serve its predictions through your own API. This is the standard way machine learning models, and later AI features built on large language models, are delivered to users.
+On Day 15 you were the **client**: your script sent requests to a weather service and read the JSON reply. Today you build the other side, the server. A model saved in a `.joblib` file is useful only to you. Put it behind an API, and any website, phone app or program can send it data and get a prediction back. You will use FastAPI to build the API and Pydantic to check incoming data. At the end you serve a trained model through your own API.
 
 **Time:** about 3 hours
 
@@ -74,7 +74,7 @@ Terms used from earlier days: HTTP method, status code, URL and JSON (Day 15); d
 
 ## 1. What an API Server Does
 
-An **API server** is a program that runs continuously, waits for HTTP requests, and answers each one with a response. On Day 15 you used servers written by other people. Today you write one.
+An **API server** is a program that keeps running, waits for HTTP requests, and answers each one. On Day 15 you used servers written by others. Today you write one.
 
 ![A prediction API. The client sends JSON to POST /predict. FastAPI checks it with a Pydantic model, sends bad input back as a 422 error, passes good input to the trained model, and returns the prediction as JSON.](images/api-server.svg)
 
@@ -96,14 +96,14 @@ FastAPI application              2. finds the endpoint for POST /predict
 Client receives:  200 OK   body: {"species": "setosa", "confidence": 0.981}
 ```
 
-Real-world example: when a food delivery app shows "Arriving in 32 minutes", the app on your phone is the client. It sends your location and the restaurant to an API server. The server runs a trained model and returns the estimate as JSON. The phone app never contains the model; it only calls the endpoint.
+Real-world example: a food delivery app shows "Arriving in 32 minutes". The app on your phone is the client. It sends your location and the restaurant to an API server. The server runs a trained model and returns the estimate as JSON. The phone app never holds the model; it only calls the endpoint.
 
-Two pieces of software share the work:
+Two programs share the work:
 
 - **FastAPI** is a **web framework**: a library that handles routing, validation and JSON conversion, so you write only the logic of each endpoint.
-- **Uvicorn** is an **ASGI server** (Asynchronous Server Gateway Interface). It handles the network side: it listens for connections and passes each request to your FastAPI application.
+- **Uvicorn** is an **ASGI server** (Asynchronous Server Gateway Interface). It handles the network side: it listens for connections and passes each request to your FastAPI app.
 
-Why FastAPI: it uses ordinary Python type hints (Day 16) to validate input, it generates interactive documentation automatically, and it is one of the most widely used frameworks for serving machine learning models and AI applications.
+Why FastAPI? It uses ordinary type hints (Day 16) to check input, it writes interactive documentation for you, and it is widely used to serve machine learning models.
 
 ---
 
@@ -164,10 +164,10 @@ def read_root():
 
 How it works:
 
-- `app = FastAPI(...)` creates the **application object**. Every endpoint is registered on this object. The `title` appears in the documentation page.
-- `@app.get("/")` is a decorator (Day 17). It registers the function below it as the handler for **GET** requests to the path `/`. The combination of a method and a path is called an **endpoint**.
+- `app = FastAPI(...)` creates the **application object**. Every endpoint is registered on it. The `title` appears on the documentation page.
+- `@app.get("/")` is a decorator (Day 17). It registers the function below it to handle **GET** requests to the path `/`. A method plus a path is called an **endpoint**.
 - `read_root` is a **path operation function**: the function FastAPI calls when a matching request arrives.
-- The function returns an ordinary dictionary. FastAPI serialises it (serialisation, Day 26): it converts the dictionary into JSON text and sends it with the status code `200`.
+- The function returns an ordinary dictionary. FastAPI converts it to JSON text and sends it with status code `200`.
 
 There is one decorator for each HTTP method: `@app.get`, `@app.post`, `@app.put` and `@app.delete`. Use GET to read data and POST to send data that the server must process.
 
@@ -201,7 +201,7 @@ Read the command in three parts:
 | `app` | the variable inside that module that holds the FastAPI object |
 | `--reload` | **auto-reload**: restart the server every time you save a file; use it only during development |
 
-The address `http://127.0.0.1:8000` has two parts. `127.0.0.1` is **localhost**: your own computer. `8000` is the **port**, a numbered channel on which the server listens. Only one program can listen on a given port at a time.
+The address `http://127.0.0.1:8000` has two parts. `127.0.0.1` is **localhost**: your own computer. `8000` is the **port**, a numbered channel the server listens on. Only one program can use a port at a time.
 
 Open `http://127.0.0.1:8000` in your browser. The page shows the JSON response:
 
@@ -217,7 +217,7 @@ INFO:     127.0.0.1:43098 - "GET / HTTP/1.1" 200 OK
 
 Now open `http://127.0.0.1:8000/menu`, a path that does not exist. The browser shows `{"detail":"Not Found"}` and the log shows `404 Not Found`.
 
-The server keeps running until you stop it. Press `Ctrl + C` in the terminal to stop it. While it runs, the terminal is busy; open a second terminal for other commands.
+The server keeps running until you press `Ctrl + C` in the terminal. While it runs, that terminal is busy, so open a second one for other commands.
 
 ---
 
@@ -225,22 +225,22 @@ The server keeps running until you stop it. Press `Ctrl + C` in the terminal to 
 
 With the server running, open `http://127.0.0.1:8000/docs`.
 
-FastAPI generates this page automatically. It is called **Swagger UI**: an interactive page that lists every endpoint, the data each one expects, and the responses it can return. For any endpoint:
+FastAPI builds this page for you. It is called **Swagger UI**: an interactive page that lists every endpoint, the data it expects and the responses it can return. For any endpoint:
 
 1. Click the endpoint to expand it.
 2. Click **Try it out**.
 3. Fill in the parameters or the request body.
 4. Click **Execute** and read the response code and body below.
 
-The page is built from an **OpenAPI** description: a standard, machine-readable description of your API. You can see the raw description at `http://127.0.0.1:8000/openapi.json`. A second documentation style is available at `http://127.0.0.1:8000/redoc`.
+The page is built from an **OpenAPI** description: a standard, machine-readable description of your API. You can see it at `http://127.0.0.1:8000/openapi.json`. A second documentation style is at `http://127.0.0.1:8000/redoc`.
 
-Why this matters: when a frontend developer or another team needs to use your model, you send them the `/docs` link instead of writing a manual. The documentation is generated from your code, so it is always up to date.
+Why this matters: when another developer needs your model, you send them the `/docs` link instead of writing a manual. It is generated from your code, so it is always up to date.
 
 ---
 
 ## 6. Testing an API with `TestClient`
 
-Clicking in a browser is useful for exploring, but it is slow and cannot be repeated automatically. **`TestClient`** sends requests directly to your application in memory. It does not need a running server or a free port.
+Clicking in a browser is good for exploring, but it is slow and cannot be repeated automatically. **`TestClient`** sends requests straight to your app in memory. It needs no running server and no free port.
 
 Create `try_root.py` in the same folder as `main.py`:
 
@@ -273,7 +273,7 @@ application/json
 {'detail': 'Not Found'}
 ```
 
-The first two lines are a warning, not an error. The program continues and every result is correct. The warning says that a newer HTTP client package, `httpx2`, is now preferred by the testing tool. Your tests work with `httpx`. If you want to remove the warning, run `pip install httpx2`. To keep the outputs short, the warning lines are not repeated in the rest of this lesson.
+The first two lines are a warning, not an error. The program continues and every result is correct. The warning says the testing tool now prefers a newer package, `httpx2`. Your tests still work with `httpx`. To remove the warning, run `pip install httpx2`. The rest of this lesson leaves the warning out of the outputs.
 
 How it works:
 
@@ -351,9 +351,9 @@ Output:
 How it works:
 
 1. Everything in a URL is text. For `/orders/101`, FastAPI extracts the text `"101"`.
-2. The type hint `order_id: int` tells FastAPI to convert that text to an integer. Your function receives the integer `101`, so the dictionary lookup `ORDERS[101]` works.
-3. For `/orders/abc`, the conversion is impossible. FastAPI does not call your function at all. It returns status **422** with a description of the problem.
-4. `{"order_id": order_id, **ORDERS[order_id]}` builds a new dictionary. `**` unpacks the stored order's key-value pairs into it; it is the same operator you used for `**kwargs` on Day 9.
+2. The type hint `order_id: int` tells FastAPI to convert that text to an integer. Your function receives the integer `101`, so `ORDERS[101]` works.
+3. For `/orders/abc`, the conversion fails. FastAPI does not call your function at all. It returns status **422** with a description of the problem.
+4. `{"order_id": order_id, **ORDERS[order_id]}` builds a new dictionary. `**` copies the stored order's key-value pairs into it, like `**kwargs` on Day 9.
 
 ### Reading a validation error
 
@@ -368,7 +368,7 @@ Every 422 response has the same structure: a `detail` list with one dictionary p
 | `msg` | a readable description | `Input should be a valid integer, ...` |
 | `input` | the value that was received | `'abc'` |
 
-Learn to read `loc` first. It tells you exactly which value was wrong and whether it was in the path, the query string or the body.
+Read `loc` first. It tells you which value was wrong and whether it was in the path, the query string or the body.
 
 ---
 
@@ -382,7 +382,7 @@ A **query parameter** is a `name=value` pair after the `?` in a URL. Several pai
 /restaurants?city=Pune&min_rating=4.0&limit=5
 ```
 
-Query parameters are used for searching, filtering, sorting and paging. In FastAPI, any function parameter that is **not** in the path is treated as a query parameter. A parameter with a default value is optional; a parameter without one is required.
+Query parameters are used for searching, filtering, sorting and paging. In FastAPI, any simple function parameter that is **not** in the path is a query parameter. A parameter with a default value is optional; one without a default is required.
 
 Add this to `main.py`:
 
@@ -397,7 +397,9 @@ RESTAURANTS = [
 
 
 @app.get("/restaurants")
-def list_restaurants(city: str, min_rating: float = 0.0, veg_only: bool = False, limit: int = 10):
+def list_restaurants(
+    city: str, min_rating: float = 0.0, veg_only: bool = False, limit: int = 10
+):
     results = []
     for restaurant in RESTAURANTS:
         if restaurant["city"].lower() != city.lower():
@@ -407,7 +409,8 @@ def list_restaurants(city: str, min_rating: float = 0.0, veg_only: bool = False,
         if veg_only and not restaurant["veg_only"]:
             continue
         results.append(restaurant["name"])
-    return {"city": city, "count": len(results[:limit]), "restaurants": results[:limit]}
+    results = results[:limit]
+    return {"city": city, "count": len(results), "restaurants": results}
 ```
 
 Add these lines to the end of `try_orders.py` and run it again:
@@ -438,10 +441,10 @@ How it works:
 
 - `city: str` has no default, so it is required. Leaving it out produces a 422 error with type `missing` and location `['query', 'city']`.
 - `min_rating`, `veg_only` and `limit` have defaults, so they are optional.
-- The text `"4.0"` is converted to the float `4.0`, and the text `"true"` is converted to the Boolean `True`. FastAPI accepts `true`, `false`, `1`, `0`, `yes` and `no` for a `bool`. Any other text, such as `veg_only=maybe`, produces a 422 error.
-- `params={"city": "Pune"}` builds the query string for you, exactly as in the `requests` library (Day 15).
+- The text `"4.0"` becomes the float `4.0`, and the text `"true"` becomes the Boolean `True`. For a `bool`, FastAPI accepts `true`, `false`, `1`, `0`, `yes` and `no`. Any other text, such as `veg_only=maybe`, gives a 422 error.
+- `params={"city": "Pune"}` builds the query string for you, just as in the `requests` library (Day 15).
 
-A parameter that may be absent and has no sensible default is written with `None`: `cuisine: str | None = None`. Inside the function, check `if cuisine is not None:` before using it.
+If a parameter may be missing and has no sensible default, use `None`: `cuisine: str | None = None`. Inside the function, check `if cuisine is not None:` before using it.
 
 | Use a path parameter when | Use a query parameter when |
 |---|---|
@@ -453,7 +456,7 @@ A parameter that may be absent and has no sensible default is written with `None
 
 ## 9. Returning Errors with `HTTPException`
 
-When your code detects a problem, such as an order that does not exist, it should return the correct status code instead of crashing or returning `None`. `HTTPException` does this:
+When your code finds a problem, such as an order that does not exist, it should return the right status code instead of crashing or returning `None`. `HTTPException` does this:
 
 ![A request for GET /orders/99. get_order checks whether order 99 exists. If it did, the order would come back as JSON with status 200. It does not, so raise HTTPException sends status 404 with the detail Order 99 not found.](images/http-404.svg)
 
@@ -461,7 +464,7 @@ When your code detects a problem, such as an order that does not exist, it shoul
 raise HTTPException(status_code=404, detail=f"Order {order_id} not found")
 ```
 
-`raise` (Day 10) stops the function immediately. FastAPI catches the exception and sends a response with the given status code and a JSON body `{"detail": "..."}`. You saw the result in Section 7:
+`raise` (Day 10) stops the function at once. FastAPI catches the exception and sends the given status code with a JSON body `{"detail": "..."}`. You saw the result in Section 7:
 
 ```
 404
@@ -472,18 +475,18 @@ Choose the status code that describes the problem:
 
 | Code | Meaning | Typical use |
 |---|---|---|
-| `400` | Bad Request | the input is valid in type but not acceptable, such as a start date after the end date |
+| `400` | Bad Request | the input has the right type but is not acceptable, such as a start date after the end date |
 | `404` | Not Found | the requested item does not exist |
-| `422` | Unprocessable Entity | the input failed validation; FastAPI returns this automatically |
-| `500` | Internal Server Error | an unhandled exception in your code; this always indicates a bug |
+| `422` | Unprocessable Entity | the input failed validation; FastAPI returns this for you |
+| `500` | Internal Server Error | an unhandled exception in your code; it always means a bug |
 
-A client program reads the status code first. A correct code allows the client to react correctly, for example by showing "Order not found" instead of a generic failure message.
+A client reads the status code first. The right code lets it react well, for example by showing "Order not found" instead of a general error message.
 
 ---
 
 ## 10. Pydantic Models
 
-Path and query parameters handle a few simple values. Real requests often carry a structured object, such as an order with several fields. **Pydantic** describes such objects with classes.
+Path and query parameters handle a few simple values. Real requests often carry an object with several fields, such as an order. **Pydantic** describes such objects with classes.
 
 ![Data goes into the Customer model, where age is declared as int. The text "31" is converted safely to the integer 31. The text "twenty" cannot be converted, so Pydantic raises a ValidationError.](images/pydantic-validate.svg)
 
@@ -525,10 +528,10 @@ True
 How it works:
 
 - You create an object with keyword arguments. Fields with a default value (`city`, `is_premium`) are optional.
-- `age="31"` is a string, but the field is declared as `int`. Pydantic converts it to the integer `31`. This is **type coercion**: converting a value to the declared type when the conversion is safe and unambiguous.
-- `model_dump()` returns the data as a dictionary. `model_dump_json()` returns it as JSON text. Note `true` in lowercase: that is JSON, not Python.
+- `age="31"` is a string, but the field is declared as `int`. Pydantic converts it to the integer `31`. This is **type coercion**: converting a value to the declared type when that is safe and clear.
+- `model_dump()` returns the data as a dictionary. `model_dump_json()` returns it as JSON text. Note `true` in lower case: that is JSON, not Python.
 
-You write no `__init__` method. Pydantic creates it from the field declarations, in the same way as the dataclasses you met on Day 14. The difference is that a Pydantic model **checks** the values.
+You write no `__init__` method. Pydantic creates it from the fields, like the dataclasses from Day 14. The difference is that a Pydantic model **checks** the values.
 
 ### When validation fails
 
@@ -560,15 +563,15 @@ age
     For further information visit https://errors.pydantic.dev/2.14/v/int_parsing
 ```
 
-Read it from the top: how many errors, which model, which field (`age`), what went wrong, and the value received. This is the same information FastAPI placed in the 422 response in Section 7, because FastAPI uses Pydantic for all of its validation.
+Read it from the top: how many errors, which model, which field (`age`), what went wrong and the value received. FastAPI put the same information in the 422 response in Section 7, because FastAPI uses Pydantic for all its validation.
 
-Why this matters: without validation, the text `"twenty"` would travel into your calculations and fail somewhere deep inside, with a confusing traceback. Validation rejects bad data at the entrance, with a clear message. This is the rule "validate all input" applied automatically.
+Why this matters: without validation, the text `"twenty"` would reach your calculations and fail deep inside, with a confusing traceback. Validation rejects bad data at the door, with a clear message.
 
 ---
 
 ## 11. Field Constraints
 
-Types alone are often not enough. An order cannot contain `0` items, and a delivery distance of `450` km is not realistic. A **field constraint** is a rule on one field, declared with `Field()`:
+Types alone are often not enough. An order cannot have `0` items, and a delivery distance of `450` km is not realistic. A **field constraint** is a rule on one field, declared with `Field()`:
 
 ![The three field constraints in OrderRequest. customer_name with min_length=2: "R" has 1 character and is rejected, "Riya" is accepted. items with gt=0 and le=20: 0 is rejected because it is not greater than 0, while 3 is accepted. distance_km with gt=0 and le=30: 45 is rejected for being above 30, while 4.5 is accepted. Pydantic reports all three problems at once.](images/field-constraints.svg)
 
@@ -616,15 +619,15 @@ customer_name='Riya' items=3 distance_km=4.5 coupon=None
 Points to note:
 
 - Pydantic reports **all** problems at once, not only the first. `error.errors()` returns a list of dictionaries, one per problem.
-- `coupon: str | None = None` declares an optional field: it may be a string or `None`, and it defaults to `None`.
-- Pydantic will not silently lose information. `items=2.5` raises an error (`Input should be a valid integer, got a number with a fractional part`), because converting `2.5` to `2` would change the value.
-- Fields that are not declared in the model are ignored by default. Sending `tip=20` to `OrderRequest` raises no error, and `tip` does not appear in the object.
+- `coupon: str | None = None` declares an optional field: a string or `None`, with `None` as the default.
+- Pydantic will not quietly lose information. `items=2.5` raises an error (`Input should be a valid integer, got a number with a fractional part`), because turning `2.5` into `2` would change the value.
+- Fields not declared in the model are ignored by default. Sending `tip=20` to `OrderRequest` raises no error, and `tip` does not appear in the object.
 
 ---
 
 ## 12. Request Bodies with POST
 
-When a client needs to send an object, it places JSON in the **request body**, usually with a POST request. In FastAPI you declare a function parameter whose type is a Pydantic model. FastAPI then reads the body, validates it against the model, and passes your function a ready-made object.
+To send an object, a client puts JSON in the **request body**, usually with a POST request. In FastAPI, you declare a function parameter whose type is a Pydantic model. FastAPI reads the body, validates it, and passes your function a ready-made object.
 
 ![Where FastAPI reads each parameter. A name that appears in the route, such as order_id in /orders/{order_id}, comes from the path. A simple type that is not in the route, such as city: str, comes from the query string, as in ?city=Pune. A Pydantic model type, such as request: DeliveryRequest, comes from the JSON body. The same word, path, query or body, starts the loc of a 422 error.](images/param-sources.svg)
 
@@ -656,7 +659,7 @@ def delivery_fee(request: DeliveryRequest) -> DeliveryQuote:
     else:
         fee = 20 + 8 * request.distance_km
     if request.is_raining:
-        fee = fee + 25
+        fee += 25
     return DeliveryQuote(
         distance_km=request.distance_km,
         fee=round(fee, 2),
@@ -704,9 +707,9 @@ Output:
 How it works:
 
 1. `client.post(..., json={...})` sends the dictionary as a JSON body.
-2. FastAPI sees that `request` has the type `DeliveryRequest`, a Pydantic model, so it reads the parameter from the **body** rather than from the query string.
-3. Inside the function, `request.distance_km` is already a validated `float`. You write no checks of your own for type or range.
-4. The second request: the order is above Rs. 499, so the fee starts at `0.0`, and rain adds Rs. 25. `distance_km` was sent as `6` and returned as `6.0`, because the field is a `float`.
+2. `request` has the type `DeliveryRequest`, a Pydantic model, so FastAPI reads it from the **body**, not the query string.
+3. Inside the function, `request.distance_km` is already a checked `float`. You write no type or range checks yourself.
+4. In the second request the order is above Rs. 499, so the fee starts at `0.0`, and rain adds Rs. 25. `distance_km` was sent as `6` and comes back as `6.0`, because the field is a `float`.
 5. Invalid data never reaches your function. The `loc` now begins with `'body'`.
 6. The endpoint accepts only POST. A GET request to the same path returns **405 Method Not Allowed**.
 
@@ -726,19 +729,19 @@ A **response model** is a Pydantic model that defines what an endpoint returns. 
 
 ![The function returns username, email and password_hash. The response model declares only username and email, so only those two fields reach the client. The password hash is never sent.](images/response-model.svg)
 
-1. validate your own output, so a bug in your function cannot send malformed data to clients;
+1. check your own output, so a bug cannot send badly shaped data to clients;
 2. **filter** the output, so only the declared fields are sent;
-3. document the response format on the `/docs` page.
+3. document the response on the `/docs` page.
 
-Filtering is important for security. Suppose your function builds a user record that includes a password hash. If the response model declares only `username` and `email`, the hash is never sent, even if your function returns it by mistake. You will use this in Practice Exercise 8.
+Filtering matters for security. Suppose your function builds a user record that includes a password hash. If the response model declares only `username` and `email`, the hash is never sent, even if your function returns it by mistake. You will use this in Practice Exercise 8.
 
-An alternative syntax, which you will see in older code and documentation, places the model in the decorator: `@app.post("/delivery-fee", response_model=DeliveryQuote)`. Both forms do the same thing.
+Older code puts the model in the decorator instead: `@app.post("/delivery-fee", response_model=DeliveryQuote)`. Both forms do the same thing.
 
 ---
 
 ## 14. Serving a Trained Model
 
-Everything is now in place to serve a machine learning model. The work is split into two scripts with separate jobs:
+You now have everything needed to serve a machine learning model. The work is split into two scripts:
 
 ![train_model.py runs once, or whenever you retrain, and saves iris_model.joblib. main.py loads that file once, when the server starts, which took 1269.7 milliseconds in the sample run. Every request then reuses the model in memory, and one prediction took 7.4 milliseconds.](images/load-once.svg)
 
@@ -747,9 +750,9 @@ Everything is now in place to serve a machine learning model. The work is split 
 | `train_model.py` | train the model, evaluate it, save it to a file | once, or whenever you retrain |
 | `main.py` | load the saved model and answer prediction requests | every time the server starts |
 
-Separating them means the server never trains anything. Training can take minutes or hours; serving a prediction must take milliseconds.
+This way the server never trains anything. Training can take minutes or hours; a prediction must take milliseconds.
 
-The example uses the iris dataset that ships with scikit-learn, so no download is needed. Each flower has four measurements in centimetres, and the model predicts one of three species.
+The example uses the iris dataset that comes with scikit-learn, so no download is needed. Each flower has four measurements in centimetres, and the model predicts one of three species.
 
 ### Step 1: Train and save the model
 
@@ -800,10 +803,10 @@ Saved model to iris_model.joblib
 
 How it works:
 
-- `__file__` is a variable Python sets to the path of the current script, so `Path(__file__).parent` is the folder that contains the script (pathlib, Day 11). Building the model path from it means the file is always saved next to the script, no matter which folder you run the command from.
-- `stratify=iris.target` keeps the same proportion of each species in the training set and the test set.
-- The model predicts numbers (`0`, `1`, `2`). To return readable names, the script saves a bundle: a dictionary that holds the pipeline and the list of class names together, so they can never get out of step.
-- `.tolist()` converts the NumPy array of names into an ordinary Python list of strings.
+- `__file__` is the path of the current script, so `Path(__file__).parent` is the script's folder (pathlib, Day 11). The model file is always saved next to the script, whichever folder you run it from.
+- `stratify=iris.target` keeps the same share of each species in the training and test sets.
+- The model predicts numbers (`0`, `1`, `2`). To return readable names, the script saves a bundle: a dictionary holding the pipeline and the class names together, so they always match.
+- `.tolist()` turns the NumPy array of names into an ordinary Python list.
 
 ### Step 2: Serve predictions
 
@@ -860,14 +863,14 @@ def predict(features: IrisFeatures) -> Prediction:
 
 How it works:
 
-1. **The model is loaded once, at module level.** The line `bundle = joblib.load(MODEL_PATH)` runs when Uvicorn imports `main.py`, not on every request. Every request then reuses the same model object in memory.
-2. `IrisFeatures` validates the input. A negative or impossibly large measurement is rejected with a 422 before the model sees it. The `description` text appears on the `/docs` page.
-3. `row` is a list containing one list, because scikit-learn expects a two-dimensional input: a list of rows, even for a single row (Day 25). The order of values must match the order of the training columns.
-4. `predict_proba(row)[0]` returns the three class probabilities for the one row. `argmax()` returns the position of the largest one.
-5. `int(...)` and `float(...)` convert NumPy numbers into plain Python numbers. FastAPI cannot serialise NumPy number types (see Common Errors).
-6. `/health` is a **health check endpoint**: a cheap endpoint that monitoring tools call to confirm the service is alive. Every production API has one.
+1. **The model is loaded once, at module level.** `bundle = joblib.load(MODEL_PATH)` runs when Uvicorn imports `main.py`, not on every request. Every request reuses the same model in memory.
+2. `IrisFeatures` checks the input. A negative or impossibly large measurement is rejected with a 422 before the model sees it. The `description` text appears on the `/docs` page.
+3. `row` is a list holding one list, because scikit-learn expects a list of rows, even for one row (Day 25). The values must be in the same order as the training columns.
+4. `predict_proba(row)[0]` returns the three class probabilities for that row. `argmax()` returns the position of the largest.
+5. `int(...)` and `float(...)` turn NumPy numbers into plain Python numbers. FastAPI cannot convert NumPy number types to JSON (see Common Errors).
+6. `/health` is a **health check endpoint**: a cheap endpoint that monitoring tools call to confirm the service is up. Most real APIs have one.
 
-This is **model serving**: making a trained model available to other programs through an API. Each prediction the server makes is called **inference**: using a trained model on new data.
+This is **model serving**: making a trained model available to other programs through an API. Each prediction is called **inference**: using a trained model on new data.
 
 ### Why the model is loaded only once
 
@@ -901,7 +904,7 @@ Load model : 1269.7 ms
 One predict: 7.4 ms
 ```
 
-Loading takes over a second, because it also imports scikit-learn. A prediction takes a few milliseconds. If the endpoint loaded the model on every request, each response would be more than one hundred times slower. Load expensive resources once; reuse them for every request.
+Loading takes over a second, because it also imports scikit-learn. A prediction takes a few milliseconds. Loading the model on every request would make each response over a hundred times slower. Load slow resources once, then reuse them.
 
 ### Step 3: Try it
 
@@ -960,13 +963,13 @@ Output:
 ['body', 'petal_width'] - Field required
 ```
 
-The third flower has measurements between two species, so the model is less certain (`0.74`). Returning the confidence lets the client decide what to do with uncertain predictions, for example by asking a human to review them.
+The third flower's measurements sit between two species, so the model is less sure (`0.74`). Returning the confidence lets the client decide what to do with unsure predictions, for example by asking a person to review them.
 
 ---
 
 ## 15. Automated Tests with `pytest`
 
-Manual checks are forgotten. Automated tests run in seconds every time you change the code. Create `test_main.py` in the same folder:
+Manual checks get forgotten. Automated tests run in seconds every time you change the code. Create `test_main.py` in the same folder:
 
 ```python
 from fastapi.testclient import TestClient
@@ -1035,7 +1038,7 @@ What to test for any API:
 | missing fields are rejected with 422 | required fields are really required |
 | an unknown item returns 404 | error handling works (when the API has lookups) |
 
-Note what the tests do **not** check: the exact confidence value. A retrained model can produce slightly different probabilities, and a test that depends on `0.981` would fail for no real reason. Test behaviour that must stay true, such as "the confidence is between 0 and 1".
+Note what the tests do **not** check: the exact confidence. A retrained model can give slightly different probabilities, so a test that expects `0.981` would fail for no real reason. Test what must stay true, such as "the confidence is between 0 and 1".
 
 ---
 
@@ -1052,17 +1055,17 @@ prediction_api/
     try_api.py           manual checks (optional)
 ```
 
-Practices to follow from the start:
+Good habits to follow from the start:
 
-- **Load models and other expensive resources once**, at module level, never inside an endpoint.
-- **Build file paths from `Path(__file__).parent`**, so the server finds its files from any working folder.
-- **Validate at the edge.** Every input passes through a Pydantic model with realistic constraints.
+- **Load models and other slow resources once**, at module level, never inside an endpoint.
+- **Build file paths from `Path(__file__).parent`**, so the server finds its files from any folder.
+- **Validate all input.** Every input passes through a Pydantic model with realistic constraints.
 - **Return correct status codes**: 404 for missing items, 422 for invalid input. A 500 always means a bug to fix.
-- **Never put secrets in code.** API keys for services your API calls belong in `.env`, loaded with `python-dotenv` (Day 12).
-- **Use `--reload` only in development.** A production server runs without it.
-- **Use `def` for endpoints that run a model.** FastAPI also supports `async def`, which helps when an endpoint waits on network calls such as an LLM API. You will meet `async` in the AI engineering phase; for CPU work such as `predict()`, plain `def` is the correct choice.
+- **Never put secrets in code.** API keys belong in `.env`, loaded with `python-dotenv` (Day 12).
+- **Use `--reload` only during development.** A live server runs without it.
+- **Use `def` for endpoints that run a model.** FastAPI also supports `async def`, which helps when an endpoint waits on network calls. You will meet `async` later. For computing work such as `predict()`, plain `def` is the right choice.
 
-This structure is the base of almost every AI service you will build. In the AI engineering phase, the body of `predict()` will call a large language model or a retrieval system instead of a scikit-learn pipeline, but the FastAPI app, the Pydantic models, the status codes and the tests stay the same.
+Most AI services you build later will have this same structure. The body of `predict()` may call a large language model instead of a scikit-learn pipeline, but the FastAPI app, the Pydantic models, the status codes and the tests stay the same.
 
 ---
 

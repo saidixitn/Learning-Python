@@ -6,8 +6,8 @@
 - Attempt each exercise for at least 20 minutes before opening a hint.
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 20 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
-- **Setup:** activate the virtual environment from Day 12 before you start (`.venv\Scripts\Activate.ps1` on Windows, `source .venv/bin/activate` on macOS or Linux). pandas is listed in your `requirements.txt`; if `import pandas` fails, run `pip install -r requirements.txt`.
-- Exercises 2 to 8 use `datasets/food_orders.csv`. Load it with the reliable path from Section 5 of the lesson:
+- **Setup:** activate the virtual environment from Day 12 before you start (`.venv\Scripts\Activate.ps1` on Windows, `source .venv/bin/activate` on macOS or Linux). If `import pandas` fails, run `pip install -r requirements.txt`.
+- Exercises 2 to 8 use `datasets/food_orders.csv`. Start each of those scripts with this code from Section 5 of the lesson:
 
 ```python
 from pathlib import Path
@@ -27,7 +27,7 @@ orders = pd.read_csv(DATA_PATH)
 
 ### Exercise 1: Study log
 
-Create a DataFrame by hand from a dictionary of lists, with this data:
+Create a DataFrame from a dictionary of lists, with this data:
 
 | day | topic | hours |
 |---|---|---|
@@ -37,7 +37,7 @@ Create a DataFrame by hand from a dictionary of lists, with this data:
 | Thu | pandas | 2.0 |
 | Fri | Review | 1.5 |
 
-Print the DataFrame, its shape, the total and average hours, and the day with the longest session.
+Print the DataFrame, its shape, the total hours, the average hours, and the day with the longest session.
 
 Expected output:
 
@@ -68,7 +68,7 @@ Each key of the dictionary becomes a column name, and each list holds that colum
 
 ### Exercise 2: Missing value report
 
-Load the orders dataset. Print the number of rows and columns, then the number of missing values in `delivery_minutes`, `rating` and `payment_method`. Use a `for` loop over the three column names.
+Load the orders dataset. Print the number of rows and columns. Then print the number of missing values in `delivery_minutes`, `rating` and `payment_method`, using a `for` loop over the three column names.
 
 Expected output:
 
@@ -86,14 +86,14 @@ Missing payment_method: 7
 
 <details><summary>Hint 2</summary>
 
-`count()` returns the number of **non-missing** values in a column. The number of missing values is the total number of rows minus that count.
+`count()` returns the number of values in a column that are **not** missing. Missing values = number of rows minus that count.
 </details>
 
 ---
 
 ### Exercise 3: Revenue summary
 
-Print these figures for the whole dataset, formatted exactly as shown:
+Print these figures for the whole dataset, formatted exactly as shown. "Distinct cuisines" is the number of different values in `cuisine`, and "Average items" is the mean of `items`:
 
 ```
 Total revenue      : Rs. 192,826
@@ -122,7 +122,7 @@ The format specifier `:,` adds thousands separators and `:.2f` shows two decimal
 
 ### Exercise 4: Large orders that arrived late
 
-The operations team wants to know how often large orders (5 or more items) take more than 40 minutes to deliver. Print the number of such orders, then the five slowest, showing only the columns `order_id`, `cuisine`, `items` and `delivery_minutes`.
+Find the large orders (5 or more items) that took more than 40 minutes to deliver. Print how many there are. Then print the five slowest, with only the columns `order_id`, `cuisine`, `items` and `delivery_minutes`.
 
 Expected output:
 
@@ -150,7 +150,7 @@ Filter first, then sort the result by `delivery_minutes` in descending order, th
 
 ### Exercise 5: Cuisine comparison
 
-For the cuisines `Biryani`, `South Indian` and `Pizza`, print the number of orders, the average order value and the average rating. Use one `for` loop over a list of the three names, and filter the DataFrame inside the loop.
+For the cuisines `Biryani`, `South Indian` and `Pizza`, print the number of orders, the average order value and the average rating. Use one `for` loop over a list of the three names. Filter the DataFrame inside the loop.
 
 Expected output:
 
@@ -167,7 +167,7 @@ Inside the loop, create a subset with `orders[orders["cuisine"] == name]`, then 
 
 <details><summary>Hint 2</summary>
 
-Use format widths to align the columns: `{name:<13}`, `{count:>3}` and `{value:>7.2f}`. `mean()` skips missing ratings automatically.
+Use format widths to line up the columns: `{name:<13}`, `{count:>3}` and `{value:>7.2f}`. `mean()` skips missing ratings for you.
 </details>
 
 ---
@@ -225,7 +225,7 @@ Create a column `delivery_band` with these values:
 | more than 45 | `Slow` |
 | missing | `Unknown` |
 
-Then print, for each band, the number of orders and the average rating.
+Then print, for each band, the number of orders and the average rating, as shown.
 
 Expected output:
 
@@ -245,7 +245,7 @@ In a comment, write one sentence describing what the result suggests about deliv
 
 <details><summary>Hint 2</summary>
 
-Any comparison with `NaN` is `False`. If you check only `<= 30` and `<= 45`, the 9 orders with a missing time fall into the last branch and are labelled `Slow` (you would see 46 slow orders). Check for missing values **first** with the method `isna()`, which returns `True` where a value is missing. Day 21 covers it in detail.
+Any comparison with `NaN` is `False`. If you check only `<= 30` and `<= 45`, the 9 orders with no time end up as `Slow` (you would see 46 slow orders). Check for missing values **first** with `isna()`, which returns `True` where a value is missing. Day 21 covers it in detail.
 </details>
 
 <details><summary>Hint 3</summary>
@@ -257,7 +257,7 @@ To count and average per band, loop over the four band names and filter on each 
 
 ### Exercise 8: Fix the errors
 
-The script below should print the number of premium orders (more than Rs. 800 **and** rated 5) and the three **largest** of them. It contains four errors that stop it from running and one logic error that produces the wrong rows. Fix them one at a time, running the script after each fix and reading the error message.
+The script below should print the number of premium orders (more than Rs. 800 **and** rated 5) and the three **largest** of them. It has four errors that stop it from running, and one logic error that gives the wrong rows. Fix them one at a time. Run the script after each fix and read the error message.
 
 ```python
 from pathlib import Path
@@ -305,7 +305,7 @@ Create `my-code/cuisine_snapshot.py`. The program asks the user for a cuisine an
 - [ ] Load the dataset with a path built from `Path(__file__)`
 - [ ] Ask for a cuisine name with `input()`. Accept any capitalisation: `biryani`, `Biryani` and `BIRYANI` all work
 - [ ] If the name is not a valid cuisine, print the list of valid cuisines and ask again (a `while` loop)
-- [ ] Print the number of orders and the revenue, with the cuisine's share of total revenue
+- [ ] Print the number of orders and the revenue, with the cuisine's share of all revenue
 - [ ] Print the average order value, the median delivery time and the share of deliveries within 30 minutes (over orders with a known delivery time)
 - [ ] Print the average rating and how many ratings it is based on
 - [ ] Print the three largest orders of that cuisine

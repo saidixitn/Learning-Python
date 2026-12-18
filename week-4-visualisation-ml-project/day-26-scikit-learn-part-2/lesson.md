@@ -1,6 +1,6 @@
 # Day 26: Machine Learning with scikit-learn, Part 2
 
-On Day 25 you trained your first models and measured them with MAE, R2 and accuracy. A model used in a real product needs more than that. You must choose the right measure for the problem, notice when a model has memorised its training data, prepare text and numeric columns correctly, and save the trained model so that another program can use it. This lesson covers the tools that professional machine learning code uses for each of these tasks: regression and classification metrics, the confusion matrix, overfitting, feature scaling, one-hot encoding, `Pipeline`, `ColumnTransformer`, cross-validation and saving a model with `joblib`. By the end, the house price model from Day 25 improves from an R2 of 0.245 to above 0.9.
+On Day 25 you trained your first models. Today you learn to measure them properly, spot a model that has memorised its data, prepare text and number columns, and save a trained model to a file. By the end, the house price model from Day 25 improves from an R2 of 0.245 to above 0.9.
 
 **Time:** about 3 hours
 
@@ -77,7 +77,7 @@ Terms used from earlier lessons (not redefined here): feature, target, training 
 
 ## 1. Regression Metrics
 
-A **metric** is a number that measures the quality of predictions. Regression has four common metrics. To see exactly what each one does, start with four flats whose prices you know:
+A **metric** is a number that measures how good predictions are. Regression has four common metrics. Start with four flats whose prices you know:
 
 ![Four flats on a price scale. Each has an actual price and a predicted price, and the gap between them is the error: 5, 10, 5 and 40 lakh. MAE is the average gap: (5 + 10 + 5 + 40) / 4 = 15.](images/mae-errors.svg)
 
@@ -89,8 +89,8 @@ A **metric** is a number that measures the quality of predictions. Regression ha
 | D | 200 | 160 | 40 | 40 | 1600 |
 
 - **MAE** is the average of the absolute errors: (5 + 10 + 5 + 40) / 4 = 15.
-- **MSE** (mean squared error) is the average of the squared errors: (25 + 100 + 25 + 1600) / 4 = 437.5. Squaring makes large errors count far more: flat D contributes 1,600 of the 1,750 total.
-- **RMSE** (root mean squared error) is the square root of MSE: about 20.92. The square root brings the number back into lakh, so it can be compared with MAE.
+- **MSE** (mean squared error) is the average of the squared errors: (25 + 100 + 25 + 1600) / 4 = 437.5. Squaring makes large errors count much more: flat D gives 1,600 of the 1,750 total.
+- **RMSE** (root mean squared error) is the square root of MSE: about 20.92. It is back in lakh, so you can compare it with MAE.
 
 Create `my-code/metrics_demo.py`. scikit-learn calculates all four metrics for you:
 
@@ -122,9 +122,9 @@ R2  : 0.862
 
 How it works:
 
-- Every metric function takes the actual values first and the predictions second. Keep this order; for some metrics, swapping the arguments changes the result.
-- RMSE (20.92) is larger than MAE (15.00) because one error is much bigger than the others. When RMSE is much larger than MAE, the model makes a few large mistakes.
-- R2 compares the model with the baseline from Day 25 (always predicting the average). 0.862 means the model explains about 86 percent of the variation.
+- Every metric takes the actual values first and the predictions second. Keep this order; for some metrics, swapping them changes the result.
+- RMSE (20.92) is larger than MAE (15.00) because one error is much bigger than the others. A big gap between them means a few large mistakes.
+- R2 compares the model with the Day 25 baseline (always predicting the average). 0.862 means the model explains about 86 percent of the variation.
 
 Which metric to report:
 
@@ -143,7 +143,7 @@ In practice, report at least one error in the target's unit (MAE or RMSE) and R2
 
 ### Why accuracy can mislead
 
-A card company processes 100 payments, of which 5 are fraudulent. The fraud is the **positive class**: the thing you are trying to detect, coded as 1. Normal payments are the **negative class**, coded as 0. When one class is much rarer than the other, the data has **class imbalance**.
+A card company processes 100 payments, and 5 are fraud. Fraud is the **positive class**: the thing you want to detect, coded as 1. Normal payments are the **negative class**, coded as 0. When one class is much rarer than the other, the data has **class imbalance**.
 
 ![100 card payments drawn as 100 dots: 95 normal and 5 fraudulent. A lazy model that always predicts normal is right for all 95 normal payments, so its accuracy is 0.95, but it misses all 5 frauds, so the share of fraud caught is 0.00.](images/accuracy-imbalance.svg)
 
@@ -167,7 +167,7 @@ Accuracy: 0.95
 Fraud cases caught: 0.00
 ```
 
-The useless model is 95 percent accurate, because 95 percent of payments are normal. It catches none of the fraud. With class imbalance, accuracy alone says almost nothing. You need metrics that look at each kind of mistake separately.
+This model is 95 percent accurate, because 95 percent of payments are normal. Yet it catches no fraud at all. With class imbalance, accuracy alone tells you very little. You need metrics that look at each kind of mistake separately.
 
 ### The confusion matrix
 
@@ -200,11 +200,11 @@ Rows are the actual classes and columns are the predicted classes, both in the o
 | **Actual 1 (disease)** | **False negative** (FN) = 2 | **True positive** (TP) = 2 |
 
 - **True negative**: a healthy patient correctly cleared.
-- **False positive**: a healthy patient wrongly flagged. The cost is an unnecessary follow-up test and some worry.
-- **False negative**: a sick patient missed. The cost is a disease left untreated, which is usually far more serious.
+- **False positive**: a healthy patient wrongly flagged. The cost is an extra test and some worry.
+- **False negative**: a sick patient missed. The disease goes untreated, which is usually much worse.
 - **True positive**: a sick patient correctly flagged.
 
-The two kinds of mistake almost never cost the same. Choosing a metric means deciding which mistake matters more.
+The two kinds of mistake rarely cost the same. Choosing a metric means deciding which mistake matters more.
 
 ### Precision, recall and F1
 
@@ -228,7 +228,7 @@ F1 score : 0.571
 
 - **Precision** = TP / (TP + FP) = 2 / 3. "When the model says disease, how often is it right?" High precision means few false alarms.
 - **Recall** = TP / (TP + FN) = 2 / 4. "Of all the sick patients, how many did the model find?" High recall means few missed cases.
-- **F1 score** combines the two into one number. It is high only when both precision and recall are high, so a model cannot score well by being good at only one of them.
+- **F1 score** combines the two into one number. It is high only when both precision and recall are high.
 
 Which one matters depends on the cost of each mistake:
 
@@ -243,15 +243,15 @@ Which one matters depends on the cost of each mistake:
 
 ## 3. Overfitting and Underfitting
 
-A student who memorises last year's question paper word for word may score full marks on that paper and fail a new one. A student who only skimmed the textbook fails both. The goal is a student who understood the subject. Models show the same three behaviours:
+A student who memorises last year's exam paper may score full marks on it and fail a new one. A student who only skimmed the book fails both. The goal is a student who understood the subject. Models behave the same three ways:
 
 ![Three models on the same points. Underfitting: a straight line misses the curve. A good fit follows the trend. Overfitting: a wiggly line passes through every point, including the noise.](images/fit-curves.svg)
 
 - **Underfitting**: the model is too simple to capture the pattern. It scores poorly on training and test data alike.
-- **Overfitting**: the model memorises the training data, including its random noise (chance variation that follows no real pattern, such as one flat that sold cheaply because the seller was in a hurry). It scores very well on the training data and poorly on new data.
-- A good fit: similar, reasonably high scores on both.
+- **Overfitting**: the model memorises the training data, including its noise. Noise is chance variation with no real pattern, such as one flat sold cheaply because the seller was in a hurry. The model scores very well on training data and poorly on new data.
+- **A good fit**: similar, fairly high scores on both.
 
-To see this, use a **decision tree**: a model that predicts by asking a sequence of yes or no questions, such as "Is the area above 1,150 sq ft? Is the building older than 12 years?". Its `max_depth` setting limits how many questions it may ask in a row. A setting that you choose before training, rather than a value the model learns, is called a **hyperparameter**.
+To see this, use a **decision tree**: a model that predicts by asking a series of yes or no questions, such as "Is the area above 1,150 sq ft? Is the building older than 12 years?". Its `max_depth` setting limits how many questions it may ask in a row. A setting you choose before training, rather than a value the model learns, is called a **hyperparameter**.
 
 Create `my-code/overfitting.py`. It uses the five numeric features from Day 25:
 
@@ -296,18 +296,18 @@ How to read the table:
 
 - **Depth 1** asks one question. Both scores are low: underfitting.
 - **Depth 3** gives the best test score in this table.
-- **From depth 6 onwards**, the training score keeps rising while the test score falls below zero, which means worse than always predicting the average.
-- **`None`** means no limit. The tree keeps asking questions until every training flat has its own answer. The training R2 is a perfect 1.000 and the test R2 is -0.856. The tree has memorised 400 prices, including all their noise.
+- **From depth 6 onwards**, the training score keeps rising while the test score falls below zero. Below zero means worse than always predicting the average.
+- **`None`** means no limit. The tree keeps asking until every training flat has its own answer. Training R2 is a perfect 1.000; test R2 is -0.856. The tree has memorised 400 prices, noise included.
 
-The signal of overfitting is a **large gap between the training score and the test score**. A perfect training score is a warning sign, not an achievement.
+The sign of overfitting is a **large gap between the training score and the test score**. A perfect training score is a warning sign, not a success.
 
-Overfitting is worst when the features carry little real information, as here, where the city is missing. Ways to reduce it: give the model better features (Section 7), limit its complexity with hyperparameters such as `max_depth`, collect more data, and choose hyperparameters with cross-validation (Section 8).
+Overfitting is worst when the features carry little real information, as here, where the city is missing. Ways to reduce it: give the model better features (Section 7), limit it with hyperparameters such as `max_depth`, collect more data, and choose hyperparameters with cross-validation (Section 8).
 
 ---
 
 ## 4. Feature Scaling
 
-Some models are sensitive to the scale of the features. This section uses the breast cancer dataset bundled with scikit-learn: 569 tumour samples, each described by 30 measurements from a medical image, and labelled malignant or benign.
+Some models care about the scale of the features. This section uses the breast cancer dataset that comes with scikit-learn. It has 569 tumour samples, each with 30 measurements from a medical image, labelled malignant or benign.
 
 ![Before scaling, mean area runs from 143.5 to 2,501, a long bar, while mean smoothness runs from 0.053 to 0.163, too small to see. After StandardScaler, both columns are centred on 0 with a similar spread: mean 0 and standard deviation 1.](images/feature-scaling.svg)
 
@@ -339,19 +339,19 @@ max    2501.000            0.163
 
 How it works:
 
-- In the original data, 0 means malignant and 1 means benign. The positive class should be the condition you are looking for, so `(cancer.target == 0).astype(int)` reverses the coding: now 1 means malignant.
-- `mean area` ranges from 143.5 to 2,501, while `mean smoothness` ranges from 0.053 to 0.163. The values differ by a factor of more than 10,000, only because of the units.
+- In the original data, 0 means malignant and 1 means benign. The positive class should be the condition you look for, so `(cancer.target == 0).astype(int)` swaps the coding: now 1 means malignant.
+- `mean area` runs from 143.5 to 2,501, while `mean smoothness` runs from 0.053 to 0.163. They differ by a factor of more than 10,000, only because of their units.
 
 ### The problem: a model that does not converge
 
-Logistic regression finds its coefficients step by step, improving a little with each step. **Convergence** is the point at which the steps stop improving the result. When features have very different scales, the algorithm needs many more steps:
+Logistic regression finds its coefficients step by step, improving a little each time. **Convergence** is the point where the steps stop improving. When features have very different scales, it needs many more steps:
 
 ```python
+from sklearn.linear_model import LogisticRegression
+
 Xc_train, Xc_test, yc_train, yc_test = train_test_split(
     X_cancer, y_cancer, test_size=0.2, random_state=42, stratify=y_cancer
 )
-
-from sklearn.linear_model import LogisticRegression
 
 unscaled_model = LogisticRegression()
 unscaled_model.fit(Xc_train, yc_train)
@@ -368,11 +368,11 @@ You might also want to scale the data as shown in:
     https://scikit-learn.org/stable/modules/preprocessing.html
 ```
 
-A warning does not stop the program, but the model stopped before it finished learning. The message itself suggests the fix: scale the data.
+A warning does not stop the program, but the model stopped before it finished learning. The message suggests the fix: scale the data.
 
 ### StandardScaler
 
-**Feature scaling** converts numeric features to a similar range. The most common method is **standardisation**: for each feature, subtract its mean and divide by its standard deviation. Afterwards, every feature has a mean of 0 and a standard deviation of 1, and a value tells you how many standard deviations a sample is above or below average.
+**Feature scaling** puts numeric features on a similar range. The most common method is **standardisation**: for each feature, subtract its mean and divide by its standard deviation. Afterwards every feature has a mean of 0 and a standard deviation of 1. A value now says how many standard deviations a sample is above or below average.
 
 ```python
 from sklearn.preprocessing import StandardScaler
@@ -402,20 +402,20 @@ How it works:
 - `StandardScaler` is a **transformer**: an object that learns something with `fit()` and then changes data with `transform()`. Here, `fit()` learns the mean and standard deviation of each of the 30 columns.
 - `fit_transform()` does both steps in one call. Use it on the training data only.
 - On the test data, call only `transform()`. It reuses the training mean and standard deviation.
-- After scaling, both columns are on the same scale: an area of 797.8 becomes 0.38 (slightly above average), and a smoothness of 0.07551 becomes -1.43 (well below average).
+- Both columns are now on the same scale. An area of 797.8 becomes 0.38 (a little above average). A smoothness of 0.07551 becomes -1.43 (well below average).
 - The result is a NumPy array, not a DataFrame. Columns 3 and 4 of the array are `mean area` and `mean smoothness`.
 
 ### Data leakage
 
-Why not fit the scaler on all 569 rows? Because the mean and standard deviation would then include the test rows. Information from the test set would reach the training process, and the test score would no longer be an honest measurement of unseen data. This is called **data leakage**. It is one of the most common and most serious mistakes in machine learning, because it produces scores that look excellent and then fail in production. The rule: **every `fit()` uses training data only.**
+Why not fit the scaler on all 569 rows? Because its mean and standard deviation would then include the test rows. Information from the test set would reach training, and the test score would no longer be honest. This is called **data leakage**. It is a common and serious mistake: scores look excellent, then the model fails on real data. The rule: **every `fit()` uses training data only.**
 
-Which models need scaling: models that use distances or gradual numerical steps (logistic regression, and model types you will meet later such as k-nearest neighbours, support vector machines and neural networks). Decision trees and random forests do not need it. Linear regression gives the same predictions with or without scaling, although scaling does make its coefficients comparable with each other.
+Which models need scaling? Models that use distances or small numeric steps, such as logistic regression (and others you will meet later, like k-nearest neighbours and neural networks). Decision trees and random forests do not need it. Linear regression gives the same predictions either way, but scaling makes its coefficients easier to compare.
 
 ---
 
 ## 5. Pipelines
 
-Calling `fit_transform()` on the training data and `transform()` on the test data by hand is easy to get wrong, especially with several steps. A **pipeline** chains transformers and a final model into one object. Calling `fit()` on the pipeline fits every step in order on the training data. Calling `predict()` applies the same transformations and then the model. Continue in `cancer_model.py`:
+Calling `fit_transform()` and `transform()` by hand is easy to get wrong, especially with several steps. A **pipeline** chains transformers and a final model into one object. `fit()` on the pipeline fits every step in order on the training data. `predict()` applies the same transformations, then the model. Continue in `cancer_model.py`:
 
 ![A pipeline chains steps into one object. Raw data goes through a scaler, then into the model. Calling fit or predict on the pipeline runs every step in order.](images/ml-pipeline.svg)
 
@@ -442,10 +442,10 @@ Output:
 
 How it works:
 
-- `Pipeline` takes a list of `(name, step)` tuples. The names are your choice; you use them later to access a step, as in `cancer_model.named_steps["scaler"]`.
+- `Pipeline` takes a list of `(name, step)` tuples. You choose the names and use them to reach a step later, as in `cancer_model.named_steps["scaler"]`.
 - Every step except the last must be a transformer. The last step is the model.
-- The pipeline behaves like a single estimator: it has `fit()`, `predict()`, `predict_proba()` and `score()`. No `ConvergenceWarning` appears, because the data is now scaled.
-- Of the 114 test tumours: 71 benign tumours were correctly cleared, 1 benign tumour was flagged (false positive), 3 malignant tumours were missed (false negatives) and 39 malignant tumours were found.
+- The pipeline works like a single model: it has `fit()`, `predict()`, `predict_proba()` and `score()`. No `ConvergenceWarning` appears, because the data is now scaled.
+- Of the 114 test tumours: 71 benign were correctly cleared, 1 benign was flagged (false positive), 3 malignant were missed (false negatives) and 39 malignant were found.
 
 ### The classification report
 
@@ -469,7 +469,7 @@ weighted avg       0.97      0.96      0.96       114
 ```
 
 - A **classification report** shows precision, recall and F1 for each class. `support` is the number of test samples of that class.
-- For malignant tumours, recall is 0.93: the model found 39 of 42. The 3 missed tumours are the most important number on this page.
+- For malignant tumours, recall is 0.93: the model found 39 of 42. The 3 missed tumours matter most here.
 - `macro avg` is the simple average of the two classes. `weighted avg` weights each class by its support.
 
 ### Saving a confusion matrix chart
@@ -499,7 +499,7 @@ The diagonal from top left to bottom right holds the correct predictions. Everyt
 
 ### Changing the decision threshold
 
-`predict()` labels a sample positive when its predicted probability is at least 0.5. This value is the **decision threshold**. In screening, missing a malignant tumour is far worse than ordering an extra test, so a lower threshold may be appropriate:
+`predict()` labels a sample positive when its predicted probability is at least 0.5. This value is the **decision threshold**. In screening, missing a malignant tumour is much worse than an extra test, so a lower threshold can make sense:
 
 ```python
 from sklearn.metrics import precision_score, recall_score
@@ -523,7 +523,7 @@ Threshold 0.2: recall 0.976, precision 0.911
 
 - `predict_proba()` returns one column per class. `[:, 1]` selects the column for class 1, malignant.
 - With a threshold of 0.2, the model finds 41 of the 42 malignant tumours instead of 39. The cost is more false alarms, so precision falls.
-- Raising recall almost always lowers precision. Choosing the threshold is a business or medical decision, not only a technical one.
+- Raising recall usually lowers precision. Choosing the threshold is a business or medical decision, not only a technical one.
 
 ---
 
@@ -533,9 +533,9 @@ On Day 25, the house model could not use `city`, because models accept only numb
 
 ![One-hot encoding. The city column Pune, Mumbai, Chennai, Pune becomes three 0 or 1 columns: city_Chennai, city_Mumbai and city_Pune. Each row has a single 1, shaded, in the column of its own city.](images/one-hot.svg)
 
-Why not simply number the cities, with Mumbai = 1, Pune = 2 and Chennai = 3? Because the model would treat the numbers as quantities. It would conclude that Chennai is "three times Mumbai" and that Pune lies "between" them. These relationships do not exist.
+Why not number the cities, with Mumbai = 1, Pune = 2 and Chennai = 3? Because the model would treat the numbers as amounts. It would think Chennai is "three times Mumbai" and Pune lies "between" them. That makes no sense.
 
-**One-hot encoding** solves this. It replaces one categorical column with one 0/1 column per category. Each row has a 1 in the column of its own category and 0 everywhere else. Create `my-code/one_hot_demo.py`:
+**One-hot encoding** solves this. It replaces one categorical column with one 0/1 column per category. Each row has a 1 in its own category's column and 0 everywhere else. Create `my-code/one_hot_demo.py`:
 
 ```python
 import pandas as pd
@@ -565,11 +565,11 @@ How it works:
 - `OneHotEncoder` is a transformer. `fit()` learns the list of categories (sorted alphabetically); `transform()` creates the 0/1 columns.
 - `get_feature_names_out()` returns the names of the new columns.
 - The first row, Pune, has a 1 in the `city_Pune` column only.
-- `sparse_output=False` returns a normal NumPy array, which is easier to print. By default, the encoder returns a sparse matrix, a memory-saving format that stores only the non-zero values. Inside a pipeline, the default is fine.
+- `sparse_output=False` returns a normal NumPy array, which is easier to print. By default the encoder returns a sparse matrix, a memory-saving format that stores only the non-zero values. Inside a pipeline, the default is fine.
 
 ### Categories not seen during training
 
-What happens when a new listing comes from Jaipur, a city the encoder never saw? By default, `transform()` raises `ValueError: Found unknown categories ['Jaipur'] in column 0 during transform`. In a live application, one unusual input would crash the service. Set `handle_unknown="ignore"` to encode an unknown category as all zeros instead:
+What if a new listing comes from Jaipur, a city the encoder never saw? By default, `transform()` raises `ValueError: Found unknown categories ['Jaipur'] in column 0 during transform`. In a live app, one unusual input would crash the service. Set `handle_unknown="ignore"` to encode an unknown category as all zeros instead:
 
 ```python
 safe_encoder = OneHotEncoder(sparse_output=False, handle_unknown="ignore")
@@ -583,13 +583,13 @@ Output:
 [[0. 0. 0.]]
 ```
 
-pandas also has `pd.get_dummies()`, which creates similar columns. Prefer `OneHotEncoder` for machine learning: it remembers the categories it learned during `fit()`, so new data is always encoded into the same columns in the same order.
+pandas also has `pd.get_dummies()`, which makes similar columns. Prefer `OneHotEncoder` for machine learning. It remembers the categories from `fit()`, so new data always gets the same columns in the same order.
 
 ---
 
 ## 7. ColumnTransformer: Different Steps for Different Columns
 
-The house data has numeric columns, which should be scaled, and text columns, which must be one-hot encoded. A **`ColumnTransformer`** applies a different transformer to each group of columns and joins the results side by side. Placed inside a pipeline, it gives one object that goes from the raw DataFrame to a prediction.
+The house data has number columns, which should be scaled, and text columns, which must be one-hot encoded. A **`ColumnTransformer`** applies a different transformer to each group of columns and joins the results side by side. Inside a pipeline, it gives one object that goes from the raw DataFrame to a prediction.
 
 ![ColumnTransformer sends the 5 number columns through StandardScaler and the 3 text columns through OneHotEncoder. The results, 5 scaled columns and 11 one-hot columns, are joined side by side into 16 model inputs.](images/column-transformer.svg)
 
@@ -650,16 +650,16 @@ R2  : 0.847
 How it works:
 
 - `ColumnTransformer` takes a list of `(name, transformer, columns)` tuples. Here, `StandardScaler` handles the five numeric columns and `OneHotEncoder` handles the three text columns.
-- `build_preprocessor()` returns a new, unfitted `ColumnTransformer` each time it is called. Each pipeline then gets its own copy, and fitting one pipeline never changes another.
-- The pipeline receives the raw DataFrame, text and all. You never call `fit_transform()` yourself, so there is no opportunity for data leakage.
-- Compare with Day 25, which used the same linear regression and the same split, but only numeric features:
+- `build_preprocessor()` returns a new, unfitted `ColumnTransformer` each time. Each pipeline gets its own copy, so fitting one never changes another.
+- The pipeline receives the raw DataFrame, text and all. You never call `fit_transform()` yourself, so data cannot leak by accident.
+- Compare with Day 25, which used the same model and split, but only numeric features:
 
 | Model | MAE (lakh) | R2 |
 |---|---|---|
 | Day 25: numeric features only | 36.0 | 0.245 |
 | Day 26: numeric and categorical features | 17.0 | 0.847 |
 
-The model is the same. Only the information it receives has changed. Good features matter more than a clever model.
+The model is the same. Only its input has changed. Good features matter more than a clever model.
 
 ### Inspecting the steps
 
@@ -684,16 +684,16 @@ The eight original columns became 16 model inputs: 5 scaled numeric columns, 5 c
 
 ## 8. Cross-Validation
 
-In Day 25's practice (Exercise 7), the same linear regression scored anywhere from 0.129 to 0.295 depending on which rows ended up in the test set. One split gives one noisy measurement. There is a second problem: if you try many models and keep the one with the best test score, you have used the test set to make a decision, and its score is no longer an honest measurement.
+In Day 25's practice (Exercise 7), the same linear regression scored anywhere from 0.129 to 0.295, depending on which rows landed in the test set. One split gives one noisy measurement. There is a second problem. If you try many models and keep the one with the best test score, you have used the test set to make a choice, so its score is no longer honest.
 
 ![Five-fold cross-validation. The data is cut into five folds. Each round, a different fold is the test set and the other four train the model. The five scores are averaged.](images/cross-val.svg)
 
-**Cross-validation** addresses both problems, using the training data only. With 5-fold cross-validation:
+**Cross-validation** solves both problems, using the training data only. With 5-fold cross-validation:
 
-1. The training data is divided into 5 equal parts, called **folds**.
-2. The model is trained on 4 folds and evaluated on the fifth.
-3. This repeats 5 times, so that each fold is used for evaluation exactly once.
-4. You get 5 scores. Their mean is a more reliable estimate than one split, and their standard deviation shows how stable the model is.
+1. The training data is cut into 5 equal parts, called **folds**.
+2. The model trains on 4 folds and is scored on the fifth.
+3. This repeats 5 times, so each fold is scored exactly once.
+4. You get 5 scores. Their mean is more reliable than one split. Their standard deviation shows how stable the model is.
 
 ```python
 from sklearn.model_selection import KFold, cross_val_score
@@ -714,13 +714,13 @@ Mean R2: 0.881 (std 0.009)
 
 How it works:
 
-- `KFold` defines how the data is cut. `shuffle=True` with a `random_state` mixes the rows reproducibly before cutting.
-- `cross_val_score()` trains a fresh copy of the pipeline for each fold. Because scaling and encoding are inside the pipeline, they are refitted on the 4 training folds every time. This is why pipelines matter: without them, cross-validation would leak data.
+- `KFold` defines how the data is cut. `shuffle=True` with a `random_state` mixes the rows the same way every run.
+- `cross_val_score()` trains a fresh copy of the pipeline for each fold. Scaling and encoding are inside the pipeline, so they are refitted on the 4 training folds every time. This is why pipelines matter: without them, cross-validation would leak data.
 - `scoring="r2"` selects the metric. Other options include `"neg_mean_absolute_error"` and, for classifiers, `"accuracy"`, `"precision"`, `"recall"` and `"f1"`. Error metrics are negated (`neg_`) because scikit-learn always treats a higher score as better.
 
 ### Comparing models
 
-Cross-validation is the fair way to choose between models. A **random forest** trains many decision trees, each on a random sample of the rows, and averages their predictions. The individual trees overfit in different directions, so their average is far more stable than any single tree.
+Cross-validation is the fair way to choose between models. A **random forest** trains many decision trees, each on a random sample of the rows, and averages their predictions. Each tree makes different mistakes, so the average is much more stable than any single tree.
 
 ```python
 from sklearn.ensemble import RandomForestRegressor
@@ -749,12 +749,12 @@ Decision tree (depth 6)  mean R2 0.888  std 0.034
 Random forest            mean R2 0.924  std 0.027
 ```
 
-- The random forest has the highest mean R2. Random forest results can differ in the last digit between computers (for example 0.923 instead of 0.924), because of tiny differences in floating-point arithmetic.
-- The single decision tree has a similar mean to linear regression, but its standard deviation is almost four times larger: its quality depends much more on which rows it sees.
+- The random forest has the highest mean R2. Its result can differ in the last digit between computers (for example 0.923 instead of 0.924), because of tiny differences in floating-point arithmetic.
+- The single decision tree has a similar mean to linear regression, but its standard deviation is almost four times larger. Its quality depends much more on which rows it sees.
 - `n_estimators=200` is the number of trees. It is a hyperparameter.
-- This comparison used only the training data. The test set is still unseen and can give an honest final score in Section 10.
+- This comparison used only the training data. The test set is still unseen, so it can give an honest final score in Section 10.
 
-The professional workflow is therefore:
+The usual workflow is:
 
 1. Split once into training and test sets.
 2. Compare models and hyperparameters with cross-validation on the training set.
@@ -765,7 +765,7 @@ The professional workflow is therefore:
 
 ## 9. Saving and Loading a Model with joblib
 
-Training can take minutes or hours on real data. You do not want to retrain every time a user asks for a price. Instead, you save the trained pipeline to a file once, and the application loads the file. Saving an object from memory into a file is called **serialisation**. scikit-learn recommends the `joblib` library, which pip installed together with scikit-learn.
+Training can take minutes or hours on real data. You do not want to retrain every time a user asks for a price. Instead, save the trained pipeline to a file once, and let the application load the file. Saving an object from memory into a file is called **serialisation**. scikit-learn recommends the `joblib` library, which pip installed along with scikit-learn.
 
 ![Train once and save the whole pipeline with joblib.dump to house_price_model.joblib. Later, joblib.load reads the file and the loaded model predicts at once: Rs. 84.0 lakh for a new listing. Only load files you trust.](images/joblib-save.svg)
 
@@ -784,7 +784,7 @@ Output:
 house_price_model.joblib True
 ```
 
-Load the file and use it, exactly as you would use the original pipeline:
+Load the file and use it just like the original pipeline:
 
 ```python
 loaded_model = joblib.load(MODEL_PATH)
@@ -811,18 +811,18 @@ Estimated price: Rs. 84.0 lakh
 
 How it works:
 
-- `joblib.dump(obj, path)` writes the object to a file. `compress=3` makes the file smaller (from 0 for no compression to 9 for maximum compression).
-- The saved file contains the **whole pipeline**: the scaler's means, the encoder's categories and the model's coefficients. The loaded model accepts raw input with text columns, exactly like the original.
+- `joblib.dump(obj, path)` writes the object to a file. `compress=3` makes the file smaller (0 means no compression, 9 means the most).
+- The file holds the **whole pipeline**: the scaler's means, the encoder's categories and the model's coefficients. The loaded model accepts raw input with text columns, just like the original.
 - `MODEL_PATH` is built from `__file__`, so the model is saved next to the script, whichever folder you run it from.
-- A list containing one dictionary, `pd.DataFrame([{...}])`, creates a one-row DataFrame.
+- `pd.DataFrame([{...}])`, a list holding one dictionary, creates a one-row DataFrame.
 
 Three rules for saved models:
 
-- **Only load files you trust.** Loading a joblib file can run code stored inside it. Never load a model file downloaded from an unknown source.
-- **Use the same library versions.** A model saved with scikit-learn 1.10.0 should be loaded with 1.10.0. A different version raises an `InconsistentVersionWarning` and may behave differently. Pinned versions in `requirements.txt` (Day 12) prevent this problem.
-- **Keep large model files out of Git.** A small linear model is a few kilobytes, but a random forest can be several megabytes. Add `*.joblib` to `.gitignore` and keep the training script in Git instead, so anyone can recreate the file.
+- **Only load files you trust.** Loading a joblib file can run code stored inside it. Never load a model file from an unknown source.
+- **Use the same library versions.** A model saved with scikit-learn 1.10.0 should be loaded with 1.10.0. Another version raises an `InconsistentVersionWarning` and may behave differently. Pinned versions in `requirements.txt` (Day 12) prevent this.
+- **Keep large model files out of Git.** A small linear model is a few kilobytes, but a random forest can be several megabytes. Add `*.joblib` to `.gitignore` and commit the training script instead, so anyone can recreate the file.
 
-On Day 27, you will load a saved pipeline like this one inside a web API, so that other programs can request price estimates over the network.
+On Day 27 you will load a saved pipeline like this inside a web API, so other programs can ask it for price estimates.
 
 ---
 
@@ -904,9 +904,9 @@ Saved model to house_price_model.joblib
 
 Notes:
 
-- The test R2 (0.939) is close to the cross-validation estimate (0.924). This agreement is a good sign that the model generalises and that nothing has leaked.
-- Over two days, the typical error fell from 44.2 lakh (baseline) to 36.0 lakh (Day 25) and now 9.1 lakh, by adding the right features, preparing them correctly and choosing the model with cross-validation.
-- The structure (constants at the top, a `build_model()` function, a `main()` function and the `if __name__ == "__main__":` guard from Day 12) is the standard layout of a training script.
+- The test R2 (0.939) is close to the cross-validation estimate (0.924). This is a good sign: the model works on new data and nothing has leaked.
+- Over two days, the typical error fell from 44.2 lakh (baseline) to 36.0 lakh (Day 25) and now 9.1 lakh. The gains came from better features, correct preparation and choosing the model with cross-validation.
+- The layout (constants at the top, a `build_model()` function, a `main()` function and the `if __name__ == "__main__":` guard from Day 12) is the standard shape of a training script.
 
 ---
 

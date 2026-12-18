@@ -6,8 +6,8 @@
 - Attempt each exercise for at least 20 minutes before opening a hint.
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 8 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
-- Treat every exercise as an interview question. Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
-- Draw the input on paper first. Boxes for list items, arrows for the steps.
+- Before coding, write a comment with: the problem in your own words, two examples (one of them an edge case such as an empty list), and the simplest slow idea. After coding, add a comment with the time and space complexity.
+- Draw the input on paper first: boxes for list items, arrows for the steps.
 - Do not call `sorted()` or `.sort()` in Exercises 1, 2, 3, 7 and 8. In the others, the built-in sort is the right tool.
 
 ---
@@ -16,7 +16,7 @@
 
 ### Exercise 1: Count the swaps
 
-Write `bubble_sort_count(items)` that bubble sorts a copy of `items` and returns a tuple: the sorted list and the number of swaps it made. Stop early when a pass makes no swaps. The swap count tells you how far the list was from sorted.
+Write `bubble_sort_count(items)` that bubble sorts a copy of `items` and returns a tuple: the sorted list and the number of swaps it made. Stop early when a pass makes no swaps. Do not change `items` itself.
 
 ```python
 print(bubble_sort_count([5, 1, 4, 2, 8]))
@@ -41,14 +41,14 @@ Start from the `bubble_sort` in lesson Section 2. Add a counter that goes up by 
 
 <details><summary>Hint 2</summary>
 
-An empty list has no passes at all: `range(len(a) - 1)` is `range(-1)`, which is empty, so the loop never runs. Check that your function still returns `([], 0)`.
+An empty list has no passes at all: `range(len(items) - 1)` is `range(-1)`, which is empty, so the loop never runs. Check that your function still returns `([], 0)`.
 </details>
 
 ---
 
 ### Exercise 2: Insertion sort with a key
 
-Write `insertion_sort(items, key=None)` that returns a new sorted list. When `key` is given, compare `key(item)` instead of the items themselves, like `sorted()` does. Your sort must be stable: words of equal length keep their order.
+Write `insertion_sort(items, key=None)` that returns a new sorted list in ascending order. When `key` is given, compare `key(item)` instead of the items themselves, like `sorted()` does. Your sort must be stable: items with equal keys keep their original order, so `"pear"` stays before `"kiwi"`.
 
 ```python
 print(insertion_sort([3, 1, 2]))
@@ -66,7 +66,7 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-When `key` is `None`, replace it with a function that returns the item unchanged: `lambda x: x`. Then the rest of the code can always call `key(...)`.
+When `key` is `None`, replace it with a function that returns the item unchanged: `lambda item: item`. Then the rest of the code can always call `key(...)`.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -78,7 +78,7 @@ Stability depends on one symbol. Shift a card right only while its key is **stri
 
 ### Exercise 3: Merge two price lists
 
-Two shops send you their prices, each list already sorted. Write `merge_unique(a, b)` that returns one sorted list with every price once. It must run in O(a + b) time, using the two-pointer merge from lesson Section 5.
+Two shops send you their prices, each list already sorted in ascending order. Write `merge_unique(prices_a, prices_b)` that returns one sorted list with every price exactly once. It must run in O(n + m) time, where n and m are the two lengths, using the two-pointer merge from lesson Section 5.
 
 ```python
 print(merge_unique([1, 3, 5, 7], [2, 3, 6, 7, 9]))
@@ -96,7 +96,7 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Write a small helper `add(x)` that appends `x` only if the result is empty or its last item is different from `x`. Because the output is sorted, a duplicate can only ever be equal to the last item.
+Write a small helper `add(price)` that appends `price` only if the result is empty or its last item is different from `price`. Because the output is sorted, a duplicate can only ever be equal to the last item.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -110,7 +110,7 @@ Use `add` everywhere you would append: inside the main loop and in the two loops
 
 ### Exercise 4: Game leaderboard
 
-A puzzle game ranks players by score, highest first. Ties are broken by time in seconds, fastest first, and then by name, A to Z. Write `rank_players(players)` that returns the ranked list, using one call to `sorted()` with a tuple key.
+A puzzle game ranks players by score, highest first. Ties are broken by time in seconds, fastest first, and then by name, A to Z. Write `rank_players(players)` that takes a list of dicts and returns a new ranked list, using one call to `sorted()` with a tuple key.
 
 ```python
 players = [
@@ -120,8 +120,8 @@ players = [
     {"name": "Kabir", "score": 95, "time": 52},
     {"name": "Aditi", "score": 72, "time": 30},
 ]
-for place, p in enumerate(rank_players(players), 1):
-    print(place, p["name"], p["score"], p["time"])
+for place, player in enumerate(rank_players(players), 1):
+    print(place, player["name"], player["score"], player["time"])
 ```
 
 Expected output:
@@ -148,7 +148,7 @@ Only the score must go from high to low. Put a minus sign in front of the score 
 
 ### Exercise 5: Sort by frequency
 
-A shop wants its most-sold product codes first. Write `sort_by_frequency(items)` that returns the items sorted so the most frequent value comes first. When two values appear equally often, the smaller value comes first. Every copy of a value stays in the result.
+Write `sort_by_frequency(items)` that returns a new list of the items sorted so the most frequent value comes first. When two values appear equally often, the smaller value comes first. Every copy of a value stays in the result.
 
 ```python
 print(sort_by_frequency([1, 1, 2, 2, 2, 3]))
@@ -171,14 +171,14 @@ Count first, in one O(n) pass. `collections.Counter` does this for you.
 
 <details><summary>Hint 2</summary>
 
-The key for an item `x` is a tuple: the count, made negative so that bigger counts come first, then `x` itself. Total time: O(n) to count plus O(n log n) to sort.
+The key for an item is a tuple: its count, made negative so that bigger counts come first, then the item itself. Total time: O(n) to count plus O(n log n) to sort.
 </details>
 
 ---
 
 ### Exercise 6: Sort app versions
 
-An app store lists versions such as `"1.10"` and `"1.2.1"`. Sorting them as text puts `"1.10"` before `"1.2"`, which is wrong. Write `sort_versions(versions)` that sorts them the way people read them: compare the first number, then the second, and so on. A shorter version comes first when it is a prefix of a longer one, so `"1.2"` comes before `"1.2.0"`.
+Version numbers look like `"1.10"` and `"1.2.1"`. Sorting them as text puts `"1.10"` before `"1.2"`, which is wrong. Write `sort_versions(versions)` that returns a new list sorted the way people read versions: compare the first number, then the second, and so on. A shorter version comes first when it is a prefix of a longer one, so `"1.2"` comes before `"1.2.0"`.
 
 ```python
 print(sort_versions(["1.10", "1.2", "1.2.1", "0.9", "1.2.0"]))
@@ -210,7 +210,7 @@ Tuples already compare item by item, and a shorter tuple that matches the start 
 
 ### Exercise 7: Count inversions
 
-An **inversion** is a pair of positions `i < j` where `nums[i] > nums[j]`. The count measures how far a list is from sorted. Music apps use it to compare two people's rankings of the same songs. Write `count_inversions(nums)` in O(n log n) time. The O(n^2) version with two loops is your test reference.
+An **inversion** is a pair of positions `i < j` where `nums[i] > nums[j]`. The count measures how far a list is from sorted. Write `count_inversions(nums)` that returns the number of inversions in O(n log n) time. Write the O(n^2) version with two loops too, and use it to check your answers.
 
 ```python
 print(count_inversions([2, 4, 1, 3, 5]))
@@ -242,7 +242,7 @@ The crossing inversions are found in the merge step. When you take `right[j]` be
 
 ### Exercise 8: Merge k sorted lists
 
-A news app collects headlines from several sources. Each source sends its list already sorted by time. Write `merge_k(lists)` that returns one sorted list. Merge the lists in pairs, round after round, like the merge half of merge sort: with `k` lists of `N` items in total, this takes O(N log k) time.
+Write `merge_k(lists)` that takes a list of lists, each already sorted in ascending order, and returns one sorted list of all their items. Merge the lists in pairs, round after round, like the merge half of merge sort: with `k` lists of `N` items in total, this takes O(N log k) time.
 
 ```python
 print(merge_k([[1, 4, 9], [2, 5], [3, 6, 7, 8]]))
@@ -262,7 +262,7 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Write a `merge2(a, b)` helper first. Then, while there is more than one list, build a new list of lists by merging lists 0 and 1, lists 2 and 3, and so on. An odd list out passes to the next round unchanged.
+Write a `merge_two(first, second)` helper first. Then, while there is more than one list, build a new list of lists by merging lists 0 and 1, lists 2 and 3, and so on. An odd list out passes to the next round unchanged.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -279,7 +279,7 @@ Build a tool that runs your own sorts side by side, checks they are correct and 
 **Requirements**
 
 - [ ] Your own `bubble_sort`, `insertion_sort`, `merge_sort` and `quick_sort` (last item as pivot), each returning a new sorted list
-- [ ] Each sort also counts its comparisons in a shared counter, such as a dictionary or a global variable that you reset before every run
+- [ ] Each sort also counts its comparisons in a shared counter, such as a dictionary `counter = {"comparisons": 0}` that you reset before every run
 - [ ] `make_inputs(n)` returns four lists of size `n`: random (`random.sample(range(n), n)`), sorted, reversed and nearly sorted (sorted, then swap 5 random pairs)
 - [ ] Every result is checked against `sorted()`; the program stops with a clear message if any sort is wrong
 - [ ] A report prints a table of comparison counts for `n = 300`: one row per sort, one column per input type
@@ -297,7 +297,7 @@ quick              2578      44850      44850      20448
 
 <details><summary>Hint 1</summary>
 
-Keep the counting out of the sort logic: write a helper `less(a, b)` that adds one to the counter and returns `a < b`, and use it for every comparison. Then the four sorts count in exactly the same way.
+Keep the counting out of the sort logic: write a helper `less(left, right)` that adds one to the counter and returns `left < right`, and use it for every comparison. Then the four sorts count in exactly the same way.
 </details>
 
 <details><summary>Hint 2</summary>

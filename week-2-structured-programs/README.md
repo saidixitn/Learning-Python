@@ -1,6 +1,6 @@
 # Week 2: Structured Programs
 
-Week 1 taught the building blocks. This week teaches how to organise them. Real programs are split into functions, handle errors without crashing, save their data to files, are divided into modules, and model real things with classes. These are the habits that separate a script that works once from a program that can be maintained, tested and shared.
+Week 1 taught the building blocks. This week teaches how to organise them. You split programs into functions, handle errors without crashing, save data to files, split code into modules, and model real things with classes. These habits make programs easier to fix, test and share.
 
 ## Objectives
 
@@ -25,11 +25,11 @@ By the end of this week you will be able to:
 | [13](day-13-oop-part-1/lesson.md) | Object-oriented programming, part 1 | Bank Account System |
 | [14](day-14-oop-part-2-review/lesson.md) | Object-oriented programming, part 2, and Week 2 review | Expense Tracker (rebuilt with classes) |
 
-**Important:** Day 12 is where you create your virtual environment and install the libraries for Weeks 3 and 4. Complete its setup steps fully before moving on.
+**Important:** on Day 12 you create a virtual environment and install the libraries for Weeks 3 and 4. Finish all its setup steps before you move on.
 
 ## Week 2 Completion Criteria
 
-You are ready for Week 3 when you can, without assistance:
+You are ready for Week 3 when you can, on your own:
 
 - [ ] split a program into small functions, each with one job
 - [ ] handle invalid input and missing files with exception handling

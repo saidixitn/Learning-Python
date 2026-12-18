@@ -6,8 +6,8 @@
 - Attempt each exercise for at least 20 minutes before opening a hint.
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 4 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
-- Treat every exercise as an interview question. Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
-- Draw the input on paper first. Boxes for list items, arrows for the steps.
+- Before coding, write a comment with: the problem in your own words, two examples (one of them an edge case such as an empty list), and the simplest slow idea. After coding, add a comment with the time and space complexity.
+- Draw the input on paper first: boxes for list items, arrows for the steps.
 
 ---
 
@@ -15,7 +15,7 @@
 
 ### Exercise 1: Sorted squares
 
-A thermometer logs temperature changes, sorted from lowest to highest, and some are negative. Write `squares_sorted(nums)` that returns the square of every number, sorted from smallest to largest. Do it in O(n) time, without calling `sorted()`.
+Write `squares_sorted(nums)`. The input `nums` is sorted from lowest to highest, and some numbers may be negative. Return a new list with the square of every number, sorted from smallest to largest. Do it in O(n) time, without calling `sorted()`.
 
 ```python
 print(squares_sorted([-4, -1, 0, 3, 10]))
@@ -45,12 +45,12 @@ Create a result list of the right length filled with zeros. Fill it from the **b
 
 ### Exercise 2: Remove a value in place
 
-Write `remove_value(nums, val)` that removes every copy of `val` from `nums` **in place** and returns `k`, the number of items left. The first `k` slots must hold the kept items in their original order. Do not create a new list and do not call `remove()`.
+Write `remove_value(nums, value)`. It removes every copy of `value` from `nums` **in place** and returns the number of items kept. The first slots of `nums`, up to that number, must hold the kept items in their original order. What is left after them does not matter. Do not create a new list and do not call `remove()`.
 
 ```python
-for nums, val in (([3, 2, 2, 3], 3), ([0, 1, 2, 2, 3, 0, 4, 2], 2), ([], 1)):
-    k = remove_value(nums, val)
-    print(k, nums[:k])
+for nums, value in (([3, 2, 2, 3], 3), ([0, 1, 2, 2, 3, 0, 4, 2], 2), ([], 1)):
+    kept = remove_value(nums, value)
+    print(kept, nums[:kept])
 ```
 
 Expected output:
@@ -68,14 +68,14 @@ This is the read and write pattern from lesson Section 5. The reader visits ever
 
 <details><summary>Hint 2</summary>
 
-When the item at the reader is not `val`, copy it to the writer's slot and move the writer one step. At the end, the writer's position is `k`.
+When the item at the reader is not `value`, copy it to the writer's slot and move the writer one step. At the end, the writer's position is the number of items kept.
 </details>
 
 ---
 
 ### Exercise 3: Best average of k readings
 
-A weather station records one temperature per hour. Write `max_average(temps, k)` that returns the highest average of any `k` readings in a row, rounded to 2 decimal places. Use a sliding window, O(n) time.
+A weather station records one temperature per hour. Write `max_average(temps, k)`. It returns the highest average of any `k` readings in a row, rounded to 2 decimal places with `round()`. You can assume `1 <= k <= len(temps)`. Use a sliding window, O(n) time.
 
 ```python
 print(max_average([1, 12, -5, -6, 50, 3], 4))
@@ -107,7 +107,7 @@ Start with the total of the first `k` readings. For each new reading, add it and
 
 ### Exercise 4: Letters in order
 
-A search box accepts shortcuts: typing `"pto"` matches `"python"`, because p, t and o appear in that order, with gaps allowed. Write `is_subsequence(small, big)` that returns `True` if every character of `small` appears in `big` in the same order.
+A search box accepts shortcuts: typing `"pto"` matches `"python"`, because p, t and o appear in that order, with gaps allowed. Write `is_subsequence(small, big)`. It returns `True` if every character of `small` appears in `big` in the same order, and `False` otherwise.
 
 ```python
 print(is_subsequence("abc", "ahbgdc"))
@@ -139,7 +139,7 @@ The answer is `True` when the pointer in `small` reaches the end of `small`. Wha
 
 ### Exercise 5: Two kinds of fruit
 
-You walk along a row of fruit trees with two baskets. Each basket holds only one kind of fruit, but as much as you like. You must pick from every tree in a run of neighbouring trees. Write `longest_k_distinct(items, k)` that returns the length of the longest run with at most `k` different kinds. It must work for strings and for lists.
+Write `longest_k_distinct(items, k)`. It returns the length of the longest run of neighbouring items that holds at most `k` different values. It must work for strings and for lists. Example: picking fruit along a row of trees with two baskets, where each basket holds one kind of fruit, is this problem with `k = 2`.
 
 ```python
 print(longest_k_distinct("eceba", 2))
@@ -171,18 +171,18 @@ While the window is invalid, lower the count of the item at `left` and move `lef
 
 ### Exercise 6: Merge from the back
 
-List `a` has room for `m + n` numbers: its first `m` slots are sorted numbers and the last `n` slots are zeros. List `b` holds `n` sorted numbers. Write `merge_into(a, m, b, n)` that merges `b` into `a` **in place**, so `a` ends up fully sorted. Use O(1) extra space.
+Write `merge_into(main, main_count, extra, extra_count)`. The list `main` has room for `main_count + extra_count` numbers. Its first `main_count` slots hold sorted numbers, and the rest are zeros. The list `extra` holds `extra_count` sorted numbers. Merge `extra` into `main` **in place**, so `main` ends up fully sorted. The function returns nothing. Use O(1) extra space.
 
 ```python
-a = [1, 2, 3, 0, 0, 0]
-merge_into(a, 3, [2, 5, 6], 3)
-print(a)
-a = [4, 5, 0, 0]
-merge_into(a, 2, [1, 2], 2)
-print(a)
-a = [0]
-merge_into(a, 0, [7], 1)
-print(a)
+main = [1, 2, 3, 0, 0, 0]
+merge_into(main, 3, [2, 5, 6], 3)
+print(main)
+main = [4, 5, 0, 0]
+merge_into(main, 2, [1, 2], 2)
+print(main)
+main = [0]
+merge_into(main, 0, [7], 1)
+print(main)
 ```
 
 Expected output:
@@ -195,12 +195,12 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Merging from the front would overwrite numbers of `a` you have not used yet. The empty slots are at the **back**, so fill from the back: compare the largest remaining numbers of `a` and `b`, and write the larger one into the last free slot.
+Merging from the front would overwrite numbers of `main` you have not used yet. The empty slots are at the **back**, so fill from the back. Compare the largest remaining numbers of `main` and `extra`, and write the larger one into the last free slot.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Use three pointers: `i = m - 1`, `j = n - 1` and `w = m + n - 1`. Loop while `j >= 0`. If `a` runs out first, keep copying from `b`. If `b` runs out first, the rest of `a` is already in place.
+Use three pointers: `i = main_count - 1`, `j = extra_count - 1` and `write = main_count + extra_count - 1`. Loop while `j >= 0`. If `main` runs out first, keep copying from `extra`. If `extra` runs out first, the rest of `main` is already in place.
 </details>
 
 ---
@@ -209,7 +209,7 @@ Use three pointers: `i = m - 1`, `j = n - 1` and `w = m + n - 1`. Loop while `j 
 
 ### Exercise 7: Minimum window containing all letters
 
-Write `min_window(s, t)` that returns the shortest substring of `s` that contains every character of `t`, including repeats. If there is none, return `""`. Aim for O(len(s) + len(t)) time.
+Write `min_window(text, chars)`. It returns the shortest substring of `text` that contains every character of `chars`, including repeats. If several are equally short, return the leftmost. If there is none, return `""`. Aim for O(len(text) + len(chars)) time.
 
 ```python
 print(repr(min_window("ADOBECODEBANC", "ABC")))
@@ -229,7 +229,7 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Keep `need = Counter(t)` and a number `missing = len(t)`. When the character entering on the right is still needed (its count is above 0), `missing` goes down by 1. Lower its count in `need` either way.
+Keep `need = Counter(chars)` and a number `missing = len(chars)`. When the character entering on the right is still needed (its count is above 0), `missing` goes down by 1. Lower its count in `need` either way.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -241,7 +241,7 @@ When `missing` is 0, the window is valid: record it if it is the shortest so far
 
 ### Exercise 8: Trapping rain water
 
-After a storm, rain collects between walls of different heights. Each wall is 1 unit wide. Write `trap_rain(heights)` that returns the total units of water trapped. Aim for O(n) time and O(1) extra space.
+After a storm, rain collects between walls of different heights. Each wall is 1 unit wide. Write `trap_rain(heights)`, which returns the total units of water trapped. Aim for O(n) time and O(1) extra space.
 
 ```python
 print(trap_rain([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]))
@@ -277,8 +277,8 @@ Build a tool that studies the request times of a small website and protects it f
 
 **Requirements**
 
-- [ ] `busiest_window(times, w)` takes a sorted list of request times in whole seconds and returns `(start, count)`: `count` is the most requests that fall within any `w` seconds, and `start` is the time of the first request in that window. If two windows tie, keep the earlier one. A window of 5 seconds ending at time `t` covers the times `t - 4` to `t`.
-- [ ] `rate_limit(times, limit, w)` returns a list of `"allow"` or `"block"`, one per request. A request is allowed when fewer than `limit` **allowed** requests happened in the `w` seconds up to and including it. Blocked requests do not count.
+- [ ] `busiest_window(times, seconds)` takes a sorted list of request times in whole seconds and returns `(start, count)`. `count` is the most requests that fall within any window of `seconds` seconds, and `start` is the time of the first request in that window. If two windows tie, keep the earlier one. A window of 5 seconds ending at time 34 covers the times 30 to 34.
+- [ ] `rate_limit(times, limit, seconds)` returns a list of `"allow"` or `"block"`, one per request. A request is allowed when fewer than `limit` **allowed** requests happened in the `seconds`-second window that ends at it. Blocked requests do not count.
 - [ ] `per_bucket(times, size, end)` returns how many requests fall in each block of `size` seconds from 0 up to, but not including, `end`. The report uses `size=10` and `end=60`, so the blocks are 0 to 9, 10 to 19, and so on up to 50 to 59.
 - [ ] `moving_average(values, k)` returns the average of each `k` neighbouring values, rounded to 1 decimal place, using a running total. The report applies it to the per-bucket counts with `k=3`.
 - [ ] Every function is O(n) or better. Write the complexity above each one.

@@ -3,8 +3,8 @@
 ## Instructions
 
 - Type every program yourself. Do not copy and paste.
-- Attempt each exercise for at least 20 minutes before opening a hint.
-- No full solutions are provided. The hints point you in the right direction; the code is yours to write.
+- Try each exercise for at least 20 minutes before opening a hint.
+- There are hints, not full solutions.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run it with `python ex1.py`.
 
 ---
@@ -17,7 +17,9 @@
 foods = ["biryani", "dosa", "momos", "pav bhaji", "chole bhature", "pizza"]
 ```
 
-Print each of the following on its own line: the first food, the last food, the third food, the first three foods, the last two foods, and the whole list in reverse order.
+Print, each on its own line: the first food, the last food, the third food, the first three foods, the last two foods, and the whole list reversed.
+
+Expected output:
 
 ```
 biryani
@@ -30,7 +32,7 @@ momos
 
 <details><summary>Hint</summary>
 
-With zero-based indexing, the third food is at index `2`. The last element has index `-1`. The slices you need have the forms `[:3]`, `[-2:]` and `[::-1]`.
+Counting starts at 0, so the third food is at index `2`. The last element is at index `-1`. The slices you need look like `[:3]`, `[-2:]` and `[::-1]`.
 
 </details>
 
@@ -42,7 +44,9 @@ With zero-based indexing, the third food is at index `2`. The last element has i
 marks = [78, 92, 45, 88, 67, 95, 52]
 ```
 
-Print the highest mark, the lowest mark, the total, the average rounded to 2 decimal places, and the marks sorted from highest to lowest.
+Print the highest mark, the lowest mark, the total, the average (2 decimal places), and the marks sorted from highest to lowest.
+
+Expected output:
 
 ```
 Highest: 95
@@ -54,7 +58,7 @@ Sorted : [95, 92, 88, 78, 67, 52, 45]
 
 <details><summary>Hint</summary>
 
-The built-in functions `max()`, `min()`, `sum()` and `len()` do most of the work. For the sorted list, use `sorted()` with the `reverse=True` keyword argument, so the original list is not modified. The `.2f` format specifier from Day 2 controls the decimal places.
+`max()`, `min()`, `sum()` and `len()` do most of the work. For the sorted list, use `sorted()` with `reverse=True`, so the original list stays the same. Use the `.2f` format from Day 2 for the decimal places.
 
 </details>
 
@@ -62,7 +66,9 @@ The built-in functions `max()`, `min()`, `sum()` and `len()` do most of the work
 
 ### Exercise 3: Word analysis
 
-Ask the user for a sentence. Print the number of words, the longest word, and the words in alphabetical order.
+Ask the user for a sentence with the prompt `Sentence: `. Print the number of words, the longest word, and the words in alphabetical order.
+
+Sample run:
 
 ```
 Sentence: python makes ai engineering fun
@@ -73,13 +79,13 @@ Sorted: ['ai', 'engineering', 'fun', 'makes', 'python']
 
 <details><summary>Hint 1</summary>
 
-The string method `split()` converts the sentence into a list of words.
+`split()` turns the sentence into a list of words.
 
 </details>
 
 <details><summary>Hint 2</summary>
 
-For the longest word, iterate over the words and keep a variable that holds the longest word seen so far. Replace it whenever you find a longer one. This is a variation of the accumulator pattern. (Python also allows `max(words, key=len)`, using a key function, but write the loop version first.)
+For the longest word, loop over the words and keep a variable with the longest word so far. Replace it whenever you find a longer one. Write this loop yourself before trying the shortcut `max(words, key=len)`.
 
 </details>
 
@@ -93,7 +99,9 @@ For the longest word, iterate over the words and keep a variable that holds the 
 prices = [1299, 499, 2999, 199, 849, 3499, 999]
 ```
 
-Ask the user for a maximum budget. Print every price below the budget, the number of matching prices, and the cheapest one.
+Ask the user for a budget with the prompt `Budget: `. Print the list of prices below the budget, how many there are, and the cheapest one.
+
+Sample run:
 
 ```
 Budget: 1000
@@ -106,7 +114,7 @@ If no price is below the budget, print `No items within your budget.`
 
 <details><summary>Hint</summary>
 
-Use the filter pattern: start with an empty list, iterate over the prices, and `append()` only the prices that meet the condition. Then test whether the new list is empty. Like the empty string (Day 3), an empty list `[]` is falsy, so `if not matches:` is `True` when the list is empty. Note that `min()` on an empty list raises a `ValueError`, so check for an empty list before calling it.
+Use the filter pattern: start with an empty list, loop over the prices, and `append()` only the ones below the budget. An empty list counts as false (like the empty string on Day 3), so `if not matches:` is `True` when nothing matched. Check this before calling `min()`, because `min()` on an empty list raises a `ValueError`.
 
 </details>
 
@@ -118,7 +126,9 @@ Use the filter pattern: start with an empty list, iterate over the prices, and `
 emails = ["a@x.com", "b@x.com", "a@x.com", "c@x.com", "b@x.com"]
 ```
 
-Create a new list that contains each email address only once, in the order of first appearance.
+Build a new list that has each email address once, in the order they first appear. Print it.
+
+Expected output:
 
 ```
 ['a@x.com', 'b@x.com', 'c@x.com']
@@ -126,7 +136,7 @@ Create a new list that contains each email address only once, in the order of fi
 
 <details><summary>Hint</summary>
 
-Iterate over the emails. Before appending an address to the new list, use the `not in` operator to check that it is not already there.
+Loop over the emails. Before appending an address to the new list, check with `not in` that it is not already there.
 
 </details>
 
@@ -138,7 +148,7 @@ Iterate over the emails. Before appending an address to the new list, use the `n
 players = [("Aman", 340), ("Zoya", 512), ("Kabir", 289), ("Ira", 498), ("Dev", 401)]
 ```
 
-Print the three highest-scoring players, highest first, in this format:
+Print the three highest scorers, highest first, in this format:
 
 ```
 1. Zoya  - 512
@@ -148,13 +158,13 @@ Print the three highest-scoring players, highest first, in this format:
 
 <details><summary>Hint 1</summary>
 
-Review how the IPL leaderboard example in the lesson sorted a list of tuples by the second element, using a key function.
+Look at how the IPL leaderboard example in the lesson sorts a list of tuples by the second element with `key=`.
 
 </details>
 
 <details><summary>Hint 2</summary>
 
-After sorting, take the first three elements with a slice. Use `enumerate(..., start=1)` for the rank, and unpack each tuple into a name and a score. A left-aligned width specifier such as `{name:<5}` lines up the dashes.
+After sorting, take the first three with a slice. Use `enumerate(..., start=1)` for the rank, and unpack each tuple into a name and a score. `{name:<5}` pads the name to 5 spaces so the dashes line up.
 
 </details>
 
@@ -164,7 +174,9 @@ After sorting, take the first three elements with a slice. Use `enumerate(..., s
 
 ### Exercise 7: Palindrome checker
 
-Ask the user for a word or sentence. Report whether it reads the same forwards and backwards, ignoring spaces and letter case.
+Ask the user for text with the prompt `Text: `. Print `Palindrome` if it reads the same forwards and backwards (ignoring spaces and capital letters), otherwise `Not a palindrome`.
+
+Sample runs:
 
 ```
 Text: Never odd or even
@@ -176,17 +188,17 @@ Text: Python
 Not a palindrome
 ```
 
-Test your program with these inputs: `racecar` (palindrome), `Python` (not a palindrome), `Taco cat` (palindrome).
+Also test with `racecar` (palindrome) and `Taco cat` (palindrome).
 
 <details><summary>Hint 1</summary>
 
-First normalise the text: convert it to lowercase and remove the spaces with `replace(" ", "")`.
+First clean the text: make it lowercase and remove the spaces with `replace(" ", "")`.
 
 </details>
 
 <details><summary>Hint 2</summary>
 
-Then compare the normalised text with its reversed slice (`[::-1]`).
+Then compare the cleaned text with its reverse (`[::-1]`).
 
 </details>
 
@@ -202,7 +214,14 @@ grid = [
 ]
 ```
 
-Print: (1) the sum of each row, as a list, (2) the largest number in the whole grid, (3) the number in the centre, and (4) the main diagonal, from top-left to bottom-right, as a list.
+Print:
+
+1. the sum of each row, as a list
+2. the largest number in the grid
+3. the number in the centre
+4. the diagonal from top-left to bottom-right, as a list
+
+Expected output:
 
 ```
 Row sums: [12, 18, 15]
@@ -213,23 +232,23 @@ Diagonal: [3, 2, 5]
 
 <details><summary>Hint 1</summary>
 
-Each row is itself a list, so `sum(row)` and `max(row)` work inside a loop over the grid. Use the filter pattern's structure (an empty list and `append()`) to collect the row sums.
+Each row is a list, so `sum(row)` and `max(row)` work inside a loop over the grid. Collect the row sums with an empty list and `append()`.
 
 </details>
 
 <details><summary>Hint 2</summary>
 
-The diagonal elements are `grid[0][0]`, `grid[1][1]` and `grid[2][2]`. The row index and the column index are equal. Which `range()` gives you that index?
+The diagonal elements are `grid[0][0]`, `grid[1][1]` and `grid[2][2]`: the row and column numbers are the same. Which `range()` gives you those numbers?
 
 </details>
 
-Note: a rectangular grid of numbers is called a **matrix**. Machine learning models store their parameters in very large matrices of numbers. On Day 18, the NumPy library will make operations like these much shorter and faster.
+A grid of numbers like this is called a **matrix**. Machine learning models store their numbers in very large matrices. On Day 18, the NumPy library makes this kind of work shorter and faster.
 
 ---
 
 ## Project: Shopping List Manager
 
-Create `my-code/shopping_list.py`: a menu-driven program that keeps running until the user chooses to quit.
+Create `my-code/shopping_list.py`. It shows a menu, asks for a choice, and keeps running until the user picks Quit.
 
 **Menu:**
 
@@ -246,13 +265,15 @@ SHOPPING LIST
 **Requirements:**
 
 - [ ] Uses a `while True` loop and a list
-- [ ] **Add:** rejects empty input and duplicates (`milk is already in your list.`)
-- [ ] **Remove:** if the item is not in the list, prints a clear message instead of raising a `ValueError`
+- [ ] Item names are cleaned before use: `"  MILK "` becomes `"milk"`
+- [ ] **Add:** refuses empty input and items already in the list (`milk is already in your list.`)
+- [ ] **Remove:** if the item is missing, prints `eggs is not in your list.` instead of crashing
 - [ ] **Show:** prints a numbered list (`1. milk`), or `Your list is empty.`
-- [ ] Item names are normalised before they are stored: `"  MILK "` becomes `"milk"`
-- [ ] **Quit:** prints the number of items in the final list
+- [ ] **Sort** and **Clear** change the list and print a short confirmation
+- [ ] Any other choice prints `Please choose 1 to 6.`
+- [ ] **Quit:** prints how many items are in the list, then stops
 
-**Sample run:**
+**Sample run** (the menu is printed before each `Choose:`; it is left out here to save space):
 
 ```
 Choose: 1
@@ -270,14 +291,14 @@ Choose: 6
 Goodbye. You have 1 item(s) to buy.
 ```
 
-**Optional extension:** allow the user to add several items at once, separated by commas, such as `milk, eggs, bread`. Use `split(",")`, then normalise each piece before adding it.
+**Optional extension:** let the user add several items at once, separated by commas, such as `milk, eggs, bread`. Use `split(",")`, then clean each piece before adding it.
 
 ---
 
 ## Completion Checklist
 
-- [ ] All 8 exercises completed, or attempted for 20 minutes with hints
-- [ ] Shopping list manager built and tested with invalid input (empty text, duplicates, missing items, wrong menu numbers)
+- [ ] All 8 exercises completed, or tried for 20 minutes with hints
+- [ ] Shopping list manager built and tested with bad input (empty text, duplicates, missing items, wrong menu numbers)
 - [ ] Self-Check score of 4 out of 5 or better
 - [ ] Code committed and pushed to GitHub
 

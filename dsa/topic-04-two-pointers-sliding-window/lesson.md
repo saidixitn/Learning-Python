@@ -1,6 +1,6 @@
 # Topic 4: Two Pointers and Sliding Window
 
-Many interview problems about lists and strings have an obvious answer with two nested loops, and a much faster answer with one smart pass. This topic teaches the two patterns that give you that pass. **Two pointers** keeps two positions in the list and moves them toward each other, or in the same direction, so every item is visited only a few times. **Sliding window** keeps a stretch of neighbouring items, like the view from a train window, and updates a running result as the stretch moves, instead of recounting it from scratch. You will learn eleven classic problems built on these ideas, the step-by-step picture of each one, and a simple table that tells you which pattern a new problem needs. Most of them turn an O(n^2) solution into O(n).
+Many problems about lists and strings have a simple answer with two nested loops, and a faster answer with one pass. This topic teaches two patterns that give you that one pass. **Two pointers** keeps two positions in the list and moves them, so each item is visited only a few times. **Sliding window** keeps a stretch of neighbouring items and updates a running result as the stretch moves, instead of recounting it. Most of the problems here go from O(n^2) to O(n).
 
 **Time:** about 3 hours
 
@@ -68,7 +68,7 @@ Terms used from earlier topics: Big O, in place, worst case (Topic 1); index, sl
 
 ## 1. Two People on One Street
 
-Two friends stand at opposite ends of a street with houses numbered 0 to 9. They are looking for a pair of houses whose numbers add up to a target. Instead of each friend visiting every house, they walk toward each other. Every step, one of them moves one house closer. When they meet, they have looked at every house once. That is the whole idea of two pointers: **two positions that only move forward, so the total walking is n steps, not n x n.**
+Two friends stand at opposite ends of a street with houses numbered 0 to 9. They are looking for a pair of houses whose numbers add up to a target. Instead of each friend visiting every house, they walk toward each other. Every step, one of them moves one house closer. When they meet, they have looked at every house once. That is the idea of two pointers: **two positions that only move forward, so the total walking is n steps, not n x n.**
 
 ![A street of ten houses numbered 0 to 9. One walker starts at house 0 and one at house 9, and they walk toward each other until they meet in the middle, so every house is seen once. Checking every pair of houses would take 45 checks; walking inward takes at most 9 steps.](images/street-walkers.svg)
 
@@ -94,9 +94,9 @@ Output:
 (True, 15)
 ```
 
-Fifteen checks for six prices. With 100,000 prices it would be about 5 billion checks. In Section 3 the same answer takes 5 checks, because the list is sorted and two pointers can throw away a whole row of pairs with every step.
+Fifteen checks for six prices. With 100,000 prices it would be about 5 billion checks. In Section 3 a sorted list and two pointers find a pair in 5 checks, because each step rules out many pairs at once.
 
-Two pointers works when **a simple rule tells you which pointer to move**. The usual clues are: the input is sorted, you compare the two ends, or you need to edit the list in place. The three families are:
+Two pointers works when **a simple rule tells you which pointer to move**. The usual clues: the input is sorted, you compare the two ends, or you must edit the list in place. There are three kinds:
 
 | Family | Start | Move | Typical problems |
 |---|---|---|---|
@@ -136,9 +136,9 @@ Output:
 '' True
 ```
 
-Time O(n), because each letter is looked at once. Space O(1), because only two numbers are stored. The short way, `text == text[::-1]`, is also O(n) time but builds a reversed copy, so it uses O(n) space. In an interview, mention both and say why the pointer version saves memory.
+Time O(n), because each letter is looked at once. Space O(1), because only two numbers are stored. The short way, `text == text[::-1]`, is also O(n) time, but it builds a reversed copy, so it uses O(n) space.
 
-Real sentences have spaces, capitals and punctuation. The interview version asks you to ignore them. Each pointer simply skips anything that is not a letter or digit:
+Real sentences have spaces, capitals and punctuation. A common version of the problem ignores them. Each pointer skips anything that is not a letter or digit:
 
 ```python
 def is_clean_palindrome(text):
@@ -170,7 +170,7 @@ False
 
 ### Reversing and rotating in place
 
-You met this in Topic 2, Section 9; here it is again as an opposite-end pointer pattern. The same two pointers can reverse part of a list: swap the two ends, step inward, repeat. A helper that reverses the slice from `left` to `right` is useful far beyond reversing. Three reversals rotate a list: to move the last `k` songs of a playlist to the front, reverse the whole list, then reverse the first `k`, then reverse the rest.
+You met this in Topic 2, Section 9. The same two pointers can reverse part of a list: swap the two ends, step inward, repeat. Three reversals rotate a list. To move the last `k` songs of a playlist to the front, reverse the whole list, then reverse the first `k`, then reverse the rest.
 
 ![Rotating the list 1 to 7 right by 3 with three reversals. Reverse the whole list to get 7 6 5 4 3 2 1. Reverse the first 3 to get 5 6 7 4 3 2 1. Reverse the rest to get 5 6 7 1 2 3 4, the rotated list.](images/rotate-reversals.svg)
 
@@ -281,7 +281,7 @@ left=2 right=4 7 + 11 = 18 too big
 left=2 right=3 7 + 9 = 16 found
 ```
 
-This argument, "the pair I skip can never be the answer", is exactly what an interviewer wants to hear when they ask "why is this correct?"
+This argument, "the pair I skip can never be the answer", is how you explain why the method is correct.
 
 ---
 
@@ -291,7 +291,7 @@ A row of fence posts stands in a field, each with a different height. Pick two p
 
 ![Nine fence posts with heights 1, 8, 6, 2, 5, 4, 8, 3 and 7. The best container uses the post at index 1, height 8, and the post at index 8, height 7. The water between them is 7 wide and 7 high, the height of the shorter post, so it holds 49.](images/container-water.svg)
 
-Brute force tries every pair: O(n^2). The two-pointer idea starts with the widest container, the two end posts, and then moves the **shorter** post inward. Why the shorter one? Any container that keeps the shorter post is narrower and still limited by that same short height, so it can only hold less. The shorter post has nothing better to offer, so drop it.
+Brute force tries every pair: O(n^2). The two-pointer idea starts with the widest container, the two end posts. Then it moves the **shorter** post inward. Why the shorter one? Any other container that keeps the shorter post is narrower and still limited by that short height, so it holds less. The shorter post cannot do better, so drop it.
 
 ```python
 def max_water(heights):
@@ -324,7 +324,7 @@ The best container uses the posts at index 1 (height 8) and index 8 (height 7): 
 
 ## 5. Same Direction: Read and Write Pointers
 
-Some problems ask you to remove items from a list **in place**, without building a new list. Imagine tidying a bookshelf. A **reader** walks along the shelf and looks at every book. A **writer** stands at the next free spot on the left. When the reader finds a book worth keeping, the writer puts it in place and steps right. Books that are not kept are simply passed over and later written over.
+Some problems ask you to remove items from a list **in place**, without building a new list. Imagine tidying a bookshelf. A **reader** walks along the shelf and looks at every book. A **writer** stands at the next free spot on the left. When the reader finds a book worth keeping, the writer puts it in place and steps right. Books that are not kept are passed over and later written over.
 
 ![Removing repeats from the sorted list 1, 1, 2, 3, 3, 3, 5. The read pointer visits every item. When it finds a new value, the value is copied to the write slot and write moves on: 2 goes to slot 1, 3 to slot 2 and 5 to slot 3. The first 4 slots, 1, 2, 3, 5, are the answer; the rest is junk.](images/dedupe-frames.svg)
 
@@ -342,8 +342,8 @@ def remove_duplicates(nums):
     return write
 
 scores = [1, 1, 2, 3, 3, 3, 5]
-k = remove_duplicates(scores)
-print(k, scores[:k])
+unique_count = remove_duplicates(scores)
+print(unique_count, scores[:unique_count])
 print(scores)
 ```
 
@@ -354,11 +354,11 @@ Output:
 [1, 2, 3, 5, 3, 3, 5]
 ```
 
-The first `k` slots hold the answer. The rest is left-over junk that the problem tells you to ignore. Time O(n), because the reader visits each item once. Space O(1). Using `list(dict.fromkeys(scores))` is simpler but uses O(n) extra memory, which the in-place version of the question forbids.
+The first `unique_count` slots hold the answer. The rest are left-over values that the problem tells you to ignore. Time O(n), because the reader visits each item once. Space O(1). `list(dict.fromkeys(scores))` is simpler, but it uses O(n) extra memory, which the in-place version of the problem does not allow.
 
 ### Move zeroes to the end
 
-Topic 2, Section 9 solved this with the same pointers; here is the short version. A shopping app shows a row of product counts, and products with a count of 0 must move to the end while the others keep their order. The writer marks where the next non-zero count goes. Each time the reader finds a non-zero count, it swaps it into the writer's slot.
+Topic 2, Section 9 solved this with the same pointers. A shopping app shows a row of product counts. Products with a count of 0 must move to the end, and the others must keep their order. The writer marks where the next non-zero count goes. Each time the reader finds a non-zero count, it swaps it into the writer's slot.
 
 ![Moving zeroes to the end of 0, 3, 0, 0, 7, 2. Each non-zero item found by the reader is swapped into the write slot: 3 into slot 0, then 7 into slot 1, then 2 into slot 2. The result is 3, 7, 2, 0, 0, 0, with the non-zero items in their old order.](images/zero-frames.svg)
 
@@ -387,14 +387,14 @@ The non-zero items keep their order: 3, 7, 2. Time O(n), space O(1). The same re
 
 ## 6. Fast and Slow Pointers
 
-Two runners start together on a track. The **slow** runner moves one step at a time, the **fast** runner two. When the fast runner reaches the finish line, the slow one is exactly halfway. That finds the middle of a sequence in one pass without knowing its length first.
+Two runners start together on a track. The **slow** runner moves one step at a time, the **fast** runner two. When the fast runner reaches the finish line, the slow one is halfway. This finds the middle of a sequence in one pass, without knowing its length first.
 
 ![Finding the middle of a, b, c, d, e. Slow moves one step and fast moves two. They start together at a. After one turn slow is on b and fast on c. After two turns slow is on c and fast is on e, the last item, so slow points at the middle, c.](images/fast-slow-middle.svg)
 
 ```python
 def middle(items):
     slow = fast = 0
-    while fast < len(items) and fast + 1 < len(items):
+    while fast + 1 < len(items):         # fast can take two more steps
         slow += 1
         fast += 2
     return items[slow]
@@ -410,11 +410,11 @@ c
 40
 ```
 
-On a Python list you could just use `items[len(items) // 2]`. The trick matters for linked lists (Topic 6), chains of items in which each item only knows where the next one is, so you cannot jump to an index or ask for the length without walking the whole chain. For an even count this version returns the second of the two middle items, which is the usual interview rule.
+On a Python list you could just use `items[len(items) // 2]`. This method matters for linked lists (Topic 6). In a linked list each item only knows where the next one is, so you cannot jump to an index or get the length without walking the whole chain. For an even count this version returns the second of the two middle items, which is the usual rule.
 
 ### Detecting a loop
 
-Picture a treasure hunt. Each card says which card to read next, and `-1` means "the end". If the cards accidentally send you round in a circle, you would walk forever. How can you tell, using no extra memory? Send two walkers along the cards: one reads one card per turn, the other reads two. If there is an end, the fast walker reaches it. If there is a loop, the fast walker laps the slow one inside the loop and they meet on the same card. This is **Floyd's cycle detection**, also called the tortoise and the hare.
+Picture a treasure hunt. Each card says which card to read next, and `-1` means "the end". If the cards send you round in a circle, you would walk forever. How can you tell, using no extra memory? Send two walkers along the cards: one reads one card per turn, the other reads two. If there is an end, the fast walker reaches it. If there is a loop, the fast walker catches up with the slow one inside the loop, and they meet on the same card. This is **Floyd's cycle detection**, also called the tortoise and the hare.
 
 ![Cards 0 to 4, where each card points to the next: 0 to 1, 1 to 2, 2 to 3, 3 to 4 and 4 back to 2, a loop. A table follows both walkers: at turn 0 both are on card 0; turn 1 slow 1, fast 2; turn 2 slow 2, fast 4; turn 3 both are on card 3, so they meet and there is a loop.](images/tortoise-hare.svg)
 
@@ -477,17 +477,17 @@ Output:
 ['06:05', '06:15', '06:40', '07:00', '07:20', '07:55', '09:10']
 ```
 
-Times written as `"HH:MM"` sort correctly as strings, because every part has the same width. Each step copies one item, so the merge is O(a + b) time. The new list takes O(a + b) space. `sorted(a + b)` gives the same result in O((a + b) log(a + b)) time, so the merge is faster when both inputs are already sorted. Using `<=` keeps equal items from `a` before those from `b`, which makes the merge **stable**. This merge is the heart of merge sort (Topic 8).
+Times written as `"HH:MM"` sort correctly as strings, because every part has the same width. Each step copies one item, so the merge is O(a + b) time, where `a` and `b` are the two lengths. The new list takes O(a + b) space. `sorted(a + b)` gives the same result in O((a + b) log(a + b)) time, so the merge is faster when both inputs are already sorted. Using `<=` keeps equal items from `a` before those from `b`, which makes the merge **stable**. This merge is the core of merge sort (Topic 8).
 
 ---
 
 ## 8. Three Sum: Sort, Then Two Pointers
 
-An accountant has a list of transactions: positive numbers are money in, negative numbers are money out. She wants every set of **three** transactions that cancel out to exactly zero, without listing the same set twice. Brute force tries every triple: O(n^3).
+An accountant has a list of transactions: positive numbers are money in, negative numbers are money out. The task is to find every set of **three** transactions that add up to exactly zero, without listing the same set twice. Brute force tries every triple: O(n^3).
 
 ![Three-sum on the sorted list -4, -1, -1, 0, 1, 2. With i on -4 no pair adds to 4. With i on the first -1, the pointers find -1 and 2, then 0 and 1: two triples. i on the second -1 is skipped because it repeats. With i on 0 the smallest pair, 1 and 2, is already too big.](images/three-sum-frames.svg)
 
-The faster plan has two steps. First, **sort** the list. Then fix the first number with a loop, and the problem left is "find two numbers that add up to minus the first one" in the sorted part to its right. That is Section 3's pair sum, solved with two pointers in O(n).
+The faster plan has two steps. First, **sort** the list. Then fix the first number with a loop. What is left is "find two numbers to its right that add up to minus the first one". That is Section 3's pair sum, solved with two pointers in O(n).
 
 ```python
 def three_sum(nums):
@@ -523,7 +523,7 @@ Output:
 [[-1, -1, 2], [-1, 0, 1]]
 ```
 
-The loop runs `n` times and each pass of two pointers is O(n), so the total is O(n^2). The sort adds O(n log n), which is smaller. Extra space is O(1) besides the sorted copy and the answer. The two `skip` lines matter: without them the list `[-1, -1, 0, 1, 2]` would report `[-1, 0, 1]` twice.
+The loop runs `n` times and each pass of two pointers is O(n), so the total is O(n^2). The sort adds O(n log n), which is smaller. Extra space is O(n) for the sorted copy, plus the answer list. The two skip lines matter: without them the list `[-1, -1, 0, 1, 2]` would report `[-1, 0, 1]` twice.
 
 The same recipe, "sort, fix one, two pointers on the rest", solves three-sum closest, four-sum (fix two, O(n^3)) and counting triangles.
 
@@ -531,7 +531,7 @@ The same recipe, "sort, fix one, two pointers on the rest", solves three-sum clo
 
 ## 9. Fixed-Size Sliding Window
 
-Look out of a train window. The window frame does not move relative to you, but the view slides past it. Every second, one tree appears at the front edge and one disappears at the back edge. You never need to look again at the trees in the middle: they are still there.
+Look out of a train window. The view slides past the window frame. Each moment, one tree appears at the front edge and one disappears at the back edge. The trees in the middle are still there, so you do not need to look at them again.
 
 ![A train window frames three trees, each labelled with one day's sales: 12, 3 and 8. As the train moves, the tree with 2 has just left the view and the tree with 8 has just entered. The new total is the old total 17, minus 2, plus 8, which is 23.](images/train-window.svg)
 
@@ -556,7 +556,7 @@ Output:
 23
 ```
 
-The best 3 days are 12, 3 and 8. Time O(n), space O(1). If `k` is greater than the number of days, there is no full window: ask the interviewer what to return.
+The best 3 days are 12, 3 and 8. Time O(n), space O(1). If `k` is greater than the number of days, there is no full window, so decide what the function should return in that case.
 
 ### Slide, do not recompute
 
@@ -584,13 +584,13 @@ Output:
 [5, 1, 9] 15
 ```
 
-The slices are only printed to show the window; the algorithm never builds them. The same idea gives a **moving average**, as used for a fitness tracker's 7-day step count or a share price chart: divide each window total by `k`.
+The slices are only printed to show the window. The algorithm never builds them. The same idea gives a **moving average**, such as a 7-day step average: divide each window total by `k`.
 
 ---
 
 ## 10. Variable-Size Window: Longest Run Without Repeats
 
-Now the window has no fixed size. A music app wants the longest stretch of a listening history in which no song repeats. In string form: find the length of the longest substring without repeating characters. In `"pwwkew"` the answer is 3, for `"wke"`.
+Now the window has no fixed size. The problem: find the length of the longest substring without repeating characters. In `"pwwkew"` the answer is 3, for `"wke"`.
 
 ![The variable window on pwwkew. Add p: size 1. Add w: size 2. The second w is a repeat, so p and the first w are dropped and the window is just w. Add k: size 2. Add e: wke, size 3, the best. The last w repeats, so the old w is dropped and the window is kew, still size 3.](images/longest-unique-frames.svg)
 
@@ -612,8 +612,8 @@ def longest_unique(text):
         best = max(best, right - left + 1)
     return best
 
-for s in ("abcabcbb", "bbbbb", "pwwkew", ""):
-    print(repr(s), longest_unique(s))
+for sample in ("abcabcbb", "bbbbb", "pwwkew", ""):
+    print(repr(sample), longest_unique(sample))
 ```
 
 Output:
@@ -625,9 +625,9 @@ Output:
 '' 0
 ```
 
-There is a `while` inside a `for`, but this is **not** O(n^2). Each character is added to the window once and removed at most once, so `left` and `right` each move at most `n` steps in total: O(n) time. The set holds at most one copy of each character, so space is O(m), where `m` is the number of different characters.
+There is a `while` inside a `for`, but this is **not** O(n^2). Each character is added to the window once and removed at most once. So `left` and `right` each move at most `n` steps in total: O(n) time. The set holds at most one copy of each character, so space is O(m), where `m` is the number of different characters.
 
-A small upgrade stores the last index of each character in a dictionary. When a repeat appears, `left` jumps straight past the earlier copy instead of stepping:
+A faster version stores the last index of each character in a dictionary. When a repeat appears, `left` jumps straight past the earlier copy instead of stepping:
 
 ```python
 def longest_unique_jump(text):
@@ -653,7 +653,7 @@ Output:
 
 ## 11. Variable-Size Window: Shortest Stretch With Enough
 
-The opposite question asks for the **shortest** window. A small online shop has daily order counts and a target of 7 orders. What is the fewest number of days in a row that together reach at least 7? This time the window grows until it is valid, and then shrinks for as long as it **stays** valid, recording the size each time.
+The opposite question asks for the **shortest** window. A shop has daily order counts and a target of 7 orders. What is the smallest number of days in a row that together reach at least 7? This time the window grows until it is valid. Then it shrinks for as long as it **stays** valid, recording the size each time.
 
 ![Finding the fewest days in a row with at least 7 orders in 2, 3, 1, 2, 4, 3. Grow to 2, 3, 1, 2 with total 8, size 4. Shrink by dropping 2: total 6 is too small. Grow and shrink to 1, 2, 4 with total 7, size 3. Drop 1 and add 3 to get 2, 4, 3 with total 9. Shrink to 4, 3 with total 7, size 2, the best.](images/min-window-frames.svg)
 
@@ -661,8 +661,8 @@ The opposite question asks for the **shortest** window. A small online shop has 
 def shortest_window(nums, target):
     left = total = 0
     best = len(nums) + 1                 # bigger than any real answer
-    for right, x in enumerate(nums):
-        total += x                       # grow
+    for right, value in enumerate(nums):
+        total += value                   # grow
         while total >= target:           # valid: record, then try smaller
             best = min(best, right - left + 1)
             total -= nums[left]
@@ -683,7 +683,7 @@ Output:
 
 The answer is 2 days: 4 and 3. Time O(n) by the same "each item enters once and leaves once" argument, and space O(1).
 
-This only works because every number is **zero or more**. Adding an item can never make the total smaller, so shrinking from the left is always the right move. If the list can hold negative numbers, the window idea breaks, and you need prefix sums with a hash map (Topics 2 and 3). Always ask "can the numbers be negative?" before choosing a window.
+This only works because every number is **zero or more**. Adding an item can never make the total smaller, so shrinking from the left is always safe. If the list can hold negative numbers, the window idea breaks, and you need prefix sums with a hash map (Topics 2 and 3). Always ask "can the numbers be negative?" before choosing a window.
 
 ---
 
@@ -693,7 +693,7 @@ An **anagram** uses exactly the same letters in a different order, like "abc" an
 
 ![Looking for anagrams of abc in cbaebabacd with a window of 3 letters and a Counter. At start 0 the window cba counts a 1, b 1, c 1, which matches. At start 1 the window bae counts a 1, b 1, e 1, no match. At start 6 the window bac matches again. The answer is 0 and 6.](images/anagram-window.svg)
 
-Every anagram of a 3-letter word has length 3, so this is a fixed-size window of 3. What the window keeps is not a sum but a **count of each letter**, a `Counter` from Topic 3. When the window's counts equal the word's counts, the window is an anagram. Sliding adds one letter's count and removes another's.
+Every anagram of a 3-letter word has length 3, so this is a fixed-size window of 3. The window keeps a **count of each letter** in a `Counter` (Topic 3), not a sum. When the window's counts equal the word's counts, the window is an anagram. Sliding adds one letter and removes another.
 
 ```python
 from collections import Counter
@@ -705,10 +705,10 @@ def find_anagrams(text, word):
     starts = [0] if window == need else []
     for right in range(k, len(text)):
         window[text[right]] += 1         # letter entering on the right
-        out = text[right - k]            # letter leaving on the left
-        window[out] -= 1
-        if window[out] == 0:
-            del window[out]              # keep the Counter clean
+        leaving = text[right - k]        # letter leaving on the left
+        window[leaving] -= 1
+        if window[leaving] == 0:
+            del window[leaving]          # remove zero counts so == works
         if window == need:
             starts.append(right - k + 1)
     return starts
@@ -730,7 +730,7 @@ Output:
 
 ## 13. Which Pattern Does a Problem Need?
 
-In an interview you have to spot the pattern from the words of the problem. These clues point the right way:
+The words of a problem usually point to the right pattern:
 
 ![Three questions pick the pattern. Is the input sorted, or may I sort it? If yes, use opposite-end pointers. If not, is the answer a run of neighbouring items? If yes, use a sliding window. If not, must I edit in place or move at two speeds? If yes, use same-direction pointers. Otherwise try a hash map.](images/pattern-chooser.svg)
 
@@ -766,7 +766,7 @@ Ask yourself three questions in order: **Is the input sorted, or may I sort it?*
 | Shortest subarray with sum at least target | O(n^2) | O(n) | O(1) |
 | Anagram positions | O(n x k log k) | O(n) | O(1) for a fixed alphabet |
 
-Two facts explain every O(n) in this table. Each pointer only moves in one direction, never back, and it can move at most `n` times. So even a `while` inside a `for` adds up to at most `2n` steps.
+One fact explains every O(n) in this table. Each pointer only moves forward, never back, so it moves at most `n` times. So even a `while` inside a `for` adds up to at most `2n` steps.
 
 ---
 
@@ -793,7 +793,7 @@ Two facts explain every O(n) in this table. Each pointer only moves in one direc
 | pair sum with pointers on an unsorted list | wrong answer: a real pair is missed | the "too big, move right" rule needs sorted data | sort first, or use a hash set |
 | `right = len(nums)` | `IndexError: list index out of range` | the last index is `len(nums) - 1` | `right = len(nums) - 1` |
 | forgetting `left += 1` in the shrink loop | wrong answer, `KeyError`, or a loop that never ends | `left` never moves, so the same item is removed again and again | every pass of the shrink loop must move `left` |
-| `for x in nums: nums.remove(0)` | wrong answer: some zeroes stay | removing while looping skips the next item, and each `remove` is O(n) | read and write pointers |
+| `for number in nums: nums.remove(0)` | wrong answer: some zeroes stay | removing while looping skips the next item, and each `remove` is O(n) | read and write pointers |
 | shortest window used with negative numbers | wrong answer | shrinking may make the total larger again | prefix sums and a hash map |
 | `best = max(best, right - left)` | answer one too small | a window from `left` to `right` holds `right - left + 1` items | add 1 |
 | `window = sum(sales[right - k + 1:right + 1])` in the loop | slow: O(n x k) | recomputes the window each step | add the new item, subtract the old one |
@@ -822,13 +822,13 @@ for read in range(len(nums)):
 
 # Three-sum: sort, fix i, two pointers on i+1..n-1. O(n^2).
 
-# Fixed window of k: window += a[right] - a[right - k]. O(n).
+# Fixed window of k: window += nums[right] - nums[right - k]. O(n).
 
 # Variable window: grow right, shrink left while invalid, record. O(n).
-for right, x in enumerate(a):
-    add(x)
+for right, item in enumerate(nums):
+    add(item)
     while not valid():
-        remove(a[left]); left += 1
+        remove(nums[left]); left += 1
     best = max(best, right - left + 1)
 
 # Windows need non-negative numbers for sum rules. Negatives: prefix sums + dict.
@@ -865,7 +865,7 @@ print(mystery([3, 8, 5, 6, 2, 7]))
 <details>
 <summary>Answers</summary>
 
-1. `right` moves one step left. The item at `right` is the largest left, and even with the smallest item at `left` the sum is too big, so no pair that uses `nums[right]` can be the answer.
+1. `right` moves one step left. The item at `right` is the largest one still in range. Even with the smallest item, at `left`, the sum is too big, so no pair that uses `nums[right]` can be the answer.
 2. It prints `[8, 6, 2]`: the read pointer checks every number and the write pointer keeps the even ones in order. Time O(n), and O(1) extra space for the in-place part (the returned slice is a copy).
 3. Each character is added to the window once and removed at most once. `left` only ever moves forward, so across the whole run the `while` loop does at most `n` steps in total, not `n` per character.
 4. No. With negative numbers, removing an item from the left can make the total bigger, and adding one can make it smaller, so "shrink while valid" can skip the right answer. This harder version needs prefix sums with a monotonic deque, a structure that Topic 5 introduces.

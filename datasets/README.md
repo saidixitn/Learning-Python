@@ -1,16 +1,28 @@
 # Datasets
 
-The CSV files in this folder are used by the lessons and practice exercises. They were generated for this course with a fixed random seed, so every learner sees the same values. They contain no real people or businesses. You do not need to download anything: the files are already in your copy of the course.
+The CSV files in this folder are used in the lessons and practice. They were made for this course, so every learner sees the same values. They contain no real people or businesses. The files are already in your copy of the course.
 
-To open a file from a script in a day's `my-code` folder, start the script with `from pathlib import Path` and `DATA_DIR = Path(__file__).resolve().parents[3] / "datasets"`, then use `DATA_DIR / "food_orders.csv"` as the path. Day 20 explains this step by step.
+To open a file from a script in a day's `my-code` folder, use this:
 
-`Path(__file__).resolve()` is the full path of your script. `.parents[3]` is the folder four levels above it (`my-code`, the day folder, the week folder, then `Learning-Python`), so the path works on any computer.
+```python
+from pathlib import Path
 
-Each table below lists a file's columns: the column name, its type, and what it means.
+DATA_DIR = Path(__file__).resolve().parents[3] / "datasets"
+orders_path = DATA_DIR / "food_orders.csv"
+```
+
+`Path(__file__).resolve()` is the full path of your script. `.parents[3]` goes up four folders (`my-code`, the day folder, the week folder, then `Learning-Python`). This works on any computer. Day 20 explains it step by step.
+
+Each table below lists a file's columns: name, type and meaning.
 
 ## food_orders.csv (Days 20 and 21)
 
-500 food delivery orders from 1 January to 31 March 2026 in five cities. The file is deliberately messy so that Day 21 has real cleaning work: inconsistent city and payment spellings (for example `pune`, ` Pune`, `PUNE`, `Bangalore`, `upi`), missing values in `rating` (59), `delivery_minutes` (9) and `payment_method` (7), and 4 duplicate rows. Orders from restaurants `R041` and `R042` have no entry in `restaurants.csv`.
+500 food delivery orders in five cities, from 1 January to 31 March 2026. The file has cleaning problems on purpose, for Day 21:
+
+- City and payment names are spelled in different ways, for example `pune`, ` Pune`, `PUNE`, `Bangalore` and `upi`.
+- Missing values in `rating` (59), `delivery_minutes` (9) and `payment_method` (7).
+- 4 duplicate rows.
+- Restaurants `R041` and `R042` are not in `restaurants.csv`.
 
 | Column | Type | Meaning |
 |---|---|---|
@@ -27,7 +39,7 @@ Each table below lists a file's columns: the column name, its type, and what it 
 
 ## restaurants.csv (Day 21)
 
-The restaurant list used for merging with `food_orders.csv`: 40 restaurants, 8 per city. Restaurants `R018` and `R040` have no orders in `food_orders.csv`.
+40 restaurants, 8 per city, to merge with `food_orders.csv`. Restaurants `R018` and `R040` have no orders.
 
 | Column | Type | Meaning |
 |---|---|---|
@@ -39,7 +51,15 @@ The restaurant list used for merging with `food_orders.csv`: 40 restaurants, 8 p
 
 ## used_cars.csv (Days 29-30, capstone)
 
-600 used car listings from nine Indian cities, priced in lakh rupees (1 lakh = Rs. 1,00,000), as of 2025. The prices follow realistic patterns: newer cars, lower mileage, larger engines, diesel engines, automatic gearboxes and first owners all raise the price, and some brands cost more than others. The file is deliberately imperfect so the capstone includes real cleaning work: 6 duplicate rows; missing values in `km_driven` (16), `engine_cc` (22), `fuel_type` (11) and `transmission` (6); inconsistent `fuel_type` spellings (for example `PETROL`, `petrol`, ` Diesel `); 10 city names in lower case; and 2 impossible `km_driven` values above 5,00,000 km (data entry errors). Brand names are used only to make the categories realistic; the listings and prices are synthetic.
+600 used car listings from nine Indian cities, as of 2025. Prices are in lakh rupees (1 lakh = Rs. 1,00,000). Newer cars, fewer kilometres, larger engines, diesel, automatic gearboxes and first owners all raise the price, and some brands cost more. The brand names are real, but the listings and prices are made up.
+
+The file has cleaning problems on purpose, for the capstone:
+
+- 6 duplicate rows.
+- Missing values in `km_driven` (16), `engine_cc` (22), `fuel_type` (11) and `transmission` (6).
+- `fuel_type` spelled in different ways, for example `PETROL`, `petrol` and ` Diesel `.
+- 10 city names in lower case.
+- 2 impossible `km_driven` values above 5,00,000 km (typing mistakes).
 
 | Column | Type | Meaning |
 |---|---|---|
@@ -55,7 +75,9 @@ The restaurant list used for merging with `food_orders.csv`: 40 restaurants, 8 p
 
 ## house_prices.csv (Days 25 and 26)
 
-500 flats sold in five cities: Mumbai (117), Hyderabad (109), Bengaluru (106), Pune (97) and Chennai (71). The file is clean (no missing values, no duplicates), so the scikit-learn lessons can focus on modelling. The price depends on area, city, locality type, furnishing, age and parking, with random noise added. The city has the largest effect: the average Mumbai flat costs more than twice as much as a flat in the other cities. Day 25 uses the numeric columns only; Day 26 adds the text columns with one-hot encoding. The classification examples on these days use scikit-learn's bundled `load_iris()` and `load_breast_cancer()` datasets, which need no download.
+500 flats sold in five cities: Mumbai (117), Hyderabad (109), Bengaluru (106), Pune (97) and Chennai (71). The file is clean, with no missing values or duplicates, so you can focus on the model. The price depends on area, city, locality type, furnishing, age and parking, plus some random noise. City matters most: an average Mumbai flat costs more than twice as much as in the other cities.
+
+Day 25 uses only the number columns. Day 26 adds the text columns with one-hot encoding. The classification examples on these days use `load_iris()` and `load_breast_cancer()`, which come with scikit-learn.
 
 | Column | Type | Meaning |
 |---|---|---|
@@ -71,7 +93,9 @@ The restaurant list used for merging with `food_orders.csv`: 40 restaurants, 8 p
 
 ## student_performance.csv (Days 22, 23 and 24)
 
-403 rows describing 400 students, their study habits and their final exam score. Final scores are related to previous score, weekly study hours, attendance and internet access, and have a curved relationship with sleep (highest around 7 hours). Gender has almost no effect. The file has two deliberate quality issues for the Day 24 EDA: 7 missing values in `sleep_hours`, and 3 duplicate rows (students `S243`, `S246` and `S312` appear twice, at the end of the file).
+403 rows about 400 students: their study habits and final exam score. The final score goes up with previous score, study hours, attendance and internet access. It is highest with about 7 hours of sleep. Gender has almost no effect.
+
+For the Day 24 EDA, the file has two problems on purpose: 7 missing values in `sleep_hours`, and 3 duplicate rows (students `S243`, `S246` and `S312` appear again at the end of the file).
 
 | Column | Type | Meaning |
 |---|---|---|
@@ -86,7 +110,14 @@ The restaurant list used for merging with `food_orders.csv`: 40 restaurants, 8 p
 
 ## job_postings.csv (Day 24)
 
-606 rows describing 600 data and AI job postings in eight Indian cities, posted from 1 January to 29 November 2026. Salaries depend on title, experience, city, company size and some skills (for example `llm`), and AI Engineer postings grow over the year. The file is deliberately messy for the Day 24 EDA practice: missing values in `salary_lpa` (36, more often for startups), `experience_years` (14) and `work_mode` (14); inconsistent city names (`Bangalore`, `bengaluru`, `Gurgaon`); two salaries typed with an extra digit (`J0044` and `J0059`, above 100 lakh); and 6 duplicate rows.
+606 rows about 600 data and AI job postings in eight Indian cities, from 1 January to 29 November 2026. Salaries depend on title, experience, city, company size and some skills, such as `llm`. AI Engineer postings increase during the year.
+
+For the Day 24 EDA practice, the file has problems on purpose:
+
+- Missing values in `salary_lpa` (36, more often for startups), `experience_years` (14) and `work_mode` (14).
+- City names spelled in different ways: `Bangalore`, `bengaluru`, `Gurgaon`.
+- Two salaries typed with an extra digit, above 100 lakh (`J0044` and `J0059`).
+- 6 duplicate rows.
 
 | Column | Type | Meaning |
 |---|---|---|

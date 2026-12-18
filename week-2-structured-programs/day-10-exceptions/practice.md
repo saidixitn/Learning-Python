@@ -4,9 +4,9 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 10 review`.
+- Only hints are given, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 10 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
-- Today's rule: no bare `except:` and no `except Exception:` anywhere. Catch specific types only.
+- Today's rule: no bare `except:` and no `except Exception:`. Catch specific types only.
 
 ---
 
@@ -14,7 +14,7 @@
 
 ### Exercise 1: Safe conversion
 
-Define `to_int(text)`, which returns the text converted to an `int`, or `None` if the conversion fails. Test it with every value in `["42", " 7 ", "-3", "4.5", "abc", ""]`.
+Define `to_int(text)`. It returns the text converted to an `int`, or `None` if the conversion fails. Call it on each value in `["42", " 7 ", "-3", "4.5", "abc", ""]` and print the value and the result.
 
 Expected output:
 
@@ -29,7 +29,7 @@ Expected output:
 
 <details><summary>Hint</summary>
 
-Put the `return int(text)` inside the `try` block and `return None` inside the `except` clause. Which exception type does `int()` raise for text it cannot convert? Use `!r` in the f-string to show the quotes.
+Put `return int(text)` in the `try` block and `return None` in the `except` clause. Which exception does `int()` raise for bad text? Use `!r` in the f-string to show the quotes.
 
 </details>
 
@@ -37,7 +37,7 @@ Put the `return int(text)` inside the `try` block and `return None` inside the `
 
 ### Exercise 2: Unit price calculator
 
-A shop form provides the total price and the number of units as text. For each pair, print the unit price, or an error message. Handle `ZeroDivisionError` and `ValueError` in **separate** `except` clauses, and for `ValueError` print the exception's own message.
+A shop form gives the total price and the number of units as text. For each pair, convert both to `int` and print the unit price, or an error message. Handle `ZeroDivisionError` and `ValueError` in **separate** `except` clauses. For `ValueError`, print the exception's own message.
 
 ```python
 entries = [("500", "4"), ("500", "0"), ("five hundred", "4"), ("500", "")]
@@ -54,7 +54,7 @@ Error: invalid literal for int() with base 10: ''
 
 <details><summary>Hint</summary>
 
-`except ValueError as error:` gives you the exception object. Inside an f-string, `{error}` displays its message.
+`except ValueError as error:` gives you the exception object. In an f-string, `{error}` shows its message.
 
 </details>
 
@@ -62,7 +62,7 @@ Error: invalid literal for int() with base 10: ''
 
 ### Exercise 3: Predict the flow
 
-Read the code below and write down, on paper, exactly what it prints. Then run it and compare.
+Read the code and write down exactly what it prints. Then run it and compare.
 
 ```python
 def check(text):
@@ -93,7 +93,7 @@ A C invalid
 
 <details><summary>Hint</summary>
 
-For `"x"`, the `except` clause executes `return "invalid"`. Does `finally` still run before the function returns? Check the table in section 4 of the lesson.
+For `"x"`, the `except` clause runs `return "invalid"`. Does `finally` still run before the function returns? See section 4 of the lesson.
 
 </details>
 
@@ -103,7 +103,7 @@ For `"x"`, the `except` clause executes `return "invalid"`. Does `finally` still
 
 ### Exercise 4: Price input that never crashes
 
-Define `read_price(prompt)`, which keeps asking until the user enters a valid price, and returns it as a `float`. A valid price is a number greater than or equal to zero. Use different messages for text that is not a number and for a negative number. After the function returns, print the saved price with two decimal places.
+Define `read_price(prompt)`. It keeps asking until the user enters a valid price, then returns it as a `float`. A valid price is a number that is zero or more. Use one message for text that is not a number and another for a negative number. After the function returns, print the price with two decimal places.
 
 Sample run:
 
@@ -120,7 +120,7 @@ Saved price: Rs. 149.50
 
 <details><summary>Hint 1</summary>
 
-Follow the structure of `read_int()` in section 9 of the lesson: `while True`, a small `try` block around the conversion, `continue` after a failed conversion, and `return` only when every rule is met.
+Follow `read_int()` in section 9 of the lesson: `while True`, a small `try` block around the conversion, `continue` after a failed conversion, and `return` only when every rule is met.
 
 </details>
 
@@ -134,13 +134,13 @@ Follow the structure of `read_int()` in section 9 of the lesson: `while True`, a
 
 ### Exercise 5: Guard clauses that raise
 
-Define `create_user(username, age)`, which returns a dictionary `{"username": ..., "age": ...}` or raises a `ValueError` with a specific message when:
+Define `create_user(username, age)`. It returns a dictionary `{"username": ..., "age": ...}`, or raises a `ValueError` with the message shown below when:
 
 - the username is shorter than 3 or longer than 15 characters
 - the username contains anything other than letters and digits
 - the age is outside the range 13 to 100
 
-Process the list below with a loop. Use an `else` clause to print the success message.
+Loop over the list below. Print `Error: ` and the message for a failure, and use an `else` clause to print the success message.
 
 ```python
 signups = [("riya24", 24), ("ab", 30), ("arjun mehta", 22), ("meera", 12), ("kabir", 35)]
@@ -158,13 +158,13 @@ Created user kabir (35)
 
 <details><summary>Hint 1</summary>
 
-Each rule is one guard clause: `if not <rule is met>: raise ValueError(...)`. A chained comparison (Day 3) expresses a range check.
+Each rule is one guard clause: `if <rule is broken>: raise ValueError(...)`. A chained comparison (Day 3) such as `13 <= age <= 100` checks a range.
 
 </details>
 
 <details><summary>Hint 2</summary>
 
-The string method `isalnum()` returns `True` only if every character is a letter or a digit. A space makes it `False`.
+`text.isalnum()` returns `True` only if every character is a letter or a digit. A space makes it `False`.
 
 </details>
 
@@ -172,7 +172,9 @@ The string method `isalnum()` returns `True` only if every character is a letter
 
 ### Exercise 6: Bank account with custom exceptions
 
-Define a base exception `BankError` and two subclasses, `InsufficientFundsError` and `InvalidAmountError`. Then define `deposit(balance, amount)` and `withdraw(balance, amount)`, which return the new balance or raise the appropriate custom exception. Store the two functions in a dispatch table (Day 9) and process this list of operations, starting from a balance of `0`. An unknown operation raises a `ValueError`.
+Define a base exception `BankError` and two subclasses, `InsufficientFundsError` and `InvalidAmountError`. Then define `deposit(balance, amount)` and `withdraw(balance, amount)`. Each returns the new balance, or raises `InvalidAmountError` for an amount of zero or less, and `withdraw()` raises `InsufficientFundsError` when the amount is more than the balance.
+
+Store the two functions in a dictionary (a dispatch table, Day 9). Start from a balance of `0` and process the operations below. An unknown operation raises a `ValueError`.
 
 ```python
 operations = [("deposit", 1000), ("withdraw", 300), ("withdraw", 5000),
@@ -198,7 +200,7 @@ A custom exception needs only two lines: `class BankError(Exception):` and a doc
 
 <details><summary>Hint 2</summary>
 
-One `except (BankError, ValueError) as error:` clause can handle every failure. `type(error).__name__` gives the class name for the message. Because a failed operation never reaches the assignment, the balance stays unchanged.
+One `except (BankError, ValueError) as error:` clause can handle every failure. `type(error).__name__` gives the class name. A failed operation never reaches the assignment, so the balance stays the same.
 
 </details>
 
@@ -208,7 +210,7 @@ One `except (BankError, ValueError) as error:` clause can handle every failure. 
 
 ### Exercise 7: Report every problem in a form
 
-A sign-up form should report **all** of its problems at once, not only the first. Define a base exception `ValidationError` and three subclasses: `EmptyFieldError`, `InvalidPhoneError` and `InvalidEmailError`. Write three small validator functions, one per field, each of which raises the matching exception. Then write `validate_signup(form)`, which calls every validator, catches each `ValidationError` and returns a list of problem descriptions.
+A sign-up form should report **all** its problems at once, not only the first. Define a base exception `ValidationError` and three subclasses: `EmptyFieldError`, `InvalidPhoneError` and `InvalidEmailError`. Write one validator function per field, each raising the matching exception. Then write `validate_signup(form)`. It calls every validator, catches each `ValidationError` and returns a list of problem descriptions.
 
 Rules: the name must not be empty or only spaces; the phone must be exactly 10 digits; the email must contain `@`.
 
@@ -231,13 +233,13 @@ Form 2: 3 problem(s)
 
 <details><summary>Hint 1</summary>
 
-If all three validators were called inside one `try` block, the first exception would skip the other two. Each call needs its own `try` statement.
+If all three validators run inside one `try` block, the first exception skips the other two. Each call needs its own `try` statement.
 
 </details>
 
 <details><summary>Hint 2</summary>
 
-Functions are objects (Day 9). A list of `(validator, field_name)` pairs lets one loop with one `try` statement call all three validators.
+Functions are objects (Day 9). A list of `(validator, field_name)` pairs lets one loop call all three validators.
 
 </details>
 
@@ -245,7 +247,7 @@ Functions are objects (Day 9). A list of `(validator, field_name)` pairs lets on
 
 ### Exercise 8: Repair the error handling
 
-This function is meant to average product ratings, but it prints `0` three times. Run it, then rewrite it so that:
+This function should average product ratings. It has bugs on purpose: it prints `0` three times. Run it, then rewrite it so that:
 
 - invalid ratings are skipped with the message `Skipping invalid rating: '<value>'`
 - an empty list, or a list with no valid ratings, returns `None`
@@ -278,13 +280,13 @@ None
 
 <details><summary>Hint 1</summary>
 
-Before fixing anything, delete the `try` and `except` lines temporarily and run the function. The traceback reveals a bug that the bare `except` was hiding. In a comment, write down what it was.
+Before fixing anything, remove the `try` and `except` lines for a moment and run it. The traceback shows a bug that the bare `except` was hiding. Write down what it was in a comment.
 
 </details>
 
 <details><summary>Hint 2</summary>
 
-Collect the valid ratings in a list, with a `try` statement around each conversion inside the loop. After the loop, a guard clause handles the empty case before any division.
+Collect the valid ratings in a list, with a `try` statement around each conversion inside the loop. After the loop, a guard clause handles the empty case before dividing.
 
 </details>
 
@@ -296,7 +298,7 @@ Build `my-code/safe_calculator.py`, a calculator that reads expressions such as 
 
 ### Requirements
 
-- [ ] An expression has exactly three parts separated by spaces: a number, an operator and a number. Numbers may be decimals
+- [ ] An expression has exactly three parts separated by spaces: a number, an operator and a number. Convert both numbers with `float()`, so decimals work
 - [ ] The operators `+`, `-`, `*`, `/`, `%` and `**` are stored in a dispatch table that maps each operator to a function
 - [ ] Custom exceptions: a base class `CalculatorError` and the subclasses `InvalidNumberError`, `UnknownOperatorError` and `FormatError`
 - [ ] `parse_expression(text)` returns `(number, operator, number)` or raises one of the custom exceptions. It never prints
@@ -332,29 +334,29 @@ Goodbye.
 
 <details><summary>Hint 1</summary>
 
-`text.split()` with no argument splits on any run of spaces. If the result does not have exactly three items, raise `FormatError`. Unpack the three items only after that check.
+`text.split()` splits on spaces. If the result does not have exactly three items, raise `FormatError`. Unpack the three items only after that check.
 
 </details>
 
 <details><summary>Hint 2</summary>
 
-The dispatch table can map each operator to a lambda, for example `"+": lambda a, b: a + b`. A membership test on the dictionary detects an unknown operator, and `" ".join(OPERATIONS)` lists the valid ones for the error message.
+The dispatch table can map each operator to a lambda, for example `"+": lambda a, b: a + b`. Use `in` on the dictionary to spot an unknown operator, and `" ".join(OPERATIONS)` to list the valid ones.
 
 </details>
 
 <details><summary>Hint 3</summary>
 
-In the main loop, one `except CalculatorError as error:` clause handles every expected problem, and an `else` clause prints the result and adds it to the history. Wrap the whole loop in a second `try` statement that catches `(KeyboardInterrupt, EOFError)`.
+In the main loop, one `except CalculatorError as error:` clause handles every expected problem. An `else` clause prints the result and adds it to the history. Wrap the whole loop in a second `try` statement that catches `(KeyboardInterrupt, EOFError)`.
 
 </details>
 
 ### Testing checklist
 
-Type each of these inputs and confirm that none produces a traceback: an empty line, `abc`, `1 + `, `1 + 2 + 3`, `5 / 0`, `5 % 0`, `2 ** -1`, `-3 * -3` and `1e3 + 1`. Then press `Ctrl + C`. The input `10 ** 1000` is handled in Extension 1.
+Type each of these and check that none shows a traceback: an empty line, `abc`, `1 + `, `1 + 2 + 3`, `5 / 0`, `5 % 0`, `2 ** -1`, `-3 * -3` and `1e3 + 1`. Then press `Ctrl + C`. The input `10 ** 1000` is covered in Extension 1.
 
 ### Extensions
 
-1. `10 ** 1000` with decimal numbers raises `OverflowError`, because the result is too large for a `float`. Catch it in `calculate()` and raise a `CalculatorError` with the message `the result is too large`.
+1. `10 ** 1000` raises `OverflowError`, because the result is too large for a `float`. Catch it in `calculate()` and raise a `CalculatorError` with the message `the result is too large`.
 2. Display whole-number results without `.0`, so that `12 * 4` shows `= 48`. Look up the float method `is_integer()`.
 3. Allow the word `ans` in place of a number, meaning the previous result. If there is no previous result, raise a `CalculatorError` with a clear message.
 

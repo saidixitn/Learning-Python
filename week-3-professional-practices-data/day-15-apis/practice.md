@@ -7,8 +7,8 @@
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 15 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
 - Activate your virtual environment first, and install `requests` if you have not already: `pip install requests==2.34.2`.
-- Exercises marked "values will differ" call a live API. Your numbers will not match the sample, but the shape of the output should.
-- Pass `timeout=` on every request you write today, including in exercises that do not mention it.
+- Exercises marked "values will differ" call a live API. Your numbers will differ from the sample, but the layout should match.
+- Pass `timeout=` on every request you write today, even when the exercise does not say so.
 
 ---
 
@@ -16,7 +16,7 @@
 
 ### Exercise 1: Status code classifier
 
-Write a function `describe_status(code)` that returns `"Success"`, `"Redirection"`, `"Client error"`, `"Server error"` or `"Unknown"`, based on the range of the code (Section 4). Call it for each code in `[200, 201, 301, 404, 429, 500, 503, 99]`.
+Write a function `describe_status(code)` that takes a status code (an `int`) and returns `"Success"`, `"Redirection"`, `"Client error"`, `"Server error"` or `"Unknown"`, based on its range (Section 4). Call it for each code in `[200, 201, 301, 404, 429, 500, 503, 99]` and print the result.
 
 Expected output:
 
@@ -40,7 +40,7 @@ A chained comparison such as `200 <= code < 300` checks one range. Return as soo
 
 ### Exercise 2: Take a URL apart
 
-Without importing anything, split this URL into its parts using only string methods:
+Without importing anything, split this URL into its parts using string methods only:
 
 ```python
 url = "https://api.open-meteo.com/v1/forecast?latitude=18.52&longitude=73.86&current=temperature_2m"
@@ -72,7 +72,7 @@ Parameters:
 
 ### Exercise 3: Current weather in your city
 
-Send one GET request to the Open-Meteo forecast endpoint for your city's coordinates. Ask for `temperature_2m` and `wind_speed_10m` in the `current` parameter, and set `timezone` to `Asia/Kolkata` (or your own time zone). Use `params=`, not a hand-written query string.
+Send one GET request to the Open-Meteo forecast endpoint for your city. Use its latitude and longitude (Pune is `18.52`, `73.86`). Ask for `temperature_2m` and `wind_speed_10m` in the `current` parameter, and set `timezone` to `Asia/Kolkata` (or your own time zone). Use `params=`, not a hand-written query string. Print the status, temperature, wind speed and time as shown.
 
 Sample output (values will differ):
 
@@ -94,7 +94,7 @@ The `current` parameter takes several variable names in one string, separated by
 
 ### Exercise 4: Analyse a saved response
 
-APIs are often called once and the response is analysed many times. This JSON text is a shortened hourly forecast. Work with it offline:
+This JSON text is a short hourly forecast, saved from the API. Work with it offline (no request needed):
 
 ```python
 raw = '{"hourly": {"time": ["2026-12-18T06:00", "2026-12-18T09:00", "2026-12-18T12:00", "2026-12-18T15:00", "2026-12-18T18:00", "2026-12-18T21:00"], "temperature_2m": [16.4, 22.8, 29.5, 31.2, 26.0, 20.3], "precipitation_probability": [5, 10, 35, 60, 75, 20]}}'
@@ -126,7 +126,7 @@ Parse the text with `json.loads()`. The three lists are parallel: position `i` i
 
 ### Exercise 5: City search
 
-Write a function `search_city(name, count=3)` that calls the geocoding endpoint and prints the matches, numbered from 1. If nothing is found, print a clear message instead of crashing. Call it for `"Hyderabad"` and for `"Qwertyville"`.
+Write a function `search_city(name, count=3)` that calls the geocoding endpoint and prints up to `count` matches, numbered from 1. If nothing is found, print a clear message instead of crashing. Call it for `"Hyderabad"` and for `"Qwertyville"`.
 
 Sample output (values will differ):
 
@@ -157,7 +157,7 @@ Improve the `fetch_json()` function from Section 11. Instead of printing inside 
 - on success: `(parsed_json, None)`
 - on failure: `(None, "a short description of the problem")`
 
-For `4xx` and `5xx` responses, include the API's own explanation from the `reason` key of the body when it exists. Test it with the four calls below.
+For `4xx` and `5xx` responses, include the API's own explanation from the `reason` key of the body, if there is one. Test it with the four calls below and print one line per test.
 
 | Test | URL | Parameters | Timeout |
 |---|---|---|---|
@@ -191,7 +191,7 @@ Instead of `raise_for_status()`, you can check `response.ok` yourself. The body 
 
 ### Exercise 7: Five cities, one request
 
-Use a single batch request (Section 14) to get the current temperature for these five cities, then print them from hottest to coolest, followed by a one-line summary. Print how many requests your program sent.
+Use one batch request (Section 14) to get the current temperature for these five cities. Print how many requests you sent, then the cities from hottest to coolest, then a one-line summary.
 
 ```python
 cities = {
@@ -231,7 +231,7 @@ First build a dictionary `{city: temperature}`. Then `sorted(temps.items(), key=
 
 Write `get_with_retry(url, params=None, attempts=3, base_delay=1)`:
 
-- On a `Timeout`, a `ConnectionError`, or status `429`, `500`, `502`, `503` or `504`: wait, then try again. The wait doubles each time: 1 s, then 2 s, then 4 s.
+- On a `Timeout`, a `ConnectionError`, or status `429`, `500`, `502`, `503` or `504`: wait, then try again. The wait doubles each time: 1 s, then 2 s.
 - On any other `4xx` status: do not retry, because the same request will fail again.
 - After the last failed attempt, give up and return `None`.
 - On success, return the parsed JSON.
@@ -270,7 +270,7 @@ Create `my-code/weather_report.py`: a command-line program that asks for a city,
 **Requirements**
 
 - [ ] Constants at the top for the two URLs and the timeout (`GEOCODING_URL`, `FORECAST_URL`, `TIMEOUT = 10`)
-- [ ] Ask for the city with `input()`; strip spaces; print a message and stop if the input is empty
+- [ ] Ask for the city with `input()` and strip spaces. If the input is empty, print a message and stop
 - [ ] `geocode(city)` calls the geocoding endpoint with `count=1` and returns the first match, or `None` if nothing was found
 - [ ] `get_forecast(latitude, longitude)` requests the current temperature, humidity and wind speed, plus the daily high, low and maximum chance of rain for 3 days, with `"timezone": "auto"`
 - [ ] Every request has a timeout and calls `raise_for_status()`

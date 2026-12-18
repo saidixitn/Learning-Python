@@ -3,11 +3,11 @@
 ## Instructions
 
 - Type every line yourself. Do not copy and paste.
-- Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 22 review`.
+- Try each exercise for at least 20 minutes before opening a hint.
+- Only hints are given, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 22 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py` from inside your activated virtual environment.
-- For exercises that use the dataset, load it with the path pattern from Section 5 of the lesson: `Path(__file__).resolve().parents[3] / "datasets" / "student_performance.csv"`.
-- A chart is the expected output for most exercises. Compare your chart with the description: chart type, title, axis labels, legend and the visible pattern.
+- For exercises that use the dataset, build the path as in Section 5 of the lesson: `Path(__file__).resolve().parents[3] / "datasets" / "student_performance.csv"`.
+- Most exercises produce a chart. Compare yours with the description: chart type, title, axis labels, legend and the pattern you should see.
 
 ---
 
@@ -22,7 +22,7 @@ months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", 
 temps = [14.3, 17.4, 22.9, 29.1, 33.6, 33.9, 31.0, 30.1, 29.3, 25.9, 20.1, 15.4]
 ```
 
-Draw a line chart with a circle marker at every point, the title `Average monthly temperature, Delhi`, the x-axis label `Month` and the y-axis label `Temperature (C)`. Before showing the chart, print the hottest and coldest months.
+Draw a line chart with a circle marker at every point, the title `Average monthly temperature, Delhi`, the x-axis label `Month` and the y-axis label `Temperature (C)`. Before showing the chart, print the hottest and coldest months, found with code.
 
 Expected output:
 
@@ -64,7 +64,7 @@ A Series has `.index` (the categories) and `.values` (the counts). Pass them to 
 
 ### Exercise 3: Attendance histogram
 
-Draw a histogram of `attendance_pct` with 15 bins and white bar edges. Add a dashed vertical line at the median attendance, labelled in the legend. Print the median.
+Draw a histogram of `attendance_pct` with 15 bins and white bar edges. Add a dashed vertical line at the median attendance, labelled in the legend. Print the median, rounded to one decimal place.
 
 Expected output:
 
@@ -85,7 +85,7 @@ A Series has a `.median()` method. `ax.axvline()` accepts `linestyle` and `label
 
 ### Exercise 4: Scatter plot by gender
 
-Draw a scatter plot with `previous_score` on the x-axis and `final_score` on the y-axis. Draw each gender in its own colour, with a legend. Print the number of points drawn for each group.
+Draw a scatter plot with `previous_score` on the x-axis and `final_score` on the y-axis. Draw each gender in its own colour, with a legend. Print the number of points in each group.
 
 Expected output:
 
@@ -98,7 +98,7 @@ Both colours form the same upward-sloping cloud. Students with a higher previous
 
 <details><summary>Hint</summary>
 
-Iterate over `students.groupby("gender")`. Each iteration gives a name and a smaller DataFrame. Call `ax.scatter()` once per group, with `alpha` below 1 so that overlapping points stay visible.
+Loop over `students.groupby("gender")`. Each step gives a name and a smaller DataFrame. Call `ax.scatter()` once per group, with `alpha` below 1 so that overlapping points stay visible.
 </details>
 
 ---
@@ -137,7 +137,7 @@ Set the y-axis range with `ax.set_ylim()` so that both lines fill the chart, for
 
 ### Exercise 6: Two histograms side by side
 
-Create one figure with one row and two columns. In the left axes, draw a histogram of `final_score` for students with internet access; in the right axes, the same for students without it. Use the same y-axis range for both, give each axes a title, and give the figure an overall title. Print the size and mean of each group.
+Create one figure with one row and two columns. In the left axes, draw a histogram of `final_score` for students with internet access. In the right axes, do the same for students without it. Use the same y-axis range for both, give each axes a title, and give the figure an overall title. Print the number of students and the mean final score (one decimal place) for each group.
 
 Expected output:
 
@@ -156,7 +156,7 @@ Filter rows with a boolean condition, as on Day 20: `students[students["internet
 `plt.subplots(1, 2, sharey=True)` returns two axes in a one-dimensional array: `axes[0]` and `axes[1]`.
 </details>
 
-Question to answer in a comment: with a shared y-axis, the right-hand bars are much shorter. Is that because students without internet score lower, or for another reason?
+Answer in a comment: with a shared y-axis, the right-hand bars are much shorter. Is that because students without internet score lower, or for another reason?
 
 ---
 
@@ -200,7 +200,7 @@ The bottom-left chart uses fewer points than the others. Find out why with `stud
 
 ### Exercise 8: Fix the chart
 
-The script below contains **four** errors. Two raise exceptions; two produce no error but give a wrong result. Fix them one at a time, running the script after each fix.
+The script below has **four** errors. Two raise an exception. Two give no error but a wrong result. Fix them one at a time, and run the script after each fix.
 
 ```python
 import matplotlib.pyplot as plt
@@ -223,21 +223,21 @@ Expected result: a bar chart in the top-left axes with four bars, a red dashed t
 
 <details><summary>Hint</summary>
 
-Check: how an axes is selected in a 2D array, the method name for a title on an axes, what `legend()` needs to find, and the order of `show()` and `savefig()`.
+Check how to select one axes in a 2D array, the method name for an axes title, what `legend()` needs to find, and the order of `show()` and `savefig()`.
 </details>
 
 ---
 
 ## Project: Class Report Chart
 
-Create `my-code/class_report.py`. It loads `student_performance.csv`, prints a short text summary and saves one figure that a teacher could read in under a minute.
+Create `my-code/class_report.py`. It loads `student_performance.csv`, prints a short summary and saves one figure that a teacher could read in under a minute.
 
 **Requirements**
 
 - [ ] The dataset is loaded with a path built from `__file__`
-- [ ] A printed summary with the number of students and the average, highest and lowest final score
+- [ ] A printed summary with the number of students and the average (one decimal place), highest and lowest final score
 - [ ] One figure with at least four axes (for example 2 by 2, or 2 by 3)
-- [ ] At least one line chart, bar chart, scatter plot and histogram in total across the dashboard (the line chart can show the mean final score for each whole number of sleep hours)
+- [ ] At least one line chart, one bar chart, one scatter plot and one histogram (the line chart can show the mean final score for each whole number of sleep hours)
 - [ ] Every axes has a title and labelled axes, with units where they apply
 - [ ] Bar values are written on the bars
 - [ ] The figure is saved as `images/class_report.png` at 150 DPI, before any call to `plt.show()`
@@ -255,8 +255,8 @@ Saved: images/class_report.png
 
 **Extensions**
 
-- Make the histogram in Exercise 6 comparable for groups of very different sizes by passing `density=True` to `hist()`. Find out from the Matplotlib documentation what the y-axis then means.
-- Save the same figure as `.svg` as well, and zoom into both files. Note the difference between a raster and a vector image.
+- In Exercise 6, pass `density=True` to `hist()` so groups of very different sizes can be compared. Look up in the Matplotlib documentation what the y-axis then means.
+- Also save the figure as `.svg`, and zoom into both files. Note the difference between a raster and a vector image.
 - Write a function `save_chart(fig, name)` that saves a figure to the `images` folder and closes it. Use it for every figure in the project.
 
 ---

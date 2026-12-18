@@ -6,8 +6,8 @@
 - Attempt each exercise for at least 20 minutes before opening a hint.
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 1 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
-- Treat every exercise as an interview question. Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
-- Draw the input on paper first. Boxes for list items, arrows for the steps.
+- Before coding, write a comment with: the problem in your own words, two examples (one of them an edge case such as an empty list), and the simplest slow idea. After coding, add a comment with the time and space complexity.
+- Draw the input on paper first: boxes for list items, arrows for the steps.
 
 ---
 
@@ -15,44 +15,44 @@
 
 ### Exercise 1: Name that Big O
 
-Copy the five functions below into `ex1.py`. Above each one, write a comment with its time complexity and one sentence explaining why. Then call each one with a small input and check it runs.
+Copy the five functions below into `ex1.py`. Above each one, write a comment with its time complexity and one sentence explaining why. Then run the test calls to check the code works.
 
 ```python
-def a(items):
+def middle_item(items):
     return items[len(items) // 2]
 
-def b(items):
+def count_pairs_making_ten(items):
     count = 0
-    for x in items:
-        for y in items:
-            if x + y == 10:
+    for first in items:
+        for second in items:
+            if first + second == 10:
                 count += 1
     return count
 
-def c(n):
+def count_divisions_by_three(n):
     steps = 0
     while n > 1:
         n //= 3
         steps += 1
     return steps
 
-def d(items):
+def total_without_largest(items):
     total = sum(items)
     biggest = max(items)
     return total - biggest
 
-def e(words):
+def unique_sorted(words):
     return sorted(set(words))
 ```
 
-Test calls (your comments are the real answer; the calls just prove the code runs):
+Test calls (your comments are the real answer; the calls only prove the code runs):
 
 ```python
-print(a([4, 8, 15, 16, 23]))
-print(b([3, 7, 5, 5]))
-print(c(81))
-print(d([2, 9, 4]))
-print(e(["b", "a", "b"]))
+print(middle_item([4, 8, 15, 16, 23]))
+print(count_pairs_making_ten([3, 7, 5, 5]))
+print(count_divisions_by_three(81))
+print(total_without_largest([2, 9, 4]))
+print(unique_sorted(["b", "a", "b"]))
 ```
 
 Expected output:
@@ -67,7 +67,7 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Look for loops first. One loop over the input is O(n). A loop inside a loop over the same input multiplies. A loop that divides `n` each time is not linear.
+Look for loops first. One loop over the input is O(n). A loop inside a loop over the same input multiplies. A loop that divides `n` by 3 each time is not linear.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -79,7 +79,7 @@ Built-in functions have their own cost: `sum()` and `max()` each loop over the l
 
 ### Exercise 2: Count the steps
 
-Write `count_pairs_steps(n)` that runs two nested loops, the outer over `range(n)` and the inner over `range(i + 1, n)`, and returns how many times the inner body ran. Print the result for `n` = 10, 100 and 1,000, and compare each with `n * (n - 1) // 2`.
+Write `count_pairs_steps(n)`. It runs two nested loops: the outer one over `range(n)` and the inner one over `range(i + 1, n)`. It returns how many times the inner loop body ran. Run the code below to compare the result with the formula `n * (n - 1) // 2`.
 
 ```python
 for n in (10, 100, 1000):
@@ -108,12 +108,15 @@ Look at how the count changes when `n` grows ten times. If the step count grows 
 
 ### Exercise 3: Is there a duplicate?
 
-Write two versions of `has_duplicate(items)`: `has_duplicate_slow` with two nested loops, and `has_duplicate_fast` that runs in O(n) time. Both return `True` if any value appears more than once.
+Write two functions that take a list `items`. Both return `True` if any value appears more than once, and `False` otherwise.
+
+- `has_duplicate_slow(items)` uses two nested loops.
+- `has_duplicate_fast(items)` runs in O(n) time.
 
 ```python
 tests = [[4, 1, 7, 1], [9, 2, 5], [], ["a", "b", "a"]]
-for t in tests:
-    print(has_duplicate_slow(t), has_duplicate_fast(t))
+for test in tests:
+    print(has_duplicate_slow(test), has_duplicate_fast(test))
 ```
 
 Expected output:
@@ -141,7 +144,7 @@ In the fast version, keep a set of the items you have already seen. Before addin
 
 ### Exercise 4: Common items in O(a + b)
 
-Write `common_items(a, b)` that returns the items of `a` that also appear in `b`, in the order they appear in `a`, without repeats. It must run in O(a + b) time.
+Write `common_items(first, second)`. It returns a list of the items of `first` that also appear in `second`, in the order they appear in `first`, with no repeats. It must run in O(a + b) time, where `a` and `b` are the lengths of the two lists.
 
 ```python
 print(common_items([5, 3, 8, 3, 1], [1, 3, 9]))
@@ -159,7 +162,7 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-`x in b` on a list is a hidden loop. Convert `b` to a set once, before the loop.
+`item in second` on a list is a hidden loop. Convert `second` to a set once, before the loop.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -171,7 +174,12 @@ To avoid repeats in the result, keep a second set of items already added. Two se
 
 ### Exercise 5: Measure the growth
 
-Write `measure(func, sizes)` that, for each size `n` in `sizes`, builds `data = list(range(n))`, times `func(data)` with `time.perf_counter()`, and prints `n`, the time in milliseconds and the ratio to the previous time. Print the function's name, `func.__name__`, on a line before its rows. Use it on `sum` and on `has_duplicate_slow` from Exercise 3, with sizes that double: `[500, 1000, 2000, 4000]`.
+Write `measure(func, sizes)`. It returns nothing; it prints:
+
+- first, the function's name, `func.__name__`, on its own line
+- then one row for each size `n` in `sizes`: build `data = list(range(n))`, time `func(data)` with `time.perf_counter()`, and print `n`, the time in milliseconds and, from the second row on, how many times longer it took than the previous row
+
+Call it on `sum` and on `has_duplicate_slow` from Exercise 3, with sizes that double: `[500, 1000, 2000, 4000]`.
 
 Expected output (your times will differ; look at the ratios):
 
@@ -202,7 +210,7 @@ When the input doubles, an O(n) function takes about twice as long and an O(n^2)
 
 ### Exercise 6: Fix the slow builder
 
-This function builds a report line by line. It is correct but slow for large inputs. Find the two O(n^2) parts, explain them in a comment, and rewrite the function to run in O(n).
+This function returns the names in reverse order, in capitals, each followed by `;`. It is correct but slow for large inputs. Find the two parts that make it O(n^2), explain them in a comment, and rewrite the function to run in O(n).
 
 ```python
 def build_report(names):
@@ -239,7 +247,7 @@ CHEN;BEN;ASHA;
 
 ### Exercise 7: Pairs with a given difference
 
-Write `count_diff_pairs(nums, k)` that counts the pairs of positions `i < j` where `abs(nums[i] - nums[j]) == k`. All numbers are distinct and `k > 0`. First write the O(n^2) version, then an O(n) version, and check that both give the same answers.
+Write `count_diff_pairs(nums, k)`. It returns how many pairs of positions `i < j` have `abs(nums[i] - nums[j]) == k`. All numbers in `nums` are different and `k > 0`. First write an O(n^2) version, then an O(n) version, and check that both give the same answers.
 
 ```python
 print(count_diff_pairs([1, 5, 3, 4, 2], 2))
@@ -257,19 +265,19 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-For each number `x`, its partner is either `x + k` or `x - k`. If all numbers are in a set, each partner check is O(1).
+For each number, its partner is either `number + k` or `number - k`. If all numbers are in a set, each partner check is O(1).
 </details>
 
 <details><summary>Hint 2</summary>
 
-Counting both `x + k` and `x - k` for every `x` counts each pair twice. Check only `x + k`, so each pair is counted once, from its smaller number.
+Checking both `number + k` and `number - k` for every number counts each pair twice. Check only `number + k`, so each pair is counted once, from its smaller number.
 </details>
 
 ---
 
 ### Exercise 8: From O(n^3) to O(n^2)
 
-The function below counts the triples of positions `i < j < k` whose values add up to zero. It is O(n^3). Write `count_zero_triples_fast(nums)` that returns the same answer in O(n^2) time.
+The function below returns how many triples of positions `i < j < k` have values that add up to zero. It is O(n^3). Write `count_zero_triples_fast(nums)` that returns the same answer in O(n^2) time.
 
 ```python
 def count_zero_triples_slow(nums):
@@ -299,20 +307,20 @@ Fix the first two positions `i < j` with two loops. The third value must be `-(n
 
 <details><summary>Hint 2</summary>
 
-Fix the first position `i`. Then walk `k` from `i + 1` to the end, keeping a `Counter` (Day 12) of the values you have passed since `i`. Those are exactly the possible middle values `j`. For each `k`, which middle value would complete a zero sum, and how does the counter tell you how many of them you have passed? Be careful to look it up before you add `nums[k]` itself. Two loops, O(1) work inside: O(n^2).
+Fix the first position `i`. Walk `k` from `i + 1` to the end. Keep a `Counter` (Day 12) of the values between `i` and `k`: these are the possible middle values. For each `k`, the middle value you need is `-(nums[i] + nums[k])`. The counter tells you how many you have passed. Look it up before you add `nums[k]` to the counter. Two loops with O(1) work inside: O(n^2).
 </details>
 
 ---
 
 ## Project: Complexity Lab
 
-Build a small tool that measures any function and guesses its Big O class from the timings. Create `my-code/complexity_lab.py`.
+Build a small tool that times any function and guesses its Big O class from the timings. Create `my-code/complexity_lab.py`.
 
 **Requirements**
 
 - [ ] `time_it(func, make_input, n, repeats=3)` builds the input with `make_input(n)` and returns the best (smallest) time in milliseconds of `repeats` runs
 - [ ] `profile(func, make_input, sizes)` returns a list of `(n, ms)` pairs for sizes that double, such as `[1000, 2000, 4000, 8000]`
-- [ ] `guess_class(results)` computes the average ratio between neighbouring times and returns `"O(1)"` for a ratio under 1.3, `"O(n)"` under 2.5, `"O(n log n)"` under 3.2 and `"O(n^2)"` otherwise
+- [ ] `guess_class(results)` computes the average ratio between neighbouring times. It returns `"O(1)"` for a ratio under 1.3, `"O(n)"` under 3.0 and `"O(n^2)"` otherwise. (Timing cannot tell O(n) from O(n log n): when n doubles, their ratios are 2.0 and about 2.2.)
 - [ ] A report prints a table for at least five functions: `len`, `sum`, `sorted`, a membership test on a list and your `has_duplicate_slow`
 - [ ] Each row shows the function name, the times and the guessed class
 - [ ] A comment at the end of the file explains one case where the guess was wrong and why timing is noisy
@@ -335,7 +343,7 @@ has_duplicate_slow 21.400   86.120  344.800 1391.700   O(n^2)
 
 <details><summary>Hint 2</summary>
 
-Very fast functions finish in less time than the clock can measure well, and a time of 0 would make the ratio divide by zero. Run the function many times inside one timing, for example 100 times, and divide. Notice that `sorted` on already sorted data looks O(n): Python's sort detects sorted runs. Try `random.sample(range(n), n)` as the input.
+Very fast functions finish in less time than the clock can measure well, and a time of 0 would make the ratio divide by zero. Run the function many times inside one timing, for example 100 times, and divide. `sorted` is O(n log n), but it shows up as `O(n)`: the ratio cannot tell them apart. On already sorted input it really is O(n), because Python's sort spots sorted runs.
 </details>
 
 **Extensions**

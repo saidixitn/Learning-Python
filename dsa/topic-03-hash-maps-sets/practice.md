@@ -6,8 +6,8 @@
 - Attempt each exercise for at least 20 minutes before opening a hint.
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 3 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
-- Treat every exercise as an interview question. Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
-- Draw the input on paper first. Boxes for list items, arrows for the steps.
+- Before coding, write a comment with: the problem in your own words, two examples (one of them an edge case such as an empty list), and the simplest slow idea. After coding, add a comment with the time and space complexity.
+- Draw the input on paper first: boxes for list items, arrows for the steps.
 
 ---
 
@@ -15,7 +15,7 @@
 
 ### Exercise 1: Count words without Counter
 
-Write `word_counts(text)`, which returns a dictionary from each word to how many times it appears. Treat upper and lower case as the same word. Keys must appear in the order each word was first seen. Do not use `Counter`.
+Write `word_counts(text)`. It returns a dictionary that maps each word to how many times it appears. Treat upper and lower case as the same word, and store the words in lowercase. Keys must appear in the order each word was first seen. Do not use `Counter`.
 
 ```python
 print(word_counts("the cat and The dog and THE bird"))
@@ -36,14 +36,14 @@ Lowercase the text first, then `split()` it into words. A plain dictionary alrea
 
 <details><summary>Hint 2</summary>
 
-`counts[w] += 1` fails the first time a word appears. Use `counts.get(w, 0) + 1`. Each word costs O(1) on average, so the whole function is O(n).
+`counts[word] += 1` fails the first time a word appears. Use `counts.get(word, 0) + 1`. Each word costs O(1) on average, so the whole function is O(n).
 </details>
 
 ---
 
 ### Exercise 2: Duplicate nearby
 
-A ticket scanner reports a fraud alert when the same ticket number is scanned twice within `k` scans. Write `has_nearby_duplicate(nums, k)`, which returns `True` if two equal values sit at positions `i` and `j` with `j - i <= k`. It must run in O(n).
+A ticket scanner raises an alert when the same ticket number is scanned twice within `k` scans. Write `has_nearby_duplicate(nums, k)`. It returns `True` if two equal values sit at positions `i < j` with `j - i <= k`, and `False` otherwise. It must run in O(n).
 
 ```python
 print(has_nearby_duplicate([4, 1, 7, 4], 3))
@@ -68,14 +68,14 @@ Keep a dictionary from each value to the **last** index where you saw it. When y
 
 <details><summary>Hint 2</summary>
 
-For each `i, x`: if `x` is in the dictionary and `i - last[x] <= k`, return `True`. Either way, update `last[x] = i` before moving on.
+For each `i, value`: if `value` is in the dictionary and `i - last_seen[value] <= k`, return `True`. Either way, update `last_seen[value] = i` before moving on.
 </details>
 
 ---
 
 ### Exercise 3: Compare two playlists
 
-Write `compare_playlists(a, b)`, which returns a tuple of three sorted lists: the songs in both playlists, the songs only in `a`, and the songs only in `b`. Each song appears at most once in each list, even if a playlist repeats it.
+Write `compare_playlists(first, second)`. It returns a tuple of three sorted lists: the songs in both playlists, the songs only in `first`, and the songs only in `second`. Each song appears at most once in each list, even if a playlist repeats it.
 
 ```python
 mine = ["Monsoon", "Intro", "City Lights", "Sunrise", "Intro"]
@@ -96,7 +96,7 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Turn both lists into sets first. That removes the repeated `"Intro"` for free.
+Turn both lists into sets first. That also removes the repeated `"Intro"`.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -110,7 +110,7 @@ Intersection is `&`, difference is `-`. Sort each result with `sorted()`, becaus
 
 ### Exercise 4: Same pattern?
 
-Two words follow the same pattern if you can swap every letter of the first for a letter of the second, always the same swap for the same letter, and no two letters swap to the same letter. `"egg"` and `"add"` match: `e` becomes `a` and `g` becomes `d`. Write `is_isomorphic(s, t)` in O(n).
+Two words of the same length follow the same pattern if you can replace each letter of the first word to get the second word. The same letter must always become the same letter, and two different letters cannot become the same letter. `"egg"` and `"add"` match: `e` becomes `a` and `g` becomes `d`. Write `is_isomorphic(first, second)`, which returns `True` or `False`, in O(n).
 
 ```python
 print(is_isomorphic("egg", "add"), is_isomorphic("foo", "bar"))
@@ -126,19 +126,19 @@ True False
 
 <details><summary>Hint 1</summary>
 
-Walk both strings together with `zip(s, t)`. Keep a dictionary from letters of `s` to letters of `t`. If a letter of `s` was already mapped to a different letter, return `False`.
+Walk both words together with `zip(first, second)`. Keep a dictionary from letters of `first` to letters of `second`. If a letter of `first` was already mapped to a different letter, return `False`.
 </details>
 
 <details><summary>Hint 2</summary>
 
-One dictionary is not enough: `"ab"` and `"aa"` would pass, because `a` and `b` both map to `a`. Keep a second dictionary from `t` back to `s` and check it the same way.
+One dictionary is not enough: `"ab"` and `"aa"` would pass, because `a` and `b` both map to `a`. Keep a second dictionary from `second` back to `first` and check it the same way.
 </details>
 
 ---
 
 ### Exercise 5: Top k words
 
-Write `top_k_words(text, k)`, which returns the `k` most common words as a list of `(word, count)` pairs. Words with the same count are listed in alphabetical order. Lowercase the text first.
+Write `top_k_words(text, k)`. It returns the `k` most common words as a list of `(word, count)` pairs, highest count first. Words with the same count are listed in alphabetical order. Lowercase the text first, then split it on spaces.
 
 ```python
 review = "good food good price bad service good food fast service"
@@ -160,14 +160,14 @@ Expected output:
 
 <details><summary>Hint 2</summary>
 
-Sort the `(word, count)` pairs with a key that puts the biggest count first and then the word: `key=lambda p: (-p[1], p[0])`. Then slice the first `k`. What is the complexity, with `n` words and `u` different words?
+Sort the `(word, count)` pairs with a key that puts the biggest count first and then the word: `key=lambda pair: (-pair[1], pair[0])`. Then slice the first `k`. What is the complexity, with `n` words and `u` different words?
 </details>
 
 ---
 
 ### Exercise 6: Ransom note
 
-You want to write a short note by cutting single letters out of a magazine. Write `can_build(note, letters)`, which returns `True` if every letter of `note` (ignoring spaces) can be taken from `letters`, using each letter of `letters` at most once.
+You want to write a short note by cutting single letters out of a magazine. Write `can_build(note, letters)`. It returns `True` if every letter of `note` (ignoring spaces) can be taken from `letters`, using each letter of `letters` at most once. Otherwise it returns `False`.
 
 ```python
 print(can_build("hi mom", "mhoimx"))
@@ -199,7 +199,7 @@ With two `Counter`s, check every letter in the "need" counter against the "have"
 
 ### Exercise 7: Longest run with total k
 
-Write `longest_subarray_sum(nums, k)`, which returns the length of the longest subarray whose total is exactly `k`, or 0 if there is none. Numbers can be negative. It must run in O(n).
+Write `longest_subarray_sum(nums, k)`. It returns the length of the longest subarray (run of neighbouring items) whose total is exactly `k`, or 0 if there is none. Numbers can be negative. It must run in O(n).
 
 ```python
 print(longest_subarray_sum([1, -1, 5, -2, 3], 3))
@@ -222,14 +222,20 @@ This is the subarray-sum-equals-k pattern from Section 13, but you want the long
 
 <details><summary>Hint 2</summary>
 
-To make the run as long as possible, you want the **earliest** position of each prefix total. Store `first[total] = i` only the first time you see that total (`setdefault` does this), and start with `first = {0: -1}` for the empty prefix.
+To make the run as long as possible, you want the **earliest** position of each prefix total. Store `first_index[total] = i` only the first time you see that total (`setdefault` does this). Start with `first_index = {0: -1}` for the empty prefix.
 </details>
 
 ---
 
 ### Exercise 8: An LRU cache
 
-A web browser keeps only the most recently used pages in memory. Write a class `LRUCache(capacity)` with `get(key)`, which returns the value or `-1` and marks the key as just used, `put(key, value)`, which adds or updates a key, marks it as just used, and removes the **least recently used** key when the cache is over capacity, and `keys()`, which returns the keys from least to most recently used. `get` and `put` must be O(1) on average.
+A web browser keeps only the most recently used pages in memory. Write a class `LRUCache(capacity)` with three methods:
+
+- `get(key)` returns the value, or `-1` if the key is missing. A found key is marked as just used.
+- `put(key, value)` adds or updates a key and marks it as just used. If the cache now holds more than `capacity` keys, it removes the **least recently used** key.
+- `keys()` returns a list of the keys, from least to most recently used.
+
+`get` and `put` must be O(1) on average.
 
 ```python
 cache = LRUCache(2)
@@ -255,7 +261,7 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-A Python dictionary keeps keys in the order they were added. If "just used" always means "moved to the end", then the first key of the dictionary is always the least recently used one, and `next(iter(d))` finds it in O(1).
+A Python dictionary keeps keys in the order they were added. If "just used" always means "moved to the end", then the first key of the dictionary is always the least recently used one, and `next(iter(self.pages))` finds it in O(1) (if your dictionary is called `self.pages`).
 </details>
 
 <details><summary>Hint 2</summary>
@@ -276,7 +282,7 @@ Build your own hash map with chaining and resizing, then use it as a library cat
 - [ ] `put(key, value)` adds a new key or updates an existing one; after adding, if the load factor goes over 0.75, the table doubles and every pair is rehashed
 - [ ] `get(key, default=None)` returns the value, or `default` if the key is missing
 - [ ] `remove(key)` deletes the key and returns `True`, or returns `False` if it was not there
-- [ ] `len(m)` and `key in m` work, by writing `__len__` and `__contains__`
+- [ ] `len(catalogue)` and `key in catalogue` work, by writing `__len__` and `__contains__`
 - [ ] `load_factor()` and `longest_chain()` report on the table
 - [ ] A comment above each method gives its average and worst-case time complexity
 

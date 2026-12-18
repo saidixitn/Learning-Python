@@ -26,7 +26,13 @@ deliveries = np.array([
 ])
 ```
 
-Print the total per agent, the average per day (one decimal place), the index of each agent's best day, the index of the agent with the highest total, and a running total for agent 0.
+Print, with the labels shown:
+
+1. the total per agent
+2. the average per day, rounded to one decimal place
+3. the index of each agent's best day
+4. the index of the agent with the highest total
+5. a running total for agent 0
 
 Expected output:
 
@@ -52,7 +58,14 @@ Agent 0 running  : [12 27 38 56 76 85]
 
 ### Exercise 2: Reshaping
 
-Start with `readings = np.arange(1, 25)` and produce the following output. Line 1 is a `(4, 6)` table; the other lines are computed from `readings` or from that table.
+Start with `readings = np.arange(1, 25)`. Print, in this order:
+
+1. `readings` reshaped into a `(4, 6)` table
+2. the sum of each row of that table
+3. the shape of `readings` reshaped to 8 columns, with the number of rows worked out by NumPy
+4. the shape of the transposed table
+5. the shape of `readings` reshaped to 3-D: `(2, 3, 4)`
+6. the first eight elements of the transposed table after flattening it
 
 Expected output:
 
@@ -67,8 +80,6 @@ Expected output:
 (2, 3, 4)
 [ 1  7 13 19  2  8 14 20]
 ```
-
-The lines are: the table; the sum of each row of the table; the shape when `readings` is reshaped to 8 columns with the number of rows calculated automatically; the shape of the transposed table; the shape of a 3-D reshape of `readings`; and the first eight elements of the transposed table after flattening.
 
 <details><summary>Hint 1</summary>
 
@@ -104,7 +115,7 @@ Doubles: 2
 Share of heads: 0.498
 ```
 
-Your numbers will match only if you create the generator with seed `10` and call it in exactly this order: first the dice, then the coins.
+Your numbers match only if you use seed `10` and call the generator in this order: dice first, then coins.
 
 <details><summary>Hint 1</summary>
 
@@ -201,7 +212,7 @@ Expected output:
 5
 ```
 
-The `-0.` is a floating-point rounding effect and means zero.
+The `-0.` comes from a tiny rounding error. Read it as zero.
 
 <details><summary>Hint 1</summary>
 
@@ -233,7 +244,12 @@ shop_prices = np.array([
 ])
 ```
 
-Print the bill of every customer at every shop, the cheapest shop index for each customer, each customer's lowest bill, and the total that each shop would earn if all three customers bought there.
+Print:
+
+1. the bill of every customer at every shop
+2. the index of the cheapest shop for each customer
+3. each customer's lowest bill
+4. the total each shop would earn if all three customers bought there
 
 Expected output:
 
@@ -289,7 +305,7 @@ Errors    : [0.5 0.  2.  0.  1. ]
 Mean absolute error: 0.70 lakh
 ```
 
-The column of ones lets the constant `10` be included in the matrix multiplication: it is the model's bias. On Day 25, scikit-learn will find the best weights automatically; this exercise shows what the model does with them.
+The column of ones lets the constant `10` take part in the matrix multiplication. That constant is the model's bias. On Day 25, scikit-learn will find the best weights for you. This exercise shows what the model does with them.
 
 <details><summary>Hint 1</summary>
 
@@ -305,9 +321,16 @@ The column of ones lets the constant `10` be included in the matrix multiplicati
 
 ### Exercise 8: Checkerboard image
 
-Without loops, create an 8 x 8 grayscale image of dtype `uint8` in which the pixels alternate between 0 (black) and 255 (white), starting with black in the top-left corner. Print the image, its shape, dtype and number of white pixels, and the first row of its inverted version.
+Without loops, create an 8 x 8 grayscale image of dtype `uint8`. The pixels alternate between 0 (black) and 255 (white), with black in the top-left corner. Print:
 
-Then create a 16 x 16 checkerboard whose squares are 4 x 4 pixels. Print its shape, the share of white pixels, and every fourth row and column (one pixel from each square).
+1. the image
+2. its shape, dtype and number of white pixels, on one line
+3. the first row of its inverted version
+
+Then create a 16 x 16 checkerboard whose squares are 4 x 4 pixels. Print:
+
+4. its shape and the share of white pixels, on one line
+5. every fourth row and column (one pixel from each square)
 
 Expected output:
 
@@ -343,7 +366,7 @@ A pixel is white when `row + column` is odd. Create a column of row numbers with
 
 ## Project: Image Filter Lab
 
-Create `my-code/image_filters.py`, a small image-processing toolkit in which every filter is a function that takes an array and returns a new array.
+Create `my-code/image_filters.py`, a small set of image filters. Each filter is a function that takes an array and returns a new array.
 
 **Requirements**
 
@@ -360,7 +383,7 @@ Create `my-code/image_filters.py`, a small image-processing toolkit in which eve
 
 **Sample run**
 
-The main part of the script calls `describe()` on the original scene, the grayscale version, the inverted version, `adjust_brightness(scene, 60)`, `adjust_brightness(scene, -60)`, `crop(scene, 10, 90, 50, 60)`, the flipped version and `threshold(gray, 180)`. Your formatting may differ, but the numbers must match.
+The main part of the script calls `describe()` on eight images: the original scene, the grayscale version, the inverted version, `adjust_brightness(scene, 60)`, `adjust_brightness(scene, -60)`, `crop(scene, 10, 90, 50, 60)`, the flipped version and `threshold(gray, 180)`. Your spacing may differ, but the numbers must match.
 
 ```
 IMAGE FILTER LAB
@@ -378,7 +401,7 @@ Flip check: True
 White pixels after threshold: 5189
 ```
 
-"Flip check" confirms that flipping twice returns the original image. Use `np.array_equal(a, b)`, which returns `True` when two arrays have the same shape and the same elements.
+"Flip check" confirms that flipping twice gives back the original image. Use `np.array_equal(a, b)`. It returns `True` when two arrays have the same shape and the same elements. "White pixels after threshold" counts the 255 values in the threshold image.
 
 **Extensions**
 

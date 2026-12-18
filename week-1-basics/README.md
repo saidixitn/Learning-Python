@@ -1,6 +1,6 @@
 # Week 1: Python Fundamentals
 
-This week covers the fundamental building blocks of every Python program: variables, data types, conditional statements, loops, and the built-in collection types (lists, tuples, dictionaries and sets). Large applications are built from these same constructs, combined in greater number.
+This week teaches the building blocks of every Python program: variables, data types, decisions with `if`, loops, and collections (lists, tuples, dictionaries and sets). Even large programs are made from these same pieces.
 
 ## Objectives
 
@@ -12,7 +12,7 @@ By the end of this week you will be able to:
 - Control the flow of a program with `if`, `elif` and `else`
 - Repeat actions with `for` and `while` loops
 - Store and process collections of data with lists, tuples, dictionaries and sets
-- Read error messages and debug programs methodically
+- Read error messages and find and fix bugs step by step
 
 ## Schedule
 
@@ -28,7 +28,7 @@ By the end of this week you will be able to:
 
 ## Week 1 Completion Criteria
 
-You are ready for Week 2 when you can, without assistance, write a program that:
+You are ready for Week 2 when you can, on your own, write a program that:
 
 - [ ] reads input from the user
 - [ ] stores data in a list or dictionary
@@ -36,6 +36,6 @@ You are ready for Week 2 when you can, without assistance, write a program that:
 - [ ] uses `if`, `elif` and `else` to handle each menu choice
 - [ ] handles invalid input without crashing
 
-If any item is not yet met, repeat the relevant day rather than the whole week.
+If you cannot do one of these yet, repeat that day, not the whole week.
 
 Start with [Day 1: Your First Programs, Variables and f-strings](day-01-hello-python/lesson.md). If you have not installed Python yet, complete [SETUP.md](../SETUP.md) first.

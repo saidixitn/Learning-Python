@@ -1,6 +1,6 @@
 # Topic 1: Big O and Complexity
 
-Every coding interview asks the same follow-up question after you write a solution: "What is the time and space complexity?" This topic teaches you to answer it with confidence. You will learn why the speed of code depends on the size of its input, how to count the steps a program takes, how Big O notation describes the growth of those steps, and how to recognise the six growth rates that appear in almost every interview. You will also learn the cost of common Python operations and how to read the input limits of a problem to know which solution the interviewer expects. Every later topic in this track uses these ideas.
+After you write a solution, the next question is always: "What is the time and space complexity?" This topic teaches you to answer it. You will learn to count the steps code takes, describe how that count grows with Big O notation, and recognise the six common growth rates. You will also learn the cost of common Python operations and how to use a problem's input limits to pick a fast enough solution. Every later topic uses these ideas.
 
 **Time:** about 3 hours
 
@@ -81,9 +81,9 @@ A basic step is any operation that takes a fixed amount of time no matter how bi
 ```python
 def largest(numbers):
     best = numbers[0]              # 1 step
-    for x in numbers:              # the loop body runs n times
-        if x > best:               # 1 step each time
-            best = x               # at most 1 step each time
+    for number in numbers:         # the loop body runs n times
+        if number > best:          # 1 step each time
+            best = number          # at most 1 step each time
     return best                    # 1 step
 
 print(largest([4, 17, 9, 23, 8]))
@@ -97,16 +97,16 @@ Output:
 
 For a list of `n` numbers the function does at most `1 + 2n + 1 = 2n + 2` steps. You do not need to be exact. What matters is the shape: double `n`, and the work roughly doubles.
 
-You can check this by counting with a variable instead of guessing:
+You can check this by counting the steps in a variable:
 
 ```python
 def largest_counted(numbers):
     steps = 1
     best = numbers[0]
-    for x in numbers:
+    for number in numbers:
         steps += 1                 # the comparison
-        if x > best:
-            best = x
+        if number > best:
+            best = number
             steps += 1             # the assignment
     return best, steps + 1
 
@@ -131,11 +131,11 @@ Ten times more input, ten times more steps. This is called linear growth, and it
 
 ![Five growth curves drawn on the same axes. O(1) stays flat. O(log n) rises slowly. O(n) is a straight line. O(n log n) bends upward. O(n squared) shoots off the top almost at once.](images/growth-curves.svg)
 
-**Big O notation** writes the growth rate of the step count. It keeps only the part that grows fastest and drops every constant. So `2n + 2` becomes O(n), and `3n^2 + 5n + 7` becomes O(n^2). The "O" stands for "order of".
+**Big O notation** writes how the step count grows. It keeps only the part that grows fastest and drops every constant. So `2n + 2` becomes O(n), and `3n^2 + 5n + 7` becomes O(n^2). The "O" stands for "order of".
 
-Big O answers one question: **if the input gets much larger, roughly how much more work is there?** It ignores small details on purpose, because for large inputs only the growth rate matters.
+Big O answers one question: **if the input gets much larger, roughly how much more work is there?** It ignores small details, because for large inputs only the growth matters.
 
-The six growth rates you will meet in interviews, from fastest to slowest:
+The six common growth rates, from fastest to slowest:
 
 | Big O | Name | n = 1,000 means about | Real-world example |
 |---|---|---|---|
@@ -144,9 +144,9 @@ The six growth rates you will meet in interviews, from fastest to slowest:
 | O(n) | linear | 1,000 steps | reading every page of a book |
 | O(n log n) | linearithmic | 10,000 steps | sorting a deck of cards well |
 | O(n^2) | quadratic | 1,000,000 steps | everyone in a room shaking hands with everyone |
-| O(2^n) | exponential | more than the atoms in the universe | trying every possible password combination |
+| O(2^n) | exponential | a number with about 300 digits | trying every on/off setting of n light switches |
 
-Pure Python runs roughly **10 to 50 million simple steps per second** on a modern laptop. It is slower than C or Java, so use 10 million as a safe estimate. At n = 1,000,000 an O(n) solution takes a fraction of a second, while an O(n^2) solution would take hours.
+Python runs roughly **10 to 50 million simple steps per second** on a modern laptop. Use 10 million as a safe estimate. At n = 1,000,000 an O(n) solution takes a fraction of a second. An O(n^2) solution would take many hours.
 
 ### Watch the growth
 
@@ -171,7 +171,7 @@ Output:
   100,000     17   1,660,964   10,000,000,000
 ```
 
-Look down each column. `log n` barely moves. `n^2` explodes. This table is the whole reason interviewers care about complexity.
+Look down each column. `log n` barely moves. `n^2` grows very fast. This is why complexity matters.
 
 ---
 
@@ -181,7 +181,7 @@ An operation is **constant time** when it takes the same number of steps for any
 
 ![A list stores its slots side by side in memory, each 8 bytes wide, starting at address 1000. To read scores[3] the computer computes 1000 plus 3 times 8, which is 1024, and reads that one slot. One calculation, however long the list is.](images/o1-index.svg)
 
-Why? A Python list stores references to its items in one continuous block of memory, one slot after another, all the same size. To find slot `i`, the computer does one calculation: start of the block plus `i` times the slot size. It does not walk through the slots before it. A dictionary lookup is also O(1) on average, because the key's hash tells Python which slot to read (Topic 3 shows how).
+Why? A Python list keeps its slots side by side in memory, all the same size. To find slot `i`, the computer does one calculation: start of the block plus `i` times the slot size. It does not walk through the slots before it. A dictionary lookup is also O(1) on average, because the key's hash tells Python which slot to read (Topic 3 shows how).
 
 ```python
 scores = [72, 88, 95, 61, 79, 84]
@@ -202,7 +202,7 @@ Output:
 
 Real-world examples of O(1): opening a locker when you know its number, turning to a page you have bookmarked, checking the top plate of a stack.
 
-Be careful: O(1) does not mean "one step". A function that always does 500 steps, whatever the input, is still O(1). It means "does not grow".
+O(1) does not mean "one step". A function that always does 500 steps, whatever the input, is still O(1). It means "does not grow".
 
 ---
 
@@ -235,7 +235,7 @@ Output:
 
 Real-world examples of O(n): checking every ticket at a cinema door, counting the money in a jar coin by coin, finding a song in a playlist that is not sorted.
 
-Built-in functions that loop for you are also O(n): `sum()`, `max()`, `min()`, `list.count()`, `list.index()`, `x in my_list`, and `list(my_set)`. `len()` is the exception: it is O(1), because the list stores its length.
+Built-in functions that loop for you are also O(n): `sum()`, `max()`, `min()`, `list.count()`, `list.index()`, `item in my_list` and `list(my_set)`. `len()` is different: it is O(1), because the list stores its length.
 
 ---
 
@@ -272,10 +272,10 @@ Quadratic code is fine for 1,000 items (about half a million comparisons) and to
 ```python
 def has_duplicate_fast(items):
     seen = set()
-    for x in items:                        # n steps
-        if x in seen:                      # O(1) each
+    for item in items:                     # n steps
+        if item in seen:                   # O(1) each
             return True
-        seen.add(x)
+        seen.add(item)
     return False
 
 print(has_duplicate_fast([3, 8, 1, 9, 8]))
@@ -289,7 +289,7 @@ True
 
 ### Hidden nested loops
 
-Watch out for **hidden** nested loops. This function has only one visible loop, but `x in other` scans a list each time, so it is O(n x m):
+Watch out for **hidden** nested loops. This function has only one visible loop. But when `b` is a list, `x in b` scans it each time, so the work is O(len(a) x len(b)):
 
 ![The code for x in a, if x in b looks like one loop. When b is a list, each in check scans every item of b, so the work is a times b. When b is a set, the hash of x points to one slot, so each check is one step and the total is a plus b.](images/hidden-loop.svg)
 
@@ -308,7 +308,7 @@ An algorithm is **logarithmic** when each step throws away half of what is left.
 
 `log n` answers the question "how many times can I halve n before I reach 1?" For one million items the answer is only 20. For one billion it is 30.
 
-Binary search on a sorted list works this way. You will study it in depth in Topic 9; here is the idea:
+Binary search on a sorted list works this way. Topic 9 covers it in depth. Here is the idea:
 
 ```python
 def binary_search(sorted_items, target):
@@ -345,13 +345,13 @@ One million items, at most 20 steps. Real-world examples of O(log n): the phone 
 
 ![Merge sort on 8 numbers splits the list in half three times: one group of 8, two of 4, four of 2 and eight of 1. That is log n levels, and every level touches all n items, so the total is n log n.](images/nlogn-levels.svg)
 
-**O(n log n)** is the cost of a good sorting algorithm such as Python's `sorted()`. One way to see where it comes from is merge sort (Topic 8): the list is split in half again and again until every piece has one item, which takes `log n` levels. Then the pieces are merged back together, and merging all the pieces on one level touches every item once, which is `n` steps. So `n` steps on each of `log n` levels gives `n log n`.
+**O(n log n)** is the cost of a good sorting algorithm such as Python's `sorted()`. Merge sort (Topic 8) shows where it comes from. The list is split in half again and again until every piece has one item. That takes `log n` levels. Then the pieces are merged back together. Merging all the pieces on one level touches every item once, which is `n` steps. So `n` steps on each of `log n` levels gives `n log n`.
 
-O(n log n) is only a little slower than O(n). For one million items it is about 20 million steps, which Python's built-in sort handles in well under a second.
+O(n log n) is only a little slower than O(n). For one million items it is about 20 million steps. Python's built-in sort handles that in well under a second.
 
 ```python
 leaderboard = [("Asha", 820), ("Ben", 905), ("Chen", 640), ("Dev", 905), ("Eva", 770)]
-ranked = sorted(leaderboard, key=lambda p: (-p[1], p[0]))   # O(n log n)
+ranked = sorted(leaderboard, key=lambda player: (-player[1], player[0]))   # O(n log n)
 for place, (name, points) in enumerate(ranked, 1):
     print(place, name, points)
 ```
@@ -366,7 +366,7 @@ Output:
 5 Chen 640
 ```
 
-A common interview idea: **if sorting the input first makes the rest of the problem O(n), the whole solution is O(n log n).** That is often much better than an O(n^2) solution without sorting.
+A useful idea: **if sorting the input first makes the rest of the problem O(n), the whole solution is O(n log n).** That is often much better than an O(n^2) solution without sorting.
 
 ---
 
@@ -389,17 +389,17 @@ Four rules turn any step count into Big O form.
 ```python
 def stats(values):
     total = 0
-    for v in values:            # O(n)
-        total += v
+    for value in values:        # O(n)
+        total += value
     biggest = values[0]
-    for v in values:            # O(n) again, after the first loop
-        biggest = max(biggest, v)
+    for value in values:        # O(n) again, after the first loop
+        biggest = max(biggest, value)
     return total, biggest       # O(n + n) = O(n)
 ```
 
 **Rule 4: Nested steps multiply.** A loop of `n` inside a loop of `n` is O(n x n) = O(n^2). A loop of `n` that calls an O(log n) operation each time is O(n log n).
 
-**Different inputs get different letters.** If a function loops over list `a` and then list `b`, it is O(a + b), not O(n). If it loops over `b` inside a loop over `a`, it is O(a x b). Interviewers notice when you get this right.
+**Different inputs get different letters.** If a function loops over list `a` and then list `b`, it is O(a + b), not O(n). If it loops over `b` inside a loop over `a`, it is O(a x b).
 
 ---
 
@@ -415,13 +415,13 @@ The same algorithm can take a different number of steps on different inputs of t
 | Average case | the target is somewhere in the middle | about n / 2, still O(n) |
 | Worst case | the target is the last item, or not present | n |
 
-Big O almost always describes the **worst case**, because it is a promise: "this code will never be slower than this." When an interviewer asks for "the complexity" without saying more, give the worst case. Mention the average case when it is different and important. For example, a dictionary lookup is O(1) on average but O(n) in the worst case, when many keys collide in the same slot. In practice Python's hashing makes that worst case extremely rare.
+Big O usually describes the **worst case**, because it is a promise: "this code will never be slower than this." When someone asks for "the complexity", give the worst case. Mention the average case when it is different and important. For example, a dictionary lookup is O(1) on average but O(n) in the worst case, when many keys land in the same slot. In practice Python's hashing makes that worst case rare.
 
 ---
 
 ## 11. Amortized Time
 
-`list.append()` is usually instant, but now and then it is slow. A Python list reserves a few spare slots at the end. When they run out, Python allocates a bigger block and copies every item across. (Python grows the block by about an eighth each time; the picture below doubles it to keep the numbers simple.) That one `append()` costs O(n).
+`list.append()` is usually instant, but now and then it is slow. A Python list keeps a few spare slots at the end. When they run out, Python makes a bigger block and copies every item across. That one `append()` costs O(n). (Python grows the block by about an eighth each time. The picture doubles it to keep the numbers simple.)
 
 ![A list with 4 slots fills up. The next append moves the 4 items into a bigger block of 8 and adds the new item. Later, a full block of 8 moves into 16. Only 2 copies happen in 9 appends, so on average each append costs O(1). The picture doubles the size; Python grows by a smaller step.](images/amortized.svg)
 
@@ -453,7 +453,7 @@ after append #17: grew to 248 bytes
 
 The list grew only four times in twenty appends. Between those moments every `append()` just filled a spare slot.
 
-`list.insert(0, x)` is different: it shifts **every** item one slot to the right, every time. It is O(n) per call, not amortized O(1). Use `collections.deque` when you need to add at the front (Topic 5).
+`list.insert(0, item)` is different: it shifts **every** item one slot to the right, every time. It is O(n) per call. Use `collections.deque` when you need to add at the front (Topic 5).
 
 ---
 
@@ -474,9 +474,9 @@ def reverse_in_place(items):          # O(1) extra space: two index variables
 def reversed_copy(items):             # O(n) extra space: a whole new list
     return items[::-1]
 
-a = [1, 2, 3, 4, 5]
-reverse_in_place(a)
-print(a)
+numbers = [1, 2, 3, 4, 5]
+reverse_in_place(numbers)
+print(numbers)
 print(reversed_copy([1, 2, 3]))
 ```
 
@@ -491,7 +491,7 @@ An algorithm that changes its input using only O(1) extra memory is called **in 
 
 ### Recursion uses space too
 
-Every function call that has not finished yet keeps a **frame** on the **call stack**. A frame is the record of one call: its local variables and the place to return to when it finishes. A recursive function that goes `n` calls deep uses O(n) space, even if it never creates a list.
+Every function call that has not finished keeps a **frame** on the **call stack**. A frame holds the call's local variables and where to return to. A recursive function that goes `n` calls deep uses O(n) space, even if it never creates a list.
 
 ![The call stack for factorial(5). factorial(5) waits for factorial(4), which waits for factorial(3), down to factorial(1) at the top. Five frames are on the stack at once. Then each returns: 1, 2, 6, 24 and finally 120. Depth n means O(n) stack space.](images/call-stack.svg)
 
@@ -510,7 +510,7 @@ Output:
 120
 ```
 
-`factorial(5)` calls `factorial(4)`, which calls `factorial(3)`, down to `factorial(1)`. At the deepest point five frames are on the stack at once, so the space is O(n). Python's default limit is about 1,000 frames, which is why very deep recursion raises `RecursionError`. A loop version of `factorial` uses O(1) space.
+At the deepest point five frames are on the stack at once, so the space is O(n). Python's default limit is about 1,000 frames, which is why very deep recursion raises `RecursionError`. A loop version of `factorial` uses O(1) space.
 
 ---
 
@@ -526,18 +526,18 @@ Knowing the cost of built-in operations is what lets you spot hidden loops.
 | Add at the end or insert: `append`, `d[k] = v`, `add` | O(1) amortized | O(1) average | O(1) average |
 | Membership: `x in ...` | **O(n)** | O(1) average | O(1) average |
 | Remove from the end: `pop()` | O(1) | not supported | O(1) (removes any one item) |
-| Remove from the front or middle: `pop(0)`, `insert(0, x)`, `remove(x)` | **O(n)** | `del d[k]` O(1) average | `discard(x)` O(1) average |
+| Add or remove at the front or middle: `insert(0, x)`, `pop(0)`, `remove(x)` | **O(n)** | `del d[k]` O(1) average | `discard(x)` O(1) average |
 | Length: `len()` | O(1) | O(1) | O(1) |
 | Copy: `copy()`, `a[:]` | O(n) | O(n) | O(n) |
 | Slice: `a[i:j]` | O(j - i) | not supported | not supported |
 | Sort: `sort()`, `sorted()` | O(n log n) | sorts the keys: O(n log n) | O(n log n) |
 | Min, max, sum | O(n) | O(n) | O(n) |
 
-Strings behave like lists for reading: `s[i]` is O(1), `x in s` is O(n). But strings cannot change, so `s = s + "x"` builds a brand-new string every time. Building a string with `+=` in a loop can cost O(n^2). Collect the pieces in a list and call `"".join(pieces)` once, which is O(n).
+Strings behave like lists for reading: `text[i]` is O(1), `"a" in text` is O(n). But strings cannot change, so `text = text + "a"` builds a new string every time. Building a string with `+=` in a loop can cost O(n^2). Collect the pieces in a list and call `"".join(pieces)` once, which is O(n).
 
 ```python
 words = ["data", "structures", "and", "algorithms"]
-title = " ".join(w.capitalize() for w in words)   # O(total length)
+title = " ".join(word.capitalize() for word in words)   # O(total length)
 print(title)
 ```
 
@@ -551,7 +551,7 @@ Data Structures And Algorithms
 
 ## 14. Reading Constraints in an Interview
 
-Most coding problems state limits on the input, called **constraints**, such as `1 <= n <= 100_000`. These are a hint from the interviewer about which complexity they expect. With about 10 million simple Python steps per second, and a usual limit of one or two seconds, this table tells you what is fast enough. `n!`, read "n factorial", is `1 x 2 x 3 x ... x n`, the number of ways to put `n` items in order; it grows even faster than `2^n`.
+Most coding problems state limits on the input, called **constraints**, such as `1 <= n <= 100_000`. They hint at the complexity you need. Python does about 10 million simple steps per second, and the usual time limit is one or two seconds. This table shows what is fast enough. `n!`, read "n factorial", is `1 x 2 x 3 x ... x n`, the number of ways to put `n` items in order. It grows even faster than `2^n`.
 
 ![How the largest input size points to the complexity you need. n up to 10 allows O(n factorial). Up to 20 allows O(2 to the n). Up to 500 allows O(n cubed). Up to 5,000 allows O(n squared). Up to a million needs O(n log n) or O(n). Larger needs O(log n) or O(1).](images/constraints.svg)
 
@@ -580,7 +580,7 @@ So if `n` can be 100,000 and your idea is two nested loops, stop: that is about 
 | "People you may know" | looks at friends of friends | about O(d^2) where d is the number of friends |
 | Checking every pair of photos for duplicates | compares all pairs | O(n^2), so real apps hash the photos first |
 
-The last row is the pattern to remember: when a product team says "this is too slow", the fix is usually the same as in an interview. Replace repeated searching with a hash map, a sorted order, or a better structure.
+When real code is too slow, the fix is usually the same as in an interview problem: replace repeated searching with a hash map, a sorted order or a better structure.
 
 ---
 
@@ -591,9 +591,9 @@ The last row is the pattern to remember: when a product team says "this is too s
 | `for x in a:` then `if x in b:` with `b` a list | slow: O(n x m), times out on large inputs | `in` on a list is a hidden loop | `b = set(b)` once before the loop |
 | `result = ""` then `result += word` in a loop | slow: O(n^2) on long text | each `+=` copies the whole string | collect pieces in a list, then `"".join(pieces)` |
 | `queue.pop(0)` in a loop | slow: O(n^2) overall | every `pop(0)` shifts all items left | `collections.deque` and `popleft()` |
-| `def depth(n): return depth(n - 1) + 1` with `n = 5000` | `RecursionError: maximum recursion depth exceeded` | each call uses a stack frame; the limit is about 1,000 | add a base case, or rewrite with a loop |
+| a recursive function called 5,000 levels deep | `RecursionError: maximum recursion depth exceeded` | each call uses a stack frame; the limit is about 1,000 | rewrite it with a loop |
 | `sorted(items)[0]` to get the smallest | slow: O(n log n) | a full sort to get one value | `min(items)`, which is O(n) |
-| `if len(list(filter(f, items))) > 0:` | slow and uses O(n) memory | builds a whole list to ask a yes-or-no question | `any(f(x) for x in items)`, which stops early |
+| `if len(list(filter(check, items))) > 0:` | slow and uses O(n) memory | builds a whole list to ask a yes-or-no question | `any(check(item) for item in items)`, which stops early |
 | `math.log(n)` to count halving steps | wrong answer: `math.log(8)` is `2.079...` | `math.log` uses base e | `math.log2(8)` gives `3.0` |
 
 ---
@@ -606,15 +606,15 @@ The last row is the pattern to remember: when a product team says "this is too s
 
 my_list[i]; d[key]; x in my_set          # O(1)
 binary_search(sorted_list, x)            # O(log n): halve each step
-for x in items: ...                      # O(n): one pass
+for item in items: ...                   # O(n): one pass
 sorted(items)                            # O(n log n)
-for a in items:                          # O(n^2): nested over the same input
-    for b in items: ...
+for first in items:                      # O(n^2): nested over the same input
+    for second in items: ...
 
 # Sequence adds: O(a) then O(b) = O(a + b). Nesting multiplies: O(a x b).
 # Worst case by default. append() is O(1) amortized; insert(0, x) and pop(0) are O(n).
 # Space: count extra memory. Recursion depth d uses O(d) stack space.
-# x in list is O(n): convert to a set when you test membership in a loop.
+# item in a_list is O(n): convert to a set when you test membership in a loop.
 # "".join(parts) instead of += on strings in a loop.
 # Constraints: n <= 5,000 allows O(n^2); n <= 1,000,000 needs O(n log n) or O(n).
 ```
@@ -639,12 +639,12 @@ def mystery(n):
 
 **2.** Simplify `5n^3 + 2n^2 log n + 1000n + 7` to Big O.
 
-**3.** What are the time and space complexity of this function, where `a` and `b` are lists?
+**3.** What are the time and space complexity of this function? Call the lengths of the two lists `a` and `b`.
 
 ```python
-def shared(a, b):
-    lookup = set(b)
-    return [x for x in a if x in lookup]
+def shared(list_a, list_b):
+    lookup = set(list_b)
+    return [item for item in list_a if item in lookup]
 ```
 
 **4.** A problem says `1 <= n <= 200_000`. Your first idea uses two nested loops over the input. Is it fast enough? Why?

@@ -17,7 +17,7 @@
 
 ### Exercise 1: Document a function
 
-Rewrite these two functions with type hints and docstrings. Rename the parameters to `weight_kg` and `height_m` so the units are clear. Give `bmi` a full Google-style docstring (summary, `Args:`, `Returns:`) and `bmi_category` a one-line docstring.
+The two functions below work, but have unclear names and no documentation. Rewrite them with type hints and docstrings. Rename `w` and `h` to `weight_kg` and `height_m`, so the units are clear. Give `bmi` a full Google-style docstring (summary, `Args:`, `Returns:`) and `bmi_category` a one-line docstring.
 
 ```python
 def bmi(w, h):
@@ -53,9 +53,9 @@ Annotations are stored in the function's `__annotations__` attribute and the doc
 
 ### Exercise 2: Assertions
 
-Write a function `is_even(number: int) -> bool`. Below it, write four `assert` statements that check it with `4`, `0`, `7` and `-3`, and then print `All checks passed`.
+Write a function `is_even(number: int) -> bool`. Below it, write four `assert` statements that check it with `4`, `0`, `7` and `-3`. Then print `All checks passed`.
 
-Next, after the `print()` call, add a fifth assertion that is deliberately wrong: it claims `is_even(7)` is `True`, with the message `is_even(7) should be True`. Run the file again.
+Next, after the `print()` call, add a fifth assertion that is wrong on purpose: it claims `is_even(7)` is `True`, with the message `is_even(7) should be True`. Run the file again.
 
 Expected output (last line of the error):
 
@@ -64,7 +64,7 @@ All checks passed
 AssertionError: is_even(7) should be True
 ```
 
-Then remove the wrong assertion.
+Then remove the wrong assertion, so the file runs cleanly again.
 
 <details><summary>Hint</summary>
 
@@ -100,7 +100,7 @@ The formula is `celsius * 9 / 5 + 32`.
 
 <details><summary>Hint 2</summary>
 
-One of the four tests fails with `==` because of floating-point precision. Run the tests, read the failure, and decide which comparison needs `pytest.approx`.
+One of the four tests fails with `==` because floats are not exact. Run the tests, read the failure, and decide which comparison needs `pytest.approx`.
 </details>
 
 ---
@@ -120,7 +120,7 @@ Expected output of `python -m pytest -q test_bank.py`:
 5 passed in 0.01s
 ```
 
-Then break the function on purpose (remove the balance check) and confirm that exactly one test fails with `DID NOT RAISE`.
+Then break the function on purpose (remove the balance check) and check that exactly one test fails with `DID NOT RAISE`. Put the check back afterwards.
 
 <details><summary>Hint</summary>
 
@@ -142,7 +142,10 @@ Create `grades.py` with `grade(marks: int) -> str`:
 | 0 to 39 | `F` |
 | below 0 or above 100 | raise `ValueError` |
 
-In `test_grades.py`, write **two** parametrized tests: one that checks ten valid marks (both edges of every grade: `100`, `90`, `89`, `75`, `74`, `60`, `59`, `40`, `39`, `0`), and one that checks that `-1` and `101` raise `ValueError`.
+In `test_grades.py`, write **two** parametrized tests:
+
+- one that checks ten valid marks, at both edges of every grade: `100`, `90`, `89`, `75`, `74`, `60`, `59`, `40`, `39`, `0`
+- one that checks that `-1` and `101` raise `ValueError`
 
 Expected output of `python -m pytest -q test_grades.py`:
 
@@ -165,7 +168,7 @@ Run with `-v` to see each case listed with its inputs, such as `test_grade[89-B]
 
 ### Exercise 6: A fixture for order data
 
-Create `orders.py` for a food delivery dashboard with four functions. Only orders with the status `"delivered"` count as revenue.
+Create `orders.py` for a food delivery dashboard, with the four functions below. Each takes a list of order dictionaries. Only orders with the status `"delivered"` count as revenue.
 
 | Function | Returns |
 |---|---|
@@ -174,7 +177,7 @@ Create `orders.py` for a food delivery dashboard with four functions. Only order
 | `orders_by_status(orders, status)` | a list of the order IDs with that status |
 | `revenue_by_restaurant(orders)` | a dict of delivered revenue per restaurant |
 
-In `test_orders.py`, create a fixture named `orders` that returns this data, and write one test per function that uses it, plus a fifth test for `average_order_value([])`:
+In `test_orders.py`, create a fixture named `orders` that returns this data. Write one test per function that uses it, plus a fifth test for `average_order_value([])`:
 
 ```python
 [
@@ -186,7 +189,7 @@ In `test_orders.py`, create a fixture named `orders` that returns this data, and
 ]
 ```
 
-The correct values: total revenue `1380.0`, average `460.0`, cancelled IDs `[2]`, revenue by restaurant `{"Spice Route": 770.0, "Tandoor House": 610.0}`.
+The correct values: total revenue `1380.0`, average `460.0`, `orders_by_status(orders, "cancelled")` gives `[2]`, revenue by restaurant `{"Spice Route": 770.0, "Tandoor House": 610.0}`.
 
 Expected output of `python -m pytest -q test_orders.py`:
 
@@ -197,7 +200,7 @@ Expected output of `python -m pytest -q test_orders.py`:
 
 <details><summary>Hint</summary>
 
-The hint for the parameter can be `list[dict]`. For `revenue_by_restaurant`, use the group-by pattern from Day 6. For the empty case, check whether the list of delivered amounts is empty before dividing.
+The type hint for the parameter can be `list[dict]`. For `revenue_by_restaurant`, use the group-by pattern from Day 6. For the empty case, check whether the list of delivered amounts is empty before dividing.
 </details>
 
 ---
@@ -206,7 +209,7 @@ The hint for the parameter can be `list[dict]`. For `revenue_by_restaurant`, use
 
 ### Exercise 7: Test first, then code
 
-A UPI ID looks like `riya.sharma@okbank`. For this exercise, a valid ID follows these rules:
+A UPI ID (used for payments in India) looks like `riya.sharma@okbank`. For this exercise, a valid ID follows these rules:
 
 - It contains exactly one `@`.
 - The username (before `@`) has at least 3 characters, and uses only letters, digits, `.`, `-` and `_`.
@@ -215,8 +218,8 @@ A UPI ID looks like `riya.sharma@okbank`. For this exercise, a valid ID follows 
 Work in TDD order:
 
 1. Write `test_upi.py` first, with two parametrized tests. Valid IDs: `riya.sharma@okbank`, `9876543210@upi`, `arjun_99@paybank`. Invalid IDs: `riya@`, `@okbank`, `ri@okbank`, `riya sharma@okbank`, `riya@@okbank`, `riya@ok1bank`, `riyaokbank`.
-2. Create `upi.py` with `is_valid_upi_id(text: str) -> bool` that only returns `False`. Run the tests (red).
-3. Write the real logic. Run the tests (green).
+2. Create `upi.py` with `is_valid_upi_id(text: str) -> bool` that only returns `False`. Run the tests and see them fail (red).
+3. Write the real logic. Run the tests and see them pass (green).
 
 Expected output at step 2 (`python -m pytest -q --tb=no test_upi.py`):
 
@@ -243,14 +246,14 @@ Check the number of `@` characters first with `text.count("@")`. Only then is it
 
 <details><summary>Hint 2</summary>
 
-For the username, build a set of allowed characters and check that `set(username)` is a subset of it (`<=`, an operator you can look up for sets). For the handle, the string method `isalpha()` does the whole check.
+For the username, build a set of allowed characters and check that `set(username) <= allowed` (`<=` means "is a subset of" for sets). For the handle, the string method `isalpha()` does the whole check.
 </details>
 
 ---
 
 ### Exercise 8: Catch the bugs with tests
 
-A colleague wrote this function to split a restaurant bill. It has more than one bug. Copy it into `bill.py` without changing it:
+This function splits a restaurant bill between people. It has more than one bug. Copy it into `bill.py` without changing it:
 
 ```python
 def split_bill(total, people, tip_percent=0):
@@ -262,7 +265,7 @@ def split_bill(total, people, tip_percent=0):
     return round(total + tip / people, 2)
 ```
 
-Do not read the code closely yet. Write tests in `test_bill.py` from the **docstring only**, using these examples:
+Do not study the code yet. Write tests in `test_bill.py` from the **docstring only**, using these examples:
 
 | Call | Expected |
 |---|---|
@@ -287,11 +290,13 @@ FAILED test_bill.py::test_negative_total - Failed: DID NOT RAISE ValueError
 6 failed in 0.02s
 ```
 
-(Your test names may differ. On Python 3.13 or older the zero-people line says `float division by zero`; Python 3.14 and the website's Run button say `division by zero`.) Now use the failure messages to find and fix every bug, add type hints, and run the tests until all six pass.
+Your test names may differ. On Python 3.13 or older, the zero-people line says `float division by zero`.
+
+Now use the failure messages to find and fix every bug. Add type hints, and run the tests until all six pass.
 
 <details><summary>Hint 1</summary>
 
-Compare `1200.0` with the expected `300.0`: the total was not divided at all. Think about operator precedence (Day 2): which operation does Python perform first in `total + tip / people`?
+Compare `1200.0` with the expected `300.0`: the total was not divided at all. Think about operator order (Day 2): which operation does Python do first in `total + tip / people`?
 </details>
 
 <details><summary>Hint 2</summary>
@@ -303,13 +308,13 @@ The `ZeroDivisionError` means the input is never validated. Add checks at the to
 
 ## Project: Tested Expense Toolkit
 
-Build a small, fully tested module for tracking expenses: `my-code/expenses.py` and `my-code/test_expenses.py`.
+Build a small, fully tested module for tracking expenses, in two files: `my-code/expenses.py` and `my-code/test_expenses.py`.
 
 **Requirements for `expenses.py`**
 
 - [ ] Every function has type hints and a docstring
-- [ ] `parse_amount(text: str) -> float` accepts `"450"`, `"Rs. 450"`, `"Rs.75"`, `"1,250.50"` and `" 99 "`, and raises `ValueError` for text that is empty, not a number, zero or negative
-- [ ] `make_expense(item: str, category: str, amount: float) -> dict` strips spaces, stores the category in lowercase, and raises `ValueError` for an empty item name
+- [ ] `parse_amount(text: str) -> float` turns text into a number. It accepts `"450"`, `"Rs. 450"`, `"Rs.75"`, `"1,250.50"` and `" 99 "`. It raises `ValueError` for text that is empty, not a number, zero or negative
+- [ ] `make_expense(item: str, category: str, amount: float) -> dict` returns `{"item": ..., "category": ..., "amount": ...}`. It strips spaces, stores the category in lowercase, and raises `ValueError` for an empty item name
 - [ ] `category_totals(expenses: list[dict]) -> dict[str, float]` returns the total per category
 - [ ] `top_category(expenses: list[dict]) -> str | None` returns the category with the highest total, or `None` for an empty list
 - [ ] `save_expenses(path: Path, expenses: list[dict]) -> None` and `load_expenses(path: Path) -> list[dict]`; loading a file that does not exist returns `[]`

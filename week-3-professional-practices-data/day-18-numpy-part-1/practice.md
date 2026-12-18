@@ -2,12 +2,12 @@
 
 ## Instructions
 
-- Activate your virtual environment before you start (see section 1 of the lesson). Every script begins with `import numpy as np`.
+- Activate your virtual environment before you start (see Section 1 of the lesson). Every script begins with `import numpy as np`.
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 18 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
-- Do not use a `for` loop in any exercise unless the exercise asks for one. The goal today is to think in whole arrays.
+- Do not use a `for` loop unless the exercise asks for one. Today's goal is to work with whole arrays.
 
 ---
 
@@ -25,7 +25,7 @@ rainfall = np.array([
 ])
 ```
 
-Print the array's number of dimensions, shape, size, dtype and memory use in bytes.
+Print the array's number of dimensions, shape, size, dtype and memory use in bytes, in the format below.
 
 Expected output:
 
@@ -46,7 +46,7 @@ Each value is an attribute of the array: `ndim`, `shape`, `size`, `dtype` and `n
 
 ### Exercise 2: Creation functions
 
-Using creation functions only (no lists typed by hand), create and print these four arrays:
+Using creation functions only (do not type any lists), create and print these four arrays:
 
 1. The even numbers from 0 to 20, including 20
 2. Six evenly spaced values from 10 to 35, including both ends
@@ -86,7 +86,7 @@ prices = np.array([499, 1299, 89, 2499, 349])
 quantities = np.array([2, 1, 10, 1, 3])
 ```
 
-Calculate the line total of each product, the subtotal, 18 percent GST on the subtotal, and the grand total.
+Calculate the line total of each product (price times quantity), the subtotal, 18 percent GST (tax) on the subtotal, and the grand total.
 
 Expected output:
 
@@ -99,7 +99,7 @@ Grand total : Rs. 7944.94
 
 <details><summary>Hint</summary>
 
-Multiplying two arrays of the same shape multiplies matching elements. An aggregation method turns the line totals into one number. Use the `:.2f` format specifier for money.
+Multiplying two arrays of the same shape multiplies matching elements. An aggregation method turns the line totals into one number. Use the `:.2f` format for money.
 </details>
 
 ---
@@ -153,13 +153,18 @@ For the last two students, use a negative start in the row slice. For the highes
 
 ### Exercise 5: Transaction review
 
-A payments app records ten UPI transactions:
+A payments app records ten transactions:
 
 ```python
 amounts = np.array([120, 4500, 15000, 89, 2300, 52000, 760, 11000, 300, 9800])
 ```
 
-Report the number, amounts and total of transactions above Rs. 10,000; the transactions from Rs. 1,000 to Rs. 10,000 inclusive; a label for every transaction (`HIGH` above Rs. 10,000, otherwise `ok`); and the share of transactions under Rs. 500.
+Print:
+
+- the number, amounts and total of transactions above Rs. 10,000
+- the transactions from Rs. 1,000 to Rs. 10,000 (both included)
+- a label for every transaction: `HIGH` above Rs. 10,000, otherwise `ok`
+- the share of transactions under Rs. 500
 
 Expected output:
 
@@ -179,7 +184,7 @@ Create one mask for "above 10000" and reuse it. Its `sum()` counts the `True` va
 
 <details><summary>Hint 2</summary>
 
-The middle range needs two conditions joined with `&`, each in parentheses. The labels come from `np.where()`. The `:.0%` format specifier displays a fraction as a percentage.
+The middle range needs two conditions joined with `&`, each in parentheses. The labels come from `np.where()`. The `:.0%` format shows a fraction as a percentage.
 </details>
 
 ---
@@ -192,7 +197,7 @@ A humidity sensor (percent) records `-1` when it fails, and sometimes reports im
 humidity = np.array([45, 52, -1, 48, 130, 50, 47, -1, 55, 49])
 ```
 
-A valid reading is from 0 to 100. Count the invalid readings, compute the mean of the valid readings, and replace every invalid reading with that mean rounded to the nearest whole number.
+A valid reading is from 0 to 100. Count the invalid readings, work out the mean of the valid readings, and replace every invalid reading with that mean, rounded to the nearest whole number.
 
 Expected output:
 
@@ -218,7 +223,7 @@ Select the valid readings with the mask before calling `mean()`. To replace valu
 
 ### Exercise 7: The sale that changed the price list
 
-This program should show sale prices (10 percent off items 1 to 3) without changing the original price list. It contains **two** bugs.
+This program should show sale prices (10 percent off the items at positions 1 to 3) without changing the original price list. It has **two** bugs.
 
 ```python
 import numpy as np
@@ -254,7 +259,7 @@ First bug: the original changed. What does slicing an array return, and how is t
 
 <details><summary>Hint 2</summary>
 
-Second bug: `364.5` became `364`. Check the dtype of `original`. Assigning floats into an integer array truncates them. One method both creates an independent array and changes the dtype.
+Second bug: `364.5` became `364`. Check the dtype of `original`. Putting floats into an integer array cuts off the decimals. One method both creates an independent array and changes the dtype.
 </details>
 
 ---
@@ -264,9 +269,9 @@ Second bug: `364.5` became `364`. Check the dtype of `original`. Assigning float
 Body mass index (BMI) is weight in kg divided by the square of height in metres. Create data for one million people:
 
 ```python
-n = 1_000_000
-heights = np.linspace(1.50, 1.90, n)
-weights = np.linspace(40, 100, n)
+people = 1_000_000
+heights = np.linspace(1.50, 1.90, people)
+weights = np.linspace(40, 100, people)
 ```
 
 1. Compute every BMI with a `for` loop over plain lists (convert the arrays with `heights.tolist()` and `weights.tolist()`), appending to a result list.
@@ -293,14 +298,14 @@ The vectorised version is a single expression using `/` and `**`. Count with a m
 
 <details><summary>Hint 2</summary>
 
-Floats from two different methods may differ in the last digit, so do not compare them with `==`. `np.allclose(a, b)` returns `True` when two sequences are equal within a tiny tolerance, and it accepts a list and an array.
+Floats from two methods may differ in the last digit, so do not compare them with `==`. `np.allclose(first, second)` returns `True` when two sequences are equal within a tiny tolerance. It accepts a list and an array.
 </details>
 
 ---
 
 ## Project: Air Quality Statistics
 
-Create `my-code/air_quality.py`, which analyses one day of hourly air quality index (AQI) readings for a city. A reading of `-1` means the monitor was offline. Use these readings (hour 0 to hour 23):
+Create `my-code/air_quality.py`. It analyses one day of hourly air quality index (AQI) readings for a city. A reading of `-1` means the monitor was offline. Use these readings (hour 0 to hour 23):
 
 ```python
 readings = np.array([62, 58, 55, 51, 49, 53, 71, 98, 135, 160, 148, 122,
@@ -309,9 +314,9 @@ readings = np.array([62, 58, 55, 51, 49, 53, 71, 98, 135, 160, 148, 122,
 
 **Requirements**
 
-- [ ] Create an array of hours with `np.arange()` that runs parallel to `readings`
+- [ ] Create an array of hours 0 to 23 with `np.arange()`, one per reading
 - [ ] Find the missing readings with a mask and report how many there are and at which hours
-- [ ] Create a cleaned copy of the data in which each missing reading is replaced with the mean of the valid readings, rounded to the nearest whole number; the original `readings` array must stay unchanged
+- [ ] Create a cleaned copy of the data. Replace each missing reading with the mean of the valid readings, rounded to the nearest whole number. The original `readings` array must stay unchanged
 - [ ] Using the cleaned copy, report the average, lowest and highest AQI, and the hour at which the lowest and highest occurred
 - [ ] Using the cleaned copy, count the hours in each category with masks: Good (0 to 50), Satisfactory (51 to 100), Moderate (101 to 200)
 - [ ] List the alert hours (AQI above 150) and the share of the day spent on alert
@@ -341,7 +346,7 @@ Share of day on alert  : 17%
 
 1. Create an array of category labels for all 24 hours with nested `np.where()` calls, and print the labels for the alert hours.
 2. Find the largest rise in AQI from one hour to the next. Hint: subtract a slice of the cleaned array from another slice of the same array that is shifted by one position.
-3. Print a text bar chart with one line per hour, one `#` per 10 AQI points. A loop is acceptable here, because it is display code, not calculation.
+3. Print a text bar chart with one line per hour, one `#` per 10 AQI points. A loop is fine here, because it is display code, not calculation.
 
 ---
 

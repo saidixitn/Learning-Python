@@ -1,6 +1,6 @@
 # Day 28: Interview Practice and Debugging
 
-A technical interview for a Python, data or AI role checks three abilities: whether you understand the language, whether you can solve an unfamiliar problem in code while explaining your thinking, and whether you can find and fix bugs in code you did not write. This lesson prepares you for all three. You will learn a step-by-step method for solving coding problems, the Big O notation used to discuss how fast a solution is, four patterns that solve most beginner and intermediate interview problems, the concept questions asked most often, and a systematic debugging method that includes Python's built-in debugger. These skills also matter after the interview: choosing a set instead of a list, or a single pass instead of a nested loop, is the difference between a script that takes milliseconds and one that takes minutes.
+A Python interview checks three things: do you understand the language, can you solve a new problem while explaining your thinking, and can you find bugs in someone else's code? Today you learn a step-by-step way to solve problems, Big O notation for talking about speed, four common problem patterns, the usual concept questions, and a clear way to debug. These skills also help in everyday work: picking a set over a list can turn minutes into milliseconds.
 
 **Time:** about 3 hours
 
@@ -68,7 +68,7 @@ Terms used from earlier days: debugging, bug, logic error, print debugging, mini
 
 ## 1. How Python Interviews Are Structured
 
-Most companies hiring for Python, data or junior AI engineering roles use some combination of these stages:
+Most companies hiring for Python, data or junior AI roles use some of these stages:
 
 | Stage | What happens | What is assessed |
 |---|---|---|
@@ -78,15 +78,15 @@ Most companies hiring for Python, data or junior AI engineering roles use some c
 | Data and ML questions | questions on pandas, NumPy, model evaluation | applied knowledge |
 | Project discussion | you explain a project from your portfolio | depth and honesty |
 
-In a live coding round, the interviewer is not only checking whether your final code works. They are watching **how** you reach it. A candidate who explains each step, tests the code with examples and fixes their own mistakes usually scores higher than a candidate who writes a correct answer in silence. Speak your thinking aloud, as in rubber duck debugging (Day 7).
+In a live coding round, the interviewer checks more than whether your code works. They also watch **how** you get there. Explaining each step, testing with examples and fixing your own mistakes usually scores better than a correct answer written in silence. Think aloud, as in rubber duck debugging (Day 7).
 
-The capstone project on Days 29 and 30 is what you will discuss in the project stage. Build it so you can explain every decision.
+You will discuss your Days 29 and 30 capstone in the project stage. Build it so you can explain every decision.
 
 ---
 
 ## 2. A Method for Solving Coding Problems
 
-When a problem is new, a fixed method prevents panic. Use these six steps every time.
+A fixed method keeps you calm and organised when a problem is new. Use these six steps every time.
 
 ![Six steps for a coding problem: understand it and ask questions, write examples with edge cases, describe a brute force, improve it with a better data structure, write clean code, and test it and state the Big O.](images/solve-steps.svg)
 
@@ -99,9 +99,9 @@ When a problem is new, a fixed method prevents panic. Use these six steps every 
 | 5. Code | Write clean code with clear names. | see Section 6 |
 | 6. Test | Run your examples, including edge cases. State the time and space complexity. | O(n) time, O(n) space |
 
-A **brute-force solution** tries every possibility. It is often too slow for large inputs, but it is valuable: it proves you understand the problem, it gives you something that works, and it gives you a correct answer to compare an optimised version against. Always mention it before optimising.
+A **brute-force solution** tries every possibility. It is often too slow for large inputs, but it is still useful. It shows you understand the problem, it works, and it gives correct answers to check a faster version against. Always mention it before optimising.
 
-Common edge cases to consider for almost every problem:
+Edge cases to check in almost every problem:
 
 - an empty input: `[]`, `""`, `{}`
 - a single item
@@ -115,7 +115,7 @@ Common edge cases to consider for almost every problem:
 
 ![How running time grows as input size n grows. O(1) stays flat. O(log n) grows slowly. O(n) grows in a straight line. O(n squared) climbs steeply.](images/big-o.svg)
 
-**Time complexity** describes how the running time of an **algorithm** (a precise sequence of steps that solves a problem) grows as the input grows. **Big O notation** is the standard way to write it. It answers one question: if the input becomes ten times larger, roughly how much longer does the program take?
+**Time complexity** describes how the running time of an **algorithm** (a precise list of steps that solves a problem) grows as the input grows. **Big O notation** is the standard way to write it. It answers one question: if the input becomes ten times larger, roughly how much longer does the program take?
 
 | Big O | Name | Ten times more input means | Example |
 |---|---|---|---|
@@ -146,13 +146,13 @@ Costs of common Python operations:
 | `x in my_set`, `my_set.add(x)` | O(1) on average |
 | slicing `my_list[a:b]` | O(b - a): it copies that many items |
 
-**Space complexity** describes how the extra memory used grows with the input. A function that builds a `seen` set containing up to `n` items uses O(n) space. A function that keeps only a few variables uses O(1) space. Interviewers often ask for both.
+**Space complexity** describes how the extra memory grows with the input. A function that builds a `seen` set of up to `n` items uses O(n) space. A function that keeps only a few variables uses O(1) space. Be ready to state both.
 
 ---
 
 ## 4. Measuring Complexity
 
-Big O is not only theory. Measure it. This script compares a membership test on a list and on a set, using the last item, which is the worst case for the list:
+You can measure Big O. This script checks membership in a list and in a set, using the last item, which is the worst case for the list:
 
 ![Searching for the last item. target in numbers_list checks the items one by one, 0, 1, 2 and so on up to the end: O(n), 682.420 milliseconds for 100 checks at n = 1,000,000 in the sample run. target in numbers_set hashes the target and jumps straight to its slot: O(1), 0.010 milliseconds.](images/list-vs-set.svg)
 
@@ -187,7 +187,7 @@ n =   100,000   list:    62.179 ms   set:  0.009 ms
 n = 1,000,000   list:   682.420 ms   set:  0.010 ms
 ```
 
-Each time `n` grows ten times, the list time grows about ten times: that is O(n). The set time stays almost the same: that is O(1). The format specifier `:,` adds thousands separators, and `_` in a loop is a conventional name for a loop variable that is not used.
+Each time `n` grows ten times, the list time grows about ten times: that is O(n). The set time stays almost the same: that is O(1). The format `:,` adds thousands separators. `_` is the usual name for a loop variable you do not use.
 
 Now compare two ways to check whether a list contains a duplicate:
 
@@ -231,7 +231,7 @@ n =  2000   nested loops:     57.7 ms   set:  0.15 ms
 n =  4000   nested loops:    248.9 ms   set:  0.23 ms
 ```
 
-When `n` doubles, the nested-loop version takes about four times longer (2 x 2): that is O(n^2). The set version takes about twice as long: O(n). At one million items, the quadratic version would take hours; the set version takes well under a second. The fast version uses O(n) extra space for the set. Trading memory for speed in this way is the most common optimisation in interviews and in real code.
+When `n` doubles, the nested-loop version takes about four times longer (2 x 2): that is O(n^2). The set version takes about twice as long: O(n). At one million items, the nested loops would take hours; the set takes well under a second. The fast version uses O(n) extra memory for the set. Trading memory for speed like this is the most common optimisation, in interviews and in real code.
 
 ---
 
@@ -247,7 +247,7 @@ Most optimisations in interview problems come from replacing a slow operation wi
 | inserts or removes at the front of a list | `collections.deque` | O(n) becomes O(1) |
 | re-sums a range that moved by one position | a running total (sliding window) | O(n x k) becomes O(n) |
 
-One more data structure appears often in interviews: a **stack**, a collection in which the last item added is the first one removed (last in, first out), like a pile of plates. A Python list works as a stack: `append()` puts an item on top and `pop()` removes the top item, both in O(1) time. Stacks solve problems such as checking that brackets are matched, which you will do in today's practice project.
+One more structure appears often: a **stack**, where the last item added is the first one removed (last in, first out), like a pile of plates. A Python list works as a stack: `append()` puts an item on top and `pop()` removes the top item, both in O(1) time. Stacks solve problems such as checking that brackets match, which you will do in today's practice project.
 
 The next four sections show the patterns behind these replacements.
 
@@ -259,7 +259,7 @@ The **hash map pattern** stores items in a dictionary or set as you go, so that 
 
 ![two_sum walks the prices 450, 1200, 799, 350, 2100 and 650 with a budget of 1000, storing each price and its index in the dictionary seen. At index 5 the price is 650, so it needs 350. 350 is already in seen at index 3, so it returns (3, 5).](images/two-sum.svg)
 
-Real-world example: a shopping app offers a gift card worth Rs. 1000 and suggests two products whose prices add up exactly to the card value. This is the classic interview problem "Two Sum".
+Real-world example: a shopping app has a Rs. 1000 gift card and suggests two products whose prices add up exactly to that value. This is the well-known interview problem "Two Sum".
 
 ```python
 def two_sum_brute_force(prices, budget):
@@ -301,17 +301,17 @@ None
 How it works:
 
 1. The brute-force version checks every pair: O(n^2) time, O(1) space.
-2. The fast version makes one pass. For each price it computes the partner it **needs** (`budget - price`) and checks whether that partner was already seen. A dictionary lookup is O(1).
-3. Only after the check does it store the current price. This order prevents the same item from being used twice.
+2. The fast version makes one pass. For each price it works out the partner it **needs** (`budget - price`) and checks whether that partner was already seen. A dictionary lookup is O(1).
+3. It stores the current price only after the check. This stops the same item being used twice.
 4. The result is O(n) time and O(n) space.
 
-How to explain it in an interview: "Instead of searching for the partner every time, I remember what I have already seen in a dictionary, so each search becomes a constant-time lookup."
+How to explain it: "Instead of searching for the partner every time, I keep the prices I have seen in a dictionary, so each search is a constant-time lookup."
 
 ---
 
 ## 7. Pattern 2: Counting
 
-Many problems ask "how often", "which is most common" or "which appears only once". The counting pattern from Day 6 solves them in one pass. The standard library provides a ready-made tool for it: **`Counter`**, a dictionary subclass in the `collections` module that counts hashable items.
+Many problems ask "how often", "which is most common" or "which appears only once". The counting pattern from Day 6 solves them in one pass. The standard library has a ready-made tool for it: **`Counter`**, a dictionary subclass in the `collections` module that counts hashable items.
 
 ![first_unique_order_id in two passes. Pass 1: Counter counts the order IDs 101, 102, 101, 103, 102, 104, giving 101: 2, 102: 2, 103: 1 and 104: 1. Pass 2 walks the list again in order and checks each count: 101 has 2, 102 has 2, 101 has 2, then 103 has 1, so the function returns 103.](images/counter-two-pass.svg)
 
@@ -337,7 +337,7 @@ Counter({'to': 2, 'be': 2, 'or': 1, 'not': 1, 'that': 1, 'is': 1, 'the': 1, 'que
 - A missing key returns `0` instead of raising `KeyError`.
 - `most_common(k)` returns the `k` most frequent items as `(item, count)` pairs.
 
-Real-world example: a delivery system receives order IDs from several sources. Find the first order ID that appears exactly once.
+Real-world example: a delivery system receives order IDs from several sources. Find the first ID that appears exactly once.
 
 ```python
 from collections import Counter
@@ -362,7 +362,7 @@ Output:
 None
 ```
 
-Two passes over the list, each O(n), give O(n) in total. The naive version, which calls `order_ids.count(order_id)` inside the loop, is O(n^2) because `count()` itself scans the whole list. In an interview, you may be asked to write the counting yourself with a dictionary instead of `Counter`; be ready to do both.
+Two passes over the list, each O(n), give O(n) in total. The simple version that calls `order_ids.count(order_id)` inside the loop is O(n^2), because `count()` scans the whole list each time. You may be asked to count with a plain dictionary instead of `Counter`, so practise both.
 
 ---
 
@@ -409,13 +409,13 @@ How it works:
 - `ch.isalnum()` is `True` for letters and digits, so spaces and punctuation are removed.
 - `left` starts at the first character and `right` at the last. They move towards each other, comparing one pair per step.
 - The loop stops as soon as one pair differs, or when the pointers meet.
-- Time is O(n). The shorter answer `cleaned == cleaned[::-1]` is also O(n) and is acceptable, but interviewers often ask for the pointer version because the same idea solves harder problems, such as merging two sorted lists (Practice Exercise 6).
+- Time is O(n). The shorter `cleaned == cleaned[::-1]` is also O(n) and is fine. Learn the pointer version too, because the same idea solves harder problems, such as merging two sorted lists (Practice Exercise 6).
 
 ---
 
 ## 9. Pattern 4: Sliding Window
 
-A **sliding window** keeps a running result over a fixed-size range of a sequence. When the range moves one position, you add the item that enters and subtract the item that leaves, instead of recomputing everything.
+A **sliding window** keeps a running result over a fixed-size range of a sequence. When the range moves one place, you add the item that enters and subtract the item that leaves, instead of starting again.
 
 ![A sliding window of 3 days over ten daily step counts. The first window, days 0 to 2, totals 18,800. Sliding one day adds 12,000 and subtracts 4,200, giving 26,600. The best window, days 5 to 7, shaded, totals 28,500.](images/sliding-window.svg)
 
@@ -460,23 +460,25 @@ None
 
 How it works:
 
-- The slow version re-sums `k` items for every starting position: O(n x k). For a 30-day window over several years of data, that is a lot of repeated work.
-- The fast version sums the first window once. Then, for each new day `i`, it adds `daily_steps[i]` (the day entering the window) and subtracts `daily_steps[i - k]` (the day leaving it). Each step is O(1), so the whole function is O(n).
+- The slow version re-sums `k` items for every starting position: O(n x k). For a 30-day window over years of data, that is a lot of repeated work.
+- The fast version sums the first window once. Then, for each new day `i`, it adds `daily_steps[i]` (the day entering) and subtracts `daily_steps[i - k]` (the day leaving). Each step is O(1), so the whole function is O(n).
 - The best window here is days 5 to 7 (9900 + 11000 + 7600 = 28500).
-- The guard `if k > len(daily_steps)` handles an edge case: a window larger than the data.
+- The check `if k > len(daily_steps)` handles an edge case: a window larger than the data.
 
-The same idea is used for moving averages of stock prices and for rolling metrics in pandas (`df["col"].rolling(7).mean()`).
+The same idea gives moving averages, such as pandas `df["col"].rolling(7).mean()`.
 
 ---
 
 ## 10. Core Python Concept Questions
 
-These questions appear in most Python interviews. Practise answering each one aloud in two or three sentences, with a small example.
+These questions come up in most Python interviews. Practise answering each one aloud in two or three sentences, with a small example.
 
 ### What is a mutable default argument, and why is it a problem?
 
+The first function below has the bug on purpose. The second shows the fix.
+
 ```python
-def add_item(item, cart=[]):
+def add_item(item, cart=[]):          # wrong: one list shared by every call
     cart.append(item)
     return cart
 
@@ -485,7 +487,7 @@ print(add_item("milk"))
 print(add_item("bread"))
 
 
-def add_item_fixed(item, cart=None):
+def add_item_fixed(item, cart=None):  # right: a new list on each call
     if cart is None:
         cart = []
     cart.append(item)
@@ -505,7 +507,7 @@ Output:
 ['bread']
 ```
 
-Answer: default values are evaluated **once**, when the `def` statement runs, not on each call. A **mutable default argument** such as `[]` is therefore one shared list, and every call that does not pass `cart` modifies the same list. The fix is to use `None` as the default and create a new list inside the function.
+Answer: default values are created **once**, when the `def` line runs, not on each call. So a **mutable default argument** such as `[]` is one shared list, and every call without `cart` changes that same list. The fix: use `None` as the default and create a new list inside the function.
 
 ### What is the difference between `==` and `is`?
 
@@ -526,7 +528,7 @@ False
 True
 ```
 
-Answer: `==` tests **equality**: whether two objects have the same value. `is` tests **identity**: whether two names refer to the same object in memory. `a` and `b` are equal but are two separate lists. `c = a` creates an alias (Day 5), so `a is c` is `True`. Use `is` only to compare with `None`: `if value is None:`.
+Answer: `==` tests **equality**: do two objects have the same value? `is` tests **identity**: do two names refer to the same object in memory? `a` and `b` are equal but are two separate lists. `c = a` creates an alias (Day 5), so `a is c` is `True`. In everyday code, use `is` only to compare with `None`: `if value is None:`.
 
 ### What is the difference between a shallow copy and a deep copy?
 
@@ -549,7 +551,7 @@ Output:
 [['pizza', 'coke'], ['dosa']]
 ```
 
-Answer: a **shallow copy** creates a new outer list, but its items are the same inner objects as in the original. Changing an inner list through `orders` is therefore visible through `shallow`. A **deep copy**, made with `copy.deepcopy()`, copies every nested object, so it is fully independent. For a list of numbers or strings, which are immutable, a shallow copy is enough.
+Answer: a **shallow copy** creates a new outer list, but its items are the same inner objects as the original. So a change to an inner list through `orders` also shows in `shallow`. A **deep copy**, made with `copy.deepcopy()`, copies every nested object, so it is fully independent. For a list of numbers or strings, which cannot change, a shallow copy is enough.
 
 ### Why use a generator instead of a list?
 
@@ -567,11 +569,11 @@ Output (the two sizes can differ slightly between Python versions):
 
 ```
 8448728
-200
+208
 True
 ```
 
-Answer: a list stores every value in memory at once; here, about 8 MB for the list structure alone. A generator produces one value at a time, when it is requested, so it uses a small, fixed amount of memory (about 200 bytes) regardless of how many values it will produce. Use a generator when you process a large stream of data once, such as the lines of a large file (Day 17). A generator can be iterated only once.
+Answer: a list stores every value in memory at once; here, about 8 MB for the list structure alone. A generator makes one value at a time, when asked, so it uses a small, fixed amount of memory (about 200 bytes) however many values it produces. Use a generator when you go through a large stream of data once, such as the lines of a big file (Day 17). You can loop over a generator only once.
 
 ### Other questions to prepare
 
@@ -593,7 +595,7 @@ Write your own two-to-three-sentence answer to each, then check it against the l
 
 ## 11. Data and Machine Learning Questions
 
-For data and AI roles, expect questions on the libraries from Weeks 3 and 4. Short model answers:
+For data and AI roles, expect questions on the libraries from Weeks 3 and 4. Short sample answers:
 
 | Question | Answer |
 |---|---|
@@ -606,16 +608,16 @@ For data and AI roles, expect questions on the libraries from Weeks 3 and 4. Sho
 | What is data leakage? | Information from the test set, or from the future, reaching the model during training. Example: fitting a scaler on the full dataset before splitting. It makes test scores look better than real performance. A `Pipeline` fitted only on training data prevents it. |
 | Classification versus regression? | Classification predicts a category (spam or not); regression predicts a number (a price). |
 | Precision versus recall? | Precision: of the items predicted positive, how many were correct. Recall: of the actual positives, how many were found. A fraud detector usually values recall; a spam filter usually values precision. |
-| Why is accuracy misleading on imbalanced data? | If 99 percent of transactions are genuine, a model that always predicts "genuine" is 99 percent accurate and useless. Use precision, recall and F1. |
+| Why is accuracy misleading on imbalanced data? | If 99 percent of transactions are genuine, a model that always predicts "genuine" is 99 percent accurate but catches nothing. Use precision, recall and F1. |
 | Why use a `Pipeline`? | It chains preprocessing and the model, so the same steps run in training and prediction, cross-validation is leak-free, and one object can be saved and served. |
 
-Data leakage (Day 26) is one of the most frequent topics in data science interviews, because it produces models that look excellent in testing and fail in production.
+Data leakage (Day 26) comes up often, because it produces models that look excellent in testing and then fail on real data.
 
 ---
 
 ## 12. A Systematic Debugging Method
 
-Debugging by guessing, changing random lines until the error disappears, wastes time and often introduces new bugs. Use this sequence instead:
+Changing random lines until the error goes away wastes time and often adds new bugs. Follow these steps instead:
 
 ![Seven debugging steps: reproduce the bug, read the traceback, isolate it, form a hypothesis, test it and go back if it was wrong, fix it, and protect the fix with a test.](images/debug-method.svg)
 
@@ -629,17 +631,17 @@ Debugging by guessing, changing random lines until the error disappears, wastes 
 | 6. Fix | Change only what the evidence points to. |
 | 7. Protect | Add a test (Day 16) that fails with the bug and passes with the fix, so the bug can never return unnoticed. |
 
-Step 7 is what separates professional debugging from quick fixes. In an interview debugging round, saying "I would add a test for this case" earns credit.
+Step 7 is the one most often skipped. In an interview, saying "I would add a test for this case" shows good habits.
 
 ---
 
 ## 13. Using the Debugger
 
-Print debugging works, but you must decide in advance what to print, and you must remove the prints afterwards. A **debugger** pauses the running program and lets you inspect any variable and run the code one line at a time. Python's built-in debugger is **`pdb`**.
+Print debugging works, but you must decide in advance what to print and remove the prints afterwards. A **debugger** pauses the running program so you can look at any variable and run the code one line at a time. Python's built-in debugger is **`pdb`**.
 
-To start it, place a call to the built-in function `breakpoint()` where you want the program to pause. That line becomes a **breakpoint**.
+To start it, call the built-in function `breakpoint()` where you want the program to pause. That line becomes a **breakpoint**.
 
-This function should return `80.0` for `[80, 90, 70]`, but it returns `53.333333333333336`. Create `avg_bug.py`:
+This function should return `80.0` for `[80, 90, 70]`, but it returns `53.333333333333336`. The bug is there on purpose. Create `avg_bug.py`:
 
 ```python
 def average(marks):
@@ -672,11 +674,12 @@ Run it with `python avg_bug.py`. The program pauses and shows the `(Pdb)` prompt
   5             total += marks[i]
   6         return total / len(marks)
 (Pdb) q
+Quitting pdb will kill the process. Quit anyway? [y/n] y
 ```
 
-The very first iteration already shows the bug: `i` is `1`, so the first value used is `90`, and `80` at index 0 is never added. The loop has an **off-by-one error**: it starts one position too late. The fix is `range(len(marks))`, or better, `for mark in marks:`, which cannot be off by one.
+The first pass already shows the bug: `i` is `1`, so the first value used is `90`, and `80` at index 0 is never added. The loop has an **off-by-one error**: it starts one place too late. The fix is `range(len(marks))`, or better, `for mark in marks:`, which cannot be off by one.
 
-When you quit with `q`, Python prints a traceback that ends with `bdb.BdbQuit`. This is normal: it only reports that you stopped the program from the debugger.
+When you type `q`, pdb asks you to confirm. Type `y` to stop the program. (Older Python versions skip this question and may print a traceback ending in `bdb.BdbQuit`. That is normal too.)
 
 The essential `pdb` commands:
 
@@ -688,15 +691,15 @@ The essential `pdb` commands:
 | `c` | continue: run until the next breakpoint |
 | `l` / `ll` | list the code around the current line / the whole current function |
 | `w` | where: show the call stack, which function called which |
-| `q` | quit the debugger and stop the program |
+| `q` | quit the debugger and stop the program (type `y` to confirm) |
 
-Remove `breakpoint()` calls before committing code. Editors such as VS Code provide the same features graphically: click to the left of a line number to set a breakpoint, then start the debugger with `F5`. The concepts (breakpoints, stepping, inspecting variables) are identical.
+Remove `breakpoint()` calls before committing code. Editors such as VS Code offer the same features with the mouse: click left of a line number to set a breakpoint, then press `F5` to start the debugger. The ideas (breakpoints, stepping, looking at variables) are the same.
 
 ---
 
 ## 14. Bugs That Appear Most Often
 
-Interview debugging rounds reuse a small set of classic bugs. Recognise them on sight.
+A small set of bugs appears again and again, in interviews and in real code. Learn to spot them quickly.
 
 | Bug | Symptom | Fix |
 |---|---|---|
@@ -740,14 +743,14 @@ Interview debugging rounds reuse a small set of classic bugs. Recognise them on 
 # x in list O(n) | x in set / key in dict O(1) | sorted() O(n log n) | nested loops O(n^2)
 
 seen = {}                                   # hash map: remember what you have seen
-for i, x in enumerate(items):
-    if target - x in seen: ...
-    seen[x] = i
+for index, price in enumerate(prices):
+    if budget - price in seen: ...
+    seen[price] = index
 
 from collections import Counter             # counting
 Counter(items).most_common(3)
 
-left, right = 0, len(s) - 1                 # two pointers
+left, right = 0, len(text) - 1              # two pointers
 while left < right: ...
 
 window = sum(data[:k])                      # sliding window
@@ -755,13 +758,15 @@ for i in range(k, len(data)):
     window += data[i] - data[i - k]
 
 stack = []                                  # stack: last in, first out
-stack.append(x); stack.pop()
+stack.append(item)                          # push on top
+stack.pop()                                 # remove from top
 
-def f(item, cart=None):                     # never use a mutable default
+def add_item(item, cart=None):              # never use a mutable default
     if cart is None:
         cart = []
 
-a == b    # equal values        a is b    # same object; use only with None
+a == b                                      # equal values
+a is None                                   # same object; use is only with None
 copy.deepcopy(nested)                       # fully independent copy
 
 breakpoint()                                # pause in pdb: p, n, s, c, ll, w, q

@@ -3,10 +3,10 @@
 ## Instructions
 
 - Type every line yourself. Do not copy and paste.
-- Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 8 review`.
+- Try each exercise for at least 20 minutes before opening a hint.
+- Only hints are given, not full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 8 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
-- From today, every function you write has a one-line docstring. This is part of each exercise.
+- From today, give every function you write a one-line docstring.
 
 ---
 
@@ -14,7 +14,7 @@
 
 ### Exercise 1: Greeting function
 
-Define a function `greet_student(name, day)` that prints a greeting. Call it three times, once for each name in the list `["Riya", "Arjun", "Meera"]`, using a `for` loop.
+Define a function `greet_student(name, day)` that prints one greeting line, as shown below. Use a `for` loop to call it once for each name in `["Riya", "Arjun", "Meera"]`, with `day` set to `8`.
 
 Expected output:
 
@@ -26,7 +26,7 @@ Good morning, Meera. Today is Day 8.
 
 <details><summary>Hint</summary>
 
-The function has two parameters. The loop passes the loop variable as the first argument and `8` as the second.
+Inside the loop, pass the loop variable as the first argument and `8` as the second.
 
 </details>
 
@@ -39,7 +39,7 @@ Define two functions that **return** values and print nothing:
 - `square(n)` returns `n` multiplied by itself
 - `is_even(n)` returns `True` if `n` is even, otherwise `False`
 
-Then use both functions in a loop over the numbers 1 to 5.
+Then loop over the numbers 1 to 5 and use both functions to print one line per number.
 
 Expected output:
 
@@ -53,13 +53,13 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-`is_even()` can return the result of a comparison directly: a comparison already evaluates to `True` or `False`, so no `if` statement is needed inside the function.
+A comparison is already `True` or `False`, so `is_even()` can return the comparison directly. No `if` is needed.
 
 </details>
 
 <details><summary>Hint 2</summary>
 
-In the loop, a conditional expression (Day 3) can turn the Boolean into the word `even` or `odd`.
+In the loop, a conditional expression (Day 3) can turn `True` or `False` into the word `even` or `odd`.
 
 </details>
 
@@ -67,7 +67,7 @@ In the loop, a conditional expression (Day 3) can turn the Boolean into the word
 
 ### Exercise 3: Temperature converter
 
-Define `celsius_to_fahrenheit(celsius)`, which returns the temperature in Fahrenheit rounded to one decimal place. The formula is `F = C * 9 / 5 + 32`. Print a table for the values `-40, 0, 25, 37, 100`.
+Define `celsius_to_fahrenheit(celsius)`. It returns the temperature in Fahrenheit, rounded to one decimal place. The formula is `F = C * 9 / 5 + 32`. Print a table for the values `-40, 0, 25, 37, 100`.
 
 Expected output:
 
@@ -81,7 +81,7 @@ Expected output:
 
 <details><summary>Hint</summary>
 
-Round inside the function with `round(value, 1)`. Align the columns in the f-string with width specifiers, for example `{celsius:>4}` and `{fahrenheit:>5}`.
+Round inside the function with `round(value, 1)`. Line up the columns with widths in the f-string, for example `{celsius:>4}` and `{fahrenheit:>5}`.
 
 </details>
 
@@ -91,11 +91,11 @@ Round inside the function with `round(value, 1)`. Align the columns in the f-str
 
 ### Exercise 4: GST with a default rate
 
-Define `price_with_gst(price, rate=18)`, where `rate` is a percentage. The function returns the price including tax, rounded to 2 decimal places. Make these four calls and print each result:
+Define `price_with_gst(price, rate=18)`, where `rate` is a percentage. It returns the price including tax, rounded to 2 decimal places. Make these four calls and print each result:
 
 1. `1000` with the default rate
 2. `1000` with a rate of `5`
-3. `250` with a rate of `12`, passing **both** arguments as keyword arguments, in the order `rate` first, then `price`
+3. `250` with a rate of `12`, passing **both** as keyword arguments, with `rate` written first
 4. `99.99` with the default rate
 
 Expected output:
@@ -109,7 +109,7 @@ Expected output:
 
 <details><summary>Hint</summary>
 
-The rate is a percentage, so divide it by 100 inside the calculation. Keyword arguments can be written in any order.
+The rate is a percentage, so divide it by 100 in the calculation. Keyword arguments can be written in any order.
 
 </details>
 
@@ -117,7 +117,7 @@ The rate is a percentage, so divide it by 100 inside the calculation. Keyword ar
 
 ### Exercise 5: Three results from one function
 
-Define `summarize(numbers)`, which returns three values: the count, the total and the average of a list. Call it with `[72, 95, 64, 88, 31]`, unpack the result into three variables and print them. Then print the result of `summarize([10, 20])` directly, without unpacking.
+Define `summarize(numbers)`. It returns three values: the count, the total and the average of the list. Call it with `[72, 95, 64, 88, 31]`, unpack the result into three variables and print them. Then print `summarize([10, 20])` directly, without unpacking.
 
 Expected output:
 
@@ -128,7 +128,7 @@ Count: 5, Total: 350, Average: 70.0
 
 <details><summary>Hint</summary>
 
-`return a, b, c` returns a tuple. `count, total, average = summarize(...)` unpacks it. The built-in functions `len()` and `sum()` do most of the work.
+`return a, b, c` returns a tuple. `count, total, average = summarize(...)` unpacks it. `len()` and `sum()` do most of the work.
 
 </details>
 
@@ -136,14 +136,13 @@ Count: 5, Total: 350, Average: 70.0
 
 ### Exercise 6: Password strength
 
-Define `password_strength(password)`, which returns `"Weak"`, `"Medium"` or `"Strong"` using **early returns**:
+Define `password_strength(password)`. It returns `"Weak"`, `"Medium"` or `"Strong"`, using **early returns**:
 
 - fewer than 8 characters: `"Weak"`
-- 8 or more characters but no digit: `"Medium"`
 - 12 or more characters and at least one digit: `"Strong"`
 - anything else: `"Medium"`
 
-Test it with the four passwords shown in the expected output. Print each password left-aligned in a width of 14 characters, followed by its strength.
+Test it with the four passwords in the expected output. Print each password left-aligned in a width of 14 characters, then its strength.
 
 Expected output:
 
@@ -156,13 +155,13 @@ sunshine2026  Strong
 
 <details><summary>Hint 1</summary>
 
-Check the rules in order, with one `if` and one `return` per rule. The final `return` handles "anything else".
+Check the rules in order, with one `if` and one `return` per rule. The last `return` handles "anything else".
 
 </details>
 
 <details><summary>Hint 2</summary>
 
-To find out whether the password contains a digit, loop over its characters and use the string method `isdigit()` on each one: `char.isdigit()` returns `True` when `char` is a digit from 0 to 9. Store the answer in a Boolean variable that starts as `False`.
+To find out whether the password has a digit, loop over its characters. `char.isdigit()` returns `True` when `char` is a digit from 0 to 9. Keep the answer in a variable that starts as `False`.
 
 </details>
 
@@ -172,7 +171,13 @@ To find out whether the password contains a digit, loop over its characters and 
 
 ### Exercise 7: Fix the function
 
-A shop gives a 10% discount, plus an extra 5% during a festival offer. This code is meant to print the final price of a Rs. 1000 item, but it crashes. Fix it so that the function takes the two discount percentages as parameters with default values (`discount_percent=10` and `festival_percent=5`), uses no global variables and **returns** the final price. The call `apply_discount(1000)` must still work.
+A shop gives a 10% discount, plus an extra 5% during a festival offer. This code should print the final price of a Rs. 1000 item, but it crashes. Fix it so that the function:
+
+- takes the two percentages as parameters with defaults: `discount_percent=10` and `festival_percent=5`
+- uses no global variables
+- **returns** the final price
+
+The call `apply_discount(1000)` must still work.
 
 ```python
 discount_percent = 10
@@ -195,13 +200,13 @@ Final price: Rs. 850.0
 
 <details><summary>Hint 1</summary>
 
-Run the original code first and read the last line of the traceback. Which kind of variable does Python think `discount_percent` is inside the function, and why?
+Run the original code and read the last line of the error. Does Python treat `discount_percent` as local or global inside the function, and why?
 
 </details>
 
 <details><summary>Hint 2</summary>
 
-There is a second bug that appears after the first is fixed: the function prints its result. What does a function return when it has no `return` statement?
+A second bug shows up after you fix the first: the function prints its result. What does a function return when it has no `return` statement?
 
 </details>
 
@@ -209,7 +214,7 @@ There is a second bug that appears after the first is fixed: the function prints
 
 ### Exercise 8: Refactor a report
 
-The script below repeats the same logic three times. Rewrite it with three functions, `average(marks)`, `grade(average_mark)` and `print_report(name, marks)`, so that each calculation and each grading rule is written only once. The output must stay exactly the same.
+The script below repeats the same logic three times. Rewrite it with three functions, `average(marks)`, `grade(average_mark)` and `print_report(name, marks)`, so that each calculation and grading rule is written once. The output must stay exactly the same.
 
 ```python
 riya = [92, 88, 95]
@@ -265,13 +270,13 @@ Meera  Total: 165  Average:  55.0  Grade: D
 
 <details><summary>Hint 2</summary>
 
-The names in the output are padded to a width of 6. A format specifier such as `{name:<6}` does this, so `print_report()` works for any name.
+The names in the output are padded to a width of 6. `{name:<6}` in an f-string does this, so `print_report()` works for any name.
 
 </details>
 
 <details><summary>Hint 3</summary>
 
-When you finish, count the lines. The refactored version should be shorter, and adding a fourth student should take one line.
+When you finish, count the lines. Your version should be shorter, and adding a fourth student should take one line.
 
 </details>
 
@@ -279,11 +284,11 @@ When you finish, count the lines. The refactored version should be shorter, and 
 
 ## Project: Contact Book v2
 
-Refactor your Week 1 contact book (`week-1-basics/day-06-dicts-sets/my-code/contact_book.py`) into functions. Create `my-code/contact_book_v2.py`. The program must behave exactly as before; only its structure changes. If you did not complete the Week 1 version, build this one directly.
+Rewrite your Week 1 contact book (`week-1-basics/day-06-dicts-sets/my-code/contact_book.py`) using functions. Save it as `my-code/contact_book_v2.py`. The program must behave exactly as before; only its structure changes. If you did not finish the Week 1 version, build this one from scratch.
 
 ### Requirements
 
-- [ ] The `contacts` dictionary is created inside `main()` and passed to the other functions as an argument. No function reads or changes a global variable (constants are allowed).
+- [ ] Create the `contacts` dictionary inside `main()` and pass it to the other functions as an argument. No function reads or changes a global variable (constants are allowed).
 - [ ] These functions exist, each with a one-line docstring:
 
 | Function | Job | Returns |
@@ -341,8 +346,8 @@ Goodbye.
 
 ### Extensions
 
-1. Add `search_contacts(contacts, text)`, which returns a sorted list of every name that contains `text`. Typing `ri` should find both `Riya` and `Rishi`.
-2. Test your functions without the menu. Below `main()`, temporarily comment out the `main()` call and write lines such as `print(add_contact({}, "Riya", "1", "Pune"))` to check that each function returns what its docstring promises. On Day 16 you will learn to write these checks as automated tests.
+1. Add `search_contacts(contacts, text)`. It returns a sorted list of every name that contains `text`. Typing `ri` should find both `Riya` and `Rishi`.
+2. Test your functions without the menu. Comment out the `main()` call for now, and add lines such as `print(add_contact({}, "Riya", "1", "Pune"))`. Check that each function returns what its docstring says. On Day 16 you will turn these checks into automated tests.
 
 ---
 

@@ -4,7 +4,7 @@
 
 - This practice file is the work plan for the capstone. Each exercise is one milestone from the lesson. Complete them in order; each one depends on the previous one.
 - Build the project in a **new folder outside the course repository**, named `used-car-price-estimator`, with its own virtual environment and its own Git repository (lesson Section 3). Keep short notes of your decisions in `my-code/capstone-notes.md` in the course repository.
-- Only hints and checkpoints are provided, never solution code. Checkpoints are values that your code should reproduce. If a checkpoint does not match, find the reason before moving on; a small difference early becomes a large one later.
+- Only hints and checkpoints are provided, never solution code. Checkpoints are values your code should reproduce. If one does not match, find out why before moving on; a small difference early becomes a large one later.
 - Attempt each milestone for at least 20 minutes before opening a hint. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Capstone review` and the milestone number.
 - Commit after every milestone.
 - Day 29: Exercises 1 to 5. Day 30: Exercises 6 to 8 and the Project.
@@ -33,7 +33,7 @@ and `git status` reports `nothing to commit, working tree clean` after the first
 
 <details><summary>Hint 1</summary>
 
-Create `.gitignore` **before** `git add`. If `.venv` has already been committed, it is easier to delete the `.git` folder and start again than to remove it from the history at this early stage.
+Create `.gitignore` **before** `git add`. If you already committed `.venv`, and this is your only commit, it is simplest to delete the `.git` folder and run `git init` again.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -66,7 +66,7 @@ Checkpoints:
 
 <details><summary>Hint 2</summary>
 
-`km_driven` and `engine_cc` are read as `float64`, not integers, even though every present value is a whole number. Why? (Day 21: what type does a column with missing numbers need?)
+`km_driven` and `engine_cc` are read as `float64`, not integers, even though every value present is a whole number. Why? (Day 21: what type does a column with missing numbers need?)
 </details>
 
 <details><summary>Hint 3</summary>
@@ -194,11 +194,11 @@ If your linear regression R2 is far below 0.76, check whether `car_age` is in `N
 
 Extend `train.py`:
 
-1. Run 5-fold cross-validation (`scoring="r2"`) of the random forest pipeline on the **training** set and print the five scores and their mean.
-2. Select the best model by test R2 automatically, not by writing its name in the code.
-3. Error analysis: for the best model, print the MAE separately for test cars priced below 3 lakh, from 3 to 10 lakh, and above 10 lakh, with the number of cars in each group.
+1. Run 5-fold cross-validation (`scoring="r2"`) of each of the three pipelines on the **training** set. Print the five scores and the mean for the random forest.
+2. Select the model with the highest mean cross-validation R2 in code, not by typing its name. Do not choose by test score (lesson Section 9).
+3. Error analysis: for the chosen model, print the MAE separately for test cars priced below 3 lakh, from 3 to 10 lakh, and above 10 lakh, with the number of cars in each group.
 
-Checkpoints (random forest values can differ by about 0.01 between computers):
+Checkpoints for the random forest (its values can differ by about 0.01 between computers):
 
 ```
 CV R2 scores: [0.906 0.888 0.934 0.929 0.912]   mean 0.914
@@ -211,7 +211,7 @@ Write in your notes what the error analysis shows and why.
 
 <details><summary>Hint 1</summary>
 
-`cross_val_score(build_pipeline(...), X_train, y_train, cv=5, scoring="r2")` returns a NumPy array. `.round(3)` and `.mean()` work on it directly.
+`cross_val_score(build_pipeline(...), X_train, y_train, cv=5, scoring="r2")` returns a NumPy array. `.round(3)` and `.mean()` work on it directly. Store each model's mean in a dictionary, then use `max()` with a `key` to find the best.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -289,7 +289,7 @@ To test `add_features()` without the dataset, build a tiny DataFrame by hand: `p
 
 <details><summary>Hint 3</summary>
 
-Break one cleaning step on purpose, for example remove the duplicate removal, and run the tests. A good test fails. Restore the code and confirm the tests pass again.
+Break one cleaning step on purpose, for example comment out the duplicate removal, and run the tests. A good test now fails. Restore the code and confirm the tests pass again.
 </details>
 
 ---
@@ -346,7 +346,7 @@ Ask someone else, or Claude with `Capstone review README`, to read only the READ
 
 **Extensions**
 
-- Train a linear regression on the logarithm of the price with `TransformedTargetRegressor(regressor=..., func=np.log, inverse_func=np.exp)`. Car values fall by a percentage per year, so the logarithm turns that curve into a straight line. A reference attempt reached a test R2 of about 0.98 and an MAE of about 0.40 lakh. Explain in the README why this works.
+- Train a linear regression on the logarithm of the price with `TransformedTargetRegressor(regressor=..., func=np.log, inverse_func=np.exp)`. Car values fall by a percentage per year, and the logarithm turns that curve into a straight line. A reference attempt reached a test R2 of about 0.98 and an MAE of about 0.40 lakh. Explain in the README why this works.
 - Add `POST /predict-batch` that accepts up to 50 cars and returns a list of estimates.
 - Add a `GET /model-info` endpoint that returns the model name, the feature list and the test metrics from the bundle.
 - Show the five most important features of the random forest (`feature_importances_` of the final step, matched with `get_feature_names_out()` of the preprocessing step) as a bar chart.

@@ -7,7 +7,7 @@
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 28 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
 - Treat every exercise as an interview question. Before coding, write in a comment: your restatement of the problem, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
-- Say your reasoning aloud while you type. This feels unusual at first; it is the main skill a live coding round tests.
+- Say your reasoning aloud as you type. It feels odd at first, but live coding rounds test exactly this.
 
 ---
 
@@ -146,7 +146,7 @@ Count the letters of each cleaned string with the counting pattern or `Counter`,
 
 <details><summary>Hint 3</summary>
 
-Interviewers often ask for the sorting version first: `sorted(a) == sorted(b)`. Be ready to explain why it is O(n log n) and why counting is O(n).
+You may be asked for the sorting version first: `sorted(first) == sorted(second)`. Be ready to explain why it is O(n log n) and why counting is O(n).
 </details>
 
 ---
@@ -255,7 +255,7 @@ To keep the earlier window on a tie, update the best only when the new total is 
 
 ### Exercise 8: Debug the score summary
 
-This function should return the average score (rounded to 2 places), the highest score, and the list of passing scores (40 or more) in their original order. For an empty list it should return `(0, None, [])`. It contains **four** bugs. Find each one with the method from lesson Section 12, and use `breakpoint()` at least once.
+This function should return the average score (rounded to 2 places), the highest score, and the list of passing scores (40 or more) in their original order. For an empty list it should return `(0, None, [])`. It has **four** bugs, put there on purpose. Find each one with the method from lesson Section 12, and use `breakpoint()` at least once.
 
 ```python
 def summarize_scores(scores, passed=[]):
@@ -293,7 +293,7 @@ Run the code first and read the traceback from the bottom. The first error you s
 
 <details><summary>Hint 2</summary>
 
-`list.sort()` changes the list in place and returns `None`. Even after you fix the crash, sorting would also change the order of the caller's list, which breaks the "original order" requirement for passing scores. Is there a built-in function that finds the largest value without sorting?
+`list.sort()` changes the list in place and returns `None`. Even after you fix the crash, sorting would change the order of the caller's list, so the passing scores would no longer be in their original order. Which built-in function finds the largest value without sorting?
 </details>
 
 <details><summary>Hint 3</summary>
@@ -315,7 +315,7 @@ The empty-list case needs its own check at the top of the function, before any d
 
 ## Project: Timed Problem Set
 
-Simulate a real coding round. Create `my-code/problem_set/` with two files: `solutions.py` and `test_solutions.py`. Set a timer for **90 minutes** and solve the five problems below without notes, the internet or AI tools. When the timer ends, stop, record your results, and only then finish any unsolved problems with the hints.
+Practise a real coding round. Create `my-code/problem_set/` with two files: `solutions.py` and `test_solutions.py`. Set a timer for **90 minutes** and solve the five problems below without notes, the internet or AI tools. When the timer ends, stop and record your results. Only then finish any unsolved problems with the hints.
 
 **Requirements**
 
@@ -381,7 +381,7 @@ Count with `Counter`, then sort the pairs with a key function that returns a tup
 
 <details><summary>Hint for Problem 3</summary>
 
-`k % len(items)` reduces a large `k` to a rotation within the list length. Two slices joined with `+` produce the result. Handle the empty list before using `%`, because dividing by a length of 0 raises an error.
+`k % len(items)` reduces a large `k` to a rotation within the list length. Two slices joined with `+` give the result. Handle the empty list before using `%`, because `% 0` raises `ZeroDivisionError`.
 </details>
 
 <details><summary>Hint for Problem 4</summary>

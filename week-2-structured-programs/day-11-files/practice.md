@@ -15,7 +15,7 @@
   SAMPLES = HERE.parent / "sample-files"
   ```
 
-- Read the provided data from `SAMPLES`. Save every file your code creates in `HERE` (the `my-code/` folder). New files then appear next to your scripts in the VS Code Explorer, whichever folder the terminal is in.
+- Read the provided data from `SAMPLES`. Save every file your code creates in `HERE` (the `my-code/` folder), so it appears next to your scripts.
 - Always pass `encoding="utf-8"`, and add `newline=""` for CSV files.
 
 ---
@@ -24,7 +24,7 @@
 
 ### Exercise 1: Shopping list
 
-Store five items in a list: `Rice`, `Dal`, `Milk`, `Tomatoes`, `Bread`. Write them to `shopping.txt`, one item per line. Then, in a separate `with` block, read the file back and print each item with a number, followed by the item count.
+Store five items in a list: `Rice`, `Dal`, `Milk`, `Tomatoes`, `Bread`. Write them to `shopping.txt`, one item per line. Then, in a second `with` block, read the file back. Print each item with a number, then the item count.
 
 Expected output:
 
@@ -53,7 +53,7 @@ When reading, `enumerate(file, start=1)` gives you the number. Remember to `stri
 
 ### Exercise 2: Text statistics
 
-Read `sample-files/article.txt` and print these statistics:
+Read `sample-files/article.txt` and print these statistics, in this format:
 
 ```
 Lines          : 6
@@ -63,7 +63,7 @@ Characters     : 357
 Longest word   : general-purpose
 ```
 
-"Characters" counts every character in the file, including newline characters. For the longest word, remove full stops and commas from the end of each word first, so that `Python.` counts as `Python`.
+"Lines" counts every line, including blank ones. "Characters" counts every character in the file, including newlines. For the longest word, first remove full stops and commas from the ends of each word, so `Python.` counts as `Python`.
 
 <details><summary>Hint 1</summary>
 
@@ -79,9 +79,9 @@ Read the whole file with `read()`. Then `text.splitlines()` gives the lines, `te
 
 ### Exercise 3: Daily journal
 
-Ask the user for one journal entry with `input()`. Append it to `journal.txt` as a new line. Then read the whole journal and print every entry with its number.
+Ask the user for one journal entry with `input()`. Add it to the end of `journal.txt` as a new line. Then read the whole journal and print every entry with its number.
 
-Sample run (second time the program is run):
+Sample run (the second time the program runs):
 
 ```
 Write today's entry: Finished the CSV section of Day 11
@@ -109,7 +109,7 @@ Which file mode adds to the end of a file without deleting what is already in it
 2026-12-18 09:20:33 ERROR Payment service did not respond
 ```
 
-Count the lines for each log level (`INFO`, `WARNING`, `ERROR`). Write every `ERROR` line, unchanged, to `errors.txt`. Engineers analyse logs in this way every day to find out why a service failed.
+Count the lines for each log level (`INFO`, `WARNING`, `ERROR`). Write every `ERROR` line, unchanged, to `errors.txt`.
 
 Expected output:
 
@@ -142,7 +142,7 @@ Read `sample-files/marks.csv` with `csv.DictReader`. For each student, calculate
 - `grade`: `A` if the average is at least 85, `B` if at least 70, `C` if at least 50, otherwise `F`
 - `result`: `fail` if **any** single mark is below 40, otherwise `pass`
 
-Write the results to `results.csv` with `csv.DictWriter`, using the columns `name`, `average`, `grade`, `result`. Print a confirmation and then the file contents.
+Write the results to `results.csv` with `csv.DictWriter`, using the columns `name`, `average`, `grade`, `result`. Print a confirmation, then the file contents.
 
 Expected output:
 
@@ -157,7 +157,7 @@ Sneha,83.7,B,pass
 Dev,54.0,C,fail
 ```
 
-Dev has a passing average but fails, because the maths mark is 38.
+Dev's average is above 50, but the result is `fail` because the maths mark is 38.
 
 <details><summary>Hint 1</summary>
 
@@ -173,7 +173,7 @@ Write a small function `grade(average)` that returns a letter. Build a list of r
 
 ### Exercise 6: Contact book with JSON
 
-Copy `sample-files/contacts.json` into `my-code/`: in the VS Code Explorer, right-click the file, choose **Copy**, then right-click the `my-code` folder and choose **Paste**. Write a program that:
+First copy `sample-files/contacts.json` into `my-code/` (in the VS Code Explorer: right-click the file, **Copy**, then right-click `my-code`, **Paste**). Then write a program that:
 
 1. Loads `my-code/contacts.json` (a list of dictionaries). If the file does not exist, it starts with an empty list.
 2. Asks for a new contact's name, phone and city.
@@ -189,7 +189,7 @@ City: Chennai
 Saved 3 contacts to contacts.json
 ```
 
-Open `contacts.json` after the run and check that the new contact is formatted like the others. Then delete the file and run the program again: it should print `Loaded 0 contacts` and not crash.
+Open `contacts.json` after the run and check that the new contact looks like the others. Then delete the file and run the program again. It should print `Loaded 0 contacts` and not crash.
 
 <details><summary>Hint</summary>
 
@@ -202,7 +202,14 @@ Use the load-or-default pattern from section 9 of the lesson: a function with `t
 
 ### Exercise 7: CSV to JSON converter
 
-Write a function `csv_to_json(csv_path, json_path)` that reads any CSV file with `DictReader`, converts every value that contains only digits to an `int`, writes the records to a JSON file with `indent=2`, and returns the list of records. Use it to convert `sample-files/marks.csv` to `my-code/marks.json`. Then print the number of records, the first record, and the average Python mark calculated from the returned records.
+Write a function `csv_to_json(csv_path, json_path)` that:
+
+1. Reads any CSV file with `DictReader`.
+2. Converts every value made only of digits to an `int`.
+3. Writes the records to a JSON file with `indent=2`.
+4. Returns the list of records.
+
+Use it to convert `sample-files/marks.csv` to `my-code/marks.json`. Then print the number of records, the first record, and the average Python mark, calculated from the returned records.
 
 Expected output:
 
@@ -212,7 +219,7 @@ First record: {'name': 'Aisha', 'python': 88, 'maths': 92, 'english': 79}
 Average python mark: 72.0
 ```
 
-The function must not mention the column names `python`, `maths` or `english`: it should work for any CSV file.
+The function must not use the column names `python`, `maths` or `english`. It should work for any CSV file.
 
 <details><summary>Hint 1</summary>
 
@@ -228,7 +235,7 @@ Loop over `row.items()` to convert every value of a row without knowing the colu
 
 ### Exercise 8: Fix the bugs
 
-This program keeps a list of high scores in a JSON file. It contains **four** bugs: three raise exceptions, and one is a logic error that produces a wrong order. Fix them one at a time, running the program after each fix and reading the error message from the last line upward.
+This program keeps a list of high scores in a JSON file. It has **four** bugs: three raise exceptions, and one is a logic error that gives the wrong order. Fix them one at a time. Run the program after each fix, and read each error message from the last line up.
 
 ```python
 import json
@@ -285,14 +292,14 @@ Look at the two arguments of `json.dump()`. Which one must be a file object? The
 
 <details><summary>Hint 3</summary>
 
-The scores are stored as strings. How does Python compare `"90"` and `"450"`? Compare strings character by character, starting with the first.
+The scores are stored as strings. Python compares strings character by character, from the first. Which is larger, `"90"` or `"450"`?
 </details>
 
 ---
 
 ## Project: Expense Tracker
 
-Build `my-code/expense_tracker.py`, a menu-driven program that records your daily expenses, keeps them in a JSON file between runs, and exports them to CSV for a spreadsheet. On Day 14 you will rebuild this program with classes, so write it cleanly.
+Build `my-code/expense_tracker.py`, a menu program that records daily expenses, keeps them in a JSON file between runs, and exports them to CSV. On Day 14 you will rebuild it with classes, so keep it clean.
 
 **Requirements**
 
@@ -302,7 +309,7 @@ Build `my-code/expense_tracker.py`, a menu-driven program that records your dail
 - [ ] A menu repeats until the user chooses Quit: 1. Add expense, 2. List, 3. Summary, 4. Export CSV, 5. Quit
 - [ ] Add: asks for the date (typed as text, for example `2026-12-18`), description, category and amount; the category is stored in lowercase
 - [ ] The amount is validated with `try` and `except ValueError`; the program asks again until it receives a number greater than 0
-- [ ] The data is saved to the JSON file immediately after every new expense, so nothing is lost if the program stops unexpectedly
+- [ ] The data is saved to the JSON file right after every new expense, so nothing is lost if the program stops
 - [ ] List: shows every expense in aligned columns with the amount to two decimal places
 - [ ] Summary: shows the total per category, sorted from largest to smallest, and the overall total
 - [ ] Export: writes `my-code/expenses.csv` with `csv.DictWriter` and `newline=""`
@@ -377,7 +384,7 @@ Write and test the functions in this order: `load_expenses()` and `save_expenses
 
 <details><summary>Hint 3</summary>
 
-For aligned columns, use format width specifiers: `{description:<16}` left-aligns the text in a space 16 characters wide (adding spaces on the right), and `{amount:>8.2f}` right-aligns a number with two decimal places in 8 characters.
+For aligned columns, use width specifiers: `{description:<16}` left-aligns text in 16 characters, and `{amount:>8.2f}` right-aligns a number with two decimal places in 8 characters.
 </details>
 
 **Extensions**
@@ -396,6 +403,6 @@ For aligned columns, use format width specifiers: `{description:<16}` left-align
 - [ ] I can explain the difference between modes `"r"`, `"w"`, `"a"` and `"x"`
 - [ ] I can explain why every value from `csv.DictReader` is a string
 - [ ] Self-Check score of 4 out of 5 or better
-- [ ] Code committed and pushed to GitHub (do not commit large generated files you do not need)
+- [ ] Code committed and pushed to GitHub (leave out large generated files you do not need)
 
 Next: [Day 12: Modules, Packages, Virtual Environments and Git](../day-12-modules-venv-git/lesson.md)

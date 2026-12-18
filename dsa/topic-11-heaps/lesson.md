@@ -1,6 +1,8 @@
 # Topic 11: Heaps and Priority Queues
 
-In a hospital emergency room, patients are not seen in the order they arrive. A person with a heart attack goes before a person with a sprained ankle, even if the ankle arrived first. A structure that always hands you the most important item next is called a **priority queue**, and the usual way to build one is a **heap**. This topic shows what a heap is, how it is stored in a plain Python list, and how adding and removing items keeps it in shape in O(log n) time. You will then use Python's `heapq` module to solve the heap problems interviewers ask most: the top k items, the kth largest, merging sorted lists, the running median, and meeting rooms. A heap is drawn as a tree, so this topic builds directly on Topic 10.
+In a hospital emergency room, patients are not seen in the order they arrive. The most urgent patient goes first. A structure that always gives you the most important item next is a **priority queue**. The usual way to build one is a **heap**.
+
+This topic shows what a heap is, how it is stored in a plain list, and how adding and removing items takes O(log n) time. Then you will use Python's `heapq` module for common problems: the top k items, the kth largest, merging sorted lists, the running median and meeting rooms. A heap is drawn as a tree, so this topic builds on Topic 10.
 
 **Time:** about 3 hours
 
@@ -29,8 +31,8 @@ By the end of this topic you will be able to:
 | **Heap property** | The parent-child order rule that every node in a heap must follow | parent `<=` child |
 | **Complete binary tree** | A binary tree where every level is full except maybe the last, which fills from the left | a heap's shape |
 | **Peek** | Look at the top item without removing it | `heap[0]`, O(1) |
-| **Push** | Add an item and restore the heap property | `heapq.heappush(h, 5)` |
-| **Pop** | Remove the top item and restore the heap property | `heapq.heappop(h)` |
+| **Push** | Add an item and restore the heap property | `heapq.heappush(heap, 5)` |
+| **Pop** | Remove the top item and restore the heap property | `heapq.heappop(heap)` |
 | **Sift up** | Swap a new item with its parent while it is smaller, moving it up the tree | used by push |
 | **Sift down** | Swap an item with its smaller child while it is bigger, moving it down the tree | used by pop |
 | **Heapify** | Turn an unordered list into a heap in place, in O(n) time | `heapq.heapify(nums)` |
@@ -62,7 +64,7 @@ Terms used from earlier: queue and `deque` (Topic 5); binary tree, balanced tree
 
 ## 1. The Emergency Room Problem
 
-A normal queue is fair in time: first come, first served. That is right for a ticket line, but wrong for an emergency room. There, a nurse gives each patient an **urgency** number when they arrive (1 is most urgent), and the doctor always sees the most urgent patient next. Among equally urgent patients, the one who came first goes first.
+A normal queue is first come, first served. That suits a ticket line, but not an emergency room. There, a nurse gives each patient an **urgency** number (1 is most urgent). The doctor always sees the most urgent patient next. If two patients are equally urgent, the one who came first goes first.
 
 ![Four patients and a doctor. In a normal queue they are seen in arrival order: Asha with urgency 3, Ben with 1, Chen with 4, Dev with 2. In a priority queue the most urgent is seen first: Ben, then Dev, then Asha, then Chen. Urgency 1 is the most urgent.](images/er-room.svg)
 
@@ -83,7 +85,7 @@ print("queue order: ", [line.popleft()[0] for _ in range(len(line))])
 waiting = list(arrivals)
 order = []
 while waiting:
-    most_urgent = min(waiting, key=lambda p: p[1])   # scans the whole list: O(n)
+    most_urgent = min(waiting, key=lambda patient: patient[1])   # scans the whole list: O(n)
     waiting.remove(most_urgent)                      # another O(n)
     order.append(most_urgent[0])
 print("triage order:", order)
@@ -96,13 +98,13 @@ queue order:  ['Asha', 'Ben', 'Chen', 'Dev']
 triage order: ['Ben', 'Dev', 'Asha', 'Chen']
 ```
 
-The second version gives the right order, but every pick scans every waiting patient. With `n` patients that is O(n) per pop and O(n^2) in total. Keeping the list sorted does not help much either: each new arrival must be inserted in the right place, which shifts items and costs O(n). A heap does both push and pop in **O(log n)**.
+The second version gives the right order, but every pick scans all waiting patients. With `n` patients that is O(n) per pick and O(n^2) in total. A sorted list does not help much: each new arrival must be inserted in place, which costs O(n). A heap does both push and pop in **O(log n)**.
 
 ---
 
 ## 2. What Is a Heap?
 
-A **heap** is a binary tree that keeps the most important item at the top. In a **min-heap** that is the smallest value, so the heap can always hand it out in O(1).
+A **heap** is a binary tree that keeps the most important item at the top. In a **min-heap** that is the smallest value, so you can read it in O(1).
 
 ![A min-heap of eight values drawn as a tree. The root 1 is the smallest. Every parent is smaller than or equal to its children: 1 is above 3 and 2, 3 is above 7 and 4, 2 is above 5 and 9, and 7 is above 8. Siblings such as 3 and 2 are in no particular order, so the heap is not sorted.](images/heap-property.svg)
 
@@ -111,9 +113,9 @@ A min-heap follows two rules:
 1. **Heap property**: every parent is smaller than or equal to each of its children. So the smallest value is always at the root.
 2. **Shape rule**: the tree is a **complete binary tree**. Every level is full, except perhaps the last, and the last level fills from the left with no gaps.
 
-That is all. A heap is **not** sorted. Siblings can be in any order, and a small value can sit deep on one side while a bigger value sits high on the other side. The heap only promises one thing: the root is the smallest. That weaker promise is why it is cheaper to keep than a sorted list.
+A heap is **not** sorted. Siblings can be in any order. The heap only promises one thing: the root is the smallest. That weaker promise is why a heap is cheaper to keep up than a sorted list.
 
-A real-world picture: a company where every manager is more senior than the people they manage. The most senior person is at the top, but two people on the same level can be in any order.
+Think of a company where every manager is more senior than the people they manage. The most senior person is at the top, but two people on the same level can be in any order.
 
 ```python
 heap = [1, 3, 2, 7, 4, 5, 9, 8]
@@ -135,21 +137,21 @@ level 2: [7, 4, 5, 9]
 level 3: [8]
 ```
 
-Reading the list in chunks of 1, 2, 4, 8 gives the levels of the tree, from left to right. `1` is smaller than its children `3` and `2`; `3` is smaller than `7` and `4`; and so on.
+Reading the list in chunks of 1, 2, 4, 8 gives the levels of the tree, left to right. `1` is smaller than its children `3` and `2`; `3` is smaller than `7` and `4`; and so on.
 
 ### Complete binary trees
 
-The shape rule keeps the heap balanced. A complete binary tree with `n` nodes always has about `log2 n` levels, so a path from the root to a leaf is short. It also means the nodes can be packed into a list with **no gaps**, which is the next section.
+The shape rule keeps the heap balanced. A complete binary tree with `n` nodes has about `log2 n` levels, so every path from the root to a leaf is short. It also lets the nodes fit in a list with **no gaps** (next section).
 
 ![Three tree shapes. The first is complete: levels 0 and 1 are full and the last level fills from the left. The second has a gap in the middle of its last level, so it is not complete. The third has a missing node on level 1 while level 2 has nodes, so it is not complete. Only the first shape can be a heap.](images/complete-or-not.svg)
 
-A tree with a hole in its last level, or with a missing node in a middle level, is not complete. A heap never allows that: new items always go into the next free spot on the bottom level, from the left.
+A heap never has gaps: new items always go into the next free spot on the bottom level, from the left.
 
 ---
 
 ## 3. A Heap Stored in a List
 
-A heap does not need `TreeNode` objects. Because the tree is complete, you can number the nodes in level order, 0, 1, 2, 3 and so on, and store node number `i` at index `i` of a plain list. The links are not stored at all. They are worked out with arithmetic.
+A heap does not need `TreeNode` objects. Because the tree is complete, you can number the nodes in level order (0, 1, 2, 3, ...) and store node `i` at index `i` of a plain list. The links are not stored. They are worked out with arithmetic.
 
 ![The heap 1, 3, 2, 7, 4, 5, 9, 8 drawn as a tree with index numbers, and the same values in a list. Node 3 is at index 1. Its children 7 and 4 are at indexes 3 and 4, which are 2 times 1 plus 1 and 2 times 1 plus 2. Its parent 1 is at index 0, which is 1 minus 1, divided by 2.](images/heap-array.svg)
 
@@ -159,13 +161,11 @@ A heap does not need `TreeNode` objects. Because the tree is complete, you can n
 | right child | `2 * i + 2` |
 | parent | `(i - 1) // 2` |
 
-It is like seats in a cinema numbered row by row: if you know the numbering rule, you can work out who sits behind whom without drawing lines.
-
 ```python
 heap = [1, 3, 2, 7, 4, 5, 9, 8]
 
 def children(i):
-    return [heap[c] for c in (2 * i + 1, 2 * i + 2) if c < len(heap)]
+    return [heap[child] for child in (2 * i + 1, 2 * i + 2) if child < len(heap)]
 
 def parent(i):
     return heap[(i - 1) // 2] if i > 0 else None
@@ -183,11 +183,11 @@ index 2: value 2, children [5, 9], parent 1
 index 3: value 7, children [8], parent 3
 ```
 
-Index arithmetic is O(1), and the list wastes no memory on links. You can check the heap property by comparing every node with its parent:
+Index arithmetic is O(1), and the list uses no memory for links. To check the heap property, compare every node with its parent:
 
 ```python
-def is_min_heap(h):
-    return all(h[(i - 1) // 2] <= h[i] for i in range(1, len(h)))
+def is_min_heap(heap):
+    return all(heap[(i - 1) // 2] <= heap[i] for i in range(1, len(heap)))
 
 print(is_min_heap([1, 3, 2, 7, 4, 5, 9, 8]))
 print(is_min_heap([1, 3, 2, 0]))            # 0 sits below 3
@@ -206,33 +206,31 @@ In a list of `n` items, the nodes from index `n // 2` to the end are all leaves.
 
 ## 4. Push: Add and Sift Up
 
-Pushing adds a new value at the bottom of the tree and lets it climb until it is in the right place. The tree stays complete the whole time.
+Pushing adds a new value at the bottom of the tree. The value then climbs until it is in the right place.
 
 ![Pushing 1 into the heap 2, 4, 3, 7, 9, 5, 8. The tree shows 1 appended at index 7, under 7. In the list frames, 1 swaps with its parent 7, then with 4, then with 2, and becomes the root. The result is 1, 2, 3, 4, 9, 5, 8, 7.](images/sift-up.svg)
 
 To **push** a value:
 
-1. Append it to the end of the list. This keeps the tree complete: the new node goes into the next free spot on the bottom level.
+1. Append it to the end of the list. This is the next free spot on the bottom level, so the tree stays complete.
 2. **Sift up**: while the new value is smaller than its parent, swap them. Stop when the parent is smaller or equal, or the value reaches the root.
 
-Think of a new employee who is more senior than their manager. They swap places, and keep swapping upward until their manager is more senior than them.
-
 ```python
-def push(heap, val):
-    heap.append(val)                        # 1. next free spot
+def push(heap, value):
+    heap.append(value)                      # 1. next free spot
     i = len(heap) - 1
     while i > 0:
-        p = (i - 1) // 2
-        if heap[p] <= heap[i]:              # parent is smaller or equal: done
+        parent = (i - 1) // 2
+        if heap[parent] <= heap[i]:         # parent is smaller or equal: done
             break
-        heap[i], heap[p] = heap[p], heap[i] # 2. swap up one level
-        print(f"  swap {heap[p]} up to index {p}: {heap}")
-        i = p
+        heap[i], heap[parent] = heap[parent], heap[i]   # 2. swap up one level
+        print(f"  swap {heap[parent]} up to index {parent}: {heap}")
+        i = parent
 
-h = [2, 4, 3, 7, 9, 5, 8]
-print("start:", h)
-push(h, 1)
-print("after push(1):", h)
+numbers = [2, 4, 3, 7, 9, 5, 8]
+print("start:", numbers)
+push(numbers, 1)
+print("after push(1):", numbers)
 ```
 
 Output:
@@ -245,13 +243,13 @@ start: [2, 4, 3, 7, 9, 5, 8]
 after push(1): [1, 2, 3, 4, 9, 5, 8, 7]
 ```
 
-`1` starts at index 7, below `7`. It swaps with `7`, then `4`, then `2`, and becomes the new root. Each swap moves one level up, and there are about `log2 n` levels, so push is **O(log n)** time and O(1) extra space.
+`1` starts at index 7, below `7`. It swaps with `7`, then `4`, then `2`, and becomes the new root. Each swap moves up one level, and there are about `log2 n` levels. So push is **O(log n)** time and O(1) extra space.
 
 ---
 
 ## 5. Pop: Remove the Smallest and Sift Down
 
-The smallest value is always at index 0. Popping removes it and then repairs the heap by letting a big value sink back down.
+The smallest value is always at index 0. Popping removes it, then repairs the heap by letting a big value sink down.
 
 ![Popping from the heap 1, 2, 3, 4, 9, 5, 8, 7. The root 1 is removed and returned. The last item, 7, moves to the root. 7 swaps with its smaller child 2, then with its smaller child 4, and stops because it has no children. The heap is 2, 4, 3, 7, 9, 5, 8.](images/sift-down.svg)
 
@@ -261,31 +259,29 @@ To **pop**:
 2. Move the **last** item into the root and shrink the list by one. The tree stays complete, but the root is now probably too big.
 3. **Sift down**: while the item is bigger than its smaller child, swap it with that child. Always pick the **smaller** child, so the new parent is smaller than both children.
 
-In the emergency room, the doctor takes the most urgent patient. The list is then reorganised so the next most urgent is at the front.
-
 ```python
-def sift_down(heap, i, n):
+def sift_down(heap, i, size):
     while True:
-        left, right, small = 2 * i + 1, 2 * i + 2, i
-        if left < n and heap[left] < heap[small]:
-            small = left
-        if right < n and heap[right] < heap[small]:
-            small = right
-        if small == i:                      # both children are bigger or equal: done
+        left, right, smallest = 2 * i + 1, 2 * i + 2, i
+        if left < size and heap[left] < heap[smallest]:
+            smallest = left
+        if right < size and heap[right] < heap[smallest]:
+            smallest = right
+        if smallest == i:                   # both children are bigger or equal: done
             return
-        heap[i], heap[small] = heap[small], heap[i]
-        i = small
+        heap[i], heap[smallest] = heap[smallest], heap[i]
+        i = smallest
 
 def pop(heap):
     smallest = heap[0]
     last = heap.pop()                       # remove the last item: O(1)
     if heap:
-        heap[0] = last                      # it takes the root's place...
-        sift_down(heap, 0, len(heap))       # ...and sinks to where it belongs
+        heap[0] = last                      # it takes the root's place
+        sift_down(heap, 0, len(heap))       # and sinks to where it belongs
     return smallest
 
-print(pop(h), h)
-print([pop(h) for _ in range(len(h))])
+print(pop(numbers), numbers)
+print([pop(numbers) for _ in range(len(numbers))])
 ```
 
 Output:
@@ -295,13 +291,13 @@ Output:
 [2, 3, 4, 5, 7, 8, 9]
 ```
 
-After popping `1`, the last item `7` goes to the root, swaps with the smaller child `2`, then with `4`, and stops. The heap is back to how it was before the push. Popping again and again returns the values in sorted order. Pop is **O(log n)** time and O(1) extra space. `sift_down` takes the size `n` as a parameter so that heap sort (Section 15) can reuse it.
+After popping `1`, the last item `7` goes to the root. It swaps with the smaller child `2`, then with `4`, and stops. Popping again and again returns the values in sorted order. Pop is **O(log n)** time and O(1) extra space. `sift_down` takes `size` as a parameter so heap sort (Section 15) can reuse the idea.
 
 ---
 
 ## 6. Heapify: Build a Heap in O(n)
 
-To turn an unordered list into a heap, you could push the items one by one: n pushes at O(log n) each, so O(n log n). **Heapify** is faster. It works bottom-up, in place, and fixes small subtrees first.
+To turn an unordered list into a heap, you could push the items one by one: n pushes at O(log n) each, so O(n log n). **Heapify** is faster. It works from the bottom up, in place, and fixes small subtrees first.
 
 ![Heapify on 9, 5, 7, 1, 3, 8, 2 in four frames. The leaves are already heaps. sift_down at index 2 moves 7 below 2. sift_down at index 1 moves 5 below 1. sift_down at index 0 moves 9 down two levels. The result is the heap 1, 3, 2, 5, 9, 8, 7.](images/heapify-steps.svg)
 
@@ -314,9 +310,9 @@ When you reach a node, both of its subtrees are already heaps, so one sift-down 
 
 ```python
 def heapify(items):
-    n = len(items)
-    for i in range(n // 2 - 1, -1, -1):     # last parent down to the root
-        sift_down(items, i, n)
+    size = len(items)
+    for i in range(size // 2 - 1, -1, -1):  # last parent down to the root
+        sift_down(items, i, size)
         print(f"  after sift_down({i}): {items}")
 
 data = [9, 5, 7, 1, 3, 8, 2]
@@ -337,7 +333,7 @@ Output:
 
 ### Why heapify is O(n)
 
-It looks like O(n log n): n/2 calls to a function that can take log n steps. But most nodes are near the bottom, and nodes near the bottom can only sink a short way. Half the nodes are leaves and do no work. A quarter can sink at most 1 level, an eighth at most 2 levels, and only the root can sink the full height. Added up, the total work is less than `n` swaps.
+It looks like O(n log n): n/2 calls that can each take log n steps. But most nodes are near the bottom, and they can only sink a short way. Half the nodes are leaves and do no work. A quarter sink at most 1 level, an eighth at most 2 levels, and only the root can sink the full height. Added up, the total is less than `n` swaps.
 
 ![A complete tree of 15 nodes, level by level. The 8 leaves on the bottom do no work. The 4 nodes above them sink at most 1 level, the 2 above those at most 2 levels, and the root at most 3. The total is at most 3 plus 4 plus 4 plus 0, which is 11 swaps, fewer than 15.](images/heapify-cost.svg)
 
@@ -353,24 +349,24 @@ Output:
 999,894 True
 ```
 
-Even counting the worst case at every level, a million items need fewer than a million swaps. So heapify is **O(n)** time and O(1) extra space. Interviewers like this question, because the answer is surprising.
+Even in the worst case, a million items need fewer than a million swaps. So heapify is **O(n)** time and O(1) extra space.
 
 ---
 
 ## 7. Python's heapq Module
 
-You will rarely write `push` and `pop` yourself. Python's `heapq` module does the same work on a plain list, written in C so it is fast. It is always a **min-heap**: `heap[0]` is the smallest item.
+You will rarely write `push` and `pop` yourself. Python's `heapq` module does the same work on a plain list, and it is fast. It is always a **min-heap**: `heap[0]` is the smallest item.
 
 ![The heap 2, 3, 5 and the new value 1. heappushpop pushes first, so 1 is the smallest and comes straight back out; the heap stays 2, 3, 5. heapreplace pops first, so it returns 2 and then adds 1; the heap becomes 1, 3, 5.](images/pushpop-replace.svg)
 
 | Function | What it does | Time |
 |---|---|---|
-| `heapq.heapify(lst)` | turn a list into a heap, in place | O(n) |
-| `heapq.heappush(h, x)` | add `x` | O(log n) |
-| `heapq.heappop(h)` | remove and return the smallest | O(log n) |
-| `h[0]` | peek at the smallest | O(1) |
-| `heapq.heappushpop(h, x)` | push `x`, then pop the smallest, in one sift | O(log n) |
-| `heapq.heapreplace(h, x)` | pop the smallest, then push `x`, in one sift | O(log n) |
+| `heapq.heapify(items)` | turn a list into a heap, in place | O(n) |
+| `heapq.heappush(heap, item)` | add `item` | O(log n) |
+| `heapq.heappop(heap)` | remove and return the smallest | O(log n) |
+| `heap[0]` | peek at the smallest | O(1) |
+| `heapq.heappushpop(heap, item)` | push `item`, then pop the smallest, in one step | O(log n) |
+| `heapq.heapreplace(heap, item)` | pop the smallest, then push `item`, in one step | O(log n) |
 | `heapq.nlargest(k, data)` | the k biggest items, biggest first | O(n log k) |
 | `heapq.nsmallest(k, data)` | the k smallest items, smallest first | O(n log k) |
 
@@ -391,7 +387,7 @@ scores = [72, 95, 61, 88, 79, 99, 54]
 print(heapq.nlargest(3, scores), heapq.nsmallest(2, scores))
 
 players = [("Asha", 820), ("Ben", 905), ("Chen", 640)]
-print(heapq.nlargest(2, players, key=lambda p: p[1]))
+print(heapq.nlargest(2, players, key=lambda player: player[1]))
 ```
 
 Output:
@@ -406,9 +402,9 @@ Output:
 [('Ben', 905), ('Asha', 820)]
 ```
 
-Notice the difference between the two combined functions. `heappushpop` pushes first, so if the new item is the smallest it comes straight back out. `heapreplace` pops first, so it always returns an old item, even if the new one is smaller.
+Note the difference between the two combined functions. `heappushpop` pushes first, so if the new item is the smallest, it comes straight back out. `heapreplace` pops first, so it always returns an old item.
 
-Only use `heapq` functions on a heap list. If you change the list yourself, for example with `append` or `remove`, the heap property breaks and `heappop` returns wrong answers. Call `heapq.heapify` again to repair it.
+Only change a heap list with `heapq` functions. If you use `append` or `remove` yourself, the heap property breaks and `heappop` returns wrong answers. Call `heapq.heapify` again to repair it.
 
 ---
 
@@ -418,11 +414,9 @@ Only use `heapq` functions on a heap list. If you change the list yourself, for 
 
 ![Prices 30, 10, 50 and 20 are negated to -30, -10, -50 and -20. heapify makes the min-heap -50, -20, -30, -10, with -50 at the root. Negating the root again gives 50, the biggest price.](images/negate.svg)
 
-Picture a price board where the most expensive item must always be on top. Flip every price to negative, and "the smallest" now means "the most expensive".
-
 ```python
 prices = [30, 10, 50, 20]
-max_heap = [-p for p in prices]
+max_heap = [-price for price in prices]
 heapq.heapify(max_heap)
 print(max_heap, -max_heap[0])               # peek at the biggest
 
@@ -437,9 +431,9 @@ Output:
 [70, 50, 30]
 ```
 
-The heap holds `-50` at the root, which stands for the biggest price, `50`. After pushing `-70`, the pops come out as `-70`, `-50`, `-30`, and negating them gives the prices from the biggest down. Every operation keeps its min-heap cost: O(log n) for push and pop, O(1) to peek.
+The root `-50` stands for the biggest price, `50`. After pushing `-70`, the pops come out as `-70`, `-50`, `-30`. Negating them gives the prices from the biggest down. The costs stay the same: O(log n) for push and pop, O(1) to peek.
 
-Python 3.14 adds `heapq.heappush_max`, `heapq.heappop_max` and `heapq.heapify_max`, which do this for you. Negation works in every version of Python and is what most interviewers expect, so learn it first.
+Python 3.14 adds `heapq.heappush_max`, `heapq.heappop_max` and `heapq.heapify_max`, which do this for you. Negation works in every Python version, so learn it first.
 
 ---
 
@@ -449,22 +443,24 @@ Python 3.14 adds `heapq.heappush_max`, `heapq.heappop_max` and `heapq.heapify_ma
 
 ![How Python compares the tuples 1, 1, Ben and 1, 3, Dev. The first items, the urgencies, are equal. The second items, the arrival counters, differ: 1 is less than 3, so Ben comes first. The names are never compared.](images/tuple-compare.svg)
 
-When two priorities are equal, Python moves on to the second item. If that is a name, ties are broken alphabetically, which is usually not what you want. If it is something that cannot be compared, such as a dictionary, Python raises an error. The fix is a **counter** in the middle: `(priority, counter, item)`. The counter goes up by one for each push, so it is never equal, the item itself is never compared, and equal priorities come out in arrival order.
+When two priorities are equal, Python compares the second item. If that is a name, ties are broken alphabetically, which is usually not what you want. If it cannot be compared, such as a dictionary, Python raises an error.
+
+The fix is a **counter** in the middle: `(priority, counter, item)`. The counter goes up by one for each push, so two counters are never equal. The item itself is never compared, and equal priorities come out in arrival order.
 
 ```python
 import itertools
 
-er = []
+waiting_room = []
 arrival = itertools.count()                 # 0, 1, 2, ...
 
 def arrive(name, urgency):
-    heapq.heappush(er, (urgency, next(arrival), name))
+    heapq.heappush(waiting_room, (urgency, next(arrival), name))
 
 for name, urgency in [("Asha", 3), ("Ben", 1), ("Chen", 3), ("Dev", 1), ("Eva", 2)]:
     arrive(name, urgency)
 
-while er:
-    urgency, order, name = heapq.heappop(er)
+while waiting_room:
+    urgency, order, name = heapq.heappop(waiting_room)
     print(urgency, order, name)
 ```
 
@@ -478,13 +474,15 @@ Output:
 3 2 Chen
 ```
 
-Ben and Dev are both urgency 1. Ben arrived first (counter 1 against 3), so Ben is seen first. Without the counter, a tie between two items that cannot be compared fails:
+Ben and Dev are both urgency 1. Ben arrived first (counter 1 against 3), so Ben is seen first.
+
+The wrong way: without the counter, a tie between two items that cannot be compared fails.
 
 ```python
-bad = []
-heapq.heappush(bad, (1, {"name": "Ben"}))
+no_counter = []
+heapq.heappush(no_counter, (1, {"name": "Ben"}))
 try:
-    heapq.heappush(bad, (1, {"name": "Dev"}))
+    heapq.heappush(no_counter, (1, {"name": "Dev"}))
 except TypeError as err:
     print("TypeError:", err)
 ```
@@ -499,20 +497,20 @@ TypeError: '<' not supported between instances of 'dict' and 'dict'
 
 ## 10. Top K Largest with a Size-K Min-Heap
 
-"Find the k largest items" is the most common heap question. Sorting everything costs O(n log n). A better idea keeps only the k best items seen so far in a **min-heap of size k**.
+"Find the k largest items" is the most common heap problem. Sorting everything costs O(n log n). A better idea keeps only the k best items seen so far, in a **min-heap of size k**.
 
 ![Finding the top 3 song play counts from the stream 120, 45, 300, 87, 260, 15, 410, 99 with a min-heap of size 3. The first three are pushed. 87 beats 45 and replaces it. 260 beats 87 and replaces it. 15 is skipped. 410 beats 120 and replaces it. 99 is skipped. The heap ends with 260, 300 and 410; its root is always the weakest of the top 3.](images/top-k-stream.svg)
 
-Think of a talent show with only k places in the final. The weakest finalist always sits by the door (the heap root). When a new act arrives, it only has to beat that one person. If it does, the weakest finalist leaves and the new act takes a seat. If it does not, it goes home and nothing changes.
+The root of the heap is always the weakest of the k best. Each new item only has to beat that one item. If it does, the root is replaced. If it does not, nothing changes.
 
 ```python
 def top_k(nums, k):
     heap = []                               # the k best so far; heap[0] is the weakest of them
-    for x in nums:
+    for num in nums:
         if len(heap) < k:
-            heapq.heappush(heap, x)
-        elif x > heap[0]:
-            heapq.heapreplace(heap, x)      # the weakest finalist leaves
+            heapq.heappush(heap, num)
+        elif num > heap[0]:
+            heapq.heapreplace(heap, num)    # the weakest of the k leaves
     return sorted(heap, reverse=True)
 
 plays = [120, 45, 300, 87, 260, 15, 410, 99]   # plays per song today
@@ -527,9 +525,9 @@ Output:
 [410, 300, 260]
 ```
 
-Why a **min**-heap for the **largest** items? Because the question at every step is "is this new item better than the worst of my top k?", and a min-heap answers that in O(1) with `heap[0]`.
+Why a **min**-heap for the **largest** items? At every step the question is "is this new item better than the worst of my top k?". A min-heap answers that in O(1) with `heap[0]`.
 
-**Complexity**: each of the `n` items costs at most one push or replace on a heap of size `k`, which is O(log k). Total **O(n log k)** time and **O(k)** space. When `k` is small, such as the top 10 songs out of a million plays, `log k` is about 3 instead of `log n` about 20. It also works on a **stream** that is too big to keep in memory: you only ever hold `k` items. `heapq.nlargest` uses the same idea.
+**Complexity**: each of the `n` items costs at most one push or replace on a heap of size `k`, which is O(log k). Total **O(n log k)** time and **O(k)** space. For the top 10 out of a million items, `log k` is about 3 instead of `log n` about 20. It also works on a **stream** too big for memory, because you only hold `k` items. `heapq.nlargest` uses the same idea.
 
 ---
 
@@ -539,15 +537,15 @@ The kth largest item is the **smallest** of the top k. So after the top-k loop, 
 
 ![A three-place podium holds the top 3 scores: 90 in first place, 70 in second and 60 in third. The min-heap of the podium is 60, 70, 90, and its root 60 is the 3rd largest score. A new score of 80 beats 60, so 60 leaves and the podium becomes 70, 80, 90, with 70 as the new 3rd largest.](images/podium.svg)
 
-This also works when numbers keep arriving. Think of a game leaderboard that shows the score you need to reach the podium, the third-highest score so far. Keep a min-heap of the top 3 scores. Its root is the bronze medal score.
+This also works when numbers keep arriving. Think of a game leaderboard that shows the third-highest score so far. Keep a min-heap of the top 3 scores. Its root is the third-place score.
 
 ```python
 class KthLargest:
     def __init__(self, k, scores):
         self.k = k
         self.heap = []
-        for s in scores:
-            self.add(s)
+        for score in scores:
+            self.add(score)
 
     def add(self, score):                   # O(log k)
         if len(self.heap) < self.k:
@@ -570,13 +568,13 @@ Output:
 80 -> 70
 ```
 
-Each `add` is O(log k), and the class uses O(k) memory however many scores arrive. For a one-time list, you can also use `heapq.nlargest(k, nums)[-1]`. (Quickselect from Topic 8 finds the kth largest in O(n) average time, but the heap answer is simpler to write correctly in an interview.)
+Each `add` is O(log k), and the class uses O(k) memory however many scores arrive. For a fixed list, you can also use `heapq.nlargest(k, nums)[-1]`. (Quickselect from Topic 8 is O(n) on average, but the heap version is simpler to get right.)
 
 ---
 
 ## 12. Merge K Sorted Lists
 
-You have `k` sorted lists, such as the log files of `k` servers, each sorted by time. Merge them into one sorted list. The next item of the result must be the smallest of the `k` current **front** items. A min-heap holds exactly those `k` fronts.
+You have `k` sorted lists, such as the log files of `k` servers, each sorted by time. Merge them into one sorted list. The next item of the result is always the smallest of the `k` current **front** items. A min-heap holds exactly those fronts.
 
 ![Merging three sorted lists, 1 4 9, 2 3 10 and 5 6, partway through. 1 and 2 are already in the output. The heap holds one front item from each list as a tuple of value, list number and position: 3 from list 1, 4 from list 0 and 5 from list 2. The root 3 is the next value to output.](images/merge-k.svg)
 
@@ -584,19 +582,19 @@ You have `k` sorted lists, such as the log files of `k` servers, each sorted by 
 2. Pop the smallest. Add it to the result. Push the next item from the **same** list.
 3. Repeat until the heap is empty.
 
-The list number in the tuple is also a tie-breaker, so equal values never compare anything else.
+The list number is also a tie-breaker, so equal values never compare anything else.
 
 ```python
 def merge_k(lists):
-    heap = [(lst[0], i, 0) for i, lst in enumerate(lists) if lst]
+    heap = [(sorted_list[0], i, 0) for i, sorted_list in enumerate(lists) if sorted_list]
     heapq.heapify(heap)
-    out = []
+    merged = []
     while heap:
-        val, i, j = heapq.heappop(heap)
-        out.append(val)
+        value, i, j = heapq.heappop(heap)   # i: list number, j: position in that list
+        merged.append(value)
         if j + 1 < len(lists[i]):           # that list has more: push its next item
             heapq.heappush(heap, (lists[i][j + 1], i, j + 1))
-    return out
+    return merged
 
 logs = [[1, 4, 9], [2, 3, 10], [5, 6], []]
 print(merge_k(logs))
@@ -610,13 +608,13 @@ Output:
 [1, 2, 3, 4, 5, 6, 9, 10]
 ```
 
-With `N` items in total, every item is pushed and popped once on a heap of at most `k` items: **O(N log k)** time and **O(k)** extra space, plus the output. Joining all lists and sorting would be O(N log N). `heapq.merge` is the built-in version and returns an iterator.
+With `N` items in total, each item is pushed and popped once on a heap of at most `k` items: **O(N log k)** time and **O(k)** extra space, plus the output. Joining all lists and sorting would be O(N log N). `heapq.merge` is the built-in version and returns an iterator.
 
 ---
 
 ## 13. Running Median with Two Heaps
 
-The **median** is the middle value of sorted data. A delivery app might show "median delivery time today" and update it after every order. Sorting after every new number is O(n log n) each time. Two heaps do it in O(log n) per number.
+The **median** is the middle value of sorted data. A delivery app might show the median delivery time today and update it after every order. Sorting after every new number costs O(n log n) each time. Two heaps do it in O(log n) per number.
 
 ![The numbers 5, 15, 1, 3 and 8 split into two heaps. The smaller half 5, 3, 1 is a max-heap with 5 on top. The bigger half 8, 15 is a min-heap with 8 on top. The two tops face each other at the middle. The smaller half has one extra item, so the median is its top, 5.](images/two-heaps.svg)
 
@@ -625,7 +623,7 @@ Split the numbers into two halves:
 - `low`: the **smaller** half, in a **max-heap** (negated), so its top is the biggest of the small numbers;
 - `high`: the **bigger** half, in a **min-heap**, so its top is the smallest of the big numbers.
 
-The two tops sit right next to the middle. If `low` has one extra item, its top is the median. If the halves are the same size, the median is the average of the two tops.
+The two tops sit next to the middle. If `low` has one extra item, its top is the median. If the halves are the same size, the median is the average of the two tops.
 
 ```python
 class RunningMedian:
@@ -633,8 +631,8 @@ class RunningMedian:
         self.low = []                       # max-heap (negated): the smaller half
         self.high = []                      # min-heap: the bigger half
 
-    def add(self, x):
-        heapq.heappush(self.low, -x)
+    def add(self, num):
+        heapq.heappush(self.low, -num)
         heapq.heappush(self.high, -heapq.heappop(self.low))      # biggest small number moves up
         if len(self.high) > len(self.low):
             heapq.heappush(self.low, -heapq.heappop(self.high))  # keep low equal or one bigger
@@ -662,7 +660,7 @@ Output:
 
 ### Keeping the halves balanced
 
-Every new number first goes into `low`. Then the biggest number of `low` moves to `high`. This makes sure every number in `low` is smaller than or equal to every number in `high`. Finally, if `high` has become bigger, its smallest number moves back to `low`. After each `add`, `low` has the same number of items as `high`, or one more.
+Every new number first goes into `low`. Then the biggest number in `low` moves to `high`. This keeps every number in `low` smaller than or equal to every number in `high`. Finally, if `high` is now bigger, its smallest number moves back to `low`. After each `add`, `low` has the same number of items as `high`, or one more.
 
 ![Adding 5, 15, 1, 3 and 8 one at a time. After 5: low holds 5, median 5. After 15: low 5, high 15, median 10. After 1: low 1 and 5, high 15, median 5. After 3: low 1 and 3, high 5 and 15, median 4. After 8: low 1, 3 and 5, high 8 and 15, median 5. The tops of both halves always sit next to the middle line.](images/median-steps.svg)
 
@@ -672,7 +670,7 @@ Each `add` does a few pushes and pops: **O(log n)**. `median` only peeks at the 
 
 ## 14. Meeting Rooms: A Heap of End Times
 
-Given a day of meetings as `(start, end)` times, how many rooms do you need so that no two meetings share a room at the same time? This is the classic scheduling question. Sort the meetings by start time. Keep a **min-heap of end times**, one for each room in use. Its root is the room that becomes free first.
+Given a day of meetings as `(start, end)` times, how many rooms do you need so no two meetings share a room at the same time? Sort the meetings by start time. Keep a **min-heap of end times**, one for each room in use. Its root is the room that becomes free first.
 
 ![Five meetings on a timeline from 9 to 13 placed in rooms. Room 1 holds 9 to 10, then 10 to 11, then 11 to 13. Room 2 holds 9 to 11. Room 3 holds 10 to 12. At 10:15 all three rooms are busy, and the heap of end times is 11, 11, 12, so three rooms are needed.](images/meeting-rooms.svg)
 
@@ -709,7 +707,7 @@ Output:
 rooms: 3
 ```
 
-At 10:00 three meetings overlap (`9-11`, `10-11` and `10-12`), so three rooms is the answer. Sorting costs O(n log n) and each meeting does one heap operation, O(log n): **O(n log n)** total, **O(n)** space. The same idea assigns taxis to trips, servers to jobs or checkout lanes to shoppers. Topic 14 covers more interval problems.
+From 10:00 to 11:00 three meetings overlap (`9-11`, `10-11` and `10-12`), so three rooms is the answer. Sorting costs O(n log n) and each meeting does one O(log n) heap operation: **O(n log n)** total, **O(n)** space. The same idea assigns taxis to trips or servers to jobs. Topic 14 covers more interval problems.
 
 ---
 
@@ -717,7 +715,7 @@ At 10:00 three meetings overlap (`9-11`, `10-11` and `10-12`), so three rooms is
 
 ![Heap sort on 4, 10, 3, 5, 1. First the list becomes the max-heap 10, 5, 3, 4, 1. Then the root swaps with the last item of the heap part and the heap shrinks by one, four times. The sorted part grows from the right: 10, then 5 10, then 4 5 10, then 3 4 5 10, and finally the list is 1, 3, 4, 5, 10.](images/heap-sort.svg)
 
-**Heap sort** uses a heap to sort a list in place. A max-heap always knows the biggest value, so you can take the biggest out again and again and put each one at the back of the list.
+**Heap sort** uses a heap to sort a list in place. A max-heap always knows the biggest value, so you can take it out again and again and put each one at the back of the list.
 
 The steps:
 
@@ -726,31 +724,31 @@ The steps:
 3. Shrink the heap part by one and sift the new root down.
 4. Repeat until the heap part is empty.
 
-The list fills up with sorted values from the back, like a podium filled from first place down.
+The list fills up with sorted values from the back.
 
 ```python
-def sift_down_max(a, i, n):                 # the same as sift_down, but bigger rises
+def sift_down_max(items, i, size):          # like sift_down, but the bigger child rises
     while True:
-        left, right, big = 2 * i + 1, 2 * i + 2, i
-        if left < n and a[left] > a[big]:
-            big = left
-        if right < n and a[right] > a[big]:
-            big = right
-        if big == i:
+        left, right, largest = 2 * i + 1, 2 * i + 2, i
+        if left < size and items[left] > items[largest]:
+            largest = left
+        if right < size and items[right] > items[largest]:
+            largest = right
+        if largest == i:
             return
-        a[i], a[big] = a[big], a[i]
-        i = big
+        items[i], items[largest] = items[largest], items[i]
+        i = largest
 
-def heap_sort(a):
-    n = len(a)
-    for i in range(n // 2 - 1, -1, -1):     # 1. build a max-heap
-        sift_down_max(a, i, n)
-    print("max-heap:", a)
-    for end in range(n - 1, 0, -1):
-        a[0], a[end] = a[end], a[0]         # 2. biggest goes to the end
-        sift_down_max(a, 0, end)            # 3. fix the shrunken heap
-        print("  ", a[:end], "| sorted:", a[end:])
-    return a
+def heap_sort(items):
+    size = len(items)
+    for i in range(size // 2 - 1, -1, -1):  # 1. build a max-heap
+        sift_down_max(items, i, size)
+    print("max-heap:", items)
+    for end in range(size - 1, 0, -1):
+        items[0], items[end] = items[end], items[0]   # 2. biggest goes to the end
+        sift_down_max(items, 0, end)                  # 3. fix the smaller heap
+        print("  ", items[:end], "| sorted:", items[end:])
+    return items
 
 print(heap_sort([4, 10, 3, 5, 1]))
 ```
@@ -766,7 +764,7 @@ max-heap: [10, 5, 3, 4, 1]
 [1, 3, 4, 5, 10]
 ```
 
-Heap sort is **O(n log n)** in every case and uses **O(1)** extra space. It is not **stable** (Topic 8): equal items can change their order. In practice Python's `sorted()` is faster and stable, so heap sort is mostly an interview topic. Know how it works and its complexity.
+Heap sort is **O(n log n)** in every case and uses **O(1)** extra space. It is not **stable** (Topic 8): equal items can change their order. In real code, Python's `sorted()` is faster and stable. Know how heap sort works and its cost, but use `sorted()`.
 
 ---
 
@@ -774,12 +772,12 @@ Heap sort is **O(n log n)** in every case and uses **O(1)** extra space. It is n
 
 | Operation | Time | Space |
 |---|---|---|
-| Peek at the top, `h[0]` | O(1) | O(1) |
+| Peek at the top, `heap[0]` | O(1) | O(1) |
 | Push, `heappush` | O(log n) | O(1) |
 | Pop, `heappop` | O(log n) | O(1) |
 | `heappushpop`, `heapreplace` | O(log n) | O(1) |
 | Build from a list, `heapify` | O(n) | O(1), in place |
-| Search for any value, `x in h` | O(n) | O(1) |
+| Search for any value, `value in heap` | O(n) | O(1) |
 | Top k or kth largest of n items | O(n log k) | O(k) |
 | Merge k sorted lists, N items in total | O(N log k) | O(k) |
 | Running median, per new number | O(log n) | O(n) in total |
@@ -794,7 +792,7 @@ Compare the ways to build a priority queue:
 | Sorted list | O(n), must shift | O(1) from the end | O(1) |
 | Heap | O(log n) | O(log n) | O(1) |
 
-A heap is never the fastest at one operation, but it is never slow at any of them. When an interviewer says "repeatedly take the smallest" or "the top k", think of a heap.
+A heap is not the fastest at any one operation, but it is never slow. When a problem says "repeatedly take the smallest" or "the top k", think of a heap.
 
 ### Heaps in real software
 
@@ -816,10 +814,10 @@ A heap is never the fastest at one operation, but it is never slow at any of the
 |---|---|---|---|
 | `heapq.heappop(nums)` on a plain list | wrong answer: not the smallest | the list was never made into a heap | call `heapq.heapify(nums)` first |
 | `heap[-1]` to get the biggest | wrong answer | a min-heap only knows its smallest; the last item is just some leaf | use a max-heap with negated values, or `max(heap)` in O(n) |
-| `heapq.heappush(h, (1, {"name": "Ben"}))` twice | `TypeError: '<' not supported between instances of 'dict' and 'dict'` | equal priorities make Python compare the items | push `(priority, next(counter), item)` |
-| `max_heap = [-x for x in nums]` and then `heapq.heappop(max_heap)` | the answer is negative | forgot to negate back | `-heapq.heappop(max_heap)` |
+| `heapq.heappush(heap, (1, {"name": "Ben"}))` twice | `TypeError: '<' not supported between instances of 'dict' and 'dict'` | equal priorities make Python compare the items | push `(priority, next(counter), item)` |
+| `max_heap = [-num for num in nums]` and then `heapq.heappop(max_heap)` | the answer is negative | forgot to negate back | `-heapq.heappop(max_heap)` |
 | `heapq.heappop([])` | `IndexError: index out of range` | popping from an empty heap | check `if heap:` first |
-| `heap.remove(x)` or `heap.append(x)` | later pops return wrong answers | the heap property is broken | use `heappush`, or `heapify` again after changing the list |
+| `heap.remove(item)` or `heap.append(item)` | later pops return wrong answers | the heap property is broken | use `heappush`, or `heapify` again after changing the list |
 | `sorted(nums)[-k:]` for the top k of a huge stream | slow and uses O(n) memory | sorts everything to keep only k | a size-k min-heap, O(n log k) time and O(k) space |
 | top k largest with a max-heap of every item | O(n log n) time and O(n) memory | keeps every item, not only the k best | a min-heap of size k, compared with `heap[0]` |
 
@@ -830,16 +828,19 @@ A heap is never the fastest at one operation, but it is never slow at any of the
 ```python
 import heapq                                    # always a MIN-heap on a plain list
 
-heapq.heapify(lst)                              # O(n), in place
-heapq.heappush(h, x); heapq.heappop(h)          # O(log n)
-h[0]                                            # peek at the smallest, O(1)
-heapq.heappushpop(h, x); heapq.heapreplace(h, x)
-heapq.nlargest(k, data, key=f); heapq.nsmallest(k, data)   # O(n log k)
+heapq.heapify(items)                            # O(n), in place
+heapq.heappush(heap, item)                      # O(log n)
+heapq.heappop(heap)                             # O(log n)
+heap[0]                                         # peek at the smallest, O(1)
+heapq.heappushpop(heap, item)                   # push, then pop
+heapq.heapreplace(heap, item)                   # pop, then push
+heapq.nlargest(k, data, key=func)               # O(n log k)
+heapq.nsmallest(k, data)                        # O(n log k)
 
 # Stored as a list: children 2i+1 and 2i+2, parent (i-1)//2. Leaves from n//2.
 # Push: append, sift up. Pop: last item to the root, sift down to the smaller child.
-# Max-heap: push -x, read -h[0]. Ties: (priority, next(counter), item).
-# Top k largest: min-heap of size k; replace heap[0] when x > heap[0]. kth largest = heap[0].
+# Max-heap: push -value, read -heap[0]. Ties: (priority, next(counter), item).
+# Top k largest: min-heap of size k; replace heap[0] when num > heap[0]. kth largest = heap[0].
 # Merge k lists: heap of (value, list_index, position). Running median: max-heap low + min-heap high.
 # Meeting rooms: sort by start, min-heap of end times; reuse when ends[0] <= start.
 # Heap sort: max-heapify, swap root to the end, sift down. O(n log n), O(1) space, not stable.

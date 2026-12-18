@@ -5,15 +5,15 @@
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 24 review`.
-- Today is one connected project: an EDA of `datasets/job_postings.csv`, a dataset of 606 data and AI job postings in Indian cities. Its columns are described in `datasets/README.md`. Read that section before you start.
-- Build one script, `my-code/eda_jobs.py`, step by step. Each exercise adds one step to it. Keep the output of earlier steps; the script should run from start to finish at the end.
+- Today is one project: an EDA of `datasets/job_postings.csv`, 606 data and AI job postings in Indian cities. Read its section in `datasets/README.md` first.
+- Build one script, `my-code/eda_jobs.py`. Each exercise adds one step. Keep the earlier steps, so the whole script runs from start to finish.
 - Load the data with `Path(__file__).resolve().parents[3] / "datasets" / "job_postings.csv"`.
-- Write your answers to the "Question to answer" tasks in `my-code/findings.md` as you go. That file becomes your project report.
-- The printed output must match exactly, as long as you follow the cleaning decisions stated in each exercise.
+- Write your answers to each "Question to answer" in `my-code/findings.md` as you go. That file becomes your project report.
+- If you follow the cleaning decisions in each exercise, your printed output should match the expected output exactly.
 
 ### The goal
 
-You are preparing to apply for AI engineering jobs. You want to know which roles, skills, cities and experience levels are linked with higher salaries, and whether demand for AI Engineers is growing. The target variable is `salary_lpa`: the advertised salary in lakh rupees per year (1 lakh = Rs. 1,00,000).
+You plan to apply for AI engineering jobs. You want to know which roles, skills, cities and experience levels go with higher salaries, and whether demand for AI Engineers is growing. The target variable is `salary_lpa`: the advertised salary in lakh rupees per year (1 lakh = Rs. 1,00,000).
 
 ---
 
@@ -21,7 +21,7 @@ You are preparing to apply for AI engineering jobs. You want to know which roles
 
 ### Exercise 1: Questions and first look
 
-Before writing any code, write at least five analysis questions in `findings.md`, under the heading `## Questions`. They must be specific and answerable with the columns in the dataset. At least one question must be about skills and one about time.
+Before writing any code, write at least five analysis questions in `findings.md`, under the heading `## Questions`. Each must be specific and answerable with the dataset's columns. Include at least one about skills and one about time.
 
 Then load the data and print its shape and the type of each column.
 
@@ -41,11 +41,11 @@ posted_date             str
 dtype: object
 ```
 
-Question to answer: what does one row represent? Why is `experience_years` stored as `float64`, even though the file contains only whole numbers? Why is `posted_date` stored as `str`?
+Question to answer: what does one row represent? Why is `experience_years` stored as `float64` when the file has only whole numbers? Why is `posted_date` stored as `str`?
 
 <details><summary>Hint 1</summary>
 
-A DataFrame has a `.dtypes` attribute. For the `experience_years` question, open the CSV file in a text editor and look for empty cells in the `experience_years` column. Day 21 explained what pandas does with an integer column that contains missing values.
+Use the DataFrame's `.dtypes` attribute. For `experience_years`, open the CSV file in a text editor and look for empty cells in that column. Day 21 explained what pandas does with an integer column that has missing values.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -57,7 +57,7 @@ A DataFrame has a `.dtypes` attribute. For the `experience_years` question, open
 
 ### Exercise 2: Missing value report
 
-Print a table of the columns that have missing values, with the count and the percentage (one decimal place), sorted from most to least missing. Then print the percentage of postings with a missing salary for each company size.
+Print a table of the columns that have missing values, with the count (`missing`) and the percentage (`percent`, one decimal place), sorted from most to least missing. Then print, for each company size, the percentage of postings with a missing salary (one decimal place).
 
 Expected output:
 
@@ -73,22 +73,22 @@ Startup       10.5
 Name: salary_lpa, dtype: float64
 ```
 
-Cleaning decisions for this project (record each one in the cleaning log in `findings.md`, with its reason):
+Cleaning decisions for this project (record each in the cleaning log in `findings.md`, with its reason):
 
-- `salary_lpa`: keep the rows; exclude postings without a salary only from salary calculations. Do **not** impute the target variable.
+- `salary_lpa`: keep the rows; leave postings without a salary out of salary calculations only. Do **not** impute (fill in) the target variable.
 - `work_mode`: fill missing values with the text `Unknown` (you will do this in Exercise 4).
 - `experience_years`: keep as missing.
 
-Question to answer: startups leave the salary out far more often than other companies. How could this affect a comparison of salaries by company size?
+Question to answer: startups leave out the salary far more often than other companies. How could this affect a comparison of salaries by company size?
 
 <details><summary>Hint 1</summary>
 
-Build a DataFrame from two Series, `isna().sum()` and the percentage, using a dictionary of columns. Then filter its rows and sort it.
+Build a DataFrame from a dictionary of two Series: `isna().sum()` and the percentage. Then filter its rows and sort it.
 </details>
 
 <details><summary>Hint 2</summary>
 
-The mean of a boolean Series is the proportion of `True` values. `jobs["salary_lpa"].isna()` is a boolean Series that you can group by another column, `jobs["company_size"]`.
+The mean of a boolean Series is the share of `True` values. You can group the boolean Series `jobs["salary_lpa"].isna()` by `jobs["company_size"]`.
 </details>
 
 ---
@@ -109,7 +109,7 @@ Question to answer: why is it important that the two counts are equal before you
 
 <details><summary>Hint</summary>
 
-The lesson (Section 5, Check 2) shows how to count both and how to display every copy with `keep=False`. Remember to assign the result of `drop_duplicates()`.
+Lesson Section 5, Check 2 shows how to count both and how to show every copy with `keep=False`. Remember to assign the result of `drop_duplicates()`.
 </details>
 
 ---
@@ -118,7 +118,7 @@ The lesson (Section 5, Check 2) shows how to count both and how to display every
 
 ### Exercise 4: Consistent city names
 
-Print the city counts. Some cities are written in more than one way. Standardise the names so that each city appears once, then print the counts again. Also fill the missing `work_mode` values with `Unknown` and print the work mode counts.
+Print the city counts. Some cities are written in more than one way. Fix the names so each city appears once, then print the counts again. Also fill the missing `work_mode` values with `Unknown` and print the work mode counts.
 
 Expected output:
 
@@ -156,7 +156,7 @@ Name: count, dtype: int64
 
 <details><summary>Hint 1</summary>
 
-There are two kinds of problem: capitalisation (`bengaluru`), and old city names that are still widely used (`Bangalore` for Bengaluru, `Gurgaon` for Gurugram). Fix the first with a `.str` method, the second with a mapping.
+There are two kinds of problem: capitalisation (`bengaluru`), and old city names still in use (`Bangalore` for Bengaluru, `Gurgaon` for Gurugram). Fix the first with a `.str` method and the second with a dictionary of replacements.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -168,7 +168,7 @@ There are two kinds of problem: capitalisation (`bengaluru`), and old city names
 
 ### Exercise 5: Salary sanity check
 
-Print the summary statistics of `salary_lpa` (rounded to two decimals). Something is wrong with the maximum. Find and print the postings with a salary above 100 lakh. These are data-entry errors: the salary was typed with an extra digit. Replace them with missing values, record the step in the cleaning log, and print the summary statistics again.
+Print the summary statistics of `salary_lpa` (rounded to two decimals). The maximum looks wrong. Find and print the postings with a salary above 100 lakh (show `job_id`, `title`, `experience_years` and `salary_lpa`). These are typing errors, most likely a lost decimal point (15.8 typed as 158). Replace them with missing values, record the step in the cleaning log, and print the summary statistics again.
 
 Expected output:
 
@@ -196,7 +196,7 @@ max       57.80
 Name: salary_lpa, dtype: float64
 ```
 
-Questions to answer: (1) Why did two wrong values change the mean by almost 0.8 lakh but leave the median unchanged? (2) Why is replacing them with missing values safer than dividing them by 10? (3) Is the new maximum, 57.8, an error or a real value? What would you check?
+Questions to answer: (1) Why did two wrong values move the mean by almost 0.8 lakh but leave the median unchanged? (2) Why is replacing them with missing values safer than dividing them by 10? (3) Is the new maximum, 57.8, an error or a real value? What would you check?
 
 <details><summary>Hint 1</summary>
 
@@ -212,7 +212,7 @@ For question 3, print the row with the maximum salary and look at its title, exp
 
 ### Exercise 6: Univariate analysis
 
-Print the share of postings for each job title, as a percentage with one decimal place. Print the skewness of `salary_lpa` with two decimal places. Save a figure with a histogram of `salary_lpa` and a count plot of `title`, sorted from most to least frequent.
+Print the share of postings for each job title, as a percentage with one decimal place. Print the skew of `salary_lpa` with two decimal places. Save one figure with a histogram of `salary_lpa` and a count plot of `title`, sorted from most to least frequent.
 
 Expected output:
 
@@ -237,7 +237,7 @@ Question to answer: the salary distribution is strongly skewed. Should you repor
 
 <details><summary>Hint 2</summary>
 
-`sns.countplot()` accepts `order=`. The index of `value_counts()` is already sorted from most to least frequent. Long title names fit better on the y-axis: pass the column as `y=` instead of `x=`.
+`sns.countplot()` accepts `order=`. The index of `value_counts()` is already sorted from most to least frequent. Long titles fit better on the y-axis: pass the column as `y=` instead of `x=`.
 </details>
 
 ---
@@ -286,7 +286,7 @@ Noida         40   10.65
 Correlation between experience and salary: 0.62
 ```
 
-Questions to answer: (1) Bengaluru has the highest median salary. Before concluding that "Bengaluru pays more", what else could explain it? Check one possible confounding variable with a cross-tabulation of city and title. (2) Why does the `10+` band need a caveat?
+Questions to answer: (1) Bengaluru has the highest median salary. Before saying "Bengaluru pays more", what else could explain it? Check one possible confounding variable with a cross-tabulation of city and title. (2) Why does the `10+` band need a caveat?
 
 <details><summary>Hint 1</summary>
 
@@ -295,7 +295,7 @@ Questions to answer: (1) Bengaluru has the highest median salary. Before conclud
 
 <details><summary>Hint 2</summary>
 
-Experience values are whole numbers starting at 0. With `pd.cut()`, a bin includes its right edge but not its left edge, so the first edge must be below 0. Edges of `[-1, 2, 5, 9, 20]` produce the four bands. The band counts add up to fewer than 562 because some postings have no experience value.
+Experience values are whole numbers from 0. A `pd.cut()` bin includes its right edge but not its left, so the first edge must be below 0. The edges `[-1, 2, 5, 9, 20]` give the four bands. The band counts add up to fewer than 562 because some postings have no experience value.
 </details>
 
 <details><summary>Hint 3</summary>
@@ -309,7 +309,7 @@ For the city table, aggregate first, then filter the aggregated table on its `co
 
 Part A. The `skills` column holds several skills separated by semicolons. Count how often each skill appears and print the 10 most common.
 
-Part B. Does listing `llm` as a skill go with a higher salary? A plain comparison of postings with and without `llm` would be misleading, because almost all AI Engineer postings list it, and AI Engineers are the best-paid title. Compare **within each title** instead: print the count and median salary per title, split by whether the posting lists `llm`.
+Part B. Does listing `llm` as a skill go with a higher salary? Comparing all postings with and without `llm` would mislead: every AI Engineer posting lists it, and AI Engineers are the best-paid title. Compare **within each title** instead. Use postings with a salary, and print the count and median salary per title, split by a column `has_llm`.
 
 Part C. Convert `posted_date` to a date type. Count the AI Engineer postings per month and save a line chart of the trend.
 
@@ -352,7 +352,7 @@ posted_date
 Freq: M, Name: count, dtype: int64
 ```
 
-Questions to answer: (1) For which titles can the LLM comparison be made at all, and what does it show for each? (2) Why is this within-title comparison more honest than one overall comparison? (3) April has no row in the monthly table. What does that mean, and how should a chart show it?
+Questions to answer: (1) For which titles can the LLM comparison be made at all, and what does it show for each? (2) Why is this within-title comparison fairer than one overall comparison? (3) April has no row in the monthly table. What does that mean, and how should a chart show it?
 
 <details><summary>Hint 1</summary>
 
@@ -373,7 +373,7 @@ Create a boolean column `has_llm` with `.str.contains("llm")`. `groupby()` accep
 
 ## Project: Data Job Market Report
 
-Turn your script and notes into a finished EDA report that you could show in an interview.
+Turn your script and notes into a finished EDA report you could share in a portfolio.
 
 **Requirements**
 

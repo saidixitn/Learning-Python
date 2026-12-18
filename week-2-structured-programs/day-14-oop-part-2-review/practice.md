@@ -4,9 +4,9 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 14 review`.
-- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
-- Levels 1 and 2 practise today's lesson. Level 3 and the project combine everything from Week 2.
+- You get hints, not full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 14 review`.
+- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py` (on macOS, `python3 ex1.py` if the course environment is not active).
+- Levels 1 and 2 practise today's lesson. Level 3 and the project use everything from Week 2.
 
 ---
 
@@ -17,9 +17,9 @@
 A highway toll plaza charges different vehicles different amounts. Write a base class `Vehicle` that stores a registration number and has two methods:
 
 - `toll()` returns `100`
-- `describe()` returns a line such as `Car MH12AB1234: toll Rs. 100`, using the actual class name
+- `describe()` returns a line such as `Car MH12AB1234: toll Rs. 100`, using the object's own class name
 
-Then write three subclasses: `Car` (pays the default toll), `Truck` (pays 350) and `Bike` (pays 0). Each subclass may contain **only** what is different from the base class. Process one vehicle of each kind in a loop, printing each description and then the total toll collected.
+Then write three subclasses: `Car` (pays the default toll), `Truck` (pays 350) and `Bike` (pays 0). Each subclass may contain **only** what is different from the base class. Put one vehicle of each kind in a list (with the registration numbers below). Loop over it, print each description, and then print the total toll.
 
 Expected output:
 
@@ -37,18 +37,24 @@ Total collected: Rs. 450
 
 <details><summary>Hint 2</summary>
 
-`type(self).__name__` returns the name of the object's actual class as a string.
+`type(self).__name__` returns the name of the object's own class as a string.
 </details>
 
 ---
 
 ### Exercise 2: Employees and managers
 
-Write a class `Employee` with `name` and `monthly_salary`, a method `annual_cost()` that returns twelve months of salary, and a `__str__` that returns `Name: annual cost Rs. X`, with thousands separators in `X`.
+Write a class `Employee` with:
 
-Write a subclass `Manager` that also takes a `bonus` and a list of team members. Its `annual_cost()` adds the bonus to the employee cost, and its `__str__` adds the team size. Use `super()` in all three methods of `Manager`: `__init__`, `annual_cost()` and `__str__`.
+- the attributes `name` and `monthly_salary`
+- a method `annual_cost()` that returns 12 months of salary
+- a `__str__` that returns `Name: annual cost Rs. X`, with commas in `X`
 
-Expected output (Asha earns 60,000 a month; Vikram earns 125,000 a month, receives a bonus of 150,000 and leads Asha and Ravi):
+Write a subclass `Manager` that also takes a `bonus` and a list of team member names. Its `annual_cost()` adds the bonus to the yearly salary. Its `__str__` adds the team size. Use `super()` in all three methods of `Manager`: `__init__`, `annual_cost()` and `__str__`.
+
+Create Asha (60,000 a month) and Vikram (125,000 a month, a bonus of 150,000, and a team of Asha and Ravi). Print both.
+
+Expected output:
 
 ```
 Asha: annual cost Rs. 720,000
@@ -57,12 +63,12 @@ Vikram: annual cost Rs. 1,650,000, team of 2
 
 <details><summary>Hint 1</summary>
 
-If `team` has a default value, do not write `team=[]` in the parameter list: a default list is created once and shared by every call (Day 9). Use `team=None` and create a new list inside `__init__` when it is `None`.
+If `team` has a default value, do not write `team=[]`: that one list is shared by every call (Day 9). Use `team=None`, and create a new list inside `__init__` when it `is None`.
 </details>
 
 <details><summary>Hint 2</summary>
 
-`Employee.__str__` calls `self.annual_cost()`. For a manager, which version of `annual_cost()` does that call run? You do not need to repeat the cost calculation in `Manager.__str__`.
+`Employee.__str__` calls `self.annual_cost()`. For a manager, which `annual_cost()` runs? You do not need to repeat the cost calculation in `Manager.__str__`.
 </details>
 
 ---
@@ -72,8 +78,10 @@ If `team` has a default value, do not write `team=[]` in the parameter list: a d
 Write a class `Temperature`:
 
 - an `__init__(self, celsius)` that sets the starting temperature
-- a property `celsius` whose setter stores the value as a `float` and raises `ValueError(f"Temperature cannot be below -273.15 C, got {value}")` if the value is below absolute zero, -273.15
+- a property `celsius`. Its setter raises `ValueError(f"Temperature cannot be below -273.15 C, got {value}")` if the value is below -273.15 (absolute zero). Otherwise it stores the value as a `float`.
 - a read-only computed property `fahrenheit` (`celsius * 9 / 5 + 32`)
+
+Create temperatures of 25 and -40, and print `celsius` and `fahrenheit` for each. Then, each inside its own `try`/`except`, try to set `celsius` to `-300` and try to set `fahrenheit` to `100`. Print `Rejected:` followed by the error.
 
 Expected output:
 
@@ -84,11 +92,9 @@ Rejected: Temperature cannot be below -273.15 C, got -300
 Rejected: property 'fahrenheit' of 'Temperature' object has no setter
 ```
 
-The first two lines print `celsius` and `fahrenheit` for temperatures of 25 and -40. The last two lines come from trying to set `celsius` to `-300` and trying to set `fahrenheit` to `100`, each inside `try`/`except`, printing `Rejected:` followed by the error.
-
 <details><summary>Hint 1</summary>
 
-Store the value in `self._celsius`. In `__init__`, assign to `self.celsius` (without the underscore) so that the setter validates the starting value too.
+Store the value in `self._celsius`. In `__init__`, assign to `self.celsius` (no underscore), so the setter checks the starting value too.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -102,9 +108,14 @@ Setting a property that has no setter raises `AttributeError`, not `ValueError`.
 
 ### Exercise 4: Shapes
 
-Write a base class `Shape` whose `area()` raises `NotImplementedError("Subclasses must implement area()")` and whose `describe()` returns the class name and the area, aligned as in the expected output (the area to two decimal places). Then write `Circle(radius)`, `Rectangle(width, height)` and `Triangle(base, height)`.
+Write a base class `Shape` with two methods:
 
-Create a circle with radius 5, a 4 x 6 rectangle and a triangle with base 5 and height 6. Print each description, the total area and the name of the largest shape. Finally, call `area()` on a plain `Shape()` inside `try`/`except`.
+- `area()` raises `NotImplementedError("Subclasses must implement area()")`
+- `describe()` returns the class name and the area (two decimal places), lined up as in the expected output
+
+Then write the subclasses `Circle(radius)`, `Rectangle(width, height)` and `Triangle(base, height)`.
+
+Create a circle with radius 5, a 4 x 6 rectangle and a triangle with base 5 and height 6. Print each description, the total area and the name of the largest shape. Finally, inside `try`/`except`, call `area()` on a plain `Shape()` and print the error.
 
 Expected output:
 
@@ -119,7 +130,7 @@ Error: Subclasses must implement area()
 
 <details><summary>Hint 1</summary>
 
-Use `math.pi` from the standard library for the circle (`import math`). The area of a triangle is base times height divided by 2.
+For the circle, use `math.pi` (`import math`). The area of a triangle is base times height divided by 2.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -131,7 +142,7 @@ Use `math.pi` from the standard library for the circle (`import math`). The area
 
 ### Exercise 5: Vectors
 
-Machine learning represents data as vectors: lists of numbers that you add, subtract and scale. Write a class `Vector2D(x, y)` that supports these operations:
+Machine learning stores data as vectors: lists of numbers that you add, subtract and multiply. Write a class `Vector2D(x, y)` that supports these operations:
 
 | Code | Result |
 |---|---|
@@ -164,21 +175,21 @@ You need `__init__`, `__repr__`, `__add__`, `__sub__`, `__mul__`, `__abs__` and 
 Each arithmetic method returns a **new** `Vector2D`. In `__mul__`, the other operand is a number, not a vector.
 </details>
 
-On Day 18 you will see that NumPy arrays work exactly like this, for vectors with thousands of elements.
+On Day 18 you will see that NumPy arrays work like this, for vectors with thousands of numbers.
 
 ---
 
 ### Exercise 6: Movie collection
 
-Write a dataclass `Movie` with the fields `title`, `year`, `rating` and `genres` (a list of strings, empty by default). Validate in `__post_init__` that the rating is between 0 and 10; otherwise raise `ValueError(f"Rating must be between 0 and 10, got {self.rating}")`.
+Write a dataclass `Movie` with the fields `title`, `year`, `rating` and `genres` (a list of strings, empty by default). In `__post_init__`, check that the rating is between 0 and 10. If not, raise `ValueError(f"Rating must be between 0 and 10, got {self.rating}")`.
 
 Create three movies: Monsoon Signals (2023, 8.4, drama), The Last Ferry (2021, 7.9, thriller and drama) and Byte Club (2024, 6.8, comedy). Then:
 
 1. Print the first movie
 2. Print the top-rated movie
 3. Print the titles sorted by rating, highest first
-4. Save all movies to `movies.json` and load them back into new objects; check that the loaded list equals the original list
-5. Try to create a movie with rating 11
+4. Save all movies to `movies.json` and load them back into new objects. Check that the loaded list equals the original list
+5. Inside `try`/`except`, try to create a movie with rating 11 and print the error
 
 Expected output:
 
@@ -198,7 +209,7 @@ Rejected: Rating must be between 0 and 10, got 11
 
 <details><summary>Hint 2</summary>
 
-Save with `json.dump([asdict(movie) for movie in movies], file, indent=2)`. Load with a list comprehension that calls `Movie(**record)` for each dictionary. Two lists are equal when their elements are equal in order, and the dataclass generates `__eq__` for you.
+Save with `json.dump([asdict(movie) for movie in movies], file, indent=2)`. Load with a list comprehension that calls `Movie(**record)` for each dictionary. Two lists are equal when their items are equal in order, and the dataclass writes `__eq__` for you.
 </details>
 
 ---
@@ -223,9 +234,9 @@ Write:
 
 - a dataclass `Score` with `name` and `score`
 - a custom exception `DataFileError`
-- a function `load_scores(path)` that returns two lists: the valid `Score` objects and a list of messages about the skipped rows. A row is valid when the name is not empty and the score is a whole number from 0 to 100. If the file does not exist, the function raises `DataFileError(f"File not found: {path}")`
+- a function `load_scores(path)` that returns two lists: the valid `Score` objects, and messages about the skipped rows. A row is valid when the name is not empty and the score is a whole number from 0 to 100. If the file does not exist, the function raises `DataFileError(f"File not found: {path}")`
 
-Then print the results, the average and the top scorer, and finally call `load_scores("missing.csv")` inside `try`/`except`.
+Then print the counts, each skipped-row message, the average (rounded to 1 decimal place) and the top scorer. Finally, inside `try`/`except`, call `load_scores("missing.csv")` and print the error.
 
 Expected output:
 
@@ -241,7 +252,7 @@ Error: File not found: missing.csv
 
 <details><summary>Hint 1</summary>
 
-Use `csv.DictReader` (Day 11) and `enumerate(reader, start=2)` to get line numbers; line 1 is the header.
+Use `csv.DictReader` (Day 11) and `enumerate(reader, start=2)` to get line numbers. Line 1 is the header.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -251,7 +262,7 @@ Convert the score with `int()` inside `try`/`except ValueError`. When the conver
 
 <details><summary>Hint 3</summary>
 
-Catch `FileNotFoundError` inside `load_scores()` and raise your own `DataFileError` instead. The caller then deals with one exception that describes the problem in your program's terms.
+Catch `FileNotFoundError` inside `load_scores()` and raise your own `DataFileError` instead. Then the caller only needs to handle one exception, named for your program.
 </details>
 
 ---
@@ -274,7 +285,7 @@ Write a base class `Exporter` with:
 - a method `export(rows, path)` that raises `NotImplementedError`
 - a method `run(rows, folder)` that creates the folder if needed, builds the path `folder / ("report" + self.EXTENSION)`, calls `self.export(rows, path)` and returns the path
 
-Write three subclasses that override only `EXTENSION` and `export()`: `CSVExporter` (uses the `csv` module), `JSONExporter` (uses the `json` module) and `TextExporter` (writes an aligned text table). Loop over one instance of each, run it with the folder `Path("exports")`, and print the file name. Then print the contents of `report.txt`.
+Write three subclasses that override only `EXTENSION` and `export()`: `CSVExporter` (uses the `csv` module), `JSONExporter` (uses the `json` module) and `TextExporter` (writes a lined-up text table). Loop over one object of each, run it with the folder `Path("exports")`, and print the file name. Then print the contents of `report.txt`.
 
 Expected output:
 
@@ -295,7 +306,7 @@ Kochi           64    29,440
 
 <details><summary>Hint 2</summary>
 
-`run()` is written once in the base class and calls `self.export(...)`. Python runs the subclass's version of `export()`, exactly as `Payment.total()` used each subclass's `fee()` in the lesson.
+`run()` is written once in the base class and calls `self.export(...)`. Python runs the subclass's `export()`, just as `Payment.total()` used each subclass's `fee()` in the lesson.
 </details>
 
 <details><summary>Hint 3</summary>
@@ -307,7 +318,7 @@ Open every file with `encoding="utf-8"`; for the CSV file also pass `newline=""`
 
 ## Project: Expense Tracker
 
-On Day 11 you built `expense_tracker.py` with functions and a JSON file. Today you rebuild it with classes. The data is the same kind (date, description, category, amount), but each expense becomes an object that validates itself, and all the logic moves into one class. This project combines every topic of Week 2: functions, comprehensions, exceptions, files, modules and classes. It is also the first project in this course that is split across several files, as real projects are.
+On Day 11 you built `expense_tracker.py` with functions and a JSON file. Today you rebuild it with classes. The data is the same (date, description, category, amount), but each expense becomes an object that checks itself, and the logic moves into one class. The project uses every topic of Week 2, and it is split across three files, like real projects.
 
 Compare the two versions when you finish. The Day 11 version passed dictionaries between functions, so any function could store a negative amount or a misspelt key. In the new version, an invalid `Expense` cannot exist.
 
@@ -321,7 +332,7 @@ my-code/expense_tracker/
     expenses.json   # created by the program on the first save
 ```
 
-Run the program from inside the `expense_tracker` folder with `python main.py`. Each file has one job: `models.py` knows what an expense is, `tracker.py` knows how to manage and store expenses, and `main.py` knows how to talk to the user. Neither `models.py` nor `tracker.py` contains any `input()` or `print()` call.
+Run the program from inside the `expense_tracker` folder with `python main.py`. Each file has one job: `models.py` knows what an expense is, `tracker.py` manages and stores expenses, and `main.py` talks to the user. `models.py` and `tracker.py` contain no `input()` or `print()` calls.
 
 ### Requirements
 
@@ -360,7 +371,7 @@ Run the program from inside the `expense_tracker` folder with `python main.py`. 
 
 ### Sample run
 
-The menu is printed before every `Choose:` prompt; after the first time it is omitted below to save space.
+The menu is printed before every `Choose:` prompt. To save space, it is shown only the first time below.
 
 ```
 Expense Tracker (0 expenses loaded)
@@ -440,32 +451,32 @@ Run the program a second time. The first line must now read `Expense Tracker (3 
 
 <details><summary>Hint 1: build in layers</summary>
 
-Build and test `models.py` first: create a few valid and invalid `Expense` objects at the bottom of a test script and check each error message. Then build `tracker.py` and test it the same way, without a menu. Write `main.py` last. Testing each layer on its own is much easier than debugging all three at once.
+Build and test `models.py` first: create a few valid and invalid `Expense` objects in a small test script and check each error message. Then build `tracker.py` and test it the same way, without a menu. Write `main.py` last. Testing one layer at a time is much easier than debugging all three at once.
 </details>
 
-<details><summary>Hint 2: validating the date</summary>
+<details><summary>Hint 2: checking the date</summary>
 
-The standard library can check dates for you: `from datetime import date`, then `date.fromisoformat(text)` raises `ValueError` for text that is not a valid `YYYY-MM-DD` date, including impossible dates such as `2026-02-30`. Catch it in `__post_init__` and raise your own `ExpenseError` instead.
+`from datetime import date`. Then `date.fromisoformat(text)` raises `ValueError` for text that is not a real date, such as `2026-02-30`. It also accepts a few other forms, such as `20261216`, so also check that `parsed.isoformat() == text`. In `__post_init__`, catch the `ValueError` and raise your own `ExpenseError` instead.
 </details>
 
 <details><summary>Hint 3: the next ID</summary>
 
-The next ID is one more than the largest existing ID. `max(ids, default=0)` returns `0` when the list is empty. Do not use `len(...) + 1`: after a deletion, that would produce an ID that already exists.
+The next ID is one more than the largest existing ID. `max(ids, default=0)` returns `0` when the list is empty. Do not use `len(...) + 1`: after a deletion, that can give an ID that already exists.
 </details>
 
 <details><summary>Hint 4: loading</summary>
 
-Loading is the reverse of saving: `json.load()` gives a list of dictionaries, and `Expense(**record)` turns each one back into an object, running the validation in `__post_init__` again. Catch `json.JSONDecodeError` to detect a damaged file.
+Loading is the reverse of saving. `json.load()` gives a list of dictionaries, and `Expense(**record)` turns each one back into an object, running the checks in `__post_init__` again. Catch `json.JSONDecodeError` to detect a damaged file.
 </details>
 
 <details><summary>Hint 5: imports between your files</summary>
 
-In `tracker.py`, write `from models import Expense, ExpenseError, ExpenseNotFoundError`. In `main.py`, import from both `models` and `tracker`. Because all three files are in the same folder and you run `python main.py` from that folder, Python finds them (Day 12).
+In `tracker.py`, write `from models import Expense, ExpenseError, ExpenseNotFoundError`. In `main.py`, import from both `models` and `tracker`. All three files are in the same folder and you run `python main.py` from there, so Python finds them (Day 12).
 </details>
 
 <details><summary>Hint 6: the summary percentage</summary>
 
-The format specifier `:.1%` multiplies a number by 100 and adds a percent sign: `f"{0.8902:.1%}"` gives `89.0%`.
+`:.1%` multiplies a number by 100 and adds a percent sign: `f"{0.8902:.1%}"` gives `89.0%`.
 </details>
 
 ### Extensions
@@ -504,7 +515,7 @@ You are ready for Week 3 when you can do all of the following without help:
 - [ ] Score 8 or more out of 10 on the Week 2 test
 - [ ] Have all Week 2 code on GitHub
 
-When every item is checked, Week 2 is complete. You can now structure a program the way professional Python code is structured. Week 3 builds on this: you will call web APIs, test your code automatically, and start working with data using NumPy and pandas.
+When every item is checked, Week 2 is complete. In Week 3 you will call web APIs, test your code automatically, and start working with data in NumPy and pandas.
 
 For a code review, send `Day 14 review` together with your expense tracker.
 

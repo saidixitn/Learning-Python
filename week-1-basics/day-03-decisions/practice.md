@@ -3,12 +3,12 @@
 ## Instructions
 
 - Type every program yourself. Do not copy and paste.
-- Attempt each exercise for at least 20 minutes before you open a hint.
-- No full solutions are provided. The hints point you in the right direction; the code is yours to write.
+- Try each exercise for at least 20 minutes before you open a hint.
+- There are hints, not full solutions. The code is yours to write.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
 - In the sample runs, the text after a prompt is what the user types.
 
-**Test every branch.** A program with `if`, `elif` and `else` is not tested until you have run it with inputs that reach every branch. For each exercise, choose test inputs for each branch, including the boundary values (for example, exactly `18` in an age check).
+**Test every branch.** Run each program with inputs that reach every `if`, `elif` and `else` branch. Include boundary values, such as exactly `18` in an age check.
 
 ---
 
@@ -16,39 +16,49 @@
 
 ### Exercise 1: Even or odd
 
-Ask the user for a whole number. Display whether it is even or odd.
+Ask the user for a whole number. Print whether it is even or odd.
 
 ```
 Number: 7
 7 is odd
 ```
 
+```
+Number: 10
+10 is even
+```
+
 <details><summary>Hint</summary>
 
-An even number leaves a remainder of `0` when it is divided by 2. Which arithmetic operator returns the remainder?
+An even number leaves a remainder of `0` when divided by 2. Which operator gives the remainder?
 </details>
 
 ---
 
 ### Exercise 2: Voting eligibility
 
-Ask the user for their age. If the age is 18 or more, display `You are eligible to vote.` Otherwise, display how many more years they must wait, with the actual number.
+Ask the user for their age as a whole number. If it is 18 or more, print `You are eligible to vote.` Otherwise, print how many years they still have to wait.
 
 ```
 Age: 15
 You can vote in 3 years.
 ```
 
+```
+Age: 18
+You are eligible to vote.
+```
+
 <details><summary>Hint</summary>
 
-The number of years remaining is `18 - age`. Make sure an age of exactly 18 counts as eligible.
+The years left are `18 - age`. Make sure an age of exactly 18 counts as eligible.
 </details>
 
 ---
 
 ### Exercise 3: The larger number
 
-Ask the user for two numbers. Display the larger one. If the two numbers are equal, say so.
+Ask the user for two whole numbers. Print the larger one. If they are equal, say so.
 
 ```
 First: 7
@@ -64,7 +74,7 @@ Both numbers are equal.
 
 <details><summary>Hint</summary>
 
-There are three possible outcomes, so you need three branches: `if`, `elif` and `else`.
+There are three possible results, so you need three branches: `if`, `elif` and `else`.
 </details>
 
 ---
@@ -73,7 +83,7 @@ There are three possible outcomes, so you need three branches: `if`, `elif` and 
 
 ### Exercise 4: Grade calculator
 
-Ask the user for marks between 0 and 100. Display the grade:
+Ask the user for marks as a whole number from 0 to 100. Print the grade:
 
 | Marks | Grade |
 |---|---|
@@ -83,11 +93,16 @@ Ask the user for marks between 0 and 100. Display the grade:
 | 40 to 59 | C |
 | below 40 | Fail |
 
-If the marks are below 0 or above 100, display `Invalid marks` instead of a grade.
+If the marks are below 0 or above 100, print `Invalid marks` instead.
 
 ```
 Marks: 82
 Grade: A
+```
+
+```
+Marks: 105
+Invalid marks
 ```
 
 <details><summary>Hint 1</summary>
@@ -97,18 +112,18 @@ Check for invalid marks in the first branch.
 
 <details><summary>Hint 2</summary>
 
-Test the grades from the highest to the lowest. Because only the first true branch runs, each `elif` needs only a `>=` comparison, not both ends of the range.
+Check the grades from highest to lowest. Only the first true branch runs, so each `elif` needs just one `>=` comparison.
 </details>
 
 ---
 
 ### Exercise 5: Login check
 
-Store the correct username and password in variables. Ask the user for both, then display:
+Store the correct username (`riya`) and password (`chai@123`) in variables. Ask the user for both, then print:
 
 - `Welcome back.` when both are correct
 - `Incorrect password` when the username is correct but the password is not
-- `User not found` when the username is incorrect
+- `User not found` when the username is wrong
 
 The username check must ignore letter case and extra spaces, so `"  RIYA "` matches `"riya"`. The password must match exactly.
 
@@ -118,28 +133,39 @@ Password: chai@123
 Welcome back.
 ```
 
+```
+Username: riya
+Password: Chai@123
+Incorrect password
+```
+
 <details><summary>Hint</summary>
 
-Normalise the typed username with `.strip().lower()` before comparing it. Do not normalise the password: passwords are case-sensitive in real systems.
+Clean the typed username with `.strip().lower()` before comparing it. Do not change the password: passwords are case-sensitive.
 </details>
 
 ---
 
 ### Exercise 6: Leap year
 
-Ask the user for a year. Display whether it is a leap year.
+Ask the user for a year. Print whether it is a leap year.
 
-The full rule:
+The rule:
 
 - A year divisible by 4 is a leap year,
-- except when it is divisible by 100, then it is not a leap year,
-- except when it is also divisible by 400, then it is a leap year.
+- except when it is divisible by 100: then it is not,
+- except when it is also divisible by 400: then it is.
 
-Test with: `2024` (leap year), `2023` (not a leap year), `1900` (not a leap year), `2000` (leap year).
+Test with `2024` (leap year), `2023` (not), `1900` (not) and `2000` (leap year).
 
 ```
 Year: 1900
 1900 is not a leap year
+```
+
+```
+Year: 2000
+2000 is a leap year
 ```
 
 <details><summary>Hint 1</summary>
@@ -149,7 +175,7 @@ Year: 1900
 
 <details><summary>Hint 2</summary>
 
-There are two approaches. One uses an `if`/`elif` chain that tests 400 first, then 100, then 4. The other uses a single condition that combines `and` and `or`. Write both versions and check that they agree on all four test years.
+You can use an `if`/`elif` chain that checks 400 first, then 100, then 4. Or you can write one condition with `and` and `or`. Try both and check that they agree on all four test years.
 </details>
 
 ---
@@ -158,7 +184,7 @@ There are two approaches. One uses an `if`/`elif` chain that tests 400 first, th
 
 ### Exercise 7: Electricity bill
 
-Ask the user for the number of units consumed. Calculate the bill using slab rates, as Indian electricity boards do:
+Ask the user for the number of units used (a whole number). Work out the bill with these slab rates:
 
 | Units | Rate |
 |---|---|
@@ -173,23 +199,23 @@ Units used: 250
 Bill: Rs. 1,200.00
 ```
 
-Test with 80, 100, 150 and 250 units. The expected bills are Rs. 240.00, Rs. 300.00, Rs. 550.00 and Rs. 1,200.00.
+Test with 80, 100, 150 and 250 units. The bills should be Rs. 240.00, Rs. 300.00, Rs. 550.00 and Rs. 1,200.00.
 
 <details><summary>Hint 1</summary>
 
-Each slab charges only for the units that fall inside it. For 150 units: the first 100 units at Rs. 3, then the remaining 50 units at Rs. 5.
+Each slab charges only for the units inside it. For 150 units: the first 100 units at Rs. 3, then the other 50 units at Rs. 5.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Handle three cases: `units <= 100`, `units <= 200`, and everything above. In the higher cases, the lower slabs are always full, so their cost is fixed: 100 x 3 = 300 and 100 x 5 = 500.
+Handle three cases: `units <= 100`, `units <= 200`, and everything above. In the higher cases the lower slabs are full, so their cost is fixed: 100 x 3 = 300 and 100 x 5 = 500. Use the format `:,.2f` to print `1,200.00`.
 </details>
 
 ---
 
 ### Exercise 8: Rock, Paper, Scissors
 
-Ask player 1 and player 2 for their choice: `rock`, `paper` or `scissors`. Display which player wins, or that the game is a tie. If either player types anything else, display `Invalid choice`.
+Ask player 1 and player 2 for their choice: `rock`, `paper` or `scissors`. Print which player wins, or `It's a tie`. If either player types anything else, print `Invalid choice`.
 
 ```
 Player 1: rock
@@ -199,19 +225,19 @@ Player 1 wins
 
 <details><summary>Hint 1</summary>
 
-Check for invalid input first, then for a tie. After that, write the three combinations in which player 1 wins. In every remaining case, player 2 wins.
+Check for invalid input first, then for a tie. Then write the three cases where player 1 wins. In every other case, player 2 wins.
 </details>
 
 <details><summary>Hint 2</summary>
 
-To test whether a choice is valid, use the membership operator: `choice in ("rock", "paper", "scissors")` returns `True` or `False`. The values in round brackets form a tuple, which you will study on Day 5.
+To check a choice, use `in`: `choice in ("rock", "paper", "scissors")` gives `True` or `False`. The values in round brackets form a tuple, which you will learn on Day 5.
 </details>
 
 ---
 
 ## Project: Movie Ticket Counter
 
-Write the program `my-code/movie_tickets.py` for a cinema called CineCity.
+Write `my-code/movie_tickets.py` for a cinema called CineCity.
 
 **Base prices:**
 
@@ -225,10 +251,10 @@ Write the program `my-code/movie_tickets.py` for a cinema called CineCity.
 
 - [ ] Ask for the age, the show time (`morning` or `evening`) and the seat type (`normal` or `recliner`)
 - [ ] Morning shows have a discount of Rs. 50
-- [ ] Recliner seats cost an extra Rs. 200
-- [ ] If the age is below 0 or above 120, display `Invalid age` and nothing else
-- [ ] Children under 3 are not admitted: for anyone under 3, display `Sorry, children under 3 are not admitted.` and nothing else
-- [ ] Display a ticket receipt as in the sample run
+- [ ] Recliner seats cost Rs. 200 extra
+- [ ] If the age is below 0 or above 120, print `Invalid age` and nothing else
+- [ ] For anyone under 3, print `Sorry, children under 3 are not admitted.` and nothing else
+- [ ] Print a receipt as in the sample run. Show the discount line only for morning shows and the recliner line only for recliner seats
 
 **Sample run:**
 
@@ -246,20 +272,20 @@ TOTAL               : Rs. 330
 Enjoy the film.
 ```
 
-Test at least these inputs: ages `-5`, `2`, `3`, `11`, `12`, `59`, `60` and `65`, with both show times and both seat types.
+Test at least these ages: `-5`, `2`, `3`, `11`, `12`, `59`, `60` and `65`, with both show times and both seat types.
 
-**Optional extension:** Accept the show time and seat type in any letter case and with extra spaces, so that `Morning` and `  EVENING ` are both accepted.
+**Optional extension:** Accept the show time and seat type in any letter case and with extra spaces, so `Morning` and `  EVENING ` both work.
 
 ---
 
 ## Completion Checklist
 
-- [ ] All 8 exercises completed, or attempted for 20 minutes each with the hints
+- [ ] All 8 exercises done, or tried for 20 minutes each with the hints
 - [ ] Every branch of every exercise tested, including boundary values
-- [ ] Movie ticket counter project completed and tested
+- [ ] Movie ticket counter project done and tested
 - [ ] Self-Check in the lesson scored 4 out of 5 or better
 - [ ] Code committed and pushed to GitHub
 
-To get feedback, ask [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) for a "Day 3 review" and paste your code.
+For feedback, ask [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) for a "Day 3 review" and paste your code.
 
 Next: [Day 4: Loops](../day-04-loops/lesson.md)

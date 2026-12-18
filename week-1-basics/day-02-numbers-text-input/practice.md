@@ -3,9 +3,9 @@
 ## Instructions
 
 - Type every program yourself. Do not copy and paste.
-- Attempt each exercise for at least 20 minutes before you open a hint.
-- No full solutions are provided. The hints point you in the right direction; the code is yours to write.
-- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
+- Try each exercise for at least 20 minutes before you open a hint.
+- There are hints, not full solutions. The code is yours to write.
+- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run it with `python ex1.py`.
 - In the sample runs, the text after a prompt (for example `Sana` after `What is your name? `) is what the user types.
 
 ---
@@ -14,22 +14,22 @@
 
 ### Exercise 1: Identify the type
 
-Without running any code, write down the data type of each value below. Then check each answer with `type()`.
+Without running any code, write down the data type of each value below. Then check each answer with `print(type(...))`.
 
-```python
+```
 42      "42"     42.0     True     "True"     7 / 7     7 // 7
 ```
 
 <details><summary>Hint</summary>
 
-A value in quotes is always a `str`, whatever characters it contains. The `/` operator always returns a `float`, even when the division is exact, such as `7 / 7`.
+A value in quotes is always a `str`, whatever is inside. `/` always gives a `float`, even when the answer is whole, as in `7 / 7`.
 </details>
 
 ---
 
 ### Exercise 2: Greeting program
 
-Ask the user for their name and their favourite food. Display a reply in this format:
+Ask the user for their name and their favourite food. Show a reply like this:
 
 ```
 What is your name? Sana
@@ -37,18 +37,18 @@ Favourite food? momos
 Hello Sana. Momos is a good choice.
 ```
 
-The food is displayed with a capital first letter, even though the user typed it in lowercase.
+The food starts with a capital letter, even though the user typed it in lowercase.
 
 <details><summary>Hint</summary>
 
-One of the string methods in the lesson returns a copy of the string with the first letter of each word in uppercase.
+One string method from the lesson gives a copy with the first letter of each word in capitals.
 </details>
 
 ---
 
 ### Exercise 3: Minutes to hours
 
-Ask the user for a number of minutes. Display it as hours and minutes.
+Ask the user for a whole number of minutes. Show it as hours and minutes.
 
 ```
 Minutes: 200
@@ -57,7 +57,7 @@ Minutes: 200
 
 <details><summary>Hint</summary>
 
-Floor division (`//`) by 60 gives the whole hours. Modulo (`%`) by 60 gives the minutes that remain.
+`// 60` gives the whole hours. `% 60` gives the minutes left over.
 </details>
 
 ---
@@ -66,7 +66,7 @@ Floor division (`//`) by 60 gives the whole hours. Modulo (`%`) by 60 gives the 
 
 ### Exercise 4: Email normaliser
 
-Ask the user for an email address. Remove the whitespace at both ends, convert it to lowercase, and display the result. Then display `True` or `False` to show whether it contains the `@` character.
+Ask the user for an email address. Remove the spaces at both ends, make it lowercase, and show the result. Then show `True` or `False`: does it contain `@`?
 
 ```
 Email:    Arjun.M@GMAIL.com  
@@ -76,14 +76,14 @@ Contains @? True
 
 <details><summary>Hint</summary>
 
-Use method chaining: `text.strip().lower()`. The membership operator `in` returns a Boolean that tells you whether one string appears inside another.
+Chain the methods: `text.strip().lower()`. `"@" in text` gives `True` or `False`.
 </details>
 
 ---
 
 ### Exercise 5: Age in days
 
-Ask the user for their age in years. Display approximately how many days, hours and minutes they have lived. Use a comma as the thousands separator.
+Ask the user for their age in whole years. Show roughly how many days, hours and minutes they have lived (use 365 days in a year). Put commas between thousands.
 
 ```
 Your age: 24
@@ -95,19 +95,19 @@ You have lived about:
 
 <details><summary>Hint 1</summary>
 
-`input()` returns a string. Convert it to an integer before you calculate.
+`input()` gives a string. Turn it into an integer with `int()` before you calculate.
 </details>
 
 <details><summary>Hint 2</summary>
 
-The format specifier `{number:,}` inserts thousands separators.
+`{number:,}` in an f-string adds the commas.
 </details>
 
 ---
 
 ### Exercise 6: Discount calculator
 
-Ask the user for a product price and a discount percentage. Display the amount saved and the final price, each with two decimal places.
+Ask the user for a price and a discount percentage. Show the amount saved and the final price, each with two decimal places and commas.
 
 ```
 Price (Rs.): 2499
@@ -118,7 +118,7 @@ You pay : Rs. 1,624.35
 
 <details><summary>Hint</summary>
 
-Amount saved = price multiplied by discount, divided by 100. Prices can contain decimals, so convert the input with `float()`.
+Amount saved = price times discount, divided by 100. Prices can have decimals, so use `float()` on the input.
 </details>
 
 ---
@@ -127,11 +127,11 @@ Amount saved = price multiplied by discount, divided by 100. Prices can contain 
 
 ### Exercise 7: Password check
 
-Ask the user for a password. Display:
+Ask the user for a password. Show:
 
 - the number of characters in it
-- `True` or `False`: does it contain at least 8 characters?
-- `True` or `False`: does it contain the word "password" in any combination of upper and lower case (for example `PassWord`)?
+- `True` or `False`: does it have at least 8 characters?
+- `True` or `False`: does it contain the word "password", in any mix of capital and small letters (for example `PassWord`)?
 
 ```
 Password: MyPassWord99
@@ -142,19 +142,19 @@ Contains 'password'? True
 
 <details><summary>Hint 1</summary>
 
-`len(text) >= 8` evaluates to `True` or `False`. The comparison operator `>=` means "greater than or equal to". You will study comparison operators on Day 3.
+`len(text) >= 8` gives `True` or `False`. `>=` means "greater than or equal to". You will learn more about it on Day 3.
 </details>
 
 <details><summary>Hint 2</summary>
 
-The membership operator `in` is case-sensitive. Convert the password to lowercase before you test for `"password"`.
+`in` cares about capital letters. Make the password lowercase before you check for `"password"`.
 </details>
 
 ---
 
 ### Exercise 8: Initials
 
-Ask the user for a first name and a last name. Display the initials in uppercase, each followed by a full stop.
+Ask the user for a first name and a last name. Show the initials in capitals, each followed by a full stop.
 
 ```
 First name: virat
@@ -164,27 +164,27 @@ Initials: V.K.
 
 <details><summary>Hint 1</summary>
 
-`name[0]` returns the first character of a string. This is called indexing, and positions are counted from `0`, not `1`. You will study indexing on Day 5.
+`name[0]` gives the first character of a string. Positions start at `0`, not `1`. You will learn more about this (indexing) on Day 5.
 </details>
 
 <details><summary>Hint 2</summary>
 
-First take the first character, then convert it to uppercase with a string method.
+Take the first character, then make it a capital with a string method.
 </details>
 
 ---
 
 ## Project: Bill Splitter
 
-You and your friends have ordered food online and want to split the bill. Write the program `my-code/bill_splitter.py`.
+You and your friends ordered food and want to split the bill. Write `my-code/bill_splitter.py`.
 
 **Requirements:**
 
 - [ ] Ask for the bill amount, the tip percentage and the number of people
 - [ ] Add 5% GST to the bill
-- [ ] Calculate the tip on the bill plus GST
-- [ ] Display each person's share with two decimal places and the `Rs.` prefix
-- [ ] Display the result as a receipt with a border at the top and bottom
+- [ ] Work out the tip on the bill plus GST
+- [ ] Show every amount with `Rs.`, two decimal places and commas
+- [ ] Show the result as a receipt with a border at the top and bottom
 
 **Sample run:**
 
@@ -203,14 +203,14 @@ Each pays   : Rs. 534.19
 =============================
 ```
 
-**Optional extension:** Also display each person's share rounded **up** to the next whole rupee (Rs. 535). `round()` will not do this. Look up `math.ceil` in the Python documentation or search "python math ceil". Finding the right function in the documentation is a core skill for every developer.
+**Optional extension:** Also show each person's share rounded **up** to the next whole rupee (Rs. 535). `round()` cannot do this. Look up `math.ceil` in the Python documentation. Finding the right function in the documentation is a useful skill.
 
 ---
 
 ## Completion Checklist
 
-- [ ] All 8 exercises completed, or attempted for 20 minutes each with the hints
-- [ ] Bill splitter project completed and tested with the sample values
+- [ ] All 8 exercises done, or tried for 20 minutes each with the hints
+- [ ] Bill splitter project done and tested with the sample values
 - [ ] Self-Check in the lesson scored 4 out of 5 or better
 - [ ] Code committed and pushed to GitHub
 

@@ -5,10 +5,10 @@
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 23 review`.
-- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py` from inside your activated virtual environment.
-- Every exercise uses `student_performance.csv`. Load it with the path pattern from Day 22: `Path(__file__).resolve().parents[3] / "datasets" / "student_performance.csv"`.
+- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run it with `python ex1.py` in your activated virtual environment.
+- Every exercise uses `student_performance.csv`. Load it with the Day 22 path: `Path(__file__).resolve().parents[3] / "datasets" / "student_performance.csv"`.
 - Call `sns.set_theme(style="whitegrid")` at the top of every script.
-- The printed output must match exactly. For the chart, compare chart type, labels and the visible pattern with the description.
+- Printed output must match exactly. For charts, check the chart type, labels and pattern against the description.
 
 ---
 
@@ -16,7 +16,7 @@
 
 ### Exercise 1: Study hours distribution
 
-Draw a histogram of `study_hours_per_week` with 20 bins and a KDE curve. Give it a title and an x-axis label with the unit. Print the mean and the median with one decimal place.
+Draw a histogram of `study_hours_per_week` with 20 bins and a KDE curve. Add a title and an x-axis label with the unit. Print the mean and the median to one decimal place.
 
 Expected output:
 
@@ -25,7 +25,7 @@ Mean study hours: 12.0
 Median study hours: 11.3
 ```
 
-The histogram has its peak between about 7 and 13 hours, and a long tail to the right that reaches 35 hours.
+The histogram peaks between about 7 and 13 hours, with a long tail to the right that reaches 35 hours.
 
 Question to answer in a comment: the mean is larger than the median. What feature of the chart causes this?
 
@@ -38,7 +38,7 @@ The mean is pulled towards extreme values; the median is not. Look at which side
 
 ### Exercise 2: Internet access per gender
 
-Draw a count plot with `gender` on the x-axis and the bars split by `internet_access` using `hue`. Print a table of the same counts with `pd.crosstab()`.
+Draw a count plot with `gender` on the x-axis, split by `internet_access` with `hue`. Print the same counts as a table with `pd.crosstab()`.
 
 Expected output:
 
@@ -53,14 +53,14 @@ The chart has two pairs of bars. In each pair, the `Yes` bar is much taller than
 
 <details><summary>Hint</summary>
 
-`pd.crosstab(rows, columns)` takes two Series and counts every combination of their values. Look it up in the pandas documentation if you have not used it before.
+`pd.crosstab(rows, columns)` takes two Series and counts every combination of their values. See the pandas documentation if it is new to you.
 </details>
 
 ---
 
 ### Exercise 3: Attendance by gender
 
-Draw a box plot of `attendance_pct` for each gender. Then print the median and the IQR of attendance for each gender, rounded to two decimal places.
+Draw a box plot of `attendance_pct` for each gender. Print the median and the IQR of attendance for each gender, rounded to two decimal places.
 
 Expected output:
 
@@ -90,12 +90,12 @@ Group by `gender` and select `attendance_pct`. A grouped column has `.median()` 
 
 ### Exercise 4: Attendance and final score, two views
 
-Create a figure with one row and two axes:
+Create a figure with two axes side by side:
 
-- left: a scatter plot of `attendance_pct` against `final_score`, coloured by `gender`
+- left: a scatter plot of `attendance_pct` (x) against `final_score` (y), coloured by `gender`
 - right: a regression plot of the same two columns
 
-Give each axes a title and labels with `ax.set(...)`. Print the correlation coefficient between the two columns.
+Give each axes a title and labels with `ax.set(...)`. Print the correlation between the two columns, rounded to two decimal places.
 
 Expected output:
 
@@ -114,7 +114,7 @@ A Series has a `.corr(other_series)` method that returns a single number. Pass `
 
 ### Exercise 5: The strongest correlation
 
-Draw an annotated correlation heatmap of the five numeric columns, with a colour scale fixed from -1 to 1. Then find, **using code**, the three pairs of different columns with the strongest correlation (largest absolute value). Each pair must appear only once.
+Draw an annotated correlation heatmap of the five numeric columns, with the colour scale fixed from -1 to 1. Then find, **with code**, the three pairs of different columns with the strongest correlation (largest absolute value). List each pair once, rounded to two decimal places.
 
 Expected output:
 
@@ -127,7 +127,7 @@ dtype: float64
 
 <details><summary>Hint 1</summary>
 
-The matrix contains every pair twice (above and below the diagonal) and every column paired with itself (the diagonal). Keep only the cells above the diagonal.
+The matrix holds every pair twice (above and below the diagonal) and every column paired with itself (on the diagonal). Keep only the cells above the diagonal.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -144,7 +144,7 @@ Sort by absolute value with `.abs().sort_values(ascending=False)`, then take the
 
 ### Exercise 6: Study-hour bands
 
-Create a new column `study_band` that places each student in a band of weekly study hours: `0-5`, `5-10`, `10-15`, `15-20` and `20+`. Print the number of students and the mean final score per band. Draw a bar plot of the mean final score per band, with error bars.
+Create a column `study_band` that puts each student in a band of weekly study hours: `0-5`, `5-10`, `10-15`, `15-20` and `20+`. Print the number of students and the mean final score (one decimal place) per band. Draw a bar plot of the mean final score per band, with error bars.
 
 Expected output:
 
@@ -167,7 +167,7 @@ The bars rise from left to right. The error bars on the first and last bands are
 
 <details><summary>Hint 2</summary>
 
-`pd.cut()` returns an ordered categorical column, so `groupby()` and `sns.barplot()` both keep the bands in the order of your labels, not in alphabetical order.
+`pd.cut()` returns an ordered category column, so `groupby()` and `sns.barplot()` keep the bands in the order of your labels, not alphabetical order.
 </details>
 
 Question to answer in a comment: why are the error bars wider for the first and last bands?
@@ -178,7 +178,7 @@ Question to answer in a comment: why are the error bars wider for the first and 
 
 ### Exercise 7: Facets and small groups
 
-Use the figure-level function `sns.catplot()` with `kind="box"` to draw box plots of `final_score` by `internet_access`, with one facet per `gender` (`col=`). Set the axis labels and the facet titles with the grid's own methods. Save the figure with `g.savefig()`. Print a table of the median final score for every combination of gender and internet access.
+Use the figure-level function `sns.catplot()` with `kind="box"` to draw box plots of `final_score` by `internet_access`, with one facet per `gender` (`col=`). Set the axis labels and facet titles with the grid's own methods. Save the figure with `g.savefig()`. Print a table of the median final score for each combination of gender and internet access.
 
 Expected output:
 
@@ -189,7 +189,7 @@ Female           52.5  66.0
 Male             64.0  64.0
 ```
 
-Question to answer in a comment: the table suggests that internet access matters a great deal for female students and not at all for male students. Using your output from Exercise 2, explain why this conclusion is not reliable.
+Question to answer in a comment: the table suggests internet access matters a lot for female students and not at all for male students. Using your Exercise 2 output, explain why this conclusion is not reliable.
 
 <details><summary>Hint 1</summary>
 
@@ -205,7 +205,7 @@ A grid has `set_axis_labels(x_label, y_label)` and `set_titles("{col_name}")`. C
 
 ### Exercise 8: Outlier hunt
 
-Use the 1.5 x IQR rule to find outliers in `study_hours_per_week`. Print the limits, the number of outliers and the outlier rows sorted by study hours. Draw a box plot of the column and check the separate points against your count. Two students both study 35.0 hours, so their points are drawn on top of each other and you see 9 points for 10 outliers.
+Use the 1.5 x IQR rule to find outliers in `study_hours_per_week`. Print the limits, the number of outliers and the outlier rows sorted by study hours. Draw a box plot of the column and compare its separate points with your count. You will see 9 points for 10 outliers, because two students both study 35.0 hours and their points overlap.
 
 Expected output:
 
@@ -235,24 +235,24 @@ Combine two boolean conditions with `|` (or), wrapping each condition in parenth
 
 <details><summary>Hint 2</summary>
 
-Format the limits with `:.2f`. The lower limit is negative. Can a student study a negative number of hours? What does that tell you about outliers on the low side?
+Format the limits with `:.2f`. The lower limit is negative. Can a student study a negative number of hours? What does that mean for outliers on the low side?
 </details>
 
 ---
 
 ## Project: What Drives Final Scores
 
-Create `my-code/score_drivers.py`. It produces a short visual report that answers the question: "Which factors are related to a student's final score?"
+Create `my-code/score_drivers.py`. It makes a short visual report that answers: "Which factors are related to a student's final score?"
 
 **Requirements**
 
-- [ ] A theme set once at the top of the script, using the `"colorblind"` palette
+- [ ] A theme set once at the top of the script, with the `"colorblind"` palette
 - [ ] Figure 1: a 2 by 2 grid with a distribution plot of `final_score`, a box plot by `internet_access`, a regression plot against `previous_score`, and a line plot by rounded `sleep_hours`
 - [ ] Figure 2: an annotated correlation heatmap of the numeric columns
-- [ ] Figure 3: a pair plot of four chosen columns, coloured by one category
+- [ ] Figure 3: a pair plot of four columns you choose, coloured by one category
 - [ ] All three figures saved in `my-code/images/` at 150 DPI, with no overlapping text
-- [ ] A printed summary that lists every numeric column's correlation with `final_score`, sorted from strongest to weakest
-- [ ] A file `my-code/score_drivers_findings.md` with at least four findings, each one sentence long, each supported by a number from your output. At least one finding must be a caution, for example about a small group or about correlation and causation
+- [ ] A printed list of every numeric column's correlation with `final_score`, from strongest to weakest
+- [ ] A file `my-code/score_drivers_findings.md` with at least four one-sentence findings, each backed by a number from your output. At least one must be a caution, for example about a small group or about correlation and causation
 
 **Sample run**
 
@@ -270,9 +270,9 @@ Saved: images/score_pairplot.png
 
 **Extensions**
 
-- Use `sns.lmplot()` with `hue="internet_access"` to draw a separate regression line per group. Do the two lines have the same slope?
-- Rewrite Figure 1 using only figure-level functions, and note which version was easier to control.
-- Replace `sns.heatmap()` with a version that shows only the lower triangle, using the `mask=` parameter.
+- Use `sns.lmplot()` with `hue="internet_access"` to draw one regression line per group. Do the two lines have the same slope?
+- Rewrite Figure 1 with only figure-level functions, and note which version was easier to control.
+- Show only the lower triangle of the heatmap with the `mask=` parameter.
 
 ---
 

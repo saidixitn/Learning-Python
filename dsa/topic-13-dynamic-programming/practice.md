@@ -6,9 +6,10 @@
 - Attempt each exercise for at least 20 minutes before opening a hint.
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 13 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
-- Treat every exercise as an interview question. Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
-- For every DP exercise, also write the 5 recipe steps in a comment before the code: state, choice, recurrence, base cases, order.
+- Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the slow brute-force idea.
+- For every DP exercise, also write the 5 recipe steps in a comment: state, choice, recurrence, base cases, order.
 - Draw the table on paper first and fill in the first few cells by hand.
+- After coding, write the time and space complexity in a comment.
 
 ---
 
@@ -16,7 +17,10 @@
 
 ### Exercise 1: Stairs with three step sizes
 
-You can climb 1, 2 or 3 stairs at a time. Write `climb3(n)` bottom-up and `climb3_memo(n)` top-down with `@lru_cache`, both returning the number of ways to reach stair `n`.
+You can climb 1, 2 or 3 stairs at a time. Write two functions that take a whole number `n` (1 or more) and return the number of ways to reach stair `n`:
+
+- `climb3(n)`: bottom-up, with a table.
+- `climb3_memo(n)`: top-down, with `@lru_cache`.
 
 ```python
 print([climb3(n) for n in range(1, 8)])
@@ -44,7 +48,7 @@ The last move was a 1, a 2 or a 3. So the ways to reach stair `i` are the ways t
 
 ### Exercise 2: Best streak of the month
 
-A shop records its daily profit change, which can be negative. Write `best_streak(changes)` that returns the largest total of any run of **consecutive** days (at least one day). It must run in O(n) time and O(1) space.
+A shop records how much its profit went up or down each day. Write `best_streak(changes)`. It takes a non-empty list of integers (some may be negative) and returns the largest total of any run of **consecutive** days. A run has at least one day. Use O(n) time and O(1) extra space.
 
 ```python
 print(best_streak([-2, 1, -3, 4, -1, 2, 1, -5, 4]))
@@ -76,7 +80,7 @@ Keep two variables: the best run ending today, and the best run seen anywhere so
 
 ### Exercise 3: The full change table
 
-A vending machine wants a lookup table. Write `fewest_coins_table(coins, max_amount)` that returns a list where position `a` holds the fewest coins that make `a`, or -1 when `a` cannot be made.
+A vending machine needs a lookup table. Write `fewest_coins_table(coins, max_amount)`. It takes a list of positive coin values and a whole number `max_amount` (0 or more). It returns a list of length `max_amount + 1`, where position `total` holds the fewest coins that make `total`, or -1 if `total` cannot be made. Each coin can be used any number of times.
 
 ```python
 print(fewest_coins_table([2, 5], 11))
@@ -108,11 +112,11 @@ Turn infinity into -1 only at the very end, in one pass over the finished table.
 
 ### Exercise 4: Decode a secret message
 
-A message of letters was encoded as numbers: `A` is `1`, `B` is `2`, up to `Z` is `26`. Write `decode_ways(s)` that returns how many ways the digit string `s` can be decoded. `"12"` can be `AB` (1, 2) or `L` (12). A `0` cannot stand alone, and `"06"` is not a valid code.
+A message of letters was turned into numbers: `A` is `1`, `B` is `2`, up to `Z` is `26`. Write `decode_ways(digits)`. It takes a non-empty string of digits and returns how many ways it can be turned back into letters. `"12"` can be `AB` (1, 2) or `L` (12), so the answer is 2. A `0` cannot stand alone, and `"06"` is not a valid code.
 
 ```python
-for s in ["12", "226", "06", "11106", "2101", "1111111111"]:
-    print(s, decode_ways(s))
+for digits in ["12", "226", "06", "11106", "2101", "1111111111"]:
+    print(digits, decode_ways(digits))
 ```
 
 Expected output:
@@ -140,7 +144,7 @@ Add `dp[i - 1]` only when the last digit is not `"0"`. Add `dp[i - 2]` only when
 
 ### Exercise 5: Cheapest route across town
 
-A courier crosses a town drawn as a grid. Each cell holds the toll for entering it, and the courier can only move right or down. Write `cheapest_route(grid)` that returns the smallest total toll from the top-left cell to the bottom-right cell (both tolls included), and the list of cells on that route.
+A courier crosses a town drawn as a grid. Each cell holds the toll for entering it. The courier can only move right or down. Write `cheapest_route(grid)`. It takes a non-empty list of rows of non-negative integers. It returns a tuple: the smallest total toll from the top-left cell to the bottom-right cell (both tolls included), and the list of `(row, col)` cells on that route. Each sample has only one cheapest route.
 
 ```python
 city = [[1, 3, 1],
@@ -173,7 +177,10 @@ For the route, start at the bottom-right cell and step back to whichever neighbo
 
 ### Exercise 6: Split a hashtag into words
 
-A social app wants to turn `#applepenapple` into words. Write `can_split(s, words)` that returns `True` if `s` can be cut into pieces that are all in `words` (a word can be used many times). Then write `count_splits(s, words)` that returns how many different ways there are.
+A social app wants to turn the hashtag `#applepenapple` into words. Write two functions. Each takes a string `text` and a list of allowed `words`. A word can be used many times.
+
+- `can_split(text, words)` returns `True` if `text` can be cut into pieces that are all in `words`, otherwise `False`.
+- `count_splits(text, words)` returns how many different ways `text` can be cut like that.
 
 ```python
 print(can_split("applepenapple", ["apple", "pen"]))
@@ -193,12 +200,12 @@ False
 
 <details><summary>Hint 1</summary>
 
-State: `dp[i]` is `True` if the first `i` letters can be split. Choice: where the last word starts. If `dp[j]` is `True` and `s[j:i]` is a word, then `dp[i]` is `True`.
+State: `dp[i]` is `True` if the first `i` letters can be split. Choice: where the last word starts. If `dp[j]` is `True` and `text[j:i]` is a word, then `dp[i]` is `True`.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Turn `words` into a set first so each check is O(1). For `count_splits`, use numbers instead of `True`/`False` and add `dp[j]` for every valid `j`. What is the time complexity, counting the cost of slicing?
+Turn `words` into a set first so each lookup is fast. For `count_splits`, use numbers instead of `True`/`False` and add `dp[j]` for every valid `j`. What is the time complexity, counting the cost of slicing?
 </details>
 
 ---
@@ -207,7 +214,10 @@ Turn `words` into a set first so each check is O(1). For `count_splits`, use num
 
 ### Exercise 7: Share the shopping fairly
 
-Two flatmates split a bag of groceries. Each item has a price, and every item goes to one person. Write `can_split_evenly(prices)` that returns `True` if both can pay exactly the same, and `smallest_difference(prices)` that returns the smallest possible difference between the two totals.
+Two flatmates split a bag of groceries. Each item has a price (a positive whole number), and each item goes to exactly one person. Write two functions that take the list `prices`:
+
+- `can_split_evenly(prices)` returns `True` if both people can pay exactly the same total, otherwise `False`.
+- `smallest_difference(prices)` returns the smallest possible difference between the two totals.
 
 ```python
 for prices in ([1, 5, 11, 5], [1, 2, 3, 5], [3, 1, 4, 2, 2], [2, 7, 4, 1, 8, 1], [10]):
@@ -238,11 +248,11 @@ Keep a 1-D list `reach` of `True`/`False` for totals from 0 to `total // 2`. For
 
 ### Exercise 8: Longest palindrome hidden in a word
 
-A palindrome reads the same forwards and backwards, like `racecar`. Write `longest_palindrome_subseq(s)` that returns the length of the longest **subsequence** of `s` that is a palindrome. Letters do not have to be next to each other: in `"character"` the letters `c, a, r, a, c` form `"carac"`, length 5.
+A palindrome reads the same forwards and backwards, like `racecar`. Write `longest_palindrome_subseq(text)`. It takes a string (possibly empty) and returns the length of the longest **subsequence** of `text` that is a palindrome. The letters do not have to be next to each other: in `"character"` the letters `c, a, r, a, c` form `"carac"`, length 5.
 
 ```python
-for s in ["bbbab", "cbbd", "character", "racecar", "abc", ""]:
-    print(repr(s), longest_palindrome_subseq(s))
+for text in ["bbbab", "cbbd", "character", "racecar", "abc", ""]:
+    print(repr(text), longest_palindrome_subseq(text))
 ```
 
 Expected output:
@@ -258,27 +268,27 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-State: `dp[i][j]` is the answer for the slice `s[i..j]`, both ends included. If the two end letters match, they wrap the best answer for the inside: `dp[i + 1][j - 1] + 2`. If not, drop one end: the larger of `dp[i + 1][j]` and `dp[i][j - 1]`.
+State: `dp[i][j]` is the answer for `text[i:j + 1]`, both ends included. If the two end letters match, they wrap the best answer for the inside: `dp[i + 1][j - 1] + 2`. If not, drop one end: the larger of `dp[i + 1][j]` and `dp[i][j - 1]`.
 </details>
 
 <details><summary>Hint 2</summary>
 
-`dp[i][j]` needs `dp[i + 1][...]`, a row **below** it. So loop `i` from the last index down to 0, and `j` from `i + 1` up to the end. Every single letter is a palindrome: `dp[i][i] = 1`. A neat check: the answer is also the LCS of `s` and `s[::-1]`.
+`dp[i][j]` needs `dp[i + 1][...]`, a row **below** it. So loop `i` from the last index down to 0, and `j` from `i + 1` up to the end. Every single letter is a palindrome: `dp[i][i] = 1`. To check your answers: the result is also the LCS of `text` and `text[::-1]`.
 </details>
 
 ---
 
 ## Project: Spell Checker
 
-Build a small spell checker like the one in your phone's keyboard. Create `my-code/spell_checker.py`.
+Build a small spell checker, like the one in a phone keyboard. Create `my-code/spell_checker.py`.
 
 **Requirements**
 
 - [ ] A dictionary list `WORDS` built from this text with `.split()`: `the quick brown fox jumps over lazy dog python program language learning dynamic table answer problem receive believe because friend their weird tomorrow separate definitely necessary beginning address calendar i my will`
 - [ ] `edit_distance(a, b)` filled bottom-up, keeping only **two rows** so it uses O(len(b)) space
-- [ ] `suggest(word, words, k=3, limit=2)` returns up to `k` pairs `(dictionary word, distance)` with distance at most `limit`, sorted by distance and then alphabetically
+- [ ] `suggest(word, words, max_results=3, limit=2)` returns up to `max_results` pairs `(dictionary word, distance)` with distance at most `limit`, sorted by distance and then alphabetically
 - [ ] `suggest` skips any dictionary word whose length differs from `word` by more than `limit`, without computing its distance (why is that safe?)
-- [ ] `check_sentence(sentence, words)` lowercases each word, strips punctuation with `str.strip(string.punctuation)`, looks it up in a **set**, and prints suggestions only for unknown words, or `no suggestions`
+- [ ] `check_sentence(sentence, words)` lowercases each word, strips punctuation with `str.strip(string.punctuation)` and looks it up in a **set**. Known words print nothing. For an unknown word it prints one line: the word, a colon, then its suggestions as `word (distance)` separated by commas, or `no suggestions`
 - [ ] A comment states the time complexity of checking one word against the whole dictionary
 
 Example output for three sentences:
@@ -316,7 +326,7 @@ Every edit changes the length by at most one, so the distance is at least `abs(l
 
 **Extensions**
 
-- Notice that `beleive` and `recieve` tie: a swapped pair of letters costs 2. Add a fourth move, "swap two neighbouring letters", so `teh` to `the` costs 1 (this is the Damerau-Levenshtein distance).
+- `beleive` and `recieve` tie because a swapped pair of letters costs 2. Add a fourth move, "swap two neighbouring letters", so `teh` to `the` costs 1 (this is the Damerau-Levenshtein distance).
 - Rank ties by how common a word is: count words in a long text file (Day 11) and prefer the more frequent one.
 - Stop filling a row early when every value in it is already bigger than `limit`.
 

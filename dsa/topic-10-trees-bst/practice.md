@@ -6,9 +6,9 @@
 - Attempt each exercise for at least 20 minutes before opening a hint.
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 10 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
-- Treat every exercise as an interview question. Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
+- Before coding, write in a comment: the problem in your own words, two examples including an edge case, and a simple slow idea. After coding, write the time and space complexity in a comment.
 - Draw the tree on paper first. Circles for nodes, lines for edges, and write what each recursive call returns next to its node.
-- Every exercise needs the `TreeNode` class and `build_tree()` from lesson Section 3. Type them once into `my-code/trees.py` and start each file with `from trees import TreeNode, build_tree`.
+- Every exercise needs the `TreeNode` class and `build_tree()` from lesson Section 3, and Exercise 8 also needs `level_order()` from Section 5. Type them once into `my-code/trees.py` and start each file with `from trees import TreeNode, build_tree`.
 
 ---
 
@@ -16,11 +16,16 @@
 
 ### Exercise 1: Count and find the biggest
 
-Write `count_nodes(root)`, which returns the number of nodes, and `tree_max(root)`, which returns the largest value, or `None` for an empty tree. The tree is a plain binary tree, not a BST, so the biggest value can be anywhere.
+Write two functions. Both take the root of a binary tree.
+
+- `count_nodes(root)` returns the number of nodes (0 for an empty tree).
+- `tree_max(root)` returns the largest value, or `None` for an empty tree.
+
+The tree is a plain binary tree, not a BST, so the largest value can be anywhere.
 
 ```python
-t = build_tree([7, 3, 9, None, 12, 1])
-print(count_nodes(t), tree_max(t))
+tree = build_tree([7, 3, 9, None, 12, 1])
+print(count_nodes(tree), tree_max(tree))
 print(count_nodes(build_tree([-5])), tree_max(build_tree([-5])))
 print(count_nodes(None), tree_max(None))
 ```
@@ -47,14 +52,15 @@ For `tree_max`, a child can answer `None` when it is empty, and `max()` cannot c
 
 ### Exercise 2: Are two trees the same?
 
-Write `is_same_tree(a, b)` that returns `True` when the two trees have exactly the same shape and the same value in every position. Think of comparing two copies of a folder tree after a backup.
+Write `is_same_tree(first, second)`. It takes two tree roots and returns `True` when the trees have exactly the same shape and the same value in every position, otherwise `False`.
 
 ```python
-a = build_tree([1, 2, 3])
-b = build_tree([1, 2, 3])
-c = build_tree([1, None, 2])
-d = build_tree([1, 2])
-print(is_same_tree(a, b), is_same_tree(a, c), is_same_tree(c, d), is_same_tree(None, None))
+tree_a = build_tree([1, 2, 3])
+tree_b = build_tree([1, 2, 3])
+tree_c = build_tree([1, None, 2])
+tree_d = build_tree([1, 2])
+print(is_same_tree(tree_a, tree_b), is_same_tree(tree_a, tree_c),
+      is_same_tree(tree_c, tree_d), is_same_tree(None, None))
 ```
 
 Expected output:
@@ -77,7 +83,11 @@ If the two roots match, the trees are the same only if the two left subtrees are
 
 ### Exercise 3: Prices in a BST
 
-A shop stores product prices in a BST. Write `build_bst(values)` that inserts the values one by one (ignoring duplicates), `sorted_values(root)` that returns the values in increasing order, and `height(root)` that counts the nodes on the longest root-to-leaf path.
+A shop stores product prices in a BST. Write three functions:
+
+- `build_bst(values)` takes a list of numbers, inserts them one by one into an empty BST (skipping duplicates) and returns the root.
+- `sorted_values(root)` returns a list of the values in increasing order.
+- `height(root)` returns the number of nodes on the longest root-to-leaf path (0 for an empty tree).
 
 ```python
 shop = build_bst([50, 30, 70, 20, 40, 60, 80])
@@ -97,7 +107,7 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-`insert(node, val)` returns the root of the subtree after inserting. When `node` is `None`, it returns a new `TreeNode`. Remember to store the result: `root = insert(root, v)`.
+`insert(node, val)` returns the root of the subtree after inserting. When `node` is `None`, it returns a new `TreeNode`. Remember to store the result: `root = insert(root, value)`.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -111,7 +121,7 @@ Which traversal of a BST gives sorted order? Pass one list down and `append` to 
 
 ### Exercise 4: Right side view
 
-Imagine standing on the right of a tree and looking at it. Write `right_side_view(root)` that returns the values you can see, from top to bottom: the last node of every level. A left node is visible when nothing is to its right on that level.
+Imagine standing on the right of a tree and looking at it. Write `right_side_view(root)` that returns a list of the values you can see, from top to bottom: the rightmost node of every level. A left child is visible when nothing is to its right on that level. An empty tree gives `[]`.
 
 ```python
 print(right_side_view(build_tree([1, 2, 3, None, 5, None, 4])))
@@ -141,7 +151,7 @@ Inside the `for _ in range(len(queue))` loop, the last node you pop is the right
 
 ### Exercise 5: Total price in a range
 
-Write `range_sum_bst(root, low, high)` that returns the sum of all values `v` in a BST with `low <= v <= high`. Do not visit subtrees that cannot contain a value in the range. This is how an online shop answers "show products between 7 and 15 euros" without checking every product.
+Write `range_sum_bst(root, low, high)`. It takes a BST and two numbers, and returns the sum of every value that is at least `low` and at most `high` (0 if there are none). Do not visit subtrees that cannot contain a value in the range. This is how a shop can list "products between 7 and 15 euros" without checking every product.
 
 ```python
 prices = build_bst([10, 5, 15, 3, 7, 18])
@@ -174,7 +184,7 @@ There are three cases: the value is too small (go right only), too big (go left 
 
 ### Exercise 6: Diameter of a tree
 
-The **diameter** is the number of edges on the longest path between any two nodes. The path does not have to pass through the root. Write `diameter(root)` in O(n) time. Think of the two employees who are furthest apart in an org chart, counting the links between them.
+The **diameter** of a tree is the number of edges on the longest path between any two nodes. The path does not have to pass through the root. Write `diameter(root)`, which returns the diameter as a number, in O(n) time. A single node has diameter 0.
 
 ```python
 print(diameter(build_tree([1, 2, 3, 4, 5])))
@@ -197,7 +207,7 @@ The longest path that bends at a given node goes down its left side and down its
 
 <details><summary>Hint 2</summary>
 
-Calling `height` separately at every node is O(n^2). Instead, write one helper that returns the height and, while it runs, updates a `best` variable (use `nonlocal`). This is the same trick as `is_balanced` in lesson Section 7. In the second test the longest path, `5-3-2-4-6`, does not touch the root.
+Calling `height` separately at every node is O(n^2). Instead, write one helper that returns the height and, while it runs, updates a `best` variable (use `nonlocal`). This is the same idea as `is_balanced` in lesson Section 7. In the second test the longest path, `5-3-2-4-6`, does not touch the root.
 </details>
 
 ---
@@ -206,12 +216,12 @@ Calling `height` separately at every node is O(n^2). Instead, write one helper t
 
 ### Exercise 7: Lowest common ancestor in any binary tree
 
-The lesson found the LCA in a BST using the sorted rule. Now the tree is a plain binary tree, so the rule does not help. Write `lca(root, p, q)` that returns the node (not the value) that is the lowest common ancestor of the nodes holding values `p` and `q`. All values are different, and both values are in the tree. It must run in O(n) time.
+The lesson found the LCA in a BST using the sorted rule. Now the tree is a plain binary tree, so that rule does not help. Write `lca(root, value_a, value_b)`. It returns the node (not the value) that is the lowest common ancestor of the nodes holding `value_a` and `value_b`. All values in the tree are different, and both values are in the tree. It must run in O(n) time.
 
 ```python
 tree = build_tree([3, 5, 1, 6, 2, 0, 8, None, None, 7, 4])
-for p, q in ((5, 1), (5, 4), (7, 8), (6, 4)):
-    print(lca(tree, p, q).val)
+for value_a, value_b in ((5, 1), (5, 4), (7, 8), (6, 4)):
+    print(lca(tree, value_a, value_b).val)
 ```
 
 Expected output:
@@ -225,19 +235,19 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Let each call return "the interesting node I found in my subtree": `p`, `q`, their LCA, or `None`. If the current node is `None` or holds `p` or `q`, return it straight away.
+Let each call return "the useful node I found in my subtree": the node for `value_a`, the node for `value_b`, their LCA, or `None`. If the current node is `None` or holds one of the two values, return it straight away.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Ask both children. If both return a node, `p` and `q` are on different sides, so the current node is the split point. If only one side returns a node, pass that one up. This works even when one value is an ancestor of the other, as in the second test.
+Ask both children. If both return a node, the two values are on different sides, so the current node is the split point. If only one side returns a node, pass that one up. This works even when one value is an ancestor of the other, as in the second test.
 </details>
 
 ---
 
 ### Exercise 8: Balanced BST from a sorted list
 
-Write `sorted_to_bst(values)` that turns a sorted list into a **balanced** BST. When a range has two middle values, use the left one, `mid = (lo + hi) // 2`, so your output matches. The tests use `level_order` from lesson Section 5 and `height` and `sorted_values` from Exercise 3. Then check that 1,000 values give a height of only 10. This is how you rebuild a fast search tree from a sorted export.
+Write `sorted_to_bst(values)`. It takes a sorted list and returns the root of a **balanced** BST holding the same values (`None` for an empty list). When a range has two middle values, use the left one, `mid = (lo + hi) // 2`, so your output matches. The tests use `level_order` from lesson Section 5, and `height` and `sorted_values` from Exercise 3. The third test checks that 1,000 values give a height of only 10.
 
 ```python
 print(level_order(sorted_to_bst([1, 2, 3, 4, 5, 6, 7])))
@@ -263,23 +273,23 @@ The middle value must be the root, so half the values go left and half go right.
 
 <details><summary>Hint 2</summary>
 
-Do not slice the list in each call, because slicing copies and costs extra time. Pass two indexes, `lo` and `hi`, to a helper, and return `None` when `lo > hi`. Each value becomes one node, so the whole build is O(n). Use `level_order` from the lesson and `height` and `sorted_values` from Exercise 3.
+Do not slice the list in each call, because slicing copies and costs extra time. Pass two indexes, `lo` and `hi`, to a helper, and return `None` when `lo > hi`. Each value becomes one node, so the whole build is O(n).
 </details>
 
 ---
 
 ## Project: Org Chart Tool
 
-Build a small tool that stores a company's reporting lines as a tree and answers the questions HR asks every day. Create `my-code/org_chart.py`. People can have any number of reports, so use a dictionary from each name to a list of their reports, plus a dictionary from each name to their manager.
+Build a small tool that stores a company's reporting lines as a tree and answers common questions about it. Create `my-code/org_chart.py`. People can have any number of reports, so use a dictionary from each name to a list of their reports, plus a dictionary from each name to their manager.
 
 **Requirements**
 
 - [ ] `OrgChart(ceo)` creates a chart with one person, the root
-- [ ] `add(name, manager)` adds a person under a manager; it raises `ValueError` if the manager is unknown or the name is already in the chart
+- [ ] `add(name, manager)` adds a person under a manager. It raises `ValueError("unknown manager: <manager>")` if the manager is not in the chart, and `ValueError("already in chart: <name>")` if the name is already there
 - [ ] `show()` prints everyone, indented two spaces per level, each manager before their team (preorder)
 - [ ] `team_size(name)` returns how many people are below a person, directly or indirectly (postorder)
 - [ ] `chain(name)` returns the list of names from a person up to the CEO
-- [ ] `common_manager(a, b)` returns the lowest person that both `a` and `b` report to, or are
+- [ ] `common_manager(name_a, name_b)` returns the lowest person that both people report to, directly or indirectly. A person counts as reporting to themselves, so `common_manager("Uma", "Vik")` is `"Uma"`
 - [ ] `levels()` returns the names grouped by level, using a `deque` (level order)
 - [ ] A comment states the time complexity of every method
 
@@ -287,9 +297,9 @@ Example run:
 
 ```python
 chart = OrgChart("Meera")
-for name, boss in [("Priya", "Meera"), ("Karan", "Meera"), ("Ravi", "Priya"), ("Sara", "Priya"),
-                   ("Tom", "Priya"), ("Uma", "Karan"), ("Vik", "Uma")]:
-    chart.add(name, boss)
+for name, manager in [("Priya", "Meera"), ("Karan", "Meera"), ("Ravi", "Priya"), ("Sara", "Priya"),
+                      ("Tom", "Priya"), ("Uma", "Karan"), ("Vik", "Uma")]:
+    chart.add(name, manager)
 chart.show()
 print(chart.team_size("Priya"), chart.team_size("Meera"), chart.team_size("Tom"))
 print(chart.chain("Vik"))
@@ -299,8 +309,8 @@ print(chart.common_manager("Uma", "Vik"))
 print(chart.levels())
 try:
     chart.add("Zoe", "Nobody")
-except ValueError as e:
-    print("Error:", e)
+except ValueError as error:
+    print("Error:", error)
 ```
 
 Expected output:
@@ -330,14 +340,14 @@ Error: unknown manager: Nobody
 
 <details><summary>Hint 2</summary>
 
-For `common_manager`, build `chain(a)` and put it in a set. Then walk `chain(b)` from the bottom up; the first name that is in the set is the answer. That is O(h) time, where `h` is the depth of the chart.
+For `common_manager`, put `chain(name_a)` in a set. Then walk `chain(name_b)` from the bottom up; the first name that is in the set is the answer. That is O(h) time, where `h` is the depth of the chart.
 </details>
 
 **Extensions**
 
 - Add `remove(name)`: the person's reports move up to that person's manager, like deleting a BST node with one child.
 - Add `widest_level()`, which returns the level with the most people, and `deepest_person()`.
-- Load the chart from a CSV file with the columns `name,manager` (Day 11) and print the report for a 1,000-person company in a few milliseconds.
+- Load the chart from a CSV file with the columns `name,manager` (Day 11), and time how long `show()` takes for a 1,000-person company.
 
 ---
 

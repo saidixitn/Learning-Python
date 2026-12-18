@@ -6,8 +6,8 @@
 - Attempt each exercise for at least 20 minutes before opening a hint.
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 21 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
-- **Setup:** activate the virtual environment from Day 12 before you start. pandas is already installed if you completed Day 20.
-- Unless an exercise says otherwise, start from the raw file and load it as on Day 20. The restaurant list is in the same folder:
+- **Setup:** activate the virtual environment from Day 12 before you start. pandas is already installed from Day 20.
+- Start each exercise from the raw files, loaded with this code:
 
 ```python
 from pathlib import Path
@@ -22,7 +22,7 @@ orders = pd.read_csv(DATA_DIR / "food_orders.csv")
 restaurants = pd.read_csv(DATA_DIR / "restaurants.csv")
 ```
 
-- Save any files you create in `my-code/output/`. Create the folder from your code with `mkdir(exist_ok=True)`.
+- Save any files you create in `my-code/output/`. Create the folder in your code with `mkdir(exist_ok=True)`, as in lesson Section 12.
 
 ---
 
@@ -30,7 +30,7 @@ restaurants = pd.read_csv(DATA_DIR / "restaurants.csv")
 
 ### Exercise 1: Missing value audit
 
-Using the raw data, print every column that has missing values, with the count and the percentage, sorted from most to least missing.
+Print every column that has missing values, with the count and the percentage. Sort from most to least missing.
 
 Expected output:
 
@@ -47,14 +47,14 @@ payment_method     7  (1.4%)
 
 <details><summary>Hint 2</summary>
 
-Loop over the Series with `.items()`, which yields `(label, value)` pairs, just like a dictionary. The format specifier `:.1%` multiplies by 100 and adds the percent sign.
+Loop over the Series with `.items()`, which gives `(label, value)` pairs, like a dictionary. The format specifier `:.1%` multiplies by 100 and adds the percent sign.
 </details>
 
 ---
 
 ### Exercise 2: Clean a sign-up list
 
-A course website exported this sign-up list. Create it in your script:
+A course website exported this sign-up list. Create it in your script (this exercise does not use the CSV files):
 
 ```python
 signups = pd.DataFrame({
@@ -64,7 +64,10 @@ signups = pd.DataFrame({
 })
 ```
 
-Print the number of distinct course values before cleaning. Then clean both text columns (emails in lowercase without spaces; course names in title case without spaces), and print the cleaned table, the number of sign-ups per course and the number of missing emails.
+1. Print the number of distinct course values before cleaning.
+2. Clean the `email` column: lowercase, no spaces at either end.
+3. Clean the `course` column: title case, no spaces at either end.
+4. Print the cleaned table, the number of sign-ups per course, and the number of missing emails.
 
 Expected output:
 
@@ -99,7 +102,13 @@ Chain `.str` methods: `.str.strip()` first, then the case conversion. Assign eac
 
 ### Exercise 3: Orders over time
 
-Remove the duplicate rows, convert `order_date` to `datetime64`, and print the first and last order dates, the number of orders per month (in calendar order) and the number of orders per weekday (most frequent first).
+Remove the duplicate rows and convert `order_date` to `datetime64`. Then print:
+
+1. the first and last order dates
+2. the number of orders per month, in calendar order
+3. the number of orders per weekday, most common first
+
+The counts keep the column name, so `order_date` appears above each list.
 
 Expected output:
 
@@ -138,7 +147,7 @@ Use the `.dt` accessor to get the month number and the weekday name, then call `
 
 ### Exercise 4: Cuisine performance table
 
-Remove duplicates. Then build one table with a row per cuisine and these columns: `orders`, `revenue`, `avg_value`, `avg_rating`, and `revenue_share` (the cuisine's percentage of total revenue). Sort it by revenue and round to 2 decimals.
+Remove duplicates. Then build one table with a row per cuisine and these columns: `orders`, `revenue`, `avg_value`, `avg_rating`, and `revenue_share` (the cuisine's percentage of all revenue). Sort it by revenue, highest first, and round to 2 decimals.
 
 Expected output:
 
@@ -170,7 +179,11 @@ Use named aggregation for the first four columns: `name=("column", "function")`.
 
 ### Exercise 5: Matching orders to restaurants
 
-Remove duplicates. Merge the orders with the `restaurant_id`, `restaurant_name` and `opened_year` columns of `restaurants`, keeping every order. Print the number of orders with no matching restaurant, the three restaurants with the most orders, and the names of the restaurants that received no orders.
+Remove duplicates. Merge the orders with the `restaurant_id`, `restaurant_name` and `opened_year` columns of `restaurants`, keeping every order. Then print:
+
+1. the number of orders with no matching restaurant
+2. the three restaurants with the most orders
+3. the names of the restaurants that received no orders, as a list
 
 Expected output:
 
@@ -198,7 +211,10 @@ For the last line, keep the rows of `restaurants` whose ID is **not** in the ord
 
 ### Exercise 6: Payment methods by cuisine
 
-Remove duplicates and clean `payment_method` as in the lesson (the four official names, missing values labelled `Unknown`). Build a pivot table of order counts with cuisines as rows and payment methods as columns, including totals. Then print the percentage of cash orders for each cuisine, highest first.
+Remove duplicates and clean `payment_method` as in the lesson (the four official names, with missing values labelled `Unknown`). Then:
+
+1. Build and print a pivot table of order counts, with cuisines as rows, payment methods as columns, and totals.
+2. Print the percentage of cash orders for each cuisine, highest first, rounded to 1 decimal.
 
 Expected output:
 
@@ -249,7 +265,7 @@ Remove duplicates and fill the missing delivery times with the median. Write a f
 | 36 to 45 | `C` |
 | more than 45 | `D` |
 
-Apply it to create a `grade` column, then print one row per grade with the number of orders, the average rating and the average order value.
+Use `apply()` to create a `grade` column. Then print one row per grade with the number of orders, the average rating and the average order value.
 
 Expected output:
 
@@ -262,7 +278,7 @@ C         172        4.06     451.98
 D          37        3.88     485.73
 ```
 
-Write two sentences in a comment: what does the table suggest, and why might larger orders take longer?
+Write two sentences in a comment. What does the table suggest? Why might larger orders take longer?
 
 <details><summary>Hint 1</summary>
 
@@ -278,7 +294,11 @@ Group by `grade` and use named aggregation. Round the result to 2 decimals.
 
 ### Exercise 8: Best restaurant in each city
 
-Remove duplicates, clean the `city` column, and merge in the restaurant names (only matched orders are needed here). Find the restaurant with the highest revenue in each city, print the result sorted by city, and save it to `my-code/output/top_restaurant_per_city.csv` without the index.
+Remove duplicates, clean the `city` column, and merge in the restaurant names. Keep only orders that match a restaurant (an inner join). Then:
+
+1. Find the restaurant with the highest revenue in each city.
+2. Print the result sorted by city.
+3. Save it to `my-code/output/top_restaurant_per_city.csv` without the index.
 
 Expected output:
 
@@ -310,7 +330,7 @@ Sort by city at the end and use `reset_index(drop=True)` to number the rows 0 to
 
 ## Project: Restaurant Scorecard
 
-Create `my-code/scorecard.py`. A regional manager wants a scorecard for every restaurant and a list of the restaurants that need attention.
+Create `my-code/scorecard.py`. A manager wants a scorecard for every restaurant and a list of the restaurants that need attention.
 
 **Requirements**
 
@@ -361,7 +381,7 @@ Group by `["restaurant_id", "restaurant_name", "city"]` so that the ID, name and
 
 <details><summary>Hint 3</summary>
 
-The status function receives one row at a time when you use `apply(..., axis=1)`. Check the "too few orders" rule first, so that a restaurant with two orders and one bad rating is not flagged unfairly.
+With `apply(..., axis=1)`, the status function receives one row at a time. Check the "too few orders" rule first, so a restaurant with only two orders is not judged on too little data.
 </details>
 
 **Extensions**
@@ -385,7 +405,7 @@ The status function receives one row at a time when you use `apply(..., axis=1)`
 
 ## Week 3 Completion
 
-Before starting Week 4, confirm that you can do each of the following **without** looking at the lessons. If you cannot, revisit the listed day.
+Before Week 4, check that you can do each of these **without** looking at the lessons. If you cannot, go back to the listed day.
 
 - [ ] Call a web API with `requests`, check the status code, read the JSON response, and keep any key in `.env` (Day 15)
 - [ ] Write a function with type hints and a docstring, and test it with `pytest`, including a parametrized test (Day 16)

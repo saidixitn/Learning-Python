@@ -1,6 +1,6 @@
 # Day 25: Machine Learning with scikit-learn, Part 1
 
-Until now, you have written every rule in your programs yourself: if the amount is above a limit, apply a discount; if the score is below 35, mark the student as failed. Machine learning works the other way round. You give the computer many examples with known answers, and it works out the rule by itself. This lesson explains what machine learning is, using intuition rather than mathematics, and then trains two real models with scikit-learn: one that estimates house prices and one that recognises flower species. The workflow you learn today (choose features and a target, split the data, train, predict, evaluate) is the same workflow used for most machine learning projects in industry.
+Until now, you have written every rule in your programs yourself. Machine learning works the other way round: you give the computer many examples with known answers, and it works out the rule. This lesson explains the idea without heavy maths. Then you train two models with scikit-learn: one estimates house prices and one recognises flower species. The steps you learn today (choose features and a target, split, train, predict, evaluate) are the steps of most real machine learning projects.
 
 **Time:** about 3 hours
 
@@ -46,14 +46,14 @@ By the end of this lesson you will be able to:
 | **Stratified split** | A split that keeps the same class proportions in the training and test sets | `stratify=y` |
 | **Linear regression** | A regression model that fits a straight-line relationship between features and target | `LinearRegression()` |
 | **Coefficient** | The learned weight of one feature; for one feature it is the slope of the line | `model.coef_` |
-| **Intercept** | The value the line predicts when every feature is zero | `model.intercept_` |
-| **Fitted attribute** | An attribute that exists only after training; its name ends in an underscore | `coef_`, `intercept_` |
+| **Intercept** | The prediction when every feature is zero | `model.intercept_` |
+| **Fitted attribute** | A value learned during training; its name ends in an underscore | `coef_`, `intercept_` |
 | **Logistic regression** | A classification model that predicts the probability of each class | `LogisticRegression()` |
 | **Predicted probability** | The model's estimated chance that a sample belongs to each class | `predict_proba()` |
 | **Error** (residual) | The difference between the actual value and the predicted value | `actual - predicted` |
 | **Baseline** | The simplest possible prediction, used as a minimum standard | always predict the average price |
 | **Mean absolute error** (MAE) | The average size of the errors, ignoring their sign | `36.0` lakh |
-| **R2 score** | The share of the variation in the target that the model explains; 1 is perfect, 0 is no better than the average | `model.score(X_test, y_test)` |
+| **R2 score** | How much of the spread in the target the model explains; 1 is perfect, 0 is no better than the average | `model.score(X_test, y_test)` |
 | **Accuracy** | The fraction of predictions that are correct | 36 correct of 38 is `0.947` |
 
 Terms used from earlier lessons (not redefined here): DataFrame, Series and `groupby` (Days 20 and 21), NumPy array and seeded random generator (Days 18 and 19), virtual environment and `pip` (Day 12).
@@ -67,8 +67,8 @@ Terms used from earlier lessons (not redefined here): DataFrame, Series and `gro
 <details>
 <summary>Answers</summary>
 
-1. `df["price"]` returns a Series, which is one-dimensional. `df[["price"]]` returns a DataFrame with one column, which is two-dimensional. This difference matters in today's lesson.
-2. The seed fixes the sequence of random numbers, so the program produces the same results every time it runs. The result is reproducible.
+1. `df["price"]` returns a Series (one-dimensional). `df[["price"]]` returns a one-column DataFrame (two-dimensional). This matters today.
+2. The seed fixes the random numbers, so the program gives the same results every time it runs.
 3. A Series with one average price per city, indexed by city name.
 
 </details>
@@ -77,7 +77,7 @@ Terms used from earlier lessons (not redefined here): DataFrame, Series and `gro
 
 ## 1. What Machine Learning Is
 
-In **traditional programming**, a person writes the rule and the computer applies it. Here is a hand-written rule for estimating the price of a flat:
+In **traditional programming**, a person writes the rule and the computer applies it. Here is a hand-written rule for the price of a flat:
 
 ![Traditional programming: you write the rules, give data, and get answers. Machine learning: you give data and the answers, and training produces the rules, called a model.](images/ml-vs-rules.svg)
 
@@ -98,20 +98,20 @@ Output:
 135.0
 ```
 
-The rule works, but the number 9,000 is a guess. Is it right for Mumbai and for Pune? Does the age of the building matter? A person would have to study hundreds of past sales to choose good numbers.
+The rule works, but 9,000 is a guess. Is it right for both Mumbai and Pune? Does the building's age matter? A person would need to study hundreds of past sales to choose good numbers.
 
-**Machine learning** (ML) reverses the process. You supply many past examples together with their correct answers, and an algorithm finds the numbers for you:
+**Machine learning** (ML) reverses this. You supply past examples with their correct answers, and the computer finds the numbers:
 
 | Approach | You provide | The computer produces |
 |---|---|---|
 | Traditional programming | rules and input data | answers |
 | Machine learning | input data and the correct answers | the rules (a model) |
 
-The result of this learning is a **model**: an object that holds the learned pattern. The learning step is called **training** or **fitting**. Using the trained model on new input is called **prediction**.
+The result is a **model**: an object that holds the learned pattern. The learning step is called **training** or **fitting**. Using the trained model on new input is called **prediction**.
 
-A property agent with twenty years of experience works in a similar way. Nobody gave the agent a formula. The agent has seen thousands of sales and can estimate a fair price on sight. A machine learning model does the same thing with numbers, and it can learn from far more examples than one person can see.
+An experienced property agent works in a similar way. Nobody gave them a formula; they have seen thousands of sales. A model does the same with numbers, and it can learn from far more examples.
 
-Real-world uses you have already met:
+Everyday examples:
 
 - A food delivery app estimates the delivery time before you place an order.
 - An email service moves suspicious messages to the spam folder.
@@ -122,15 +122,15 @@ Real-world uses you have already met:
 
 ## 2. Installing scikit-learn
 
-**scikit-learn** is the standard Python library for classical machine learning. It provides ready-made models, tools to split and prepare data, and functions to measure performance. Every model follows the same small set of method names, so once you learn one model you can use them all.
+**scikit-learn** is the standard Python library for classical machine learning. It has ready-made models, tools to split data and functions to measure results. Every model uses the same method names, so once you know one, you can use them all.
 
-Activate the virtual environment you created on Day 12, then install the library with a pinned version:
+Activate your virtual environment (Day 12), then install a fixed version:
 
 ```
 python -m pip install scikit-learn==1.10.0
 ```
 
-pip also installs the libraries scikit-learn depends on, such as NumPy, SciPy and joblib. You installed pandas and Matplotlib on earlier days; this lesson uses them too. Add the line `scikit-learn==1.10.0` to your `requirements.txt` so the project can be recreated later.
+pip also installs the libraries it needs, such as NumPy and SciPy. This lesson also uses pandas and Matplotlib from earlier days. Add `scikit-learn==1.10.0` to your `requirements.txt`.
 
 The package is installed as `scikit-learn` but imported as `sklearn`:
 
@@ -148,19 +148,19 @@ Output:
 
 Notes:
 
-- `import scikit-learn` is a `SyntaxError`, because a hyphen is not allowed in a Python identifier.
-- Do not run `pip install sklearn`. That name belongs to an old placeholder package, not to the library.
-- If you see `ModuleNotFoundError: No module named 'sklearn'`, your virtual environment is not active, or you installed the library into a different environment.
+- `import scikit-learn` is a `SyntaxError`, because a name cannot contain a hyphen.
+- Do not run `pip install sklearn`. That is an old placeholder package, not the library.
+- `ModuleNotFoundError: No module named 'sklearn'` means your virtual environment is not active, or the library is in a different environment.
 
 ---
 
 ## 3. Features, Target and Samples
 
-Today's main dataset is `datasets/house_prices.csv`: 500 flats from five Indian cities, each with its sale price in lakh. Create the file `my-code/house_model.py`. Sections 3 to 7 all continue in this one file; run it after each section.
+Today's main dataset is `datasets/house_prices.csv`: 500 flats from five Indian cities, each with its sale price in lakh. Create `my-code/house_model.py`. Sections 3 to 7 all add to this one file; run it after each section.
 
 ![The first three rows of the house table. The five feature columns, area_sqft, bedrooms, bathrooms, age_years and parking, form X. The shaded price_lakh column is the target y. Each row, one flat, is one sample.](images/features-target.svg)
 
-The dataset is in the `datasets/` folder at the root of the repository. Your script is three folders below the root (`my-code` inside `day-25-...` inside `week-4-...`), so the path is built with `pathlib` from the script's own location:
+The `datasets/` folder is at the root of the repository, three folders above your script. Build the path from the script's own location, as on Day 22:
 
 ```python
 from pathlib import Path
@@ -188,20 +188,20 @@ Output:
 
 How it works:
 
-- `__file__` is a special variable that holds the path of the running script. `.resolve()` turns it into a full, absolute path.
-- `.parents[0]` is `my-code`, `.parents[1]` is the day folder, `.parents[2]` is the week folder and `.parents[3]` is the repository root. The script therefore finds the dataset no matter which folder you run it from.
-- `.to_string()` prints every column in full. Without it, pandas may hide some columns behind `...` when the terminal window is narrow.
+- `__file__` holds the path of the running script. `.resolve()` makes it a full path.
+- `.parents[3]` is the repository root (`my-code`, then the day folder, then the week folder, then the root). The script finds the dataset from any folder.
+- `.to_string()` prints every column. Without it, pandas may hide columns behind `...` in a narrow terminal.
 
 ### Samples, features and target
 
-Each row is one **sample**: one flat. Each column plays one of two roles.
+Each row is one **sample**: one flat. Each column has one of two roles.
 
-- A **feature** is an input: something you know about the flat before you know its price, such as `area_sqft` or `age_years`.
+- A **feature** is an input: something you know before you know the price, such as `area_sqft` or `age_years`.
 - The **target** is the value you want to predict: `price_lakh`.
 
-The price of each past sale is its **label**: the correct answer attached to that example. Learning from labelled examples is called **supervised learning**, because the answers supervise the learning, in the same way that an answer key guides a student who checks their own work.
+The price of each past sale is its **label**: the correct answer for that example. Learning from labelled examples is called **supervised learning**. The answers guide the learning, like an answer key guides a student.
 
-scikit-learn expects the features and the target as two separate objects:
+scikit-learn takes the features and the target as two separate objects:
 
 ```python
 feature_columns = ["area_sqft", "bedrooms", "bathrooms", "age_years", "parking"]
@@ -221,8 +221,8 @@ Series (500,)
 
 - `X` is the **feature matrix**: a two-dimensional table with one row per sample and one column per feature.
 - `y` is the **target vector**: a one-dimensional column with one value per sample.
-- The names follow a mathematical convention: a capital letter for a table, a lowercase letter for a single column. Every scikit-learn example you will read uses `X` and `y`.
-- `city`, `locality_type` and `furnishing` are left out for now because they contain text. Models work with numbers only. You will learn to convert text categories into numbers on Day 26.
+- By convention, a capital letter names a table and a lowercase letter names a single column. All scikit-learn examples use `X` and `y`.
+- `city`, `locality_type` and `furnishing` are left out for now because they contain text, and these models need numbers. Day 26 shows how to turn text into numbers.
 
 ### Regression or classification
 
@@ -236,23 +236,23 @@ The type of the target decides the type of problem.
 | Approve a loan | income, existing loans, credit history | repay or default | Classification |
 | Identify a flower | petal and sepal measurements | species name | Classification |
 
-- **Regression**: the target is a number on a continuous scale. The answer can be 54.4 or 241.0 or anything in between.
-- **Classification**: the target is one of a fixed set of categories, called **classes**. The answer is "spam" or "not spam", never something in between.
+- **Regression**: the target is a number. It can be 54.4, 241.0 or anything in between.
+- **Classification**: the target is one of a fixed set of categories, called **classes**. The answer is "spam" or "not spam", never in between.
 
-A third family, **unsupervised learning**, works without labels; for example, it can group customers with similar shopping habits. This course focuses on supervised learning, which is the most common kind in industry.
+A third family, **unsupervised learning**, works without labels. For example, it can group customers with similar shopping habits. This course covers supervised learning, the most common kind.
 
 ---
 
 ## 4. Training Set and Test Set
 
-Imagine a teacher who gives students the exact questions of the final examination to practise with. Every student scores 100 percent, but the result says nothing about whether they understood the subject. To measure real understanding, the examination must contain questions the students have not seen.
+If students practise with the exact questions of the final exam, they all score 100 percent. That says nothing about whether they understood the subject. A fair exam uses questions they have not seen.
 
 ![train_test_split divides the rows: 80 percent for training, which the model learns from with fit, and 20 percent for testing, which it never sees until you score it.](images/train-test.svg)
 
-The same is true for models. A model can memorise the examples it was trained on. What matters is how well it performs on new data, which is called **generalisation**. You therefore split the data in two:
+Models are the same. A model can memorise its training examples. What matters is how well it does on new data, called **generalisation**. So you split the data in two:
 
 - The **training set**: the examples the model learns from.
-- The **test set**: examples held back and used only once training is finished, to check the model on unseen data.
+- The **test set**: examples held back until training is finished, to check the model on unseen data.
 
 ```python
 from sklearn.model_selection import train_test_split
@@ -276,12 +276,12 @@ First 5 training row labels: [249, 433, 19, 322, 332]
 
 How it works:
 
-- `train_test_split()` shuffles the rows and then cuts them into two parts. `test_size=0.2` sends 20 percent of the rows (100) to the test set.
-- It returns four objects, always in this order: training features, test features, training target, test target. The order is easy to mix up; copy this line exactly.
-- The shuffle is random. **`random_state`** fixes the random choices, in the same way as the seed you used with NumPy on Day 19. With `random_state=42`, you get the same split every time, so your results can be reproduced by you and by anyone who reads your code. The number itself has no special meaning; 42 is simply a common choice.
-- The row labels `[249, 433, 19, ...]` show that the rows were shuffled before splitting. Without shuffling, the test set would contain only the last rows of the file, which might be different from the rest (for example, the most recent sales).
+- `train_test_split()` shuffles the rows, then cuts them in two. `test_size=0.2` puts 20 percent of the rows (100) in the test set.
+- It returns four objects in this order: training features, test features, training target, test target. The order is easy to mix up, so copy this line exactly.
+- **`random_state`** fixes the shuffle, like the NumPy seed on Day 19. With `random_state=42` you get the same split every time, so anyone can reproduce your results. The number 42 has no special meaning.
+- The row labels `[249, 433, 19, ...]` show the shuffle. Without it, the test set would be just the last rows of the file, which may differ from the rest.
 
-The rule to remember: **the model must never learn from the test set.** You fit on the training set and you only measure on the test set.
+The rule: **the model must never learn from the test set.** Train on the training set; only measure on the test set.
 
 ---
 
@@ -295,12 +295,12 @@ The rule to remember: **the model must never learn from the test set.** You fit 
 predicted price = intercept + slope * area
 ```
 
-- The **slope**, called the **coefficient**, says how much the predicted price rises for each extra square foot.
-- The **intercept** is where the line starts: the prediction when the area is zero.
+- The **slope**, called the **coefficient**, is how much the price rises for each extra square foot.
+- The **intercept** is the prediction when the area is zero.
 
-Training means finding the slope and intercept that make the line pass as close as possible to all the training points. You do not need to know the formula; scikit-learn finds the best line for you.
+Training finds the slope and intercept that put the line as close as possible to the training points. scikit-learn does this for you.
 
-Every scikit-learn model follows the **estimator** pattern (in scikit-learn, an estimator is any object that learns from data with `fit()`; this is a different meaning from the seaborn `estimator=` argument of Day 23): create the object, call `fit()` to train it, then call `predict()` to use it.
+Every scikit-learn model is an **estimator**: an object that learns from data with `fit()`. (This is not the seaborn `estimator=` argument of Day 23.) The pattern is always: create the object, call `fit()` to train it, then call `predict()` to use it.
 
 ```python
 from sklearn.linear_model import LinearRegression
@@ -321,11 +321,11 @@ Intercept: -7.02 lakh
 
 How it works:
 
-- `LinearRegression()` creates an untrained model. At this point it knows nothing.
-- `fit(X, y)` trains it. Note the double square brackets in `X_train[["area_sqft"]]`: scikit-learn always expects the features as a two-dimensional table, even when there is only one feature. A single bracket gives a Series and raises a `ValueError`.
-- After training, the model has **fitted attributes**: `coef_` holds one coefficient per feature, and `intercept_` holds the intercept. The trailing underscore is a scikit-learn convention that means "learned from data during `fit()`".
-- The slope of 0.0983 lakh per square foot equals Rs. 9,830 per square foot. The model learned this number from 400 sales, instead of a person guessing 9,000.
-- The intercept is negative. A flat of zero square feet does not exist, so the intercept has no real-world meaning here; it only positions the line.
+- `LinearRegression()` creates an untrained model.
+- `fit(X, y)` trains it. Note the double brackets in `X_train[["area_sqft"]]`: the features must be a two-dimensional table, even with one feature. Single brackets give a Series and raise a `ValueError`.
+- After training, the model has **fitted attributes**: `coef_` holds one coefficient per feature and `intercept_` holds the intercept. The trailing underscore means "learned during `fit()`".
+- A slope of 0.0983 lakh per square foot is Rs. 9,830 per square foot. The model learned it from 400 sales, instead of a person guessing 9,000.
+- The intercept is negative. A flat of zero square feet does not exist, so here the intercept only positions the line.
 
 ### Making predictions
 
@@ -342,9 +342,9 @@ Output:
 [ 71.6 110.9 150.2]
 ```
 
-`predict()` returns a NumPy array with one prediction per row. The new data must have the same columns, with the same names, as the training data.
+`predict()` returns a NumPy array with one prediction per row. The new data must have the same column names as the training data.
 
-The prediction is nothing more than the line equation. You can check it by hand:
+The prediction is just the line equation. Check it by hand:
 
 ```python
 slope = area_model.coef_[0]
@@ -360,7 +360,7 @@ Output:
 
 ### Seeing the line
 
-A chart makes the model easier to understand. Add this code to draw the training data and the fitted line (the charting methods are from Day 22):
+A chart makes the model easier to see. Add this code to draw the training data and the line (charts are from Day 22):
 
 ```python
 import matplotlib.pyplot as plt
@@ -381,13 +381,13 @@ fig.savefig("area_vs_price.png", dpi=100, bbox_inches="tight")
 
 ![Scatter plot of house price against area for 400 training houses, with a red fitted line rising from about 32 lakh at 400 sq ft to about 190 lakh at 2,000 sq ft](images/area_vs_price.png)
 
-The line follows the general trend: larger flats cost more. But many points lie far above the line. A 1,500 sq ft flat can cost 100 lakh or 340 lakh. Area alone cannot explain that difference. Section 7 finds the reason.
+The line follows the trend: larger flats cost more. But many points lie far above it. A 1,500 sq ft flat can cost 100 lakh or 340 lakh, and area alone cannot explain that. Section 7 finds the reason.
 
 ---
 
 ## 6. Using Several Features
 
-Area is not the only thing that affects a price. Train a second model on all five numeric features:
+Area is not the only thing that affects price. Train a second model on all five numeric features:
 
 ```python
 model = LinearRegression()
@@ -409,19 +409,19 @@ parking      11.798
 intercept    -9.378
 ```
 
-With several features, the model still computes one weighted sum:
+With several features, the model adds up one term per feature:
 
 ```
 price = -9.378 + 0.119 * area - 11.771 * bedrooms + 3.311 * bathrooms - 0.961 * age + 11.798 * parking
 ```
 
-Each coefficient is read **with all other features held fixed**:
+Read each coefficient **with all other features kept the same**:
 
-- `area_sqft 0.119`: one extra square foot adds about 0.119 lakh, for the same bedrooms, age and so on.
-- `age_years -0.961`: each extra year of age lowers the estimate by about one lakh. Older buildings sell for less.
-- `bedrooms -11.771`: this looks wrong at first. But the area is already held fixed, so an extra bedroom means the same area divided into smaller rooms. The model does not reward that.
+- `area_sqft 0.119`: one extra square foot adds about 0.119 lakh.
+- `age_years -0.961`: each extra year of age lowers the estimate by about one lakh.
+- `bedrooms -11.771`: this looks odd at first. But with the area kept the same, an extra bedroom means the same space split into smaller rooms.
 
-A caution: features that move together, such as area and bedrooms, share credit in ways that are hard to interpret, and a model that is missing important information can learn distorted coefficients. Read coefficients as "what this model learned", not as facts about the property market.
+Features that rise together, such as area and bedrooms, share credit in ways that are hard to read. A model missing important information can also learn misleading coefficients. Treat coefficients as "what this model learned", not as facts about the market.
 
 ### Comparing predictions with actual prices
 
@@ -448,7 +448,7 @@ Output:
 104     Mumbai   173.3      101.2
 ```
 
-Some predictions are close (Chennai: 61.0 actual, 64.0 predicted). The two Mumbai flats are both underestimated by about 70 lakh. Always look at individual predictions like this, not only at a single summary number. Patterns in the mistakes tell you what the model is missing.
+Some predictions are close (Chennai: 61.0 actual, 64.0 predicted). Both Mumbai flats are about 70 lakh too low. Always look at some individual predictions, not only a summary number. Patterns in the mistakes show what the model is missing.
 
 ---
 
@@ -456,11 +456,11 @@ Some predictions are close (Chennai: 61.0 actual, 64.0 predicted). The two Mumba
 
 ### Errors, the baseline and MAE
 
-The **error** (also called the residual) of one prediction is `actual - predicted`. To summarise all errors in one number, take their absolute values (so that positive and negative errors do not cancel out) and average them. This is the **mean absolute error** (MAE). It is measured in the same unit as the target, here lakh.
+The **error** (or residual) of one prediction is `actual - predicted`. To sum up all errors in one number, drop their signs (so positive and negative errors do not cancel out) and take the average. This is the **mean absolute error** (MAE). It is in the same unit as the target, here lakh.
 
 ![The first five test flats: Hyderabad actual 36.6, predicted 56.2, error -19.6; Mumbai 172.1 and 101.1, error 71.0; Hyderabad 74.9 and 92.0, error -17.1; Chennai 61.0 and 64.0, error -3.0; Mumbai 173.3 and 101.2, error 72.1. Taking the absolute value of each error and averaging over all 100 test flats gives the model MAE of 36.0 lakh, against 44.2 lakh for the baseline that always predicts the training mean.](images/errors-mae.svg)
 
-An MAE is only meaningful when compared with something. The simplest comparison is a **baseline**: a "model" that ignores the features and always predicts the average training price. Any real model must beat the baseline; otherwise it has learned nothing useful.
+An MAE means little on its own. Compare it with a **baseline**: a "model" that ignores the features and always predicts the average training price. A useful model must beat the baseline.
 
 ```python
 import numpy as np
@@ -483,24 +483,24 @@ Baseline MAE: 44.2 lakh
 
 How it works:
 
-- `y_test - predictions` subtracts element by element (vectorisation, Day 18) and gives 100 errors.
-- `np.full(len(y_test), y_train.mean())` creates an array of 100 copies of the average training price. The baseline uses the **training** average, because the test prices are supposed to be unknown.
-- On average, the model is wrong by 36.0 lakh, and the baseline by 44.2 lakh. The model is better, but not by much.
+- `y_test - predictions` subtracts element by element (Day 18) and gives 100 errors.
+- `np.full(len(y_test), y_train.mean())` makes an array of 100 copies of the average training price. The baseline uses the **training** average, because the test prices are meant to be unknown.
+- On average the model is off by 36.0 lakh and the baseline by 44.2 lakh. The model is better, but not by much.
 
 ### The R2 score
 
-The **R2 score** (read "R squared") answers the question: what share of the variation in prices does the model explain?
+The **R2 score** (say "R squared") answers: how much of the spread in prices does the model explain?
 
 ![The R2 scale. Below 0 is worse than the baseline. 0 is the baseline that always predicts the average. 1.0 is perfect, and 0.8 or more is usually strong. The one-feature model scores 0.232 and the five-feature model 0.245, both far from strong. On Day 26, adding the city lifts R2 above 0.8.](images/r2-scale.svg)
 
 | R2 | Meaning |
 |---|---|
 | 1.0 | perfect predictions |
-| 0.8 | the model explains 80 percent of the variation; usually a strong model |
+| 0.8 | explains 80 percent of the spread; usually a strong model |
 | 0.0 | no better than always predicting the average (the baseline) |
 | below 0 | worse than the baseline |
 
-Every scikit-learn regression model has a `score()` method that returns R2 on the data you pass:
+Every scikit-learn regression model has a `score()` method that returns R2:
 
 ```python
 print(f"R2 (one feature)  : {area_model.score(X_test[['area_sqft']], y_test):.3f}")
@@ -514,11 +514,11 @@ R2 (one feature)  : 0.232
 R2 (five features): 0.245
 ```
 
-Both models explain only about a quarter of the variation. Adding four more features hardly helped. Something important is missing.
+Both models explain only about a quarter of the spread. Four extra features hardly helped. Something important is missing.
 
 ### Finding what is missing
 
-The comparison in Section 6 showed that the largest errors were Mumbai flats. Check the average price per city (Day 21):
+In Section 6 the largest errors were Mumbai flats. Check the average price per city (Day 21):
 
 ![Mean price by city: Hyderabad 74.2 lakh, Chennai 75.8, Pune 79.4, Bengaluru 90.3 and Mumbai 189.2, more than twice any other city. The model receives only the five numeric columns, so it cannot see the city and gives a Mumbai flat and a Hyderabad flat of the same size the same estimate.](images/city-gap.svg)
 
@@ -538,15 +538,15 @@ Mumbai       189.2
 Name: price_lakh, dtype: float64
 ```
 
-The average Mumbai flat costs more than twice as much as a flat in any other city. The model cannot see the city, because it receives only numeric columns. It therefore gives a 1,200 sq ft flat in Mumbai and one in Hyderabad the same estimate. This is the reason for the low R2. On Day 26 you will convert `city` into numbers with one-hot encoding, and R2 rises from 0.245 to above 0.8.
+The average Mumbai flat costs more than twice as much as in any other city. The model cannot see the city, so it gives a 1,200 sq ft flat in Mumbai and one in Hyderabad the same estimate. That is why R2 is low. On Day 26 you will turn `city` into numbers (one-hot encoding), and R2 rises from 0.245 to above 0.8.
 
-The general lesson: **a model can only learn from the information you give it.** Choosing good features usually matters more than choosing a clever model.
+The lesson: **a model can only learn from the information you give it.** Good features usually matter more than a clever model.
 
 ---
 
 ## 8. Classification with Logistic Regression
 
-For classification, this section uses the iris dataset, which is bundled with scikit-learn, so no download is needed. It contains 150 iris flowers from three species, with four measurements per flower. The task: predict the species from the measurements.
+For classification, this section uses the iris dataset, which comes with scikit-learn. It has 150 iris flowers from three species, with four measurements each. The task: predict the species from the measurements.
 
 ![A new flower with measurements 5.0, 3.4, 1.5 and 0.2 goes into predict_proba. It gives one probability per class: setosa 0.972, versicolor 0.028 and virginica 0.000. The model predicts the class with the highest probability, setosa.](images/predict-proba.svg)
 
@@ -581,13 +581,13 @@ Output:
 
 How it works:
 
-- `load_iris(as_frame=True)` returns the data as pandas objects: `iris.data` is a DataFrame of features and `iris.target` is a Series of class numbers.
-- The three **classes** are stored as the integers 0, 1 and 2. `iris.target_names` maps them to names: 0 is `setosa`, 1 is `versicolor`, 2 is `virginica`. Models work with numbers, so categories are usually stored as integers.
-- Each class has exactly 50 samples.
+- `load_iris(as_frame=True)` returns pandas objects: `iris.data` is a DataFrame of features and `iris.target` is a Series of class numbers.
+- The three **classes** are stored as 0, 1 and 2. `iris.target_names` gives their names: 0 is `setosa`, 1 is `versicolor`, 2 is `virginica`.
+- Each class has 50 samples.
 
 ### Training and predicting
 
-**Logistic regression** is a classification model, despite the word "regression" in its name. For each class it calculates a probability between 0 and 1, and it predicts the class with the highest probability. It uses exactly the same estimator pattern as linear regression.
+**Logistic regression** is a classification model, despite its name. It gives each class a probability between 0 and 1 and predicts the class with the highest one. It uses the same create, `fit()`, `predict()` pattern.
 
 ```python
 from sklearn.linear_model import LogisticRegression
@@ -613,12 +613,12 @@ Output:
 
 How it works:
 
-- `stratify=y_iris` creates a **stratified split**: the training and test sets keep the same proportion of each class as the full dataset. Without it, a random split could by chance put very few flowers of one species into the test set. Use `stratify` for every classification split.
-- The first line is the model's predictions; the second line is the true classes. The first ten match.
+- `stratify=y_iris` makes a **stratified split**: both sets keep the same share of each class as the full data. Without it, a split could by chance put very few flowers of one species in the test set. Use `stratify` for classification splits.
+- The first line is the predictions; the second is the true classes. The first ten match.
 
 ### Measuring accuracy
 
-For classification, the basic measure is **accuracy**: the fraction of predictions that are correct.
+For classification, the basic measure is **accuracy**: the fraction of correct predictions.
 
 ![Accuracy compares predictions with the true classes position by position. The first ten predictions, 0 1 1 1 0 1 2 2 2 2, equal the first ten true classes, so the comparison gives True ten times. Over all 38 test flowers, 36 comparisons are True and 2 are False, and the mean of the Booleans is 36 / 38 = 0.947.](images/accuracy-compare.svg)
 
@@ -637,9 +637,9 @@ Accuracy (score)  : 0.947
 Correct: 36 of 38
 ```
 
-- `iris_predictions == yi_test` compares element by element and gives a Boolean mask (Day 18). The mean of Booleans is the fraction of `True` values, because `True` counts as 1 and `False` as 0.
-- For classifiers, `score()` returns accuracy. For regression models, it returns R2. The method name is the same; the measure depends on the type of model.
-- 36 of 38 test flowers were classified correctly. Accuracy is easy to understand, but on Day 26 you will see situations in which it is misleading.
+- `iris_predictions == yi_test` compares element by element and gives `True` or `False` for each flower (Day 18). `True` counts as 1 and `False` as 0, so the mean is the fraction correct.
+- For classifiers, `score()` returns accuracy. For regression models, it returns R2.
+- 36 of 38 test flowers are correct. Accuracy is easy to understand, but Day 26 shows cases where it misleads.
 
 ### Predicted probabilities
 
@@ -661,15 +661,15 @@ versicolor  0.028
 virginica   0.000
 ```
 
-- `predict_proba()` returns the **predicted probability** of each class, one row per sample. The probabilities in a row add up to 1.
+- `predict_proba()` returns the **predicted probability** of each class, one row per sample. Each row adds up to 1.
 - `[0]` selects the first (and only) row.
-- The model is 97.2 percent confident that this flower is a setosa. Probabilities are often more useful than the bare prediction. A bank, for example, may approve a loan automatically when the probability of repayment is above 0.95, and send it to a person for review when it is between 0.6 and 0.95.
+- The model gives setosa a probability of 0.972. Probabilities are often more useful than the bare answer. For example, a bank may approve a loan automatically above 0.95 and send cases between 0.6 and 0.95 to a person to review.
 
 ---
 
 ## 9. The Complete Workflow
 
-Every supervised learning project follows the same six steps:
+Every supervised learning project follows these six steps:
 
 | Step | Action | Code |
 |---|---|---|
@@ -680,7 +680,7 @@ Every supervised learning project follows the same six steps:
 | 5 | Evaluate on the test set and compare with a baseline | `model.score(X_test, y_test)` |
 | 6 | Predict for new data | `model.predict(new_data)` |
 
-Here is the whole workflow in one script, `my-code/price_estimator.py`. A property website could use a script like this to show an estimated price next to each new listing.
+Here is the whole workflow in one script, `my-code/price_estimator.py`. A property website could use something like it to show an estimate next to each new listing.
 
 ```python
 """Estimate prices for new property listings with linear regression."""
@@ -741,23 +741,23 @@ Test R2 : 0.245
 
 Notes:
 
-- The constants `DATA_PATH`, `FEATURES` and `TARGET` are written in capital letters and collected at the top. To try a different set of features, you change one line.
-- `np.abs(y_test - y_train.mean())` works without `np.full()`: NumPy and pandas subtract the single number from every element (broadcasting, Day 19).
-- `model.predict(new_listings)` is called before the `estimate_lakh` column is added, so the model receives exactly the five columns it was trained on.
-- In a finished script like this one, all imports are at the top. In the earlier sections, imports were added where they were first needed, so that each step was clear.
+- The constants `DATA_PATH`, `FEATURES` and `TARGET` are in capitals at the top. To try other features, change one line.
+- `np.abs(y_test - y_train.mean())` does not need `np.full()`: the single number is subtracted from every element (broadcasting, Day 19).
+- `predict()` runs before the `estimate_lakh` column is added, so the model gets exactly the five columns it was trained on.
+- A finished script has all imports at the top. Earlier sections added imports where first needed, to keep each step clear.
 
 ---
 
 ## 10. Mistakes to Avoid
 
-These mistakes do not produce error messages. The code runs, the numbers look fine, and the conclusions are wrong. They are the most common reasons why a model that looked good in a notebook fails in real use.
+These mistakes give no error message. The code runs and the numbers look fine, but the conclusions are wrong. They are common reasons why a model that looked good fails in real use.
 
 | Mistake | Why it is a problem | What to do instead |
 |---|---|---|
-| Evaluating on the training data | The model has seen those answers, so the score is too optimistic | Always report the score on the test set |
+| Evaluating on the training data | The model has seen those answers, so the score is too high | Always report the score on the test set |
 | No baseline | A score of "MAE 36" means nothing on its own | Compare with the average (regression) or the most common class (classification) |
-| No `random_state` | Every run gives a different split and different numbers; results cannot be reproduced | Set `random_state` in every function that has one |
-| Using the test set to make decisions, then reporting its score | The test set is no longer unseen, so its score is optimistic | Keep the test set for the final check; Day 26 shows cross-validation for decisions |
+| No `random_state` | Every run gives a different split and different numbers | Set `random_state` in every function that has one |
+| Using the test set to make decisions, then reporting its score | The test set is no longer unseen, so its score is too high | Keep the test set for the final check; Day 26 shows cross-validation for decisions |
 | Trusting one summary number | An average can hide a group the model handles badly, such as Mumbai | Look at individual predictions and the largest errors |
 | Treating a prediction as a fact | Every prediction has an error; MAE tells you its typical size | Report estimates with their typical error, for example "111.8 lakh, typically within 36 lakh" |
 
@@ -834,9 +834,9 @@ Answer each question before opening the answers.
 
 1. Classification, because the target is one of two categories (late or on time). Possible features: distance, time of day, day of the week, number of orders the restaurant is preparing, weather and the number of available delivery partners.
 2. scikit-learn expects the features as a two-dimensional table. Double brackets return a DataFrame with one column (2-D); single brackets return a Series (1-D), which raises a `ValueError`.
-3. The test score, 0.40. The training data was seen during training, so the training score is too optimistic. The test set stands in for new, unseen data. The large gap also shows that the model has memorised the training data.
-4. It fixes the random shuffle, so the split is the same every time the code runs. Without it, the results change on every run and cannot be reproduced or compared fairly.
-5. The model is worse than the baseline. It has not learned anything useful from the features, so it should not be used. Check the features, the data and the code.
+3. The test score, 0.40. The model saw the training data, so the training score is too high. The test set stands in for new data. The large gap also shows the model has memorised the training data.
+4. It fixes the shuffle, so the split is the same every run. Without it, results change each run and cannot be reproduced or compared fairly.
+5. The model is worse than the baseline. It has learned nothing useful, so do not use it. Check the features, the data and the code.
 
 </details>
 

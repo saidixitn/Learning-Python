@@ -6,8 +6,8 @@
 - Attempt each exercise for at least 20 minutes before opening a hint.
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 15 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
-- Treat every exercise as an interview question. Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
-- Draw the input on paper first. A tree of letters for a trie, and the parent list as a forest of arrows for union-find.
+- Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the simplest slow idea. After coding, write the time and space complexity in a comment.
+- Draw the input on paper first: a tree of letters for a trie, and the parent list as arrows for union-find.
 
 ---
 
@@ -15,7 +15,13 @@
 
 ### Exercise 1: A Trie class
 
-Write a class `Trie` with three methods: `insert(word)`, `search(word)`, which is `True` only for whole stored words, and `starts_with(prefix)`. Use a `TrieNode` class with `children` and `is_end`, as in the lesson.
+Write a class `Trie` with three methods:
+
+- `insert(word)` stores a word and returns nothing.
+- `search(word)` returns `True` only if `word` was stored as a whole word.
+- `starts_with(prefix)` returns `True` if any stored word starts with `prefix`.
+
+Use a `TrieNode` class with `children` and `is_end`, as in the lesson.
 
 ```python
 t = Trie()
@@ -48,7 +54,7 @@ The empty string walks zero letters and stops at the root. Every word starts wit
 
 ### Exercise 2: How big is the trie?
 
-Write `trie_size(words)` that returns how many nodes a trie of the words would have, not counting the root. Compare it in a comment with the total number of letters in the words.
+Write `trie_size(words)`. It takes a list of strings and returns how many nodes a trie of those words would have, not counting the root. In a comment, compare the result with the total number of letters in the words.
 
 ```python
 print(trie_size(["tea", "ten", "to"]))
@@ -73,14 +79,17 @@ Count a node only at the moment you create it during insert. Letters that follow
 
 <details><summary>Hint 2</summary>
 
-You can use plain nested dictionaries for this one: `node = node.setdefault(ch, {})` walks and creates in one step, but then you need another way to know whether the key was new. Checking `ch not in node` first is simplest.
+A repeated word walks an existing path and creates no nodes, so `["same", "same"]` gives 4. An empty list gives 0.
 </details>
 
 ---
 
 ### Exercise 3: A UnionFind class
 
-Write a class `UnionFind(n)` with a `parent` list, a `size` list and a `groups` counter. `find(x)` uses path compression. `union(a, b)` uses union by size and returns `True` if two groups were joined, or `False` if `a` and `b` were already together.
+Write a class `UnionFind(n)` for the items `0` to `n - 1`. It has a `parent` list, a `size` list and a `groups` counter that starts at `n`.
+
+- `find(item)` returns the root of `item`'s group and uses path compression.
+- `union(first, second)` uses union by size. It returns `True` if two groups were joined, or `False` if the two items were already in the same group.
 
 ```python
 uf = UnionFind(5)
@@ -113,7 +122,10 @@ Compare roots, never raw parents: two items in one group can have different pare
 
 ### Exercise 4: Search box suggestions
 
-A shop's search box shows up to 3 product names, in alphabetical order, after every letter the customer types. Write `suggest(products, typed)` that returns a list of `(prefix so far, suggestions)` pairs, one for each letter of `typed`.
+A shop's search box shows suggestions after every letter the customer types. Write `suggest(products, typed)`. It takes a list of product names and the text the customer types, and returns a list of `(prefix, suggestions)` pairs, one for each letter of `typed`:
+
+- `prefix` is the text typed so far: `"m"`, then `"mo"`, and so on.
+- `suggestions` is a list of up to 3 product names that start with `prefix`, in alphabetical order. It is empty if no product matches.
 
 ```python
 products = ["mobile", "mouse", "moneypot", "monitor", "mousepad"]
@@ -150,7 +162,9 @@ Below the current node, run a DFS that visits children in `sorted()` order and s
 
 ### Exercise 5: Count the friend circles
 
-`matrix[i][j]` is `1` when person `i` and person `j` are friends, and `matrix[i][i]` is always `1`. A friend circle is a group of people linked directly or through others. Write `count_groups(matrix)` using your `UnionFind` from Exercise 3.
+There are `n` people, numbered `0` to `n - 1`. The input is an `n` by `n` list of lists: `matrix[i][j]` is `1` when person `i` and person `j` are friends, and `0` otherwise. `matrix[i][i]` is always `1`. A friend circle is a group of people linked directly or through others.
+
+Write `count_groups(matrix)` that returns the number of friend circles. Use your `UnionFind` from Exercise 3.
 
 ```python
 print(count_groups([[1, 1, 0], [1, 1, 0], [0, 0, 1]]))
@@ -182,7 +196,7 @@ Start with `n` groups and let `union` subtract 1 each time it joins two of them.
 
 ### Exercise 6: Is it a tree?
 
-Write `valid_tree(n, edges)` that returns `True` if the undirected edges connect all `n` vertices, numbered `0` to `n - 1`, into one tree: everything connected and no cycle.
+Write `valid_tree(n, edges)`. The vertices are numbered `0` to `n - 1`, and `edges` is a list of undirected edges `[a, b]`. Return `True` if the edges form one tree: every vertex connected and no cycle. Otherwise return `False`.
 
 ```python
 print(valid_tree(5, [[0, 1], [0, 2], [0, 3], [1, 4]]))
@@ -216,11 +230,11 @@ With exactly `n - 1` edges, the graph is a tree if and only if no edge closes a 
 
 ### Exercise 7: Replace with the root word
 
-A dictionary holds short root words. Write `replace_words(roots, sentence)` that replaces every word in the sentence by the **shortest** root that is a prefix of it. Words with no root stay as they are.
+Write `replace_words(roots, sentence)`. `roots` is a list of short root words, and `sentence` is a string of lowercase words separated by single spaces. Replace every word in the sentence by the **shortest** root that it starts with. Words that start with no root stay as they are. Return the new sentence as a string.
 
 ```python
 print(replace_words(["cat", "bat", "rat"], "the cattle was rattled by the battery"))
-print(replace_words(["a", "b", "c"], "aadsfasf absbs bbab cadsfafs"))
+print(replace_words(["sun", "moon"], "sunflower moonlight sunny stars"))
 print(replace_words(["ab", "abc"], "a abc abcd ab"))
 ```
 
@@ -228,7 +242,7 @@ Expected output:
 
 ```
 the cat was rat by the bat
-a a b c
+sun moon sun stars
 a ab ab ab
 ```
 
@@ -246,7 +260,7 @@ If the walk falls off the trie before any `is_end`, keep the word. In the last t
 
 ### Exercise 8: Cheapest wiring
 
-Houses stand at points `[x, y]` on a grid. Wiring two houses costs their Manhattan distance, `abs(x1 - x2) + abs(y1 - y2)`. Write `min_cost_connect(points)` that returns the lowest total cost to connect every house, directly or through others, using Kruskal's algorithm.
+Houses stand at points `[x, y]` on a grid. Wiring two houses costs the distance along the grid lines between them: `abs(x_a - x_b) + abs(y_a - y_b)`. Write `min_cost_connect(points)` that takes the list of points and returns the lowest total cost to connect every house, directly or through others. Use Kruskal's algorithm.
 
 ```python
 print(min_cost_connect([[0, 0], [2, 2], [3, 10], [5, 2], [7, 0]]))
@@ -269,7 +283,7 @@ Any two houses could be wired, so build every pair as an edge `(cost, i, j)`: th
 
 <details><summary>Hint 2</summary>
 
-Stop as soon as you have used `n - 1` edges. The sort makes this O(n^2 log n). Prim's algorithm is another way: it grows one tree from any house and, using a heap (Topic 11), always adds the cheapest wire that reaches a new house. Say which one you would choose and why.
+Stop as soon as you have used `n - 1` edges. The sort makes this O(n^2 log n). A single house needs no wire, so the answer is 0.
 </details>
 
 ---
@@ -280,11 +294,11 @@ Build the two halves of a small contacts app: a search box over names, and frien
 
 **Requirements**
 
-- [ ] `ContactBook` stores lowercase names in a trie whose nodes have `children`, `is_end` and `count` (how many names pass through the node)
+- [ ] `ContactBook` stores names in lowercase in a trie whose nodes have `children`, `is_end` and `count` (how many names pass through the node)
 - [ ] `add(name)` returns `False` for a name that is already stored, so counts stay correct
 - [ ] `lookup(prefix, k=3)` returns the first `k` names in alphabetical order, and `count(prefix)` returns how many names start with the prefix in O(length of the prefix)
 - [ ] `remove(name)` deletes a name, lowers the counts on its path and prunes branches no other name uses
-- [ ] `Circles` is union-find over names: a dictionary gives each new name the next index, and `connect(a, b)`, `same_circle(a, b)`, a `groups` counter and `largest()` work as in the lesson
+- [ ] `Circles` is union-find over names: a dictionary gives each new name the next index. `connect(name_a, name_b)` joins two circles and returns `False` if they were already one, `same_circle(name_a, name_b)` returns `True` or `False`, `groups` counts the circles and `largest()` returns the size of the biggest circle
 - [ ] A report prints lookups before and after a removal, each connection, two same-circle checks, the number of circles and the largest circle
 
 Example report:
@@ -292,7 +306,7 @@ Example report:
 ```
 Contacts: 8
 pr -> ['prakash', 'pranav', 'priya'] | 3 matches
-r  -> ['rahul', 'riya', 'rohan'] | 3 matches
+r -> ['rahul', 'riya', 'rohan'] | 3 matches
 after removing prakash, pr -> ['pranav', 'priya'] | 2 matches
 connect priya-rahul: new link
 connect rahul-riya: new link
@@ -303,7 +317,7 @@ priya and pooja same circle? False
 circles: 5 | largest: 3
 ```
 
-The names are Priya, Pranav, Prakash, Pooja, Rahul, Riya, Rohan and Sameer, and all 8 are added to `Circles` before the connections.
+The names are Priya, Pranav, Prakash, Pooja, Rahul, Riya, Rohan and Sameer. Add all 8 to the contact book and to `Circles` before making the connections.
 
 <details><summary>Hint 1</summary>
 

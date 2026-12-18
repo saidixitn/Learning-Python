@@ -6,7 +6,7 @@
 - Attempt each exercise for at least 20 minutes before opening a hint.
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 7 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
-- Treat every exercise as an interview question. Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
+- Before coding, write a comment with: the problem in your own words, two examples (one of them an edge case such as an empty list), and the simplest slow idea. After coding, add a comment with the time and space complexity.
 - For every recursive function, write the base case first, in a comment, before any other code.
 - Draw the recursion tree or the decision tree on paper for a tiny input (two or three items) before you code. Mark the leaves that are answers.
 
@@ -16,7 +16,7 @@
 
 ### Exercise 1: Digits and letters
 
-Write two recursive functions with no loops. `sum_digits(n)` returns the sum of the digits of a non-negative integer, such as the check digit sums used on barcodes. `count_char(s, ch)` returns how many times the character `ch` appears in the string `s`.
+Write two recursive functions with no loops. `sum_digits(n)` returns the sum of the digits of a non-negative integer `n`. `count_char(text, char)` returns how many times the single character `char` appears in the string `text`.
 
 ```python
 print(sum_digits(4096), sum_digits(7), sum_digits(0))
@@ -37,7 +37,7 @@ For digits, `n % 10` is the last digit and `n // 10` is the number without it. W
 
 <details><summary>Hint 2</summary>
 
-For `count_char`, pass an index `i` instead of slicing the string, as in lesson Section 3. The base case is `i == len(s)`. `True` counts as 1 when added to a number.
+For `count_char`, pass an index `i` instead of slicing the string, as in lesson Section 3. The base case is `i == len(text)`. `True` counts as 1 when added to a number.
 </details>
 
 ---
@@ -62,7 +62,7 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Loop over the items. Use `isinstance(x, list)` to decide: a list is a smaller version of the same problem, anything else is an item to keep.
+Loop over the items. Use `isinstance(item, list)` to decide: a list is a smaller version of the same problem, anything else is an item to keep.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -74,7 +74,7 @@ When an item is a list, call `flatten` on it and add all of its result to your o
 
 ### Exercise 3: Binary strings
 
-Write `binary_strings(n)` that returns every string of `n` characters made of `"0"` and `"1"`, in increasing order. Then write `no_double_ones(n)` that returns only the strings with no two `"1"`s next to each other, such as seating plans where two guests who argue must not sit side by side. Prune: never build a string that already contains `"11"`.
+Write `binary_strings(n)` that returns every string of `n` characters made of `"0"` and `"1"`, in increasing order. Then write `no_double_ones(n)` that returns only the strings with no two `"1"`s next to each other, also in increasing order. Prune: never build a string that already contains `"11"`.
 
 ```python
 print(binary_strings(3))
@@ -138,7 +138,7 @@ Use choose, explore, un-choose with a list of characters, and record `"".join(cu
 
 ### Exercise 5: Balanced brackets
 
-Write `generate_parentheses(n)` that returns every string of `n` pairs of correctly matched brackets, in the order shown. Code editors and calculators check this kind of balance all the time.
+Write `generate_parentheses(n)` that returns a list of every string of `n` pairs of correctly matched brackets, in the order shown below.
 
 ```python
 print(generate_parentheses(3))
@@ -168,7 +168,7 @@ Two prunes keep every partial string valid: you may add `(` while its count is b
 
 ### Exercise 6: Subsets with repeated items
 
-A purse holds coins, and some coins are identical. Write `subsets_with_dup(nums)` that returns every different subset, with no subset listed twice. `[1, 2]` made with the first 2 and `[1, 2]` made with the second 2 are the same subset.
+A list of numbers may contain repeats. Write `subsets_with_dup(nums)` that returns a list of every different subset, with no subset listed twice. Each subset is a list in increasing order; the order of the subsets does not matter (the test sorts them). `[1, 2]` made with the first 2 and `[1, 2]` made with the second 2 are the same subset.
 
 ```python
 print(sorted(subsets_with_dup([2, 1, 2])))
@@ -226,19 +226,19 @@ False
 
 <details><summary>Hint 1</summary>
 
-First make a list of the empty cells. The recursive function takes the index `k` of the next empty cell; when `k` reaches the end of the list, the grid is full. Write a separate `is_ok(r, c, v)` that checks the row, the column and the box. The top-left corner of the box is `(r // 2 * 2, c // 2 * 2)`.
+First make a list of the empty cells. The recursive function takes the index of the next empty cell in that list; when the index reaches the end of the list, the grid is full. Write a separate `is_ok(row, col, digit)` that checks the row, the column and the box. The top-left corner of the box is `(row // 2 * 2, col // 2 * 2)`.
 </details>
 
 <details><summary>Hint 2</summary>
 
-This search should stop at the first solution, so the recursive function returns `True` or `False`. If the deeper call returns `True`, return `True` at once. If no digit works, reset the cell to 0 (un-choose) and return `False`. The second puzzle has two 1s in a row, so `is_ok` can never place every cell. In an interview, mention that a 9 x 9 solver is the same code with 9 and `// 3`.
+This search should stop at the first solution, so the recursive function returns `True` or `False`. If the deeper call returns `True`, return `True` at once. If no digit works, reset the cell to 0 (un-choose) and return `False`. The second puzzle has two 1s in its first row, so no digits can complete it. A 9 x 9 solver is the same code with 9 and `// 3`.
 </details>
 
 ---
 
 ### Exercise 8: Split a hashtag into words
 
-Social apps split hashtags such as `#ilovepython` into words. Write `word_break(s, words)` that returns every way to split the string `s` into words from the list `words`, as sentences joined by spaces. Try shorter first words before longer ones.
+A hashtag such as `#ilovepython` has no spaces between its words. Write `word_break(text, words)` that returns a list of every way to split the string `text` into words from the list `words`, each as one string with the words joined by single spaces. Try shorter first words before longer ones, so the results come out in the order shown.
 
 ```python
 print(word_break("catsanddog", ["cat", "cats", "and", "sand", "dog"]))
@@ -256,12 +256,12 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Put the words in a set for O(1) lookups. The state is the `start` position in `s`. The choices are every `end` from `start + 1` to `len(s)`: if `s[start:end]` is a word, choose it and explore from `end`.
+Put the words in a set for O(1) lookups. The state is the `start` position in `text`. The choices are every `end` from `start + 1` to `len(text)`: if `text[start:end]` is a word, choose it and explore from `end`.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Record `" ".join(current)` when `start == len(s)`. A string such as `"aaaaaaaaaaaaaaaaaaab"` with the words `a`, `aa` and `aaa` explores the same `start` positions again and again. Topic 13 adds memoisation to fix that; for now, say it in your complexity comment.
+Record `" ".join(current)` when `start == len(text)`. A string such as `"aaaaaaaaaaaaaaaaaaab"` with the words `a`, `aa` and `aaa` explores the same `start` positions again and again. Topic 13 adds memoisation to fix that; for now, say it in your complexity comment.
 </details>
 
 ---

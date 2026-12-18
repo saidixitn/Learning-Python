@@ -1,6 +1,8 @@
 # Day 13: Object-Oriented Programming, Part 1
 
-Until now, your programs have kept data in variables, lists and dictionaries, and kept behaviour in separate functions. As a program grows, the data and the functions that work on it drift apart, and nothing stops one part of the program from putting the data into an invalid state. This lesson introduces **object-oriented programming**: grouping data together with the behaviour that belongs to it, in a single unit called a class. You have used objects since Day 1; every string, list and dictionary is an object with its own methods. Today you learn to design your own types. This matters directly for AI engineering: a pandas `DataFrame`, a scikit-learn `LinearRegression` model and a FastAPI application are all objects created from classes, and a call such as `model.fit(X, y)` is simply a method call on an object. Once you understand classes, the documentation and error messages of these libraries become much easier to read.
+So far, your programs keep data in variables, lists and dictionaries, and keep behaviour in separate functions. As a program grows, nothing stops one part of it from putting bad data in. This lesson introduces **object-oriented programming**: keeping data and the code that works on it together, in a unit called a class.
+
+You have used objects since Day 1. Every string, list and dictionary is an object with its own methods. Today you make your own. The libraries in Weeks 3 and 4 are built from classes too. A pandas `DataFrame` is an object, and `model.fit(X, y)` is a method call on an object.
 
 **Time:** about 3 hours
 
@@ -67,7 +69,7 @@ Terms you already know and will use today: **method** and **dot notation** (Day 
 
 ## 1. Why Classes Exist
 
-Consider a metro smart card. It has an owner and a balance. You can recharge it, and the balance falls each time you tap it at a gate. With the tools from Weeks 1 and 2, you would store the card in a dictionary and write functions that receive it:
+Think of a metro smart card. It has an owner and a balance. You can recharge it, and the balance goes down each time you tap it at a gate. With what you know so far, you would store the card in a dictionary and write functions that take it:
 
 ![A class is a blueprint. The BankAccount class describes owner, balance and deposit. Three objects made from it each hold their own data: Asha with 5000, Ravi with 1200 and Meera with 800.](images/class-objects.svg)
 
@@ -101,20 +103,20 @@ Output:
 {'owner': 'Riya', 'balance': -5000, 'balnce': 300}
 ```
 
-The program works, but it has four weaknesses that grow with the size of the program:
+The program works, but it has four weaknesses:
 
-| Weakness | Consequence |
+| Weakness | Result |
 |---|---|
-| The data and the functions are separate | Nothing in the code says that `tap()` belongs to this dictionary. In a large project the functions end up scattered across files. |
-| There are no rules | Any line anywhere can set the balance to `-5000`. |
+| The data and the functions are separate | Nothing says that `tap()` belongs to this dictionary. In a large project the functions end up spread across files. |
+| There are no rules | Any line can set the balance to `-5000`. |
 | Keys are plain strings | A misspelt key creates new data instead of raising an error. |
-| Every function needs the data passed in | `recharge(card, 100)`, `tap(card, 40)`: the same argument is repeated in every call. |
+| Every function needs the data passed in | `recharge(card, 100)`, `tap(card, 40)`: the same argument in every call. |
 
-**Object-oriented programming (OOP)** addresses all four. You define a **class**, which describes the data a metro card holds and the operations it supports. Each real card is then an **object** created from that class. The data and the operations travel together, and the class can refuse invalid changes.
+**Object-oriented programming (OOP)** fixes all four. You write a **class** that describes what data a metro card holds and what it can do. Each real card is an **object** made from that class. The data and the actions stay together, and the class can refuse bad changes.
 
 ### You have been using objects all along
 
-In Python, every value is an object, and every object is created from a class. The built-in function `type()` (Day 2) tells you which one:
+In Python, every value is an object, and every object is made from a class. The built-in function `type()` (Day 2) tells you which class:
 
 ```python
 print(type("Pune"))
@@ -132,9 +134,9 @@ Output:
 PUNE
 ```
 
-The word `class` in the output is meant literally: `str`, `list` and `dict` are classes, and each value is an **instance** of one of them. The string object `"pune"` holds data (its characters) and behaviour (methods such as `upper()`). Today you write classes of your own that work the same way.
+`str`, `list` and `dict` are classes, and each value is an **instance** of one of them. The string `"pune"` holds data (its characters) and behaviour (methods such as `upper()`). Today you write your own classes that work the same way.
 
-A useful picture: a class is the design of a metro card, written once by the transport authority. Each card issued at a station is an object built from that design. All cards share the same design, but each has its own owner and its own balance.
+Think of a class as the design of a metro card, written once. Each card given out at a station is an object made from that design. All cards share the design, but each has its own owner and balance.
 
 ---
 
@@ -165,20 +167,20 @@ False
 
 How it works:
 
-- `class MetroCard:` starts a class definition. The indented block below it is the **class body**. `pass` is a statement that does nothing; it is used here because a block cannot be empty.
-- Class names use **CapWords** (also called PascalCase): each word starts with a capital letter and there are no underscores. This is the PEP 8 convention mentioned on Day 1. It lets a reader tell `MetroCard` (a class) apart from `metro_card` (a variable) at a glance.
-- `MetroCard()` calls the class. Calling a class creates a new instance of it. This is called **instantiation**.
-- `__main__.MetroCard` means "the class `MetroCard` defined in the module `__main__`". `__main__` is the name Python gives to the file you run directly (Day 12).
-- **`isinstance()`** is a built-in function that checks whether an object is an instance of a given class. `isinstance(card_a, MetroCard)` returns `True` because `card_a` was created from `MetroCard`.
-- `card_a is card_b` is `False`. The `is` operator (Day 9) tests **identity**: whether two names refer to the same object. Each call to `MetroCard()` creates a separate object, just as two cards issued at a station are two separate cards.
+- `class MetroCard:` starts a class. The indented block below it is the **class body**. `pass` does nothing; it is here because a block cannot be empty.
+- Class names use **CapWords** (also called PascalCase): each word starts with a capital letter, with no underscores. So you can tell `MetroCard` (a class) from `metro_card` (a variable) at a glance.
+- `MetroCard()` calls the class. This creates a new instance. Creating an instance is called **instantiation**.
+- `__main__.MetroCard` means "the class `MetroCard` in the file you ran". `__main__` is the name of the file you run directly (Day 12).
+- **`isinstance()`** checks whether an object is an instance of a class. `isinstance(card_a, MetroCard)` is `True` because `card_a` was made from `MetroCard`.
+- `card_a is card_b` is `False`. The `is` operator (Day 9) checks **identity**: whether two names point to the same object. Each call to `MetroCard()` makes a separate object.
 
-Keep the difference between `==` and `is` in mind: `==` asks "do these have equal values?", while `is` asks "are these the same object?". For objects of your own classes, `==` behaves like `is` until you teach the class how to compare values, which Day 14 shows.
+Remember the difference: `==` asks "are the values equal?", while `is` asks "is this the same object?". For your own classes, `==` acts like `is` until you tell the class how to compare values (Day 14).
 
 ---
 
 ## 3. `__init__` and `self`: Giving Each Object Its Data
 
-An empty card is not useful. Each card needs an owner and a balance from the moment it is created. You provide them with the **initialiser**, a method named `__init__`:
+An empty card is not useful. Each card needs an owner and a balance from the start. You give it them with the **initialiser**, a method named `__init__`:
 
 ![The MetroCard class builds two objects: MetroCard("Riya", 200) gives riya_card with owner Riya and balance 200, and MetroCard("Arjun", 50) gives arjun_card with owner Arjun and balance 50. Inside __init__, self is the object being built.](images/metro-card.svg)
 
@@ -205,35 +207,35 @@ Riya 200
 Arjun 50
 ```
 
-`__init__` is a **special method** (also called a **dunder method**, short for "double underscore"): a method whose name begins and ends with two underscores. You never call `__init__` yourself. Python calls it automatically at the right moment.
+`__init__` is a **special method** (also called a **dunder method**, short for "double underscore"). Its name begins and ends with two underscores. You never call `__init__` yourself. Python calls it for you.
 
-Here is exactly what happens when Python evaluates `MetroCard("Riya", 200)`:
+What happens when Python runs `MetroCard("Riya", 200)`:
 
 1. Python creates a new, empty `MetroCard` object.
 2. Python calls `__init__`, passing the new object as `self`, `"Riya"` as `owner` and `200` as `balance`.
-3. `self.owner = owner` creates an **instance attribute** named `owner` on that object and binds it to `"Riya"`. The same happens for `balance`.
-4. Python returns the finished object, and the assignment binds it to the name `riya_card`.
+3. `self.owner = owner` stores `"Riya"` on the object as an **instance attribute** named `owner`. The same happens for `balance`.
+4. Python returns the finished object, and the name `riya_card` points to it.
 
 ### What `self` is
 
-**`self`** is the first parameter of every method defined in a class, and it refers to the specific instance being worked on. When `__init__` runs for Riya's card, `self` is Riya's card; when it runs for Arjun's card, `self` is Arjun's card. That is how one piece of code can set up any number of different objects.
+**`self`** is the first parameter of every method in a class. It is the object the method is working on. When `__init__` runs for Riya's card, `self` is Riya's card. When it runs for Arjun's card, `self` is Arjun's card. So one piece of code can set up any number of objects.
 
-`self` is not a keyword. It is a parameter name like any other, but every Python developer uses the name `self`, and you should too.
+`self` is not a keyword, just a parameter name. Everyone uses the name `self`, and you should too.
 
 ### Two different `owner` names
 
-Inside `__init__`, two similar names exist side by side, and confusing them is one of the most common beginner mistakes:
+Inside `__init__`, two similar names sit side by side. Beginners often mix them up:
 
 | Name | What it is | Where it lives | How long it lasts |
 |---|---|---|---|
 | `owner` | a parameter, a local variable of `__init__` (Day 8: scope) | inside the `__init__` call | until `__init__` returns |
 | `self.owner` | an instance attribute | on the object | as long as the object exists |
 
-If you write `owner = owner` instead of `self.owner = owner`, the value is assigned to the local variable and is lost when `__init__` ends. The object never receives an `owner` attribute, and you see an `AttributeError` later, when you try to read it.
+If you write `owner = owner` instead of `self.owner = owner`, the value goes into the local variable and is lost when `__init__` ends. The object never gets an `owner` attribute, and you see an `AttributeError` later when you try to read it.
 
-### Default values and attributes that are not parameters
+### Default values and extra attributes
 
-`__init__` accepts default values like any function (Day 8). It can also create attributes that are not parameters at all:
+`__init__` can have default values like any function (Day 8). It can also create attributes that are not parameters:
 
 ```python
 class MetroCard:
@@ -257,15 +259,15 @@ Output:
 500
 ```
 
-The built-in function `vars()` returns an object's instance attributes as a dictionary. Internally, an ordinary object stores its attributes in a dictionary, which is why the output looks exactly like the dictionaries of Day 6. `vars()` is useful when debugging: it shows the complete **state** of an object, meaning the current values of all its attributes.
+The built-in function `vars()` returns an object's instance attributes as a dictionary. It is useful for debugging: it shows the object's full **state**, meaning the current values of all its attributes.
 
-`card.balance = 500` shows that attributes can be read and assigned from outside the object with dot notation. Section 7 explains why you usually should not change them this way.
+`card.balance = 500` shows that code outside the object can read and change attributes with a dot. Section 7 explains why you usually should not do this.
 
 ---
 
 ## 4. Methods: Giving Objects Behaviour
 
-An **instance method** is a function defined inside a class. It receives the instance as its first parameter, `self`, so it can read and change that instance's attributes.
+An **instance method** is a function defined inside a class. Its first parameter, `self`, is the object, so the method can read and change that object's attributes.
 
 ![The state of card after each call. card = MetroCard("Riya", 100) starts with balance 100 and trips 0. card.recharge(200) makes the balance 300. card.tap(45) makes it 255 with 1 trip. card.tap(30) makes it 225 with 2 trips. card.tap(500) raises ValueError before changing anything, so the card still has 225 and 2 trips, and summary() returns Riya: Rs. 225 after 2 trip(s).](images/method-state.svg)
 
@@ -320,15 +322,15 @@ Riya: Rs. 225 after 2 trip(s)
 
 How it works:
 
-- Each method is indented inside the class body, and each one lists `self` as its first parameter.
+- Each method is indented inside the class, and each one has `self` as its first parameter.
 - `card.recharge(200)` calls the method on `card`. Python passes `card` as `self` and `200` as `amount`.
-- Inside a method, every attribute is accessed through `self`: `self.balance`, `self.trips`. Writing just `balance` would refer to a local variable that does not exist.
+- Inside a method, you reach every attribute through `self`: `self.balance`, `self.trips`. Plain `balance` would be a local variable that does not exist.
 - A method can call another method of the same object through `self`: `tap()` calls `self.can_pay(fare)`.
-- The rejected tap raised a `ValueError` **before** changing anything, so the balance and trip count are unchanged. A payment app behaves the same way: a declined UPI payment must not deduct money. The rule to remember is: **validate first, then change the state**.
+- The rejected tap raised a `ValueError` **before** changing anything, so the balance and trips stay the same. A declined payment must not take money. The rule: **check first, then change**.
 
 ### What Python does with `self`
 
-A method call on an instance is a shorter way of writing a call on the class, with the instance passed as the first argument:
+A method call on an object is a short way of calling the method on the class, with the object as the first argument:
 
 ```python
 MetroCard.recharge(card, 50)     # the long form
@@ -345,7 +347,7 @@ Output:
 325
 ```
 
-Both lines do exactly the same thing. In `card.recharge(50)`, Python sees that `recharge` is defined in the class of `card`, and passes `card` as `self` automatically. This is why a method defined with one parameter after `self` is called with one argument.
+Both calls do the same thing. In `card.recharge(50)`, Python passes `card` as `self` for you. That is why a method with one parameter after `self` is called with one argument.
 
 ### Two kinds of methods
 
@@ -354,7 +356,7 @@ Both lines do exactly the same thing. In `card.recharge(50)`, Python sees that `
 | Command | changes the object's state | usually `None` | `recharge()`, `tap()` |
 | Query | reports on the state without changing it | a value | `can_pay()`, `summary()` |
 
-Keeping these two kinds separate makes code easier to reason about: you know that calling `summary()` can never change the balance.
+Keeping them separate makes code easier to trust: calling `summary()` can never change the balance.
 
 ### Forgetting the parentheses
 
@@ -368,13 +370,13 @@ Output (the hexadecimal address will differ on your computer):
 <bound method MetroCard.summary of <__main__.MetroCard object at 0x000001F2A3B4C5D0>>
 ```
 
-`card.summary` without parentheses does not call the method. It gives you a **bound method**: the method already attached to `card`, waiting to be called. If you see `<bound method ...>` in your output, you forgot the `()`.
+`card.summary` without parentheses does not call the method. It gives you a **bound method**: the method attached to `card`, not yet called. If you see `<bound method ...>` in your output, you forgot the `()`.
 
 ---
 
 ## 5. Class Attributes: Data Shared by All Instances
 
-Some values are the same for every card: the name of the metro network or the minimum fare. Storing a copy on every object would waste memory and invite inconsistency. A **class attribute** is defined directly in the class body, outside any method, and is shared by all instances.
+Some values are the same for every card, such as the network name or the minimum fare. A **class attribute** is written in the class body, outside any method. All instances share it.
 
 ![The MetroCard class holds NETWORK = "City Metro" and cards_issued, shared by every card. card_a and card_b each hold their own owner and card_number. card_a.NETWORK is not on the card, so Python finds it in the class.](images/class-vs-instance.svg)
 
@@ -409,18 +411,18 @@ City Metro | City Metro
 2
 ```
 
-Names such as `NETWORK` and `MINIMUM_FARE` are written in UPPER_CASE because, by PEP 8 convention, that marks a **constant** (Day 8): a value that the program reads but never changes. `cards_issued` changes, so it uses lowercase.
+`NETWORK` and `MINIMUM_FARE` are in UPPER_CASE because they are **constants** (Day 8): values the program reads but never changes. `cards_issued` changes, so it is lowercase.
 
 ### How Python finds an attribute
 
-When you write `card_a.NETWORK`, Python searches in a fixed order:
+When you write `card_a.NETWORK`, Python looks in this order:
 
-1. The instance's own attributes (`vars(card_a)`). `NETWORK` is not there.
-2. The class's attributes. `NETWORK` is found there, so its value is used.
+1. The object's own attributes (`vars(card_a)`). `NETWORK` is not there.
+2. The class's attributes. `NETWORK` is there, so Python uses it.
 
-This lookup order explains two behaviours that surprise beginners.
+This order explains two surprises.
 
-**Assigning through an instance does not change the class attribute.** It creates a new instance attribute that hides the class attribute for that one object:
+**Assigning through an object does not change the class attribute.** It creates a new attribute on that one object, which hides the class attribute:
 
 ```python
 card_a.NETWORK = "Airport Line"
@@ -433,9 +435,9 @@ Output:
 Airport Line | City Metro | City Metro
 ```
 
-This is why `__init__` updates the counter with `MetroCard.cards_issued += 1`, using the class name. If it used `self.cards_issued += 1`, Python would read the shared value, add 1, and then store the result as a new instance attribute on that one card. The class counter would stay at 0 forever.
+That is why `__init__` updates the counter through the class name: `MetroCard.cards_issued += 1`. With `self.cards_issued += 1`, Python would read the shared value, add 1, and store the result on that one card. The class counter would stay at 0.
 
-**A mutable class attribute is shared by every instance.** This is one of the most frequent bugs in beginner code:
+**A list or dictionary in the class body is shared by every object.** This is a very common bug. The code below shows the wrong way:
 
 ```python
 class Playlist:
@@ -463,9 +465,9 @@ Output:
 ['Power Run', 'Calm Piano']
 ```
 
-`self.songs.append(song)` does not assign anything; it reads `self.songs`, finds the single list on the class, and changes that list in place. Both playlists therefore share one list. This is the aliasing behaviour from Day 5, now at the level of a class.
+`self.songs.append(song)` does not create anything new. It finds the one list on the class and changes it. So both playlists share one list, just like two names for one list on Day 5.
 
-The fix is to create the list inside `__init__`, so each instance gets its own:
+The right way is to create the list inside `__init__`, so each object gets its own:
 
 ```python
 class Playlist:
@@ -492,13 +494,13 @@ Output:
 ['Calm Piano']
 ```
 
-Rule: use class attributes for constants and for values that genuinely belong to the whole class, such as a counter of issued cards. Anything that belongs to one object, especially a list or a dictionary, is created in `__init__`.
+Rule: use class attributes for constants and for values that belong to the whole class, such as a count of cards issued. Create anything that belongs to one object, especially a list or a dictionary, in `__init__`.
 
 ---
 
 ## 6. Displaying Objects: `__str__` and `__repr__`
 
-Printing an object of your own class gives an unhelpful result by default:
+By default, printing an object of your own class is not helpful:
 
 ```python
 card = MetroCard("Riya", 200)
@@ -511,10 +513,10 @@ Output (the address will differ):
 <__main__.MetroCard object at 0x000001F2A3B4C5D0>
 ```
 
-This default text shows only the class name and the memory address. You control how an object is displayed by defining two special methods:
+It shows only the class name and a memory address. Two special methods let you choose the text:
 
-- **`__str__`** returns readable text for the people who use the program. `print()`, `str()` and f-strings use it.
-- **`__repr__`** returns unambiguous text for developers. Ideally it looks like the code that would recreate the object. `repr()`, the `!r` conversion flag (Day 7) and containers such as lists use it.
+- **`__str__`** returns friendly text for the people who use the program. `print()`, `str()` and f-strings use it.
+- **`__repr__`** returns exact text for programmers. Ideally it looks like the code that creates the object. `repr()`, `!r` (Day 7) and lists use it.
 
 ```python
 class MetroCard:
@@ -556,24 +558,24 @@ DEBUG: MetroCard(owner='Riya', balance=200)
 | the object inside a list, tuple or dict that is printed | `__repr__` |
 | the object shown at the interactive `>>>` prompt or in a debugger | `__repr__` |
 
-Notice the last line of output: printing a list shows each element's `__repr__`, not its `__str__`. Inside `__repr__`, `{self.owner!r}` puts quotes around the string, so the output reads `owner='Riya'`, exactly as you would type it.
+Look at the last line: printing a list shows each item's `__repr__`, not its `__str__`. Inside `__repr__`, `{self.owner!r}` adds quotes, so the output reads `owner='Riya'`, just as you would type it.
 
 Two rules:
 
-- Both methods must **return** a string. They must not print it. If `__str__` returns a number, Python raises `TypeError: __str__ returned non-string (type int)`.
-- If a class defines only `__repr__`, Python uses it for `str()` and `print()` as well. So if you write only one of the two, write `__repr__`.
+- Both methods must **return** a string, not print it. If `__str__` returns a number, Python raises `TypeError: __str__ returned non-string (type int)`.
+- If a class has only `__repr__`, Python also uses it for `str()` and `print()`. So if you write only one, write `__repr__`.
 
-Real-world note: when a production system logs an error, it often logs the `repr` of the objects involved. A good `__repr__` turns a log line such as `<Order object at 0x7f...>` into `Order(order_id=48213, status='failed')`, which can save hours of investigation. The neat table you see when you display a pandas `DataFrame` in Week 3 is produced by its `__repr__`.
+A good `__repr__` makes error logs easy to read: `Order(order_id=48213, status='failed')` instead of `<Order object at 0x7f...>`. The table you see when you display a pandas `DataFrame` in Week 3 comes from its `__repr__`.
 
 ---
 
 ## 7. Encapsulation: Protecting an Object's Data
 
-Methods such as `recharge()` and `tap()` enforce rules, but the version in Section 4 still allows any code to bypass them with `card.balance = -5000`. **Encapsulation** means keeping an object's data together with the rules that protect it, so that other code changes the data only through the object's methods.
+`recharge()` and `tap()` check the rules, but in Section 4 any code can still skip them with `card.balance = -5000`. **Encapsulation** means keeping an object's data together with the rules that protect it. Other code changes the data only through the object's methods.
 
 ![Encapsulation. card keeps its balance in _balance, and outside code changes it only through methods. card.tap(40) passes the checks and takes the balance from 100 to 60. card.recharge(-50) is rejected by the check in recharge(), so nothing changes. card.current_balance() reads the balance and returns 60.](images/encapsulation.svg)
 
-Python has no truly private attributes. Instead it relies on a convention: an attribute whose name begins with **one underscore** is a **non-public attribute**. It means "this is internal to the class; code outside the class should not read or change it directly". Python does not enforce the rule, but every Python developer, code reviewer and editor recognises it.
+Python has no truly private attributes. Instead, there is an agreement: a name that begins with **one underscore** is a **non-public attribute**. It means "for use inside the class only; do not read or change it from outside". Python does not enforce this, but all Python programmers follow it.
 
 ```python
 class MetroCard:
@@ -605,11 +607,20 @@ card = MetroCard("Riya", 100)
 card.tap(40)
 print(card.current_balance())
 
-for bad_call in (lambda: card.recharge(-50), lambda: card.tap(5), lambda: MetroCard("Dev", -1)):
-    try:
-        bad_call()
-    except ValueError as error:
-        print(f"Rejected: {error}")
+try:
+    card.recharge(-50)
+except ValueError as error:
+    print(f"Rejected: {error}")
+
+try:
+    card.tap(5)
+except ValueError as error:
+    print(f"Rejected: {error}")
+
+try:
+    MetroCard("Dev", -1)
+except ValueError as error:
+    print(f"Rejected: {error}")
 
 print(card.current_balance())
 ```
@@ -626,23 +637,23 @@ Rejected: Opening balance cannot be negative
 
 How it works:
 
-- `__init__` validates the opening balance. An object should be valid from the moment it exists; otherwise every method would have to check whether the object was set up correctly.
-- The balance is stored as `self._balance`. Code outside the class reads it through `current_balance()`, a query method.
-- Every path that changes `_balance` passes through a method that checks the rules. Together these guarantee an **invariant**: a rule about the object's state that always holds. Here the invariant is "the balance is never negative".
-- `self.MINIMUM_FARE` reads the class attribute through the instance, using the lookup order from Section 5.
-- The loop runs three `lambda` functions (Day 9). Each `lambda:` has no parameters and wraps one invalid call, so nothing runs until `bad_call()` calls it inside the `try` block. This lets one `try`/`except` block test all three.
+- `__init__` checks the opening balance. An object should be valid from the moment it exists.
+- The balance is stored as `self._balance`. Code outside the class reads it with `current_balance()`.
+- Every change to `_balance` goes through a method that checks the rules. So the rule "the balance is never negative" is always true. A rule like this is called an **invariant**.
+- `self.MINIMUM_FARE` reads the class attribute through the object (the lookup order from Section 5).
+- Each bad call is rejected, and the balance stays at 60.
 
-When you think about a class, ask: "What must always be true about this object?" Then make sure `__init__` establishes it and every method preserves it. This single habit prevents a large class of bugs.
+When you design a class, ask: "What must always be true about this object?" Make `__init__` set it up, and make every method keep it true.
 
-Day 14 shows a cleaner way to expose a value such as the balance: the `@property` feature lets callers write `card.balance` while still preventing assignment.
+Day 14 shows a cleaner way to show a value such as the balance: `@property` lets you write `card.balance` while still blocking assignment.
 
-A note on double underscores: a name such as `self.__balance` (two leading underscores, no trailing ones) triggers a feature called name mangling, which renames the attribute internally. It exists to prevent name clashes in inheritance, not to provide security. Use a single underscore for internal attributes.
+Use one underscore for internal attributes. Two leading underscores (`self.__balance`) make Python rename the attribute. That feature is for avoiding name clashes, not for security, and you do not need it.
 
 ---
 
 ## 8. Objects Working Together: Composition
 
-Real programs contain several classes whose objects hold references to one another. Building an object out of other objects is called **composition**, and it models a "has-a" relationship: a cart has lines, and each line has a product.
+Real programs have several classes whose objects hold other objects. Building an object out of other objects is called **composition**. It describes a "has-a" link: a cart has lines, and each line has a product.
 
 ![A Cart for Kavya holds three CartLine objects. Each CartLine has a quantity and a Product: Basmati rice at 450 times 2, Sunflower oil at 180 times 1, and Tea powder at 120 times 3.](images/composition.svg)
 
@@ -720,23 +731,23 @@ Product('Basmati rice', 450)
 
 How it works:
 
-- Each class has one clear job. `Product` knows its name and price. `CartLine` knows its quantity and can compute its subtotal. `Cart` manages the lines and the bill.
-- `line.product.name` follows a chain of attributes: from the line to its product, and from the product to its name. The last line of output follows the same chain to print one `Product`; because `Product` defines only `__repr__`, `print()` uses it.
-- `item_total()` uses a list comprehension (Day 9) to collect every subtotal, and `sum()` adds them.
-- `delivery_fee()` uses a conditional expression (Day 3) and two class attributes, so the business rule can be changed in one place.
-- The `Cart` stores references to the `Product` objects, not copies (Day 5). If the price of `rice` changes, every cart that holds rice sees the new price on its next calculation. Whether that is what you want is a design decision; real shops usually copy the price into the line at the moment of purchase.
+- Each class has one job. `Product` knows its name and price. `CartLine` knows its quantity and works out its subtotal. `Cart` manages the lines and the bill.
+- `line.product.name` follows a chain: from the line to its product, then to the product's name. `Product` has only `__repr__`, so the last `print()` uses it.
+- `item_total()` collects every subtotal with a list comprehension (Day 9), and `sum()` adds them.
+- `delivery_fee()` uses a one-line `if`/`else` (Day 3) and two class attributes, so the delivery rule lives in one place.
+- The cart holds the same `Product` objects, not copies (Day 5). If the price of `rice` changes, the cart's next total uses the new price.
 
-Notice how readable the final part is: `cart.add(rice, 2)` and `cart.print_bill()` read almost like a description of the task. Well-designed classes give your program a vocabulary that matches the problem.
+The last part reads almost like plain English: `cart.add(rice, 2)`, `cart.print_bill()`. Good classes give your program words that match the problem.
 
 ---
 
 ## 9. Designing a Class
 
-Before you write a class, describe the problem in a few sentences and read them carefully:
+Before you write a class, describe the problem in a few sentences:
 
 > A library lends books to members. Each book has a title, an author and an ISBN. A member has a name and a member ID, and can borrow at most three books at a time. A book that is already on loan cannot be borrowed again until it is returned.
 
-Then extract the parts:
+Then pick out the parts:
 
 | Look for | Becomes | From the description |
 |---|---|---|
@@ -747,7 +758,7 @@ Then extract the parts:
 | Rules ("at most", "cannot") | validation in methods; invariants | raise `ValueError` when the limit is reached |
 | "has" relationships | composition | a `Library` has books and members; a `Member` has borrowed books |
 
-A class is worth creating when data and behaviour belong together and the data must follow rules. When there is no state to keep, a plain function is simpler and better. A class that has only `__init__` and one other method is often a function in disguise.
+Write a class when data and behaviour belong together and the data must follow rules. When there is no data to keep, a plain function is simpler. A class with only `__init__` and one other method can often be a plain function.
 
 Checklist for every class you write:
 
@@ -874,7 +885,7 @@ print(len(red.members))
 2. Two. Python passes the instance as `self` automatically, so you pass only `x` and `y`: `obj.add(3, 4)`.
 3. `2`. `members` is a mutable class attribute, so both teams share one list. Create `self.members = []` in `__init__` instead.
 4. The text returned by `__repr__`. When `__str__` is missing, Python falls back to `__repr__`.
-5. If the method subtracts first and then raises an exception, the object is left in an invalid state, such as a negative balance. Validating first guarantees that a rejected operation changes nothing, which keeps the object's invariant true.
+5. If the method subtracts first and then raises an exception, the object is left in a bad state, such as a negative balance. Checking first means a rejected call changes nothing.
 
 </details>
 

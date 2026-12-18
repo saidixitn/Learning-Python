@@ -1,6 +1,6 @@
 # Day 9: Advanced Function Arguments and Comprehensions
 
-Day 8 covered the core of functions: parameters, return values and scope. This lesson covers the features that make functions flexible and expressive. You will write functions that accept any number of arguments, force callers to name important options, and avoid a well-known bug involving default values. You will learn the complete rule Python uses to find a name, treat functions as values that can be stored and passed around, and build lists, dictionaries and sets in a single readable line with comprehensions. These features appear constantly in professional code. Machine learning code, for example, passes model settings as dictionaries with `**`, sorts results with key functions, and cleans text data with list comprehensions.
+Day 8 covered the basics of functions. Today you make functions more flexible. You will accept any number of arguments, require some arguments to be named, and avoid a common bug with default values. You will also pass functions around like any other value, and build lists, dictionaries and sets in one readable line with comprehensions.
 
 **Time:** about 3 hours
 
@@ -8,50 +8,50 @@ Day 8 covered the core of functions: parameters, return values and scope. This l
 
 By the end of this lesson you will be able to:
 
-- Accept any number of positional arguments with `*args` and any number of keyword arguments with `**kwargs`
-- Unpack a sequence or a dictionary into separate arguments with `*` and `**` in a call
-- Make parameters keyword-only or positional-only, and explain when each is useful
-- Recognise and avoid the mutable default argument bug
-- Apply the LEGB rule to predict which variable a name refers to
-- Use `global` and `nonlocal`, and explain why professional code avoids `global`
+- Accept any number of arguments with `*args` and `**kwargs`
+- Spread a list or dictionary into separate arguments with `*` and `**`
+- Make parameters keyword-only or positional-only
+- Avoid the mutable default argument bug
+- Use the LEGB rule to tell which variable a name refers to
+- Use `global` and `nonlocal`, and explain why `global` is best avoided
 - Store functions in variables and dictionaries, and pass them to other functions
 - Sort and rank data with `sorted()`, `min()` and `max()` and a key function
 - Use `map()`, `filter()` and `zip()`
-- Write list, dictionary and set comprehensions, with and without conditions
+- Write list, dictionary and set comprehensions
 - Decide when a plain loop is clearer than a comprehension
 
 ## Key Terms
 
-Terms from earlier days used today: lambda expression and key function (Days 5 and 6), packing and unpacking (Day 5), iterable (Day 4), filter pattern (Day 5), parameter, default parameter value, scope, local variable and global variable (Day 8).
+Terms from earlier days used today: lambda expression and key function (Days 5 and 6), packing and unpacking (Day 5), iterable (Day 4), parameter, default value, scope, local and global variable (Day 8).
 
 | Term | Meaning | Example |
 |---|---|---|
-| **`*args`** | A parameter that collects any number of extra positional arguments into a tuple | `def total(*prices):` |
-| **`**kwargs`** | A parameter that collects any number of extra keyword arguments into a dictionary | `def profile(name, **details):` |
-| **Argument unpacking** | Using `*` or `**` in a call to spread a sequence or a dictionary into separate arguments | `area(*size)`, `area(**settings)` |
-| **Keyword-only parameter** | A parameter placed after `*` or `*args`; it can be passed only by keyword | `to` in `def transfer(amount, *, to):` |
-| **Positional-only parameter** | A parameter placed before `/`; it can be passed only by position | `n` in `def square(n, /):` |
-| **Mutable default argument** | A list, dictionary or set used as a default value; it is created once and shared by every call | `def add(item, cart=[]):` |
-| **Identity operator (`is`)** | An operator that tests whether two names refer to the same object | `if cart is None:` |
+| **`*args`** | A parameter that collects extra positional arguments into a tuple | `def total(*prices):` |
+| **`**kwargs`** | A parameter that collects extra keyword arguments into a dictionary | `def profile(name, **details):` |
+| **Argument unpacking** | Using `*` or `**` in a call to spread a sequence or dictionary into separate arguments | `area(*size)`, `area(**settings)` |
+| **Keyword-only parameter** | A parameter after `*` or `*args`; it must be passed by name | `to` in `def transfer(amount, *, to):` |
+| **Positional-only parameter** | A parameter before `/`; it must be passed by position | `n` in `def square(n, /):` |
+| **Mutable default argument** | A list, dictionary or set used as a default value; one copy is shared by every call | `def add(item, cart=[]):` |
+| **Identity operator (`is`)** | Tests whether two names refer to the same object | `if cart is None:` |
 | **Nested function** | A function defined inside another function | `def inner():` inside `def outer():` |
-| **Enclosing scope** | The scope of an outer function, as seen from a function nested inside it | `outer()`'s variables, seen from `inner()` |
-| **Built-in scope** | The scope that holds the names Python provides automatically | `print`, `len`, `list` |
-| **LEGB rule** | The order in which Python searches for a name: Local, Enclosing, Global, Built-in | |
-| **Shadowing** | Hiding a name from an outer scope by assigning the same name in an inner scope | `list = [1, 2]` hides the built-in `list` |
-| **`global` statement** | A statement that makes a name inside a function refer to the global variable | `global counter` |
-| **`nonlocal` statement** | A statement that makes a name inside a nested function refer to the enclosing function's variable | `nonlocal valid` |
-| **First-class function** | A function treated as an ordinary object: stored in variables and collections, passed and returned | `operations = {"+": add}` |
-| **Higher-order function** | A function that takes another function as an argument or returns one | `sorted(..., key=...)`, `map()` |
-| **Dispatch table** | A dictionary that maps keys to functions, used instead of a long `if`/`elif` chain | `operations["+"](2, 3)` |
-| **Stable sort** | A sort that keeps items with equal keys in their original order | ties in a leaderboard keep their order |
-| **`map()`** | A built-in function that applies a function to every item of an iterable | `map(int, ["1", "2"])` |
-| **`filter()`** | A built-in function that keeps only the items for which a function returns a truthy value | `filter(is_valid, emails)` |
-| **Lazy evaluation** | Producing values only when they are requested, instead of all at once | a `map` object computes nothing until it is iterated |
-| **`zip()`** | A built-in function that pairs up items from several iterables by position | `zip(names, scores)` |
-| **Comprehension** | A compact expression that builds a new collection from an iterable | `[n * 2 for n in nums]` |
-| **List comprehension** | A comprehension in square brackets that builds a list | `[p for p in prices if p < 500]` |
-| **Dict comprehension** | A comprehension in curly braces with `key: value` that builds a dictionary | `{name: len(name) for name in names}` |
-| **Set comprehension** | A comprehension in curly braces without a colon that builds a set | `{email.split("@")[1] for email in emails}` |
+| **Enclosing scope** | The outer function's variables, as seen from a nested function | `outer()`'s variables, seen from `inner()` |
+| **Built-in scope** | The names Python provides automatically | `print`, `len`, `list` |
+| **LEGB rule** | The order Python searches for a name: Local, Enclosing, Global, Built-in | |
+| **Shadowing** | Hiding an outer name by using the same name in an inner scope | `list = [1, 2]` hides the built-in `list` |
+| **`global` statement** | Lets a function reassign a global variable | `global counter` |
+| **`nonlocal` statement** | Lets a nested function reassign a variable of the outer function | `nonlocal valid` |
+| **First-class function** | A function used like any other value: stored, passed and returned | `operations = {"+": add}` |
+| **Higher-order function** | A function that takes or returns another function | `sorted(..., key=...)`, `map()` |
+| **Dispatch table** | A dictionary that maps keys to functions, instead of a long `if`/`elif` chain | `operations["+"](2, 3)` |
+| **Stable sort** | A sort that keeps items with equal keys in their original order | tied scores keep their order |
+| **`map()`** | Applies a function to every item | `map(int, ["1", "2"])` |
+| **`filter()`** | Keeps the items for which a function returns a truthy value | `filter(is_valid, emails)` |
+| **Lazy evaluation** | Producing values only when they are asked for | a `map` object does no work until you loop over it |
+| **`zip()`** | Pairs up items from several iterables by position | `zip(names, scores)` |
+| **Comprehension** | A short expression that builds a new collection from an iterable | `[n * 2 for n in nums]` |
+| **List comprehension** | A comprehension in square brackets; builds a list | `[p for p in prices if p < 500]` |
+| **Dict comprehension** | A comprehension in curly braces with `key: value`; builds a dictionary | `{name: len(name) for name in names}` |
+| **Set comprehension** | A comprehension in curly braces without a colon; builds a set | `{email.split("@")[1] for email in emails}` |
 
 ## Recall
 
@@ -64,7 +64,7 @@ Terms from earlier days used today: lambda expression and key function (Days 5 a
 
 1. `None` (Day 8).
 2. `width` and `height` are parameters. `4` and `5` are arguments.
-3. `['fig', 'kiwi', 'banana']`. The key function `len` makes `sorted()` compare the lengths 4, 3 and 6 instead of the words (Day 5).
+3. `['fig', 'kiwi', 'banana']`. With `key=len`, `sorted()` compares the lengths 4, 3 and 6 instead of the words (Day 5).
 
 </details>
 
@@ -72,7 +72,7 @@ Terms from earlier days used today: lambda expression and key function (Days 5 a
 
 ## 1. Any Number of Positional Arguments: `*args`
 
-Some functions need to accept any number of values. `print()` is one: `print(a)`, `print(a, b)` and `print(a, b, c)` all work. You can write such functions with a parameter prefixed by `*`.
+`print()` accepts any number of values: `print(a)`, `print(a, b)`, `print(a, b, c)`. You can write functions like this with a `*` before a parameter name.
 
 ![*prices packs the arguments into a tuple: total(120, 80) gives (120, 80), total(499) gives (499,) and total() gives an empty tuple. sum() then returns 200, 499 and 0.](images/star-args.svg)
 
@@ -98,13 +98,9 @@ Output:
 0
 ```
 
-How it works:
+The `*` collects all the arguments into a tuple named `prices`. With no arguments, the tuple is empty and `sum(())` is `0`. The usual name is `*args`, but a clear name like `*prices` is better.
 
-- The `*` before `prices` tells Python to collect **all remaining positional arguments** into a tuple and bind that tuple to `prices`. This is packing (Day 5) performed by the function call.
-- With no arguments, `prices` is an empty tuple, and `sum(())` is `0`.
-- The conventional name is **`*args`** ("arguments"). A descriptive name such as `*prices` is clearer when the values have a specific meaning. Only the `*` is required.
-
-A `*args` parameter can follow regular parameters. The regular parameters are filled first, and the rest are collected:
+Regular parameters can come first. They are filled first, and `*` collects the rest:
 
 ```python
 def log(level, *messages):
@@ -128,7 +124,7 @@ Output:
 
 ## 2. Any Number of Keyword Arguments: `**kwargs`
 
-A parameter prefixed by `**` collects all extra **keyword** arguments into a dictionary:
+A `**` before a parameter name collects all extra **keyword** arguments into a dictionary:
 
 ![Calling create_profile("Riya", city="Pune", role="Data Analyst", years=2): "Riya" goes to name, and the three keyword arguments are packed into the dict details with keys city, role and years.](images/kwargs-dict.svg)
 
@@ -156,9 +152,9 @@ Name: Arjun
 <class 'dict'>
 ```
 
-Each keyword becomes a key (a string) and each value becomes the value stored under it. The conventional name is **`**kwargs`** ("keyword arguments").
+Each keyword becomes a key in the dictionary. The usual name is `**kwargs` ("keyword arguments").
 
-Real-world example: a shopping site's search accepts any combination of optional filters and turns them into the query part of a web address.
+Example: a shop's search takes any mix of optional filters and adds them to the web address.
 
 ```python
 def search_url(query, **filters):
@@ -179,11 +175,9 @@ https://shop.example.com/search?q=headphones
 https://shop.example.com/search?q=headphones&max_price=2000&sort=rating
 ```
 
-On Day 15, the `requests` library builds addresses like this for you from a dictionary of parameters.
-
 ### The order of parameter kinds
 
-When a function uses several kinds of parameters, they must appear in this order:
+When a function mixes parameter kinds, they must come in this order:
 
 | Position | Kind | Example |
 |---|---|---|
@@ -192,7 +186,7 @@ When a function uses several kinds of parameters, they must appear in this order
 | 3 | keyword-only parameters (section 4) | `sort="rating"` |
 | 4 | `**kwargs`, always last | `**filters` |
 
-Placing `**kwargs` anywhere but last is a `SyntaxError`:
+Wrong: putting `**kwargs` before anything else is a `SyntaxError`.
 
 ```python
 def broken(**kwargs, *args):
@@ -207,13 +201,13 @@ SyntaxError: arguments cannot follow var-keyword argument
 
 ### When to use `*args` and `**kwargs`
 
-They are the right tool when the number of values is genuinely open-ended, or when a function passes options on to another function without needing to know them. They have a cost: the signature no longer shows which arguments are accepted, and a misspelled keyword such as `max_prise=2000` is silently accepted. When the set of options is known, explicit parameters are better.
+Use them only when the number of values is truly open. The function's first line no longer shows what it accepts, and a typo such as `max_prise=2000` gives no error. When you know the options, list them as normal parameters.
 
 ---
 
 ## 3. Unpacking Arguments in a Call
 
-The `*` and `**` symbols also work in the opposite direction. In a **call**, `*` spreads a sequence into separate positional arguments, and `**` spreads a dictionary into separate keyword arguments. This is **argument unpacking**.
+`*` and `**` also work the other way round. In a **call**, `*` spreads a sequence into separate arguments, and `**` spreads a dictionary into keyword arguments.
 
 ![Argument unpacking in a call. With size = (4, 5), rectangle_area(*size) spreads the tuple so width = 4 and height = 5, and the result is 20: the same call as rectangle_area(4, 5). With settings = {"width": 3, "height": 7}, rectangle_area(**settings) matches each key to the parameter of the same name, so width = 3 and height = 7, and the result is 21.](images/unpack-call.svg)
 
@@ -242,11 +236,9 @@ Output:
 72 | 95 | 64
 ```
 
-How it works:
-
-- `rectangle_area(*size)` is the same call as `rectangle_area(4, 5)`.
-- `rectangle_area(**settings)` is the same call as `rectangle_area(width=3, height=7)`. The dictionary keys must match the parameter names.
-- `print(*scores)` passes three separate arguments, so `print()` separates them with spaces. `print(scores)` would print the list with its brackets.
+- `rectangle_area(*size)` is the same as `rectangle_area(4, 5)`.
+- `rectangle_area(**settings)` is the same as `rectangle_area(width=3, height=7)`. The keys must match the parameter names.
+- `print(*scores)` passes three separate values. `print(scores)` would print the list with its brackets.
 
 | Where `*` appears | What it does | Example |
 |---|---|---|
@@ -255,7 +247,7 @@ How it works:
 
 ### Merging dictionaries
 
-`**` can also be used inside a dictionary literal to merge dictionaries. When a key appears in both, the later value wins:
+`**` inside a dictionary literal merges dictionaries. When a key is in both, the later value wins:
 
 ```python
 defaults = {"theme": "light", "language": "en", "notifications": True}
@@ -271,7 +263,7 @@ Output:
 {'theme': 'dark', 'language': 'en', 'notifications': True}
 ```
 
-Real-world example: an app stores its default settings and the user's choices separately, and merges them when it starts. Machine learning code uses the same idea: a model's settings can be kept in a dictionary and passed with `**`, as in `Model(**params)`. You will use the merge pattern again on Day 27.
+Apps use this to combine default settings with a user's choices. You will use it again on Day 27.
 
 ---
 
@@ -281,7 +273,7 @@ Real-world example: an app stores its default settings and the user's choices se
 
 ### Keyword-only parameters
 
-Consider the call `transfer(500, "Riya", True)`. A reader cannot tell what `True` means without opening the function definition. You can require that some arguments be passed by name. A bare `*` in the parameter list makes every parameter after it a **keyword-only parameter**:
+In the call `transfer(500, "Riya", True)`, a reader cannot tell what `True` means. A bare `*` in the parameter list fixes this. Every parameter after it must be passed by name:
 
 ```python
 def transfer(amount, *, to, note=""):
@@ -293,7 +285,7 @@ def transfer(amount, *, to, note=""):
 
 print(transfer(500, to="Riya"))
 print(transfer(1200, to="Arjun", note="rent share"))
-print(transfer(500, "Riya"))
+print(transfer(500, "Riya"))  # wrong: to must be named
 ```
 
 Output:
@@ -304,17 +296,13 @@ Sent Rs. 1200 to Arjun (rent share)
 TypeError: transfer() takes 1 positional argument but 2 were given
 ```
 
-How it works:
+Here the `*` collects nothing. It only marks where the keyword-only parameters start. `to` has no default, so every call must pass it.
 
-- The `*` does not collect anything. It only marks the boundary: parameters after it must be named in the call.
-- `to` has no default, so it is a required keyword-only parameter. Leaving it out raises `TypeError: transfer() missing 1 required keyword-only argument: 'to'`.
-- Every call is now self-explanatory: `to="Riya"` cannot be confused with anything else.
-
-Python's own functions use this. The `key` and `reverse` parameters of `sorted()` are keyword-only, which is why `sorted(names, len)` fails with `TypeError: sorted expected 1 argument, got 2` and you must write `sorted(names, key=len)`.
+Python uses this too. In `sorted()`, `key` is keyword-only, so you must write `sorted(names, key=len)`, not `sorted(names, len)`.
 
 ### Positional-only parameters
 
-The opposite marker is `/`. Parameters **before** it are **positional-only parameters**: they cannot be passed by keyword.
+The opposite marker is `/`. Parameters **before** it cannot be passed by name.
 
 ```python
 def square(n, /):
@@ -322,7 +310,7 @@ def square(n, /):
 
 
 print(square(4))
-print(square(n=4))
+print(square(n=4))  # wrong: n cannot be named
 ```
 
 Output:
@@ -332,9 +320,9 @@ Output:
 TypeError: square() got some positional-only arguments passed as keyword arguments: 'n'
 ```
 
-Positional-only parameters are used when the parameter name has no meaning for the caller, so the author remains free to rename it later. You will see `/` in the documentation of many built-in functions, for example `len(obj, /)`. You will rarely need to write it yourself, but you must be able to read it.
+You will rarely write `/`, but you will see it in Python's documentation, for example `len(obj, /)`.
 
-The complete layout of a parameter list:
+The full layout of a parameter list:
 
 ```
 def function(positional_only, /, normal, *, keyword_only):
@@ -344,9 +332,11 @@ def function(positional_only, /, normal, *, keyword_only):
 
 ## 5. The Mutable Default Argument Bug
 
-This bug is a well-known Python interview question, and it has caused real production failures.
+This is one of the most common bugs in Python code.
 
 ![With def add_to_cart(item, cart=[]), Python makes one default list when the def line runs. add_to_cart("rice"), add_to_cart("dal") and add_to_cart("ghee") all append to that same list, which grows to ['rice', 'dal', 'ghee']. The fix uses cart=None and creates cart = [] inside the body, so add_to_cart("rice") gives ['rice'] and add_to_cart("dal") gives ['dal'].](images/mutable-default.svg)
+
+Wrong way:
 
 ```python
 def add_to_cart(item, cart=[]):
@@ -367,11 +357,9 @@ Output:
 ['rice', 'dal', 'ghee']
 ```
 
-Each call was meant to start a new, empty cart. Instead, the items accumulate.
+Each call should start with an empty cart, but the items pile up. The cause: **a default value is created once, when the `def` line runs, not on every call.** Every call shares that one list.
 
-The cause: **a default value is evaluated once, when the `def` statement runs, not each time the function is called.** Python creates one list object at definition time and stores it with the function. Every call that does not pass `cart` receives that same list, and `append()` mutates it. A list, dictionary or set used as a default in this way is called a **mutable default argument**.
-
-Python keeps a function's default values in a tuple stored on the function, in the attribute `__defaults__`. You can print it to see the shared list:
+Python keeps a function's defaults in `__defaults__`. Print it to see the shared list:
 
 ```python
 print(add_to_cart.__defaults__)
@@ -383,7 +371,7 @@ Output:
 (['rice', 'dal', 'ghee'],)
 ```
 
-The standard fix uses `None` as the default and creates a new list inside the body:
+Right way: use `None` as the default and create the list inside the body.
 
 ```python
 def add_to_cart(item, cart=None):
@@ -404,11 +392,9 @@ Output:
 ['dal']
 ```
 
-`cart = []` now runs on every call that omits `cart`, so each call gets its own list.
+Now each call gets a new list. `is` is the **identity operator**: it checks whether two names refer to the same object. Always test for `None` with `is None`.
 
-`is` is the **identity operator**: `a is b` is `True` when both names refer to the same object. There is only one `None` object in a Python program, so `cart is None` is the correct test. PEP 8 recommends `is None` rather than `== None`.
-
-Real-world example: a web server function written as `def get_messages(user, messages=[])` would leak one user's messages into the next user's response, because every request shares the same list. Use `None` as the default for any parameter that would otherwise default to a list, dictionary or set.
+Rule: never use a list, dictionary or set as a default value. Use `None`, and create the list inside the function.
 
 ---
 
@@ -418,7 +404,7 @@ Real-world example: a web server function written as `def get_messages(user, mes
 
 ### Nested functions and the enclosing scope
 
-A **nested function** is a function defined inside another function. It can read the variables of the outer function:
+A **nested function** is defined inside another function. It can read the outer function's variables:
 
 ```python
 def make_report(amounts):
@@ -442,38 +428,38 @@ Rs. 45,000
 Rs. 980
 ```
 
-`currency` is not local to `format_amount()`, and it is not global. It belongs to the **enclosing scope**: the scope of the outer function.
+`currency` is neither local nor global. It is in the **enclosing scope**: the outer function's scope.
 
 ### The four scopes
 
-When Python meets a name, it searches four scopes, in this order, and uses the first match it finds. This is the **LEGB rule**.
+To find a name, Python searches four scopes in this order and uses the first match. This is the **LEGB rule**.
 
 | Letter | Scope | Contains |
 |---|---|---|
 | L | Local | names assigned in the current function, including parameters |
 | E | Enclosing | names in the functions that contain the current one |
 | G | Global | names assigned at the top level of the file |
-| B | Built-in | names Python provides automatically: `print`, `len`, `max`, `list` and so on |
+| B | Built-in | names Python provides: `print`, `len`, `max`, `list` and so on |
 
-If none of the four contains the name, Python raises `NameError`. The **built-in scope** is the reason you can call `len()` without defining it.
+If no scope has the name, Python raises `NameError`.
 
 ```python
-x = "global"
+place = "global"
 
 
 def outer():
-    x = "enclosing"
+    place = "enclosing"
 
     def inner():
-        x = "local"
-        print(x)
+        place = "local"
+        print(place)
 
     inner()
-    print(x)
+    print(place)
 
 
 outer()
-print(x)
+print(place)
 print(len)
 ```
 
@@ -486,11 +472,13 @@ global
 <built-in function len>
 ```
 
-Each `print(x)` finds the nearest `x` by searching outward from where it is written.
+Each `print(place)` finds the nearest `place`, searching outward.
 
 ### Shadowing built-in names
 
-Assigning a name in an inner scope hides the same name in the outer scopes. This is **shadowing**. Shadowing a built-in function is a frequent source of confusing errors:
+Reusing a name hides the same name in outer scopes. This is **shadowing**. Hiding a built-in function causes confusing errors.
+
+Wrong way:
 
 ```python
 list = ["rice", "dal"]
@@ -503,11 +491,14 @@ Output (last line of the error):
 TypeError: 'list' object is not callable
 ```
 
-The global name `list` now refers to a list object, which hides the built-in `list()` function in the built-in scope. Deleting the global name makes the built-in visible again:
+The name `list` now refers to your list, which hides the built-in `list()` function. Right way: delete the bad name and use a clear one instead.
 
 ```python
-del list
-print(list("abc"))
+del list  # remove the bad name so the built-in works again
+
+groceries = ["rice", "dal"]
+letters = list("abc")
+print(letters)
 ```
 
 Output:
@@ -516,11 +507,11 @@ Output:
 ['a', 'b', 'c']
 ```
 
-Never use these built-in names for your own variables: `list`, `dict`, `set`, `str`, `int`, `sum`, `min`, `max`, `len`, `input`, `type`, `id`. Use descriptive names such as `items`, `prices` or `total_amount`.
+Never use these built-in names for your own variables: `list`, `dict`, `set`, `str`, `int`, `sum`, `min`, `max`, `len`, `input`, `type`, `id`. Use names such as `items`, `prices` or `total_amount`.
 
 ### The `global` statement
 
-A function can reassign a global variable if it first declares the name with the **`global` statement**:
+A function can reassign a global variable if it first declares it with **`global`**:
 
 ```python
 counter = 0
@@ -542,11 +533,11 @@ Output:
 2
 ```
 
-This works, but professional code avoids it. Any function can then change the variable at any time, so when its value is wrong, every function in the file is a suspect. Such functions are also hard to test, because their result depends on what ran before them. Use the Day 8 approach instead (pass the value in, return the new value) or, from Day 13, store the state in an object.
+This works, but avoid it. When any function can change a variable, a wrong value is hard to trace, and the functions are hard to test. Instead, pass the value in and return the new value (Day 8).
 
 ### The `nonlocal` statement
 
-The **`nonlocal` statement** does the same for the enclosing scope: it allows a nested function to reassign a variable of the outer function.
+**`nonlocal`** lets a nested function reassign a variable of the outer function:
 
 ```python
 def count_valid(emails):
@@ -571,13 +562,13 @@ Output:
 2
 ```
 
-Without `nonlocal`, `valid += 1` would raise `UnboundLocalError`, for the same reason as on Day 8. `nonlocal` is less risky than `global`, because the variable is visible only inside one function. On Day 17 you will meet nested functions again, when you write closures and decorators.
+Without `nonlocal`, `valid += 1` would raise `UnboundLocalError`, as on Day 8. `nonlocal` is safer than `global`, because the variable stays inside one function.
 
 ---
 
 ## 7. Functions Are Objects
 
-In Python, a function is an object, like a number or a list. It can be assigned to a variable, stored in a collection, passed to another function and returned from one. Functions with these abilities are called **first-class functions**.
+A function is an object, like a number or a list. You can store it in a variable or dictionary, and pass it to another function. This is what **first-class function** means.
 
 ![Functions are objects. The names add and operation both refer to the same function object, which returns a + b. The name subtract refers to a second function object, which returns a - b. The dictionary operations maps the key "+" to the add function and "-" to the subtract function. So operation(10, 4) gives 14 and operations["-"](10, 4) gives 6.](images/func-objects.svg)
 
@@ -606,17 +597,15 @@ add
 6
 ```
 
-How it works:
+- `operation = add` gives the same function a second name. There are no parentheses, so nothing is called.
+- Every function stores its name in `__name__`, so `operation.__name__` is `'add'`.
+- `operations["-"]` gets the function stored under `"-"`, and `(10, 4)` calls it.
 
-- `operation = add` binds a second name to the same function object. There are no parentheses, so nothing is called.
-- Every function stores its original name in the attribute `__name__`, so `operation.__name__` is `'add'`.
-- `operations["-"]` looks up the function stored under the key `"-"`, and `(10, 4)` calls it.
-
-A dictionary that maps keys to functions is called a **dispatch table**. It replaces a long `if`/`elif` chain: adding an operation means adding one dictionary entry. Real-world example: a chatbot maps commands such as `/help` and `/reset` to the functions that handle them. Your Day 10 project, a calculator, can use this pattern.
+A dictionary that maps keys to functions is a **dispatch table**. It replaces a long `if`/`elif` chain: to add an operation, add one entry. Your Day 10 calculator can use this.
 
 ### Passing functions to functions
 
-A **higher-order function** takes a function as an argument or returns one. You have used several already: `sorted()`, `max()` and `min()` accept a key function.
+A **higher-order function** takes or returns a function. You have already used some: `sorted()`, `max()` and `min()` take a key function.
 
 ```python
 def apply_to_all(func, values):
@@ -637,13 +626,13 @@ Output:
 ['PUNE', 'DELHI']
 ```
 
-`abs` is a built-in function that returns the absolute value of a number. `str.upper` is the `upper` method accessed through the `str` type: `str.upper("pune")` is the same as `"pune".upper()`. In both calls, the function is passed without parentheses, so `apply_to_all()` receives the function itself and calls it once per value.
+`abs` removes a minus sign. `str.upper("pune")` is the same as `"pune".upper()`. Both are passed without parentheses, so `apply_to_all()` gets the function itself and calls it for each value.
 
 ---
 
 ## 8. Lambda Expressions
 
-A lambda expression (Days 5 and 6) creates a small, unnamed function in a single expression:
+A lambda expression (Days 5 and 6) creates a small function without a name, in one line:
 
 ![The lambda expression lambda product: product[1] has the keyword lambda, the parameter product and the expression product[1], whose value is returned automatically. It works like def price_of(product): return product[1].](images/lambda-anatomy.svg)
 
@@ -651,14 +640,14 @@ A lambda expression (Days 5 and 6) creates a small, unnamed function in a single
 lambda parameters: expression
 ```
 
-These two definitions produce equivalent functions:
+These two functions do the same thing:
 
 ```python
 def price_of(product):
     return product[1]
 
 
-price_of_lambda = lambda product: product[1]
+price_of_lambda = lambda product: product[1]  # for comparison only; see below
 
 print(price_of(("Kettle", 1499)))
 print(price_of_lambda(("Kettle", 1499)))
@@ -671,12 +660,9 @@ Output:
 1499
 ```
 
-A lambda has strict limits:
+A lambda's body is one expression, and its value is returned automatically. It cannot contain `return`, assignments, loops or `if` statements.
 
-- Its body is a single expression, whose value is returned automatically. Writing `return` inside it is a `SyntaxError`.
-- It cannot contain statements: no assignments, loops or `if` statements (a conditional expression is allowed, because it is an expression).
-
-PEP 8 advises against assigning a lambda to a name, as in the second definition above. If a function needs a name, write it with `def`: it gets a proper name in tracebacks and can have a docstring. A lambda's correct use is as a short function passed directly as an argument:
+Do not give a lambda a name, as in `price_of_lambda` above (PEP 8 advises against it). If a function needs a name, use `def`. Use a lambda only for a short function passed straight into another function:
 
 ```python
 products = [("Kettle", 1499), ("Mixer", 3299), ("Toaster", 999)]
@@ -696,7 +682,7 @@ Output:
 
 ## 9. Sorting and Ranking with Key Functions
 
-Real data is usually a list of dictionaries. Sorting it requires a key function, because Python cannot decide which of two dictionaries comes first:
+Python cannot sort a list of dictionaries by itself. You need a key function:
 
 ![sorted(players, key=lambda player: player["score"], reverse=True) compares only the scores 88, 95, 88 and 72, giving Arjun 95, Riya 88, Meera 88, Kabir 72. Riya stays before Meera because equal keys keep their order.](images/sort-key.svg)
 
@@ -708,7 +694,7 @@ players = [
     {"name": "Kabir", "score": 72},
 ]
 
-print(sorted(players))
+print(sorted(players))  # wrong: no key function
 ```
 
 Output (last line of the error):
@@ -717,7 +703,7 @@ Output (last line of the error):
 TypeError: '<' not supported between instances of 'dict' and 'dict'
 ```
 
-With a key function, `sorted()` compares the values the function returns:
+With a key function, `sorted()` compares the values it returns:
 
 ```python
 by_score = sorted(players, key=lambda player: player["score"], reverse=True)
@@ -734,11 +720,11 @@ Meera  88
 Kabir  72
 ```
 
-Riya and Meera both scored 88. Riya appears first because she appeared first in the original list. Python's sort is a **stable sort**: items with equal keys keep their original relative order.
+Riya and Meera both scored 88. Riya stays first because Riya came first in the original list. Python's sort is **stable**: items with equal keys keep their original order.
 
 ### Sorting by several criteria
 
-To sort by score from highest to lowest and then by name alphabetically, return a tuple from the key function. Tuples are compared element by element: the second element is compared only when the first elements are equal.
+To sort by score (highest first) and then by name (A to Z), return a tuple. Python compares tuples item by item, so the name is used only when the scores are equal.
 
 ```python
 ranked = sorted(players, key=lambda player: (-player["score"], player["name"]))
@@ -755,7 +741,7 @@ Riya   88
 Kabir  72
 ```
 
-Negating the score (`-player["score"]`) makes higher scores sort first while names still sort in ascending order. This technique works only for numbers; you cannot negate a string.
+The minus sign puts higher scores first, while names still sort A to Z. This trick works only for numbers.
 
 ### Finding the best item with `max()` and `min()`
 
@@ -770,9 +756,7 @@ Output:
 Arjun
 ```
 
-Real-world example: an online store's "Sort by: price, low to high" and "Sort by: rating" options are `sorted()` calls with different key functions over the same list of products.
-
-Reminder from Day 5: `sorted(items)` returns a new list, while `items.sort()` sorts the list in place and returns `None`. Both accept `key` and `reverse`, and in both they are keyword-only.
+Reminder from Day 5: `sorted(items)` returns a new list, while `items.sort()` sorts in place and returns `None`. Both accept `key` and `reverse`.
 
 ---
 
@@ -801,10 +785,9 @@ Output:
 []
 ```
 
-How it works:
+The address after `at` will be different on your computer.
 
-- `map()` does not return a list. It returns a `map` object that produces each value only when asked for it. This is **lazy evaluation**: no work is done until the values are needed, which saves memory on large data.
-- `list(prices)` asks for all the values. The `map` object can be used only once; after one pass it is exhausted, so the second `list(prices)` is empty. Day 17 explains these one-pass objects, called iterators, in detail.
+`map()` returns a `map` object, not a list. It makes each value only when asked. This is **lazy evaluation**, and it saves memory on large data. A `map` object can be used only once, so the second `list(prices)` is empty (Day 17 explains why).
 
 ### `filter()`
 
@@ -845,19 +828,19 @@ Meera: 72
 {'Riya': 88, 'Arjun': 95, 'Meera': 72}
 ```
 
-`zip()` is also lazy, and it stops at the end of the shortest iterable. `dict()` can build a dictionary directly from the pairs.
+`zip()` is also lazy, and it stops at the end of the shortest iterable. `dict()` builds a dictionary from the pairs.
 
-`map()` and `filter()` are common in older code and in other languages. In modern Python, comprehensions, covered next, are usually preferred because they read more naturally. `map()` remains a good choice when you already have a named function, as in `map(int, price_texts)`.
+Comprehensions (next section) are usually clearer than `map()` and `filter()`. `map()` is still fine with a named function, as in `map(int, price_texts)`.
 
 ---
 
 ## 11. List Comprehensions
 
-A **comprehension** builds a new collection from an iterable in a single expression. The most common kind is the **list comprehension**.
+A **comprehension** builds a new collection from an iterable in one expression. The most common kind is the **list comprehension**.
 
 ![The list comprehension [round(price * 1.18) for price in prices] has three parts: the expression that goes into the new list, the name for each item, and the list the items come from. It turns [120, 80, 450, 999, 35] into [142, 94, 531, 1179, 41].](images/list-comp.svg)
 
-Compare a loop with the equivalent comprehension:
+A loop and the same result as a comprehension:
 
 ```python
 prices = [120, 80, 450, 999, 35]
@@ -878,7 +861,7 @@ Output:
 [142, 94, 531, 1179, 41]
 ```
 
-Read the comprehension from the middle outwards: "for each `price` in `prices`, compute `round(price * 1.18)`, and collect the results in a list". The general form is:
+Read it as: "for each `price` in `prices`, compute `round(price * 1.18)`, and collect the results in a list". The general form is:
 
 ```
 [expression for item in iterable]
@@ -886,7 +869,7 @@ Read the comprehension from the middle outwards: "for each `price` in `prices`, 
 
 ### Filtering with `if`
 
-An `if` clause at the end keeps only the items that meet a condition. This is the filter pattern from Day 5 in one line:
+An `if` at the end keeps only the items that pass a test:
 
 ```python
 cheap = [price for price in prices if price < 200]
@@ -904,7 +887,7 @@ Output:
 
 ### Choosing a value with `if` and `else`
 
-A conditional expression (Day 3) in the expression part chooses a value for **every** item. Notice the different position:
+A conditional expression (Day 3) at the start chooses a value for **every** item. Note the different position:
 
 ```python
 labels = ["budget" if price < 200 else "premium" for price in prices]
@@ -919,12 +902,12 @@ Output:
 
 | Form | Position of `if` | Effect | `else` |
 |---|---|---|---|
-| `[x for x in items if condition]` | after the `for` | **filters**: drops items | not allowed |
-| `[a if condition else b for x in items]` | before the `for` | **chooses** a value: keeps every item | required |
+| `[n for n in nums if test]` | after the `for` | **filters**: drops items | not allowed |
+| `[a if test else b for n in nums]` | before the `for` | **chooses** a value for every item | required |
 
-Placing `else` after the filtering `if`, as in `[x for x in nums if x > 0 else 0]`, raises `SyntaxError: invalid syntax`.
+Writing `else` after a filtering `if`, as in `[n for n in nums if n > 0 else 0]`, raises `SyntaxError: invalid syntax`.
 
-### Real-world example: cleaning raw input
+### Example: cleaning raw input
 
 Data from forms and files is messy. A comprehension can clean and filter it in one step:
 
@@ -940,11 +923,11 @@ Output:
 ['Riya Sharma', 'Arjun Mehta', 'Meera Iyer']
 ```
 
-`if name.strip()` relies on truthiness: an empty string, or one containing only spaces, becomes `""` after `strip()`, which is falsy, so it is dropped. Cleaning text in this way is a routine first step before text is passed to an AI model.
+A string of only spaces becomes `""` after `strip()`. An empty string is falsy, so `if name.strip()` drops it.
 
 ### Two `for` clauses
 
-A comprehension can contain more than one `for` clause. They run in the same order as nested loops written out in full:
+A comprehension can have two `for` clauses. They run in the same order as nested loops:
 
 ```python
 orders = [["dosa", "coffee"], ["biryani"], ["idli", "vada", "coffee"]]
@@ -958,17 +941,17 @@ Output:
 ['dosa', 'coffee', 'biryani', 'idli', 'vada', 'coffee']
 ```
 
-This turns a list of lists into one flat list. The equivalent loop is `for order in orders:` with `for item in order:` inside it.
+This turns a list of lists into one flat list.
 
 ### When to use a loop instead
 
-Comprehensions are for **building a collection**. Use a regular loop when:
+Comprehensions are for **building a collection**. Use a normal loop when:
 
-- the comprehension would need more than two clauses, or no longer fits comfortably on one line
+- the comprehension no longer fits easily on one line
 - you need several statements per item, or a `try` statement (Day 10)
-- the purpose is a side effect rather than a new list. `[print(name) for name in names]` builds a useless list of `None` values; write a `for` loop.
+- you only want to do something, such as print, and do not need a new list. `[print(name) for name in names]` builds a useless list of `None` values.
 
-Readability is the deciding factor. A comprehension that needs a minute to understand should be a loop.
+If a comprehension is hard to read, write a loop.
 
 ---
 
@@ -1004,13 +987,9 @@ Output:
 {20: 'chai', 15: 'samosa', 180: 'thali', 60: 'lassi'}
 ```
 
-How it works:
+`discounted` changes every value. `affordable` keeps only some pairs. `by_price` swaps keys and values; if two items had the same price, the later one would win, because keys are unique.
 
-- `discounted` transforms every value and keeps the keys.
-- `affordable` filters the pairs with an `if` clause.
-- `by_price` swaps keys and values. If two items had the same price, the later one would overwrite the earlier one, because keys must be unique.
-
-Combined with `zip()`, a dict comprehension builds a dictionary from two lists:
+With `zip()`, a dict comprehension builds a dictionary from two lists:
 
 ```python
 names = ["Riya", "Arjun", "Meera"]
@@ -1027,7 +1006,7 @@ Output:
 
 ### Set comprehensions
 
-A **set comprehension** uses curly braces without a colon, and produces a set of unique values:
+A **set comprehension** uses curly braces without a colon. It gives a set of unique values:
 
 ```python
 emails = ["riya@example.com", "arjun@work.in", "meera@example.com", "kabir@work.in"]
@@ -1043,7 +1022,7 @@ Output:
 
 ### There is no tuple comprehension
 
-Parentheses do not create a tuple comprehension. They create a generator expression, a lazy object (like a `map` object) that is covered on Day 17:
+Parentheses do not make a tuple. They make a generator expression, a lazy object like a `map` object (Day 17):
 
 ```python
 doubled = (n * 2 for n in [1, 2, 3])
@@ -1060,16 +1039,16 @@ Output:
 
 | Brackets | Result |
 |---|---|
-| `[x for x in items]` | list |
+| `[n for n in items]` | list |
 | `{k: v for k, v in pairs}` | dictionary |
-| `{x for x in items}` | set |
-| `(x for x in items)` | generator object (Day 17) |
+| `{n for n in items}` | set |
+| `(n for n in items)` | generator object (Day 17) |
 
 ---
 
 ## 13. Combined Example: Job Listing Matcher
 
-This program ranks job listings by how well a candidate's skills match. It uses keyword-only parameters, a `None` default, comprehensions, set operations and a key function.
+This program ranks job listings by how well they match a person's skills. It uses keyword-only parameters, a `None` default, comprehensions, set operations and a key function.
 
 ```python
 jobs = [
@@ -1097,7 +1076,9 @@ def find_jobs(jobs, my_skills, *, min_salary=0, cities=None, top=3):
         job for job in jobs
         if job["salary"] >= min_salary and (cities is None or job["city"] in cities)
     ]
-    ranked = sorted(candidates, key=lambda job: match_score(job, my_skills), reverse=True)
+    ranked = sorted(
+        candidates, key=lambda job: match_score(job, my_skills), reverse=True
+    )
     return [(job["title"], job["city"], match_score(job, my_skills)) for job in ranked[:top]]
 
 
@@ -1128,15 +1109,11 @@ ML Engineer        Bengaluru  33%
 
 How it works:
 
-1. `match_score()` uses set intersection (Day 6): the skills in both sets, divided by the number of skills the job asks for.
-2. In `find_jobs()`, everything after `*` is keyword-only, so every call states its options by name: `min_salary=650000`, `cities={"Pune"}`.
-3. `cities=None` follows the rule from section 5: a set is never used as a default. `cities is None` means "no city filter".
-4. The first comprehension filters the jobs. It spans several lines inside its brackets, which Python allows and which keeps a long condition readable.
-5. `sorted()` with a key function ranks the candidates. ML Engineer and BI Developer both score 33%; the stable sort keeps ML Engineer first, and `ranked[:top]` keeps only the top three.
-6. The last two lines show a dict comprehension (salaries in lakh; 1 lakh is 100,000) and a set comprehension with two `for` clauses (every distinct skill across all jobs).
-7. In the f-string, `{score:.0%}` multiplies the fraction by 100 and shows it as a percentage with no decimal places, so `0.6666666666666666` is shown as `67%`.
-
-Job platforms compute match percentages with the same logic, on far more data.
+1. `match_score()` uses set intersection (Day 6): shared skills divided by the job's skills.
+2. In `find_jobs()`, the options after `*` are keyword-only, and `cities=None` means "any city" (section 5).
+3. The first comprehension filters the jobs. `sorted()` ranks them; the stable sort keeps ML Engineer before BI Developer (both 33%).
+4. The last two lines use a dict comprehension (salary in lakh; 1 lakh is 100,000) and a set comprehension (every skill, once).
+5. `{score:.0%}` shows a fraction as a percentage, so `0.6666666666666666` becomes `67%`.
 
 ---
 
@@ -1148,15 +1125,15 @@ Job platforms compute match percentages with the same logic, on far more data.
 | `transfer(500, "Riya")` with `def transfer(amount, *, to):` | `TypeError: transfer() takes 1 positional argument but 2 were given` | `to` is keyword-only | `transfer(500, to="Riya")` |
 | `transfer(500)` | `TypeError: transfer() missing 1 required keyword-only argument: 'to'` | a required keyword-only argument is missing | pass `to=...` |
 | `square(n=4)` with `def square(n, /):` | `TypeError: square() got some positional-only arguments passed as keyword arguments: 'n'` | `n` is positional-only | `square(4)` |
-| `def add(item, cart=[]):` | no error, but items accumulate across calls | the default list is created once and shared | `cart=None`, then `if cart is None: cart = []` |
-| `list = [...]`, later `list("abc")` | `TypeError: 'list' object is not callable` | a variable shadows the built-in function | rename the variable, or run `del list` |
-| `count += 1` in a nested function | `UnboundLocalError: cannot access local variable 'count' where it is not associated with a value` | assignment makes `count` local to the nested function | declare `nonlocal count`, or return the new value |
-| `lambda x: return x * 2` | `SyntaxError: invalid syntax` | a lambda body is an expression, not a statement | `lambda x: x * 2` |
-| `sorted(players)` for a list of dicts | `TypeError: '<' not supported between instances of 'dict' and 'dict'` | dictionaries cannot be compared | `sorted(players, key=lambda p: p["score"])` |
+| `def add(item, cart=[]):` | no error, but items pile up across calls | the default list is created once and shared | `cart=None`, then `if cart is None: cart = []` |
+| `list = [...]`, later `list("abc")` | `TypeError: 'list' object is not callable` | a variable hides the built-in function | rename the variable |
+| `count += 1` in a nested function | `UnboundLocalError: cannot access local variable 'count' where it is not associated with a value` | assigning makes `count` local to the nested function | declare `nonlocal count`, or return the new value |
+| `lambda n: return n * 2` | `SyntaxError: invalid syntax` | a lambda body is an expression, not a statement | `lambda n: n * 2` |
+| `sorted(players)` for a list of dicts | `TypeError: '<' not supported between instances of 'dict' and 'dict'` | dictionaries cannot be compared | `sorted(players, key=lambda player: player["score"])` |
 | `sorted(names, len)` | `TypeError: sorted expected 1 argument, got 2` | `key` is keyword-only | `sorted(names, key=len)` |
 | `print(map(int, texts))` | no error, but prints `<map object at 0x...>` | `map()` is lazy | `list(map(int, texts))` |
-| `[x for x in nums if x > 0 else 0]` | `SyntaxError: invalid syntax` | a filtering `if` cannot have `else` | `[x if x > 0 else 0 for x in nums]` |
-| `f(**{"a": 1}, a=2)` | `TypeError: __main__.f() got multiple values for keyword argument 'a'` (`__main__` is the name of the file being run) | the same keyword is passed twice | pass each keyword once |
+| `[n for n in nums if n > 0 else 0]` | `SyntaxError: invalid syntax` | a filtering `if` cannot have `else` | `[n if n > 0 else 0 for n in nums]` |
+| `f(**{"a": 1}, a=2)` | `TypeError: __main__.f() got multiple values for keyword argument 'a'` | the same keyword is passed twice | pass each keyword once |
 
 ---
 
@@ -1172,7 +1149,7 @@ def profile(name, **details):          # extra keyword arguments -> dict
 
 
 def transfer(amount, *, to, note=""):  # parameters after * are keyword-only
-    pass
+    return f"Sent Rs. {amount} to {to}"
 
 
 def square(n, /):                      # parameters before / are positional-only
@@ -1187,24 +1164,24 @@ config = {**{"theme": "light"}, **{"theme": "dark"}}   # merge; later keys win
 
 
 def add_to_cart(item, cart=None):      # never use [] or {} as a default
-    if cart is None:                   # is: identity test, used with None
+    if cart is None:                   # use "is" to test for None
         cart = []
     cart.append(item)
     return cart
 
 # LEGB: Local -> Enclosing -> Global -> Built-in
-# global name / nonlocal name allow reassignment; avoid global
+# global / nonlocal allow reassignment; avoid global
 
-operations = {"+": lambda a, b: a + b}   # functions are objects: dispatch table
+operations = {"+": lambda a, b: a + b}   # dispatch table: functions as values
 operations["+"](2, 3)
 
 players = [{"name": "Riya", "score": 88}]
-sorted(players, key=lambda p: (-p["score"], p["name"]))   # several criteria
-max(players, key=lambda p: p["score"])
+sorted(players, key=lambda player: (-player["score"], player["name"]))
+max(players, key=lambda player: player["score"])
 
-list(map(int, ["1", "2"]))                    # apply a function to each item
-list(filter(lambda s: "@" in s, ["a@b", "x"]))  # keep matching items
-dict(zip(["a", "b"], [1, 2]))                 # pair items by position
+list(map(int, ["1", "2"]))                         # apply a function to each item
+list(filter(lambda text: "@" in text, ["a@b", "x"]))  # keep matching items
+dict(zip(["a", "b"], [1, 2]))                      # pair items by position
 
 nums = [1, 2, 3, 4]
 [n * n for n in nums]                  # list comprehension
@@ -1239,7 +1216,7 @@ collect(1)
 print(collect(2))
 ```
 
-**3.** Rewrite this loop as a single list comprehension, and state the result.
+**3.** Rewrite this loop as one list comprehension, and give the result.
 
 ```python
 squares = []
@@ -1256,10 +1233,10 @@ for n in range(1, 11):
 <summary>Answers</summary>
 
 1. `(1, 2, 3)`, a tuple. `*args` packs the positional arguments into a tuple.
-2. `[1, 2]`. The default list is created once, when the function is defined, and both calls append to that same list.
+2. `[1, 2]`. The default list is created once, and both calls append to that same list.
 3. `squares = [n * n for n in range(1, 11) if n % 2 == 0]`. The result is `[4, 16, 36, 64, 100]`.
-4. `urgent` comes after `*`, so it is keyword-only and cannot receive a positional argument. Write `send("Server down", urgent=True)`.
-5. Local, Enclosing, Global, Built-in (LEGB). A variable named `sum` shadows the built-in `sum()` function, so a later call such as `sum(prices)` raises `TypeError: 'int' object is not callable` (or a similar message, depending on the variable's type).
+4. `urgent` comes after `*`, so it must be passed by name. Write `send("Server down", urgent=True)`.
+5. Local, Enclosing, Global, Built-in (LEGB). A variable named `sum` hides the built-in `sum()` function, so a later `sum(prices)` raises an error such as `TypeError: 'int' object is not callable`.
 
 </details>
 

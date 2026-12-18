@@ -1,5 +1,17 @@
 # Commit History
 
+## 2026-12-19 — Simpler text everywhere, and fixes to wrong or bad-practice content
+
+- **What:** a simplicity pass over every page: Start here, all 30 days (lessons and practice), all 15 DSA topics, the guides and the glossary.
+  - Shorter sentences, plain words, one idea per paragraph; repeated explanations, asides, hype ("interviewers love", "trick") and odd examples removed. Start here went from about 6,200 to 3,200 words.
+  - Code follows good habits: clear names instead of single letters, no `global` outside the lessons that teach it, `with open(..., encoding="utf-8")`, specific exceptions, no names that hide built-ins. Deliberately wrong examples are labelled as the wrong way, with the right way next to them.
+  - Every practice exercise says exactly what to write and what it should print.
+  - Wrong content fixed, including: a Start here example that printed a value instead of the error it described; Day 7's `IndentationError` line number; Day 6 printing a set (order changes); Day 12 printing an API key and macOS commands; Day 13 project hint contradicting its sample; Day 14 date check; Day 15 retry waits and an unstable output; Day 17 timing claim; Day 28 outputs for Python 3.14; the capstone choosing a model by test score; JSON listed under Day 6; three facts in DSA Graphs; DSA Topic 1 complexity guesser; DSA Topic 4 space complexity.
+  - The error hints under Run output now point to the likely cause (spelling, a missing import) instead of only to the browser or earlier blocks.
+  - Day 1 links to Start here for people who have never coded.
+- **Why:** the owner asked for simple, clean explanations, and for any wrong, odd or bad-practice text to be fixed.
+- **Checks:** every changed example was re-run and its Output block matches (except timings and memory addresses, which change every run); all 25 Start here examples run in the browser; 596 diagrams redrawn with every one linked once and in the same section; the site builds 103 pages with 0 broken links.
+
 ## 2026-12-18 — Hover help everywhere, 157 new diagrams, and a full text review
 - What changed:
   - **Start here: Python from zero** (`/start/`, first in the menu, and the home page's second button): what a program is, what Python is, how code runs, where to write it, values, variables, decisions, loops, functions, methods, objects, `import` and modules, libraries and pip, errors, one complete program read line by line, and the words you will hear. Each idea has a picture and a runnable example.

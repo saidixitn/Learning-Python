@@ -1,15 +1,15 @@
 # Week 4: Visualisation, Machine Learning and Final Project
 
-This week turns data into insight and predictions. You will visualise data with Matplotlib and Seaborn, carry out a complete exploratory data analysis, train and evaluate machine learning models with scikit-learn, and serve a trained model through a web API built with FastAPI. The week ends with a two-day capstone project that combines everything from the course into one portfolio piece.
+This week you turn data into charts, findings and predictions. You draw charts with Matplotlib and Seaborn, explore a dataset from start to finish, train and test machine learning models with scikit-learn, and share a model through a web API built with FastAPI. The week ends with a two-day capstone project that uses everything from the course.
 
 ## Objectives
 
 By the end of this week you will be able to:
 
 - Create clear line, bar, scatter and distribution charts, and save them as images
-- Carry out an exploratory data analysis and report findings in plain sentences
+- Explore a dataset (EDA) and report the findings in plain sentences
 - Explain supervised learning, and train regression and classification models
-- Evaluate models with the correct metrics, and avoid overfitting and data leakage
+- Measure models with the right metrics, and avoid overfitting and data leakage
 - Build preprocessing and model pipelines, and save trained models
 - Serve predictions through a FastAPI endpoint with Pydantic validation
 - Answer common Python interview questions and solve timed coding problems
@@ -27,11 +27,11 @@ By the end of this week you will be able to:
 | [28](day-28-interview-practice/lesson.md) | Interview practice and debugging | Timed Problem Set |
 | [29–30](day-29-30-capstone/lesson.md) | Capstone project | Used Car Price Estimator |
 
-**Setup:** before each session, open the `Learning-Python` folder in VS Code and activate the virtual environment you created on Day 12: `.venv\Scripts\Activate.ps1` on Windows, `source .venv/bin/activate` on macOS. The terminal prompt then starts with `(.venv)`. The datasets used this week are in the [`datasets/`](../datasets/) folder.
+**Setup:** before each session, open the `Learning-Python` folder in VS Code and activate the virtual environment from Day 12: `.venv\Scripts\Activate.ps1` on Windows, `source .venv/bin/activate` on macOS. The terminal prompt then starts with `(.venv)`. This week's data files are in the [`datasets/`](../datasets/) folder.
 
 ## Course Completion Criteria
 
-You have completed the course when you can, without assistance:
+You have completed the course when you can, on your own:
 
 - [ ] load, clean and analyse a dataset with pandas, and explain the findings
 - [ ] create charts that answer specific questions about the data

@@ -6,8 +6,8 @@
 - Attempt each exercise for at least 20 minutes before opening a hint.
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 5 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
-- Treat every exercise as an interview question. Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
-- Draw the input on paper first. Boxes for list items, arrows for the steps.
+- Before coding, write a comment with: the problem in your own words, two examples (one of them an edge case such as an empty list), and the simplest slow idea. After coding, add a comment with the time and space complexity.
+- Draw the input on paper first: boxes for list items, arrows for the steps.
 
 ---
 
@@ -45,7 +45,7 @@ Collect the popped characters in a list and join them once at the end with `"".j
 
 ### Exercise 2: Pass the parcel
 
-Children sit in a circle and pass a parcel. The first child in the list holds the parcel and counts as 1, the next child counts as 2, and so on round the circle. The child who reaches count `k` leaves the circle, and counting starts again at 1 from the next child. Write `last_player(names, k)` that returns a tuple: the list of names in the order they leave, and the name of the last child left. Use a `deque`.
+Children sit in a circle and pass a parcel. The first child in `names` counts 1, the next child counts 2, and so on round the circle. The child who says `k` leaves the circle, and counting starts again at 1 from the next child. Write `last_player(names, k)` that returns a tuple: the list of names in the order they leave, and the name of the last child left. `names` has at least one name and `k >= 1`. Use a `deque`.
 
 ```python
 print(last_player(["Asha", "Ben", "Chen", "Dev", "Eva"], 3))
@@ -63,7 +63,7 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-The front of the deque is the child holding the parcel. Passing the parcel means taking the front child and putting them at the back: `q.append(q.popleft())`.
+The front of the deque is the child holding the parcel. Passing the parcel means taking the front child and putting them at the back: `circle.append(circle.popleft())`.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -75,7 +75,7 @@ Pass the parcel `k - 1` times, then the child at the front leaves for good. Repe
 
 ### Exercise 3: Remove matching neighbours
 
-A word game removes any two equal letters that sit next to each other. Removing a pair can bring two new equal letters together, and they are removed too. Write `remove_pairs(text)` that returns what is left.
+A word game removes any two equal letters that sit next to each other. Removing a pair can bring two new equal letters together, and they are removed too. Write `remove_pairs(text)` that returns the string that is left. For `"abbaca"`: remove `bb` to get `"aaca"`, then remove `aa` to get `"ca"`.
 
 ```python
 print(remove_pairs("abbaca"))
@@ -109,7 +109,7 @@ If the new letter equals the top of the stack, pop the top and do not push the n
 
 ### Exercise 4: Simplify a file path
 
-A file browser lets users type paths such as `/home//user/./docs/../photos/`. In a path, `.` means "this folder", `..` means "go up one folder", and repeated slashes count as one. Write `simplify_path(path)` that returns the shortest equivalent path, starting with `/` and with no slash at the end.
+A file browser lets users type paths such as `/home//user/./docs/../photos/`. In a path, `.` means "this folder", `..` means "go up one folder", and repeated slashes count as one. Write `simplify_path(path)` that returns the shortest path to the same folder. The result starts with `/` and has no `/` at the end, except the root folder, which is just `/`. Going up from the root stays at the root.
 
 ```python
 print(simplify_path("/home//user/./docs/../photos/"))
@@ -169,13 +169,13 @@ For each day, pop every index whose price is less than or equal to today's. If t
 
 ### Exercise 6: Requests in the last window
 
-A server counts how many requests arrived recently. Write a class `RecentRequests` with a `window` (default 3000 milliseconds) and a method `ping(t)` that records a request at time `t` and returns how many requests happened in the range `[t - window, t]`. Each `t` is larger than the one before.
+A server counts how many requests arrived recently. Write a class `RecentRequests`. Its constructor takes `window`, in milliseconds, with a default of 3000. Its method `ping(timestamp)` records a request at that time and returns how many requests arrived from `timestamp - window` to `timestamp`, both ends included. Each timestamp is larger than the one before.
 
 ```python
-rr = RecentRequests()
-print([rr.ping(t) for t in (1, 100, 3001, 3002, 6500)])
-rr = RecentRequests(10)
-print([rr.ping(t) for t in (5, 6, 15, 16, 17, 40)])
+counter = RecentRequests()
+print([counter.ping(time_ms) for time_ms in (1, 100, 3001, 3002, 6500)])
+counter = RecentRequests(10)
+print([counter.ping(time_ms) for time_ms in (5, 6, 15, 16, 17, 40)])
 ```
 
 Expected output:
@@ -192,7 +192,7 @@ Store the times in a `deque`. New times join at the back. Old times are always a
 
 <details><summary>Hint 2</summary>
 
-In `ping`, append `t`, then `popleft()` while the front time is less than `t - window`. The length of the deque is the answer. Why is this amortized O(1) per call?
+In `ping`, append `timestamp`, then `popleft()` while the front time is less than `timestamp - window`. The length of the deque is the answer. Why is this amortized O(1) per call?
 </details>
 
 ---
@@ -201,7 +201,7 @@ In `ping`, append `t`, then `popleft()` while the front time is less than `t - w
 
 ### Exercise 7: Decode a repeated string
 
-A compressed message writes `k[text]` to mean `text` repeated `k` times, and brackets can be nested. Write `decode_string(s)` that returns the decoded message. Numbers can have more than one digit.
+A compressed message writes `k[text]` to mean `text` repeated `k` times, and brackets can be nested. Write `decode_string(encoded)` that returns the decoded message. Numbers can have more than one digit. You can assume the input is always valid and the letters are lowercase.
 
 ```python
 print(decode_string("3[a]2[bc]"))
@@ -221,7 +221,7 @@ xxxxxxxxxx
 
 <details><summary>Hint 1</summary>
 
-Keep two things as you read: the text built so far at the current level, and the number being read. Build multi-digit numbers with `num = num * 10 + int(ch)`.
+Keep two things as you read: the text built so far at the current level, and the number being read. Build multi-digit numbers with `number = number * 10 + int(char)`.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -233,7 +233,7 @@ At `[`, push a pair (the text so far, the number) onto a stack and start a fresh
 
 ### Exercise 8: Largest rectangle in a bar chart
 
-A bar chart has bars of width 1. Write `largest_rectangle(heights)` that returns the area of the largest rectangle that fits completely inside the bars. Aim for O(n) time.
+A bar chart has bars of width 1, standing side by side. Write `largest_rectangle(heights)` that returns the area of the largest rectangle that fits completely inside the bars. For `[2, 1, 5, 6, 2, 3]` the answer is 10: height 5 across the two bars of heights 5 and 6. Aim for O(n) time.
 
 ```python
 print(largest_rectangle([2, 1, 5, 6, 2, 3]))
@@ -265,26 +265,26 @@ Keep a stack of bars with increasing heights, each stored with the index where i
 
 ## Project: Text Editor With Undo and Redo
 
-Build the core of a text editor whose undo and redo buttons work like a real app's, and which processes commands from a queue. Create `my-code/text_editor.py`.
+Build the core of a text editor with undo and redo, which reads its commands from a queue. Create `my-code/text_editor.py`.
 
 **Requirements**
 
 - [ ] A class `Editor` with a `text` attribute that starts as `""`
-- [ ] `type(s)` adds `s` to the end of the text; `delete(n)` removes the last `n` characters (or all of them if there are fewer)
-- [ ] Every `type` and `delete` is pushed onto an undo stack, with enough information to reverse it. A delete must remember the characters it removed.
-- [ ] `undo()` reverses the most recent action and pushes it onto a redo stack; `redo()` does it again. Both return `False` when there is nothing to undo or redo.
-- [ ] A new `type` or `delete` clears the redo stack
-- [ ] An attribute `recent`, a `deque(maxlen=3)`, keeps the last 3 successful commands, such as `"type !"` or `"undo"`
-- [ ] `run(editor, commands)` puts the command strings in a `deque` and processes them in FIFO order with `popleft()`. Everything after the first space of a command is its argument, so `"type  world"` types `" world"` with its leading space. For each command it prints one line: the command and the new text, or `nothing to undo` / `nothing to redo` when `undo()` or `redo()` returns `False`.
+- [ ] `type_text(new_text)` adds `new_text` to the end of the text; `delete(count)` removes the last `count` characters (or all of them if there are fewer)
+- [ ] Every `type_text` and `delete` is pushed onto an undo stack, with enough information to reverse it. A delete must remember the characters it removed.
+- [ ] `undo()` reverses the most recent action and pushes it onto a redo stack; `redo()` does it again. Both return `True` when they did something and `False` when there is nothing to undo or redo.
+- [ ] A new `type_text` or `delete` clears the redo stack
+- [ ] An attribute `recent`, a `deque(maxlen=3)`, keeps the last 3 successful commands, such as `"type all"` or `"undo"`
+- [ ] `run(editor, commands)` puts the command strings in a `deque` and processes them in FIFO order with `popleft()`. A command is `type TEXT`, `delete COUNT`, `undo` or `redo`. Everything after the first space is the argument, so `"type  world"` types `" world"` with its leading space. For each command it prints one line: the command and the new text, or `nothing to undo` / `nothing to redo` when `undo()` or `redo()` returns `False`.
 - [ ] Every editor operation is O(1) apart from the string work itself. Write the complexity above each method.
 
 Example run:
 
 ```python
-ed = Editor()
-run(ed, ["type Hello", "type  world", "delete 5", "type there", "undo", "undo", "redo",
-         "type !", "redo", "undo", "undo"])
-print("Recent:", list(ed.recent))
+editor = Editor()
+run(editor, ["type Hello", "type  world", "delete 5", "type there", "undo", "undo", "redo",
+             "type all", "redo", "undo", "undo"])
+print("Recent:", list(editor.recent))
 ```
 
 Example output:
@@ -297,27 +297,27 @@ type there     -> 'Hello there'
 undo           -> 'Hello '
 undo           -> 'Hello world'
 redo           -> 'Hello '
-type !         -> 'Hello !'
+type all       -> 'Hello all'
 redo           nothing to redo
 undo           -> 'Hello '
 undo           -> 'Hello world'
-Recent: ['type !', 'undo', 'undo']
+Recent: ['type all', 'undo', 'undo']
 ```
 
 <details><summary>Hint 1</summary>
 
-Store each action as a small tuple such as `("type", "Hello")` or `("delete", "world")`. Undoing a type removes that many characters from the end; undoing a delete adds the saved characters back. Redo does the original action again.
+Store each action as a small tuple such as `("type", "Hello")` or `("delete", "world")`. Undoing a type removes that many characters from the end. Undoing a delete adds the saved characters back. Redo does the original action again.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Use `cmd.partition(" ")` to split a command into its name and its argument at the first space only. Print each line with an f-string such as `f"{cmd:<14} -> {editor.text!r}"`: `<14` pads the command to 14 characters and `!r` shows the quotes.
+Use `command.partition(" ")` to split a command into its name and its argument at the first space only. Print each line with an f-string such as `f"{command:<14} -> {editor.text!r}"`: `<14` pads the command to 14 characters and `!r` shows the quotes.
 </details>
 
 **Extensions**
 
 - Add `check_brackets()` that uses the valid-brackets stack from the lesson to report the position of the first unmatched bracket in the text.
-- Group fast typing: consecutive `type` commands within one `run` call are undone together, the way real editors undo a whole word at a time.
+- Group typing: consecutive `type` commands in one `run` call are undone together, the way many editors undo a whole word at a time.
 
 ---
 

@@ -62,7 +62,7 @@ Recall   : 0.600
 F1 score : 0.667
 ```
 
-Then add a comment to your script that answers: which email ended up in the wrong folder in a way that would annoy a user most, and which cell of the matrix counts it?
+Then add a comment to your script that answers: which kind of mistake would bother a user most, and which cell of the matrix counts it?
 
 <details><summary>Hint</summary>
 
@@ -113,7 +113,7 @@ age_years  mean    12.60  std    7.41
 Scaled test means: -0.177, -0.056
 ```
 
-The scaled test means are close to 0, but not exactly 0, because the scaler used the training mean. This is correct behaviour. If the test means were exactly 0, the scaler would have learned from the test data.
+The scaled test means are close to 0 but not exactly 0, because the scaler used the training mean. This is correct. If they were exactly 0, the scaler would have learned from the test data.
 
 <details><summary>Hint 1</summary>
 
@@ -161,7 +161,7 @@ Expected output:
 R2 with area_sqft and city: 0.705
 ```
 
-Adding one categorical column triples R2.
+Adding one categorical column roughly triples R2.
 
 <details><summary>Hint</summary>
 
@@ -189,7 +189,7 @@ depth None: mean R2 0.868
 Best depth: 6 (mean R2 0.888)
 ```
 
-The score rises (less underfitting), peaks at depth 6 and then falls, not perfectly smoothly (more overfitting). You have selected a hyperparameter without touching the test set.
+The score rises as underfitting drops, peaks at depth 6, then mostly falls as overfitting grows. You have chosen a hyperparameter without touching the test set.
 
 <details><summary>Hint 1</summary>
 
@@ -239,7 +239,7 @@ A missed tumour is a sample where the prediction is 0 and the actual value is 1.
 
 ## Project: Premium Listing Classifier
 
-A property website wants to label listings priced at Rs. 1 crore (100 lakh) or more as "premium", using only the listing details. Create `my-code/premium_classifier.py`, an evaluated classification pipeline.
+A property website wants to label listings priced at Rs. 1 crore (100 lakh) or more as "premium", using only the listing details. Create `my-code/premium_classifier.py`, which trains, evaluates and saves a classification pipeline.
 
 **Requirements**
 

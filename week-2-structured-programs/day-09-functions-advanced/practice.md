@@ -4,9 +4,9 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 9 review`.
-- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
-- Every function has a one-line docstring, as on Day 8.
+- Only hints are given, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 9 review`.
+- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run it with `python ex1.py`.
+- Give every function a one-line docstring, as on Day 8.
 
 ---
 
@@ -14,13 +14,13 @@
 
 ### Exercise 1: Average of any number of values
 
-Define `average(*numbers)`, which returns the average of all the arguments it receives, or `0` when it receives none. Make these calls and print each result. For the last one, the marks are stored in a list: pass them using argument unpacking, without indexing the list.
+Define `average(*numbers)`. It returns the average of its arguments, or `0` if there are none. Print the result of each call below. For the last one, pass the list `marks` with `*` (argument unpacking), not by indexing.
 
 ```python
 average(4, 8, 6)
 average(10)
 average()
-marks = [72, 95, 64, 88]
+marks = [72, 95, 64, 88]   # call average() with these four marks
 ```
 
 Expected output:
@@ -34,13 +34,13 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Inside the function, `numbers` is a tuple. An empty tuple is falsy, which gives you a simple check for the "no arguments" case.
+Inside the function, `numbers` is a tuple. An empty tuple is falsy, so `if not numbers:` catches the "no arguments" case.
 
 </details>
 
 <details><summary>Hint 2</summary>
 
-`average(marks)` would pass one argument, the list. A `*` in the call spreads the list into four separate arguments.
+`average(marks)` passes one argument, the list. `average(*marks)` passes four separate numbers.
 
 </details>
 
@@ -48,7 +48,7 @@ Inside the function, `numbers` is a tuple. An empty tuple is falsy, which gives 
 
 ### Exercise 2: HTML tag builder
 
-Web pages are written in HTML, where an element looks like `<a href="/docs">Read the docs</a>`. Define `build_tag(tag, text, **attributes)`, which returns the HTML for one element. Each keyword argument becomes an attribute written as `name="value"`.
+Web pages are written in HTML. An HTML element looks like `<a href="/docs">Read the docs</a>`. Define `build_tag(tag, text, **attributes)`. It returns the HTML for one element as a string. Each keyword argument becomes an attribute written as `name="value"`. Run these lines:
 
 ```python
 print(build_tag("p", "Hello"))
@@ -66,7 +66,7 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-`attributes` is a dictionary. Loop over `attributes.items()` and build up a string such as ` href="/docs" target="_blank"`, with a space before each attribute.
+`attributes` is a dictionary. Loop over `attributes.items()` and build a string such as ` href="/docs" target="_blank"`, with a space before each attribute.
 
 </details>
 
@@ -80,7 +80,7 @@ To put a double quote inside an f-string that uses double quotes, write the f-st
 
 ### Exercise 3: Three list comprehensions
 
-Start with `nums = [3, -1, 8, 0, -5, 12, 7]`. Write **one list comprehension per line** to produce:
+Start with `nums = [3, -1, 8, 0, -5, 12, 7]`. Write one list comprehension for each list below, and print it:
 
 1. the square of every number
 2. only the positive numbers
@@ -96,7 +96,7 @@ Expected output:
 
 <details><summary>Hint</summary>
 
-The second list drops items, so its `if` goes at the end. The third list keeps every item and chooses a value for each, so it needs a conditional expression before the `for`.
+The second list drops items, so its `if` goes at the end. The third keeps every item and chooses a value for each, so it needs `... if ... else ...` before the `for`.
 
 </details>
 
@@ -112,7 +112,7 @@ A grocery shop stores its stock as a dictionary:
 stock = {"rice": 40, "dal": 0, "oil": 12, "sugar": 0, "tea": 5}
 ```
 
-Using comprehensions only (no `for` loops with `append()` or assignment to keys), produce:
+Use comprehensions only (no plain `for` loops) to build and print:
 
 1. a dictionary of the items that are in stock
 2. a dictionary that maps every item to `"available"` or `"out of stock"`
@@ -128,7 +128,7 @@ Expected output:
 
 <details><summary>Hint</summary>
 
-All three iterate over `stock.items()`, which yields `(item, quantity)` pairs. The second needs a conditional expression in the value position: `{item: (... if ... else ...) for ...}`.
+All three loop over `stock.items()`, which gives `(item, quantity)` pairs. The second needs a conditional expression as the value: `{item: (... if ... else ...) for ...}`.
 
 </details>
 
@@ -143,8 +143,8 @@ batters = [("Riya", 54, 38), ("Arjun", 72, 60), ("Meera", 54, 30),
            ("Kabir", 18, 20), ("Zoya", 72, 48)]
 ```
 
-1. Print the top three batters by runs, highest first, in the format shown below (position, name left-aligned in a width of 6, runs). When runs are equal, order the names alphabetically.
-2. Find the batter with the best strike rate (runs divided by balls, multiplied by 100) with `max()` and a key function, and print the name and strike rate to one decimal place.
+1. Print the top three batters by runs, highest first, as shown below: position, name padded to 6 characters, runs. When runs are equal, sort by name A to Z.
+2. Use `max()` with a key function to find the best strike rate (runs / balls * 100). Print the name and the strike rate to one decimal place.
 
 Expected output:
 
@@ -163,7 +163,7 @@ Sort with a key function that returns a tuple: the negated runs first, then the 
 
 <details><summary>Hint 2</summary>
 
-`enumerate(ranked[:3], start=1)` gives the position numbers 1, 2 and 3. Each item it yields can be unpacked as `position, (name, runs, balls)`.
+`enumerate(ranked[:3], start=1)` gives the positions 1, 2 and 3. Unpack each item as `position, (name, runs, balls)`.
 
 </details>
 
@@ -176,11 +176,11 @@ names = ["Riya", "Arjun", "Meera", "Kabir"]
 marks_text = ["88", "AB", "35", "72"]
 ```
 
-`"AB"` means the student was absent. Produce the three results below **twice**: first using `zip()`, `filter()` and `map()`, then using comprehensions. Both versions must print the same output.
+`"AB"` means the student was absent. Build and print the three results below **twice**: first with `zip()`, `filter()` and `map()`, then with comprehensions. Both versions must print the same output.
 
 1. a list of `(name, mark_text)` pairs for the students who were present
-2. a dictionary mapping each present student to their mark as an integer
-3. a list of the students who passed (40 or more), sorted alphabetically
+2. a dictionary that maps each present student to their mark as an `int`
+3. a list of the students who passed (40 or more), sorted A to Z
 
 Expected output (printed once per version):
 
@@ -192,19 +192,19 @@ Expected output (printed once per version):
 
 <details><summary>Hint 1</summary>
 
-`zip(names, marks_text)` produces pairs. `filter()` with a lambda that checks `pair[1]` removes the absent students.
+`zip(names, marks_text)` makes pairs. `filter()` with a lambda that checks `pair[1]` removes the absent students.
 
 </details>
 
 <details><summary>Hint 2</summary>
 
-`dict()` accepts an iterable of `(key, value)` pairs. `map()` with a lambda that returns `(pair[0], int(pair[1]))` produces exactly that.
+`dict()` accepts `(key, value)` pairs. `map()` with a lambda that returns `(pair[0], int(pair[1]))` makes exactly that.
 
 </details>
 
 <details><summary>Hint 3</summary>
 
-Iterating over a dictionary yields its keys. `filter()` over the dictionary of marks, with a lambda that looks up each name's mark, gives the names of those who passed.
+Looping over a dictionary gives its keys. Use `filter()` on the dictionary of marks, with a lambda that looks up each name's mark.
 
 </details>
 
@@ -214,7 +214,7 @@ Iterating over a dictionary yields its keys. `filter()` over the dictionary of m
 
 ### Exercise 7: The shared course list
 
-A learning platform registers students for courses. Every new student is automatically enrolled in "Python Basics".
+A learning platform registers students. Every new student is added to the "Python Basics" course. This code has a bug:
 
 ```python
 def register(name, courses=[]):
@@ -231,7 +231,7 @@ print(meera)
 ```
 
 1. Run the code. In a comment, explain in your own words why Riya's record changed when Meera registered.
-2. Fix the bug, and make `courses` a **keyword-only** parameter. Update the calls as needed.
+2. Fix the bug, and make `courses` a **keyword-only** parameter. Update Arjun's call to match.
 
 Expected output after the fix:
 
@@ -243,7 +243,7 @@ Expected output after the fix:
 
 <details><summary>Hint 1</summary>
 
-When is the default list created: once, or on every call? Print `register.__defaults__` after the three calls in the original code.
+Is the default list created once, or on every call? Print `register.__defaults__` after the three calls in the original code.
 
 </details>
 
@@ -257,9 +257,9 @@ Use `None` as the default and create the list inside the body. A bare `*` in the
 
 ### Exercise 8: Text transformation pipeline
 
-Build a dispatch table, a dictionary named `TRANSFORMS`, that maps these names to functions: `"strip"`, `"lower"`, `"upper"`, `"title"` and `"reverse"`. Use the string methods through the `str` type (for example `str.strip`) and a lambda for `"reverse"`.
+Build a dispatch table: a dictionary named `TRANSFORMS` that maps the names `"strip"`, `"lower"`, `"upper"`, `"title"` and `"reverse"` to functions. Use `str.strip`, `str.lower` and so on, and a lambda for `"reverse"`.
 
-Then define `apply_all(text, *names)`, which applies the named transformations in order and returns the result. An unknown name prints `Unknown transform: <name>` and is skipped.
+Then define `apply_all(text, *names)`. It applies the named changes to `text` in order and returns the result. For an unknown name, it prints `Unknown transform: <name>` and skips it. Run these lines:
 
 ```python
 print(repr(apply_all("  Hello World  ", "strip", "lower")))
@@ -288,7 +288,7 @@ Unknown transform: shout
 
 <details><summary>Hint 2</summary>
 
-Inside `apply_all()`, loop over `names`, look up each function and reassign `text = function(text)`. A membership test on the dictionary detects unknown names. The slice `[::-1]` reverses a string.
+Inside `apply_all()`, loop over `names`, look up each function and set `text = function(text)`. Use `in` to spot unknown names. The slice `[::-1]` reverses a string.
 
 </details>
 
@@ -296,7 +296,7 @@ Inside `apply_all()`, loop over `names`, look up each function and reassign `tex
 
 ## Project: Order Data Cleaner
 
-Real data arrives messy: extra spaces, inconsistent capital letters, thousands separators inside numbers, empty fields and invalid values. Cleaning it is the first step of every data project, and on Days 20 and 21 you will do it with pandas. Today you build a cleaner with plain functions and comprehensions, so that you understand what pandas does for you.
+Real data is messy: extra spaces, mixed capital letters, commas inside numbers, empty fields and invalid values. Cleaning it is the first step of every data project. Today you build a cleaner with plain functions and comprehensions. On Days 20 and 21 you will do the same with pandas.
 
 Create `my-code/order_cleaner.py` and start with this data:
 
@@ -314,12 +314,12 @@ raw_orders = [
 
 ### Requirements
 
-- [ ] `clean_text(value)` returns the text with surrounding spaces removed, in title case
-- [ ] `parse_amount(text)` returns the amount as an `int`, or `None` if the text is not a valid positive whole number. `"1,200"` becomes `1200`; `"abc"` and `"-50"` become `None`
-- [ ] `clean_order(order)` returns a **new** dictionary with a cleaned `id` (an `int`), `customer`, `city` and `amount`. It must not modify the original dictionary
-- [ ] `clean_orders(orders, *, min_amount=0, cities=None)` returns the list of cleaned orders, dropping any order with an empty customer name or an invalid amount. `min_amount` and `cities` are keyword-only filters; `cities=None` means "all cities"
+- [ ] `clean_text(value)` returns the text with outer spaces removed, in title case
+- [ ] `parse_amount(text)` returns the amount as an `int`, or `None` if it is not a valid positive whole number. `"1,200"` becomes `1200`; `"abc"` and `"-50"` become `None`
+- [ ] `clean_order(order)` returns a **new** dictionary with a cleaned `id` (an `int`), `customer`, `city` and `amount`. It does not change the original dictionary
+- [ ] `clean_orders(orders, *, min_amount=0, cities=None)` returns the cleaned orders, dropping any order with an empty customer name or an invalid amount. `min_amount` and `cities` are keyword-only filters; `cities=None` means "all cities"
 - [ ] `city_totals(orders)` returns a dictionary of total sales per city
-- [ ] `top_customers(orders, n=3)` returns the `n` customers with the highest total spending, as `(name, total)` tuples, highest first
+- [ ] `top_customers(orders, n=3)` returns the `n` customers who spent the most, as `(name, total)` tuples, highest first
 - [ ] The program uses at least one list comprehension, one dict comprehension, one set comprehension and one `sorted()` call with a key function
 - [ ] No mutable default arguments, and no global variables other than `raw_orders`
 - [ ] A `main()` function prints the report below
@@ -343,30 +343,30 @@ Top customers:
 Delhi orders of Rs. 1000 or more: [102]
 ```
 
-The columns are aligned with format specifiers such as `{customer:<13}` and `{amount:>5}`. The last line comes from `clean_orders(raw_orders, min_amount=1000, cities={"Delhi"})`.
+Align the columns with format specifiers such as `{customer:<13}` and `{amount:>5}`. The last line comes from `clean_orders(raw_orders, min_amount=1000, cities={"Delhi"})`.
 
 <details><summary>Hint 1</summary>
 
-For `parse_amount()`, remove the commas with `replace()`, then check the result with the string method `isdigit()`. `"-50".isdigit()` is `False`, because `-` is not a digit. Day 10 shows a more robust approach based on exceptions.
+In `parse_amount()`, remove the commas with `replace()`, then check the result with `isdigit()`. `"-50".isdigit()` is `False`, because `-` is not a digit. Day 10 shows a better way, using exceptions.
 
 </details>
 
 <details><summary>Hint 2</summary>
 
-`clean_orders()` can work in two steps: a list comprehension that cleans every order, then a second comprehension that keeps only the valid ones that pass the filters.
+`clean_orders()` can work in two steps: one list comprehension cleans every order, and a second keeps only the valid ones that pass the filters.
 
 </details>
 
 <details><summary>Hint 3</summary>
 
-To confirm that `clean_order()` does not modify its input, print `raw_orders[0]` at the end of the program. It must still show the original messy values.
+To check that `clean_order()` does not change its input, print `raw_orders[0]` at the end. It should still show the original messy values.
 
 </details>
 
 ### Extensions
 
-1. Add `report_line(*parts, sep=" | ")`, which joins any number of strings into one line, and use it to print a summary line such as `Orders: 4 | Customers: 3 | Cities: 2`. Notice that `sep`, placed after `*parts`, is automatically keyword-only.
-2. Print the IDs of the dropped orders and the reason for each, for example `103: missing customer`. Reporting what was removed, and why, is standard practice in data cleaning.
+1. Add `report_line(*parts, sep=" | ")`, which joins any number of strings into one line. Use it to print `Orders: 4 | Customers: 3 | Cities: 2`. Note that `sep`, placed after `*parts`, is keyword-only.
+2. Print the ID of each dropped order and the reason, for example `103: missing customer`. Good data cleaning always reports what it removed and why.
 
 ---
 

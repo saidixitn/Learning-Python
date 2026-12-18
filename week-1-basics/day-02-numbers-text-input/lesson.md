@@ -1,6 +1,6 @@
 # Day 2: Numbers, Text and User Input
 
-This lesson covers the basic data types in Python, arithmetic with numbers, rounding and formatting, working with text through string methods, reading input from the user with `input()`, and converting values from one type to another. Almost every program takes some input, performs calculations on it and displays a result. This lesson gives you all three parts.
+Most programs do three things: take some input, do a calculation, and show a result. Today you will learn all three. You will work with numbers and text, read what the user types with `input()`, and turn one type of value into another.
 
 **Time:** about 3 hours
 
@@ -8,57 +8,57 @@ This lesson covers the basic data types in Python, arithmetic with numbers, roun
 
 By the end of this lesson you will be able to:
 
-- Name the four basic data types and check the type of any value with `type()`
-- Use all seven arithmetic operators, including floor division and modulo
-- Predict the order in which Python evaluates an expression (operator precedence)
-- Update a variable with augmented assignment (`+=`, `-=`, `*=`)
-- Round numbers and format them for display with format specifiers
-- Clean and inspect text with string methods and the `in` operator
-- Read input from the user and convert it to the correct type
+- Name the four basic data types and check a value's type with `type()`
+- Use the seven maths operators, including `//` and `%`
+- Predict which part of a calculation Python does first
+- Update a variable with `+=`, `-=` and `*=`
+- Round numbers and show them neatly in f-strings
+- Clean and search text with string methods and `in`
+- Read what the user types and turn it into the right type
 
 ## Key Terms
 
 | Term | Meaning | Example |
 |---|---|---|
-| **Object** | A piece of data stored in memory, together with its type | `42`, `"Riya"` |
-| **Data type** | The kind of value an object is; it decides what you can do with the value | `int`, `str` |
+| **Object** | Any piece of data in Python; each one has a type | `42`, `"Riya"` |
+| **Data type** | The kind of value; it decides what you can do with it | `int`, `str` |
 | **Integer** (`int`) | A whole number, positive, negative or zero | `42`, `-7` |
-| **Float** (`float`) | A number with a decimal point (a floating-point number) | `99.5`, `3.0` |
-| **String** (`str`) | A sequence of characters (text), written in quotes | `"Pune"`, `"42"` |
-| **Boolean** (`bool`) | A type with exactly two values, `True` and `False` | `is_paid = True` |
-| **`type()`** | A built-in function that returns the type of a value | `type(42)` gives `<class 'int'>` |
-| **Operator** | A symbol that performs an operation on values | `+`, `*`, `//` |
-| **Operand** | A value that an operator acts on | in `7 + 3`, `7` and `3` |
-| **Arithmetic operator** | An operator that performs a mathematical calculation | `+ - * / // % **` |
-| **Floor division** (`//`) | Division that rounds the result down to the nearest whole number | `7 // 2` is `3` |
-| **Modulo** (`%`) | The operator that gives the remainder of a division | `7 % 2` is `1` |
+| **Float** (`float`) | A number with a decimal point | `99.5`, `3.0` |
+| **String** (`str`) | Text, written inside quotes | `"Pune"`, `"42"` |
+| **Boolean** (`bool`) | A type with only two values: `True` and `False` | `is_paid = True` |
+| **`type()`** | A built-in function that tells you a value's type | `type(42)` gives `<class 'int'>` |
+| **Operator** | A symbol that does something with values | `+`, `*`, `//` |
+| **Operand** | A value an operator works on | in `7 + 3`, `7` and `3` |
+| **Arithmetic operator** | An operator that does maths | `+ - * / // % **` |
+| **Floor division** (`//`) | Division that rounds the result down to a whole number | `7 // 2` is `3` |
+| **Modulo** (`%`) | Gives the remainder after division | `7 % 2` is `1` |
 | **Exponentiation** (`**`) | Raising a number to a power | `2 ** 3` is `8` |
-| **Operator precedence** | The rules that decide which operator is evaluated first | `*` before `+` |
-| **Augmented assignment** | An operator that updates a variable using its current value | `score += 5` |
-| **Floating-point precision** | The small rounding error that occurs because computers store decimals in binary | `0.1 + 0.2` |
-| **`round()`** | A built-in function that rounds a number to a given number of decimal places | `round(3.14159, 2)` |
-| **Format specifier** | Instructions after `:` inside an f-string's braces that control how a value is displayed | `{price:.2f}` |
+| **Operator precedence** | The rules for which operator runs first | `*` before `+` |
+| **Augmented assignment** | A short way to update a variable using its current value | `score += 5` |
+| **Floating-point precision** | A tiny error in decimals, because computers store numbers in binary | `0.1 + 0.2` |
+| **`round()`** | A built-in function that rounds a number | `round(3.14159, 2)` |
+| **Format specifier** | Instructions after `:` inside `{ }` that control how a value looks | `{price:.2f}` |
 | **Concatenation** | Joining strings end to end with `+` | `"Hi " + name` |
-| **`len()`** | A built-in function that returns the number of items in a value; for a string, the number of characters | `len("chai")` is `4` |
-| **Method** | A function that belongs to an object and is called on that object | `name.upper()` |
-| **Dot notation** | The syntax `object.method()` used to call a method | `email.strip()` |
-| **Immutable** | Cannot be changed after it is created; strings are immutable | `name.upper()` returns a new string |
-| **Return value** | The value a function or method gives back when it finishes | `len("abc")` returns `3` |
-| **Method chaining** | Calling several methods one after another in one expression | `email.strip().lower()` |
-| **Membership operator** (`in`) | An operator that checks whether one value is contained in another | `"@" in email` |
-| **`input()`** | A built-in function that pauses the program, reads a line typed by the user and returns it as a string | `input("Name: ")` |
-| **Prompt** | The text that `input()` displays to tell the user what to type | `"What is your name? "` |
-| **Type conversion** (casting) | Creating a value of one type from a value of another type | `int("24")` gives `24` |
-| **Truncate** | Cut off the decimal part of a number without rounding | `int(9.99)` is `9` |
-| **Exception** | An error that occurs while the program is running and stops it | `ValueError` |
-| **`ValueError`** | The exception raised when a value has the right type but an invalid content | `int("hello")` |
-| **`TypeError`** | The exception raised when an operation is used with a type it does not support | `"Age: " + 24` |
+| **`len()`** | A built-in function that counts items; for text, it counts characters | `len("chai")` is `4` |
+| **Method** | A function that belongs to a value and is called on it | `name.upper()` |
+| **Dot notation** | Writing `value.method()` to call a method | `email.strip()` |
+| **Immutable** | Cannot be changed once created; strings are immutable | `name.upper()` returns a new string |
+| **Return value** | The value a function or method gives back | `len("abc")` returns `3` |
+| **Method chaining** | Calling several methods one after another | `email.strip().lower()` |
+| **Membership operator** (`in`) | Checks whether one value is inside another | `"@" in email` |
+| **`input()`** | A built-in function that waits for the user to type a line and gives it back as a string | `input("Name: ")` |
+| **Prompt** | The text `input()` shows to tell the user what to type | `"What is your name? "` |
+| **Type conversion** (casting) | Making a value of one type from a value of another type | `int("24")` gives `24` |
+| **Truncate** | Cut off the decimal part, without rounding | `int(9.99)` is `9` |
+| **Exception** | An error that happens while the program runs and stops it | `ValueError` |
+| **`ValueError`** | The error when a value has the right type but wrong content | `int("hello")` |
+| **`TypeError`** | The error when an operation does not work with a type | `"Age: " + 24` |
 
 ---
 
 ## Recall
 
-Answer these questions from Day 1 before you continue.
+Answer these Day 1 questions before you start.
 
 1. What does the `=` sign do in Python?
 2. Why does `print("Hi {name}")` print `{name}` instead of the name? How do you fix it?
@@ -67,9 +67,9 @@ Answer these questions from Day 1 before you continue.
 <details>
 <summary>Answers</summary>
 
-1. It is the assignment operator. It binds the name on the left to the value on the right. It does not mean "is equal to".
-2. The `f` prefix is missing, so the braces are treated as ordinary text. Fix: `print(f"Hi {name}")`.
-3. `-----`. String repetition repeats the string five times.
+1. It stores the value on the right under the name on the left. It does not mean "is equal to".
+2. The `f` is missing, so the braces are just ordinary text. Fix: `print(f"Hi {name}")`.
+3. `-----`. The text is repeated five times.
 
 </details>
 
@@ -77,7 +77,7 @@ Answer these questions from Day 1 before you continue.
 
 ## 1. Data Types
 
-Every value in Python is an **object**: a piece of data stored in memory, together with its type. Every object has a **data type**. The type decides what the value represents and which operations are allowed on it. A price, a name and a yes/no answer are different kinds of data, so Python stores them as different types.
+Every value in Python is an **object**, and every object has a **data type**. The type decides what you can do with the value. A price, a name and a yes/no answer are different kinds of data, so they have different types.
 
 ![The four basic data types: int for whole numbers like 42, float for decimals like 3.14, str for text like Riya, and bool for True or False.](images/data-types.svg)
 
@@ -88,7 +88,7 @@ Every value in Python is an **object**: a piece of data stored in memory, togeth
 | `str` | string | `"Riya"`, `"42"` | names, messages, email addresses |
 | `bool` | Boolean | `True`, `False` | whether a user is logged in or an order is paid |
 
-The built-in function `type()` returns the type of any value:
+The built-in function `type()` tells you the type of a value:
 
 ```python
 print(type(42))
@@ -108,7 +108,7 @@ Output:
 <class 'str'>
 ```
 
-The last line matters. `"42"` is written in quotes, so it is a string: the character `4` followed by the character `2`. The integer `42` is a number you can calculate with. They look similar on screen, but they are different types and behave differently.
+Look at the last line. `"42"` is in quotes, so it is text: the character `4` and the character `2`. The integer `42` is a number you can do maths with. They look alike but behave differently.
 
 ```python
 print("42" * 3)
@@ -122,15 +122,15 @@ Output:
 126
 ```
 
-With a string, `*` performs repetition. With an integer, `*` performs multiplication. The same operator does different work depending on the type of its operands.
+With text, `*` repeats. With a number, `*` multiplies. The same operator does different work for different types.
 
 ---
 
 ## 2. Arithmetic Operators
 
-An **operator** is a symbol that performs an operation. The values it acts on are called **operands**. In `7 + 3`, the operator is `+` and the operands are `7` and `3`.
+An **operator** is a symbol like `+`. The values it works on are **operands**. In `7 + 3`, the operator is `+` and the operands are `7` and `3`.
 
-Python has seven **arithmetic operators**:
+Python has seven **arithmetic operators** (maths operators):
 
 | Operator | Name | Example | Result |
 |---|---|---|---|
@@ -142,16 +142,16 @@ Python has seven **arithmetic operators**:
 | `%` | modulo (remainder) | `7 % 2` | `1` |
 | `**` | exponentiation (power) | `2 ** 3` | `8` |
 
-Two rules to remember:
+Two things to remember:
 
-- `/` always returns a `float`, even when the division is exact. `6 / 2` is `3.0`, not `3`.
-- `//` rounds the result **down** to the nearest whole number. For negative numbers, "down" means towards negative infinity, so `-7 // 2` is `-4`, not `-3`.
+- `/` always gives a `float`, even when the answer is whole. `6 / 2` is `3.0`, not `3`.
+- `//` rounds **down**. For negative numbers this means away from zero, so `-7 // 2` is `-4`, not `-3`.
 
 ### Real-world example: floor division and modulo
 
 ![17 slices shared by 5 friends. The slices make three full rounds of 5, so 17 // 5 is 3, and 2 slices are left over, so 17 % 5 is 2. Together, 17 equals 5 times 3 plus 2.](images/floor-mod.svg)
 
-**Floor division** and **modulo** are used together to split a quantity into whole units and a remainder. A film running time is a common case:
+**Floor division** (`//`) and **modulo** (`%`) work well together. They split an amount into whole parts and a remainder. For example, a film's running time:
 
 ```python
 minutes = 135
@@ -166,9 +166,9 @@ Output:
 2h 15m
 ```
 
-`135 // 60` is `2` (two full hours). `135 % 60` is `15` (the minutes left after removing those two hours).
+`135 // 60` is `2` (two full hours). `135 % 60` is `15` (the minutes left over).
 
-The same idea applies to sharing items:
+The same idea works for sharing things:
 
 ```python
 slices = 17
@@ -182,11 +182,11 @@ Output:
 Each person gets 3, with 2 left over
 ```
 
-A common use of modulo is checking whether a number is even: `number % 2` is `0` for every even number and `1` for every odd number. You will use this on Day 3.
+Modulo also tells you if a number is even: `number % 2` is `0` for even numbers and `1` for odd numbers. You will use this on Day 3.
 
 ### Operator precedence
 
-When an expression contains several operators, Python follows **operator precedence**: a fixed order that decides which operation is evaluated first. It matches the order used in school mathematics (BODMAS).
+When a calculation has several operators, Python follows **operator precedence**: a fixed order for which part runs first. It is the same order you learned in school maths (BODMAS).
 
 ![Operator order from first to last: parentheses, then **, then * / // %, then + and -. So 2 + 3 * 4 works out 3 * 4 first to get 2 + 12, which is 14.](images/precedence.svg)
 
@@ -197,7 +197,7 @@ When an expression contains several operators, Python follows **operator precede
 | 3 | `*`, `/`, `//`, `%` |
 | 4 (lowest) | `+`, `-` |
 
-Operators with the same priority are evaluated from left to right.
+Operators with the same priority run from left to right.
 
 ```python
 print(2 + 3 * 4)
@@ -213,13 +213,13 @@ Output:
 3
 ```
 
-In the first line, `3 * 4` is evaluated first, then `2` is added. In the second line, the parentheses force the addition first. In the third line, both operators have the same priority, so Python works left to right: `(10 - 4) - 3`.
+In the first line, `3 * 4` runs first, then `2` is added. In the second line, the parentheses make the addition run first. In the third line, both operators have the same priority, so Python goes left to right: `(10 - 4) - 3`.
 
-If an expression is hard to read, add parentheses. They remove any doubt for both Python and the reader.
+If a calculation is hard to read, add parentheses. They make the order clear to everyone.
 
 ### Augmented assignment
 
-On Day 1 you updated a variable with `followers = followers + 1`. Python has a shorter form called **augmented assignment**. It combines an arithmetic operator with assignment.
+On Day 1 you wrote `followers = followers + 1`. Python has a shorter way to write this, called **augmented assignment**.
 
 ![score starts at 10. score += 5 makes it 15, score -= 2 makes it 13, and score *= 2 makes it 26. Each line is short for score = score, then the operator and the number.](images/augmented-steps.svg)
 
@@ -241,14 +241,14 @@ Output:
 26
 ```
 
-| Augmented form | Equivalent to |
+| Short form | Same as |
 |---|---|
 | `score += 5` | `score = score + 5` |
 | `score -= 2` | `score = score - 2` |
 | `score *= 2` | `score = score * 2` |
 | `score /= 2` | `score = score / 2` |
 
-Augmented assignment is the standard way to update counters and running totals.
+This is the usual way to update counters and totals.
 
 ---
 
@@ -256,7 +256,7 @@ Augmented assignment is the standard way to update counters and running totals.
 
 ### Floating-point precision
 
-Run this line:
+Try this line:
 
 ```python
 print(0.1 + 0.2)
@@ -268,11 +268,11 @@ Output:
 0.30000000000000004
 ```
 
-This is not a bug in Python. Computers store floats in binary (base 2), and many decimal fractions such as `0.1` cannot be represented exactly in binary. The tiny difference is called a **floating-point precision** error. It appears in every programming language. For this reason, you should always round floats before displaying them, especially money.
+This is not a bug. Computers store numbers in binary (only 0s and 1s), and some decimals, like `0.1`, cannot be stored exactly. The tiny difference is called a **floating-point precision** error. Every programming language has it. So always round decimals before you show them, especially money.
 
 ### `round()`
 
-The built-in function **`round()`** takes a number and the number of decimal places to keep:
+**`round()`** takes a number and how many decimal places to keep:
 
 ```python
 print(10 / 3)
@@ -288,13 +288,13 @@ Output:
 10
 ```
 
-When you omit the second argument, `round()` returns the nearest integer.
+Without the second value, `round()` gives the nearest whole number.
 
-One detail: when a number is exactly halfway, `round()` rounds to the nearest **even** number. `round(2.5)` is `2` and `round(3.5)` is `4`. This method is called "round half to even" and it reduces bias when many values are rounded.
+One surprise: when a number is exactly halfway, `round()` goes to the nearest **even** number. So `round(2.5)` is `2`, but `round(3.5)` is `4`.
 
 ### Format specifiers
 
-`round()` changes the value. Often you only want to change how the value is **displayed**. For that, use a **format specifier**: instructions written after a colon `:` inside the braces of an f-string.
+`round()` changes the value. Often you only want to change how it **looks**. For that, use a **format specifier**: instructions after a colon `:` inside the braces of an f-string.
 
 ![The f-string f"Rs. {amount:,.2f}" with amount 1234567.891. Inside the braces, amount is the value, the colon starts the format, the comma adds thousands separators, .2 keeps 2 decimal places and f shows a fixed decimal number. The output is Rs. 1,234,567.89.](images/format-spec.svg)
 
@@ -315,16 +315,16 @@ Rs. 1,234,567.89
 8,760
 ```
 
-How to read the format specifier `:,.2f`:
+How to read `:,.2f`:
 
 | Part | Meaning |
 |---|---|
-| `:` | starts the format specifier |
-| `,` | insert a comma as the thousands separator |
+| `:` | starts the format instructions |
+| `,` | put commas between thousands |
 | `.2` | show 2 digits after the decimal point |
-| `f` | display the value as a fixed-point (decimal) number |
+| `f` | show the value as a decimal number |
 
-`f"{price:.2f}"` is the most common way to display money in Python.
+`f"{price:.2f}"` is the usual way to show money in Python.
 
 ---
 
@@ -334,7 +334,7 @@ How to read the format specifier `:,.2f`:
 
 ![Concatenation: "Virat" plus a space plus "Kohli" gives "Virat Kohli". Repetition: "Go " times 3 gives "Go Go Go " with three copies side by side.](images/str-plus-times.svg)
 
-**Concatenation** joins strings end to end with `+`. Repetition repeats a string with `*`. You met both briefly on Day 1.
+**Concatenation** joins strings with `+`. **Repetition** repeats a string with `*`. You met both on Day 1.
 
 ```python
 first_name = "Virat"
@@ -353,7 +353,7 @@ Go Go Go
 
 ### Length with `len()`
 
-The built-in function **`len()`** returns the number of characters in a string. Spaces and symbols count as characters.
+**`len()`** counts the characters in a string. Spaces and symbols count too.
 
 ```python
 password = "chai123"
@@ -366,17 +366,17 @@ Output:
 7
 ```
 
-Every "password must contain at least 8 characters" rule on a website is implemented with a length check like this.
+A website rule like "password must have at least 8 characters" uses a length check like this.
 
 ### Methods and dot notation
 
-A **method** is a function that belongs to an object. You call it with **dot notation**: the object, a dot, the method name, and parentheses.
+A **method** is a function that belongs to a value. You call it with **dot notation**: the value, a dot, the method name, and parentheses.
 
 ```
 value.method_name()
 ```
 
-Strings have many methods. The square brackets in the output below are printed only to make the spaces at the start and end visible.
+Strings have many methods. The square brackets below are only there so you can see the spaces at the start and end.
 
 ```python
 message = "  Hello Python World  "
@@ -402,18 +402,18 @@ Output:
 |---|---|
 | `.upper()` | a copy with all letters in uppercase |
 | `.lower()` | a copy with all letters in lowercase |
-| `.strip()` | a copy with whitespace (spaces, tabs and line breaks) removed from both ends |
-| `.title()` | a copy with the first letter of each word in uppercase |
+| `.strip()` | a copy with spaces (and tabs and line breaks) removed from both ends |
+| `.title()` | a copy with the first letter of each word in capitals |
 | `.replace(old, new)` | a copy with every `old` replaced by `new` |
 | `.count(text)` | the number of times `text` appears |
 | `.startswith(text)` | `True` if the string begins with `text` |
 | `.endswith(text)` | `True` if the string ends with `text` |
 
-Notice that `'Python'` is written with single quotes inside the f-string. The f-string itself uses double quotes, so a different quote character is used inside to avoid ending the string early.
+Notice the single quotes in `'Python'`. The f-string uses double quotes, so we use single quotes inside it. Otherwise Python would think the string ended early.
 
 ### Strings are immutable
 
-Strings are **immutable**: once a string is created, it cannot be changed. A method such as `.upper()` does not modify the original string. It creates a new string and gives it back as its **return value**.
+Strings are **immutable**: once created, they cannot be changed. A method like `.upper()` does not change the original. It makes a new string and gives it back. That is its **return value**.
 
 ![Left: name.upper() makes a new string "RIYA" but it is not saved, so name still holds "riya" and print(name) shows riya. Right: name = name.upper() stores the new string, so name now refers to "RIYA" and print(name) shows RIYA.](images/string-immutable.svg)
 
@@ -433,15 +433,15 @@ riya
 RIYA
 ```
 
-The second line creates `"RIYA"`, but the result is not stored anywhere, so it is lost. To keep the result, assign it to a variable, as in `name = name.upper()`.
+The second line makes `"RIYA"`, but does not store it, so it is lost. To keep it, assign it: `name = name.upper()`.
 
 ### Method chaining
 
-Because each string method returns a new string, you can call another method on that result straight away. This is called **method chaining**. Python evaluates the chain from left to right.
+Each string method gives back a new string. So you can call another method on it straight away. This is **method chaining**. Python runs the chain from left to right.
 
 ### Real-world example: cleaning user input
 
-Users often type extra spaces or mixed capital letters. Applications clean such input before saving it, so that the same email address is always stored in the same form.
+People often type extra spaces or random capital letters. Apps clean this up before saving, so the same email is always stored the same way.
 
 ![email.strip().lower() runs from left to right. The typed text "   Riya.Sharma@Gmail.COM  " goes through strip(), which removes the spaces at both ends, then lower(), which makes every letter lowercase, giving "riya.sharma@gmail.com".](images/method-chain.svg)
 
@@ -457,11 +457,11 @@ Output:
 riya.sharma@gmail.com
 ```
 
-`email.strip()` returns `"Riya.Sharma@Gmail.COM"`. Then `.lower()` is called on that result and returns `"riya.sharma@gmail.com"`. Sign-up forms on most websites perform this same normalisation.
+`email.strip()` gives `"Riya.Sharma@Gmail.COM"`. Then `.lower()` runs on that and gives `"riya.sharma@gmail.com"`.
 
 ### The membership operator `in`
 
-The **membership operator** `in` checks whether one string appears inside another. It returns a Boolean. The operator `not in` returns the opposite result.
+The **membership operator** `in` checks if one string is inside another. It gives `True` or `False`. `not in` gives the opposite.
 
 ```python
 post = "I love Python and chai"
@@ -483,13 +483,13 @@ True
 False
 ```
 
-The second result is `False` because string comparison is case-sensitive, just as variable names are (Day 1): `"python"` and `"Python"` are different strings. To search without regard to case, convert the text first, for example `"python" in post.lower()`.
+The second result is `False` because capital letters matter: `"python"` and `"Python"` are different. To ignore capitals, make the text lowercase first: `"python" in post.lower()`.
 
 ---
 
 ## 5. Reading Input with `input()`
 
-The built-in function **`input()`** displays a prompt, pauses the program, waits for the user to type a line and press Enter, and then returns what was typed.
+**`input()`** shows a message, waits for the user to type something and press Enter, and then gives back what they typed.
 
 ```python
 name = input("What is your name? ")
@@ -503,13 +503,15 @@ What is your name? Arjun
 Nice to meet you, Arjun.
 ```
 
-The text inside the parentheses is the **prompt**. Add a space at the end of the prompt so that the user's typing does not touch the question.
+The text inside the parentheses is the **prompt**. End it with a space so the user's typing does not touch the question.
 
 ### `input()` always returns a string
 
-This is the most common source of errors for beginners. Whatever the user types, even digits, `input()` returns a `str`.
+This causes many beginner errors. Whatever the user types, even digits, `input()` gives back a `str`.
 
 ![You type 24, but input() returns the text "24", a str. Adding 1 to that text fails with a TypeError. Converting it first with int("24") gives the number 24, and 24 + 1 gives 25.](images/input-text.svg)
+
+The wrong way:
 
 ```python
 age = input("Your age? ")   # the user types 24
@@ -522,9 +524,9 @@ Result:
 TypeError: can only concatenate str (not "int") to str
 ```
 
-`age` holds the string `"24"`, not the integer `24`. The `+` operator cannot combine a string and an integer, so Python raises a **`TypeError`**: the operation is not supported for these types.
+`age` holds the text `"24"`, not the number `24`. `+` cannot join text and a number, so Python stops with a **`TypeError`**.
 
-The fix is to convert the input to a number before using it:
+The right way is to turn the input into a number first:
 
 ```python
 age = int(input("Your age? "))   # the user types 24
@@ -538,7 +540,7 @@ Your age? 24
 Next year you will be 25
 ```
 
-Read `int(input(...))` from the inside out. First `input()` returns the text `"24"`. Then `int()` converts that text to the integer `24`.
+Read `int(input(...))` from the inside out. First `input()` gives the text `"24"`. Then `int()` turns it into the number `24`.
 
 ---
 
@@ -546,7 +548,7 @@ Read `int(input(...))` from the inside out. First `input()` returns the text `"2
 
 ![The four conversion functions from the lesson table: int("42") gives the integer 42, float("99.5") gives the float 99.5, str(42) gives the string "42", and bool(0) gives False.](images/type-conversion.svg)
 
-**Type conversion**, also called **casting**, means creating a value of one type from a value of another type. Python provides a built-in function for each basic type:
+**Type conversion** (also called **casting**) means making a value of one type from a value of another. There is a built-in function for each basic type:
 
 | Function | Converts to | Example | Result |
 |---|---|---|---|
@@ -569,11 +571,11 @@ Output:
 3.0
 ```
 
-`int()` on a float does not round. It **truncates**: it removes the decimal part. Use `round()` when you want the nearest whole number.
+`int()` does not round. It **truncates**: it just cuts off the decimal part. Use `round()` when you want the nearest whole number.
 
 ### `ValueError`
 
-If the text cannot be read as a number, the conversion fails with a **`ValueError`**. The type is correct (it is a string), but its content is not a valid number.
+If the text is not a number, the conversion fails with a **`ValueError`**. The type is fine (it is a string), but what it says is not a number.
 
 ![Three conversions. int("hello") fails with a ValueError because hello is not a number. int("12.5") also fails, because int() does not accept a decimal point. float("12.5") works and gives 12.5.](images/valueerror-cases.svg)
 
@@ -587,15 +589,15 @@ Result:
 ValueError: invalid literal for int() with base 10: 'hello'
 ```
 
-`int()` also rejects text that contains a decimal point, such as `int("12.5")`. Use `float()` for values that may contain decimals, such as prices.
+`int()` also fails on text with a decimal point, such as `int("12.5")`. Use `float()` for values that may have decimals, such as prices.
 
-An error that occurs while a program is running is called an **exception**. `ValueError` and `TypeError` are both exceptions. On Day 10 you will learn how to handle exceptions so that the program does not stop.
+An error that happens while a program runs is called an **exception**. `ValueError` and `TypeError` are exceptions. On Day 10 you will learn how to handle them so the program keeps going.
 
 ---
 
 ## 7. Combined Example: Fuel Cost Calculator
 
-This program reads two values from the user, calculates the fuel needed for a trip, and displays a formatted result.
+This program asks for two values, works out the petrol needed for a trip, and shows the result neatly.
 
 ```python
 # Fuel cost calculator for a road trip
@@ -625,9 +627,9 @@ Total cost    : Rs. 828.33
 
 How it works:
 
-1. Each `input()` returns a string. `float()` converts it, because a distance or mileage can contain decimals.
+1. Each `input()` gives a string. `float()` turns it into a number, because distance and mileage can have decimals.
 2. `distance / mileage` gives the litres needed: `7.777...`.
-3. The format specifier `:.2f` displays it with two decimal places, and `:,.2f` adds a thousands separator to the cost.
+3. `:.2f` shows two decimal places, and `:,.2f` also adds commas to the cost.
 
 ---
 
@@ -639,48 +641,48 @@ How it works:
 | `"Age: " + 24` | `TypeError: can only concatenate str (not "int") to str` | `+` cannot join a string and an integer | use an f-string: `f"Age: {age}"` |
 | `int("12.5")` | `ValueError: invalid literal for int() with base 10: '12.5'` | `int()` cannot read a decimal point | use `float("12.5")` |
 | `int("hello")` | `ValueError: invalid literal for int() with base 10: 'hello'` | the text is not a number | check what the user typed |
-| `10 / 0` | `ZeroDivisionError: division by zero` | division by zero is undefined | make sure the divisor is not `0` |
-| `name.upper()` on its own line | no error, but `name` is unchanged | strings are immutable; the new string was discarded | `name = name.upper()` |
+| `10 / 0` | `ZeroDivisionError: division by zero` | you cannot divide by zero | make sure you never divide by `0` |
+| `name.upper()` on its own line | no error, but `name` is unchanged | the new string was not stored | `name = name.upper()` |
 | `7 / 2` expected to give `3` | no error, but the result is `3.5` | `/` always returns a float | use `//` for floor division |
-| `int(9.99)` expected to give `10` | no error, but the result is `9` | `int()` truncates | use `round(9.99)` |
+| `int(9.99)` expected to give `10` | no error, but the result is `9` | `int()` cuts off the decimals | use `round(9.99)` |
 
 ---
 
 ## Summary
 
 ```python
-type(x)                     # the type of x: int, float, str, bool
+type(value)                 # int, float, str or bool
 +  -  *  /  //  %  **       # arithmetic operators; / always returns a float
 (2 + 3) * 4                 # parentheses control precedence
 total += 5                  # augmented assignment
-round(x, 2)                 # round to 2 decimal places
-f"{x:.2f}"                  # display with 2 decimal places
-f"{x:,.2f}"                 # 1,234.50
+round(value, 2)             # round to 2 decimal places
+f"{value:.2f}"              # show 2 decimal places
+f"{value:,.2f}"             # 1,234.50
 len(text)                   # number of characters
 text.upper()  text.lower()  text.strip()  text.title()
 text.replace(old, new)  text.count(sub)  text.startswith(sub)  text.endswith(sub)
 text = text.strip().lower() # method chaining; store the result
 "word" in text              # membership test, returns True or False
 input("Prompt: ")           # always returns a str
-int(x)  float(x)  str(x)    # type conversion
+int(value)  float(value)  str(value)   # type conversion
 ```
 
 ---
 
 ## Self-Check
 
-Answer each question before opening the answers.
+Answer each question before you open the answers.
 
 **1.** What is the result of `17 % 5`?
 
-**2.** What type of value does `input()` return, regardless of what the user types?
+**2.** What type of value does `input()` give back, whatever the user types?
 
 **3.** What does this code print?
 
 ```python
-x = "5"
-y = 5
-print(x * 3, y * 3)
+text = "5"
+number = 5
+print(text * 3, number * 3)
 ```
 
 **4.** How do you display `3.14159` as `3.14` inside an f-string?
@@ -696,11 +698,11 @@ print(city)
 <details>
 <summary>Answers</summary>
 
-1. `2`. 17 divided by 5 is 3 with a remainder of 2, and `%` returns the remainder.
-2. `str`. You must convert it with `int()` or `float()` before doing arithmetic.
-3. `555 15`. With a string operand, `*` repeats the text. With an integer operand, it multiplies.
-4. `f"{3.14159:.2f}"`. The format specifier `.2f` shows two decimal places.
-5. Strings are immutable, so the methods return a new string, and that return value is never stored. Fix: `city = city.strip().title()`.
+1. `2`. 17 divided by 5 is 3, with 2 left over. `%` gives what is left over.
+2. `str`. Turn it into a number with `int()` or `float()` before doing maths.
+3. `555 15`. With text, `*` repeats. With a number, it multiplies.
+4. `f"{3.14159:.2f}"`. `.2f` shows two decimal places.
+5. The methods give back a new string, but it is never stored, so `city` is unchanged. Fix: `city = city.strip().title()`.
 
 </details>
 

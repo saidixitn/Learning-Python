@@ -6,9 +6,43 @@
 - Attempt each exercise for at least 20 minutes before opening a hint.
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 6 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
-- Put the `Node` class and the `build` and `show` helpers from lesson Sections 2 and 3 at the top of every file. The tests use them.
-- Treat every exercise as an interview question. Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
+- Put the `Node` class and the `build` and `show` helpers below (from lesson Sections 2 and 3) at the top of every file. The tests use them.
+- Before coding, write a comment with: the problem in your own words, two examples (one of them an edge case such as an empty list), and the simplest slow idea. After coding, add a comment with the time and space complexity.
 - Draw the list on paper first. Boxes for nodes, arrows for `next`, and a label under each box for every pointer (`cur`, `prev`, `slow`, `fast`). Redraw after each step.
+
+The helpers. `build(values)` turns a Python list into a linked list and returns its head. `show(head)` returns the list as text, such as `1 -> 2 -> None`:
+
+```python
+class Node:
+    def __init__(self, value, next_node=None):
+        self.value = value
+        self.next = next_node
+
+
+def build(values):
+    head = None
+    for value in reversed(values):
+        head = Node(value, head)
+    return head
+
+
+def show(head):
+    parts = []
+    cur = head
+    while cur is not None:
+        parts.append(str(cur.value))
+        cur = cur.next
+    return " -> ".join(parts + ["None"])
+
+
+print(show(build([1, 2])))
+```
+
+Output:
+
+```
+1 -> 2 -> None
+```
 
 ---
 
@@ -16,7 +50,11 @@
 
 ### Exercise 1: Playlist stats
 
-Write three functions that walk a linked list: `to_list(head)` returns the values as a Python list, `contains(head, target)` returns `True` or `False`, and `last_value(head)` returns the value of the last node, or `None` for an empty list.
+Write three functions that walk a linked list:
+
+- `to_list(head)` returns the values as a Python list.
+- `contains(head, target)` returns `True` if a node holds `target`, otherwise `False`.
+- `last_value(head)` returns the value of the last node, or `None` for an empty list.
 
 ```python
 songs = build(["Intro", "Sunrise", "Monsoon"])
@@ -47,18 +85,18 @@ For `last_value`, stop one step earlier: loop `while cur.next:` so that `cur` en
 
 ### Exercise 2: Insert at a position
 
-Write `insert_at(head, index, value)` that inserts a new node so that it ends up at position `index` (0 is the front), and returns the head. An index equal to the length adds at the end. A larger index raises `IndexError("index out of range")`.
+Write `insert_at(head, index, value)` that inserts a new node so that it ends up at position `index` (0 is the front), and returns the head. `index` is 0 or more. An index equal to the length adds at the end. A larger index raises `IndexError("index out of range")`.
 
 ```python
-h = build([10, 20, 30])
-h = insert_at(h, 0, 5)
-h = insert_at(h, 2, 15)
-h = insert_at(h, 5, 40)
-print(show(h))
+numbers = build([10, 20, 30])
+numbers = insert_at(numbers, 0, 5)
+numbers = insert_at(numbers, 2, 15)
+numbers = insert_at(numbers, 5, 40)
+print(show(numbers))
 try:
-    insert_at(h, 9, 99)
-except IndexError as e:
-    print("IndexError:", e)
+    insert_at(numbers, 9, 99)
+except IndexError as err:
+    print("IndexError:", err)
 ```
 
 Expected output:
@@ -82,7 +120,7 @@ Start `cur` on the dummy and move it `index` times. If `cur` becomes `None` duri
 
 ### Exercise 3: Remove duplicates from a sorted list
 
-A sorted linked list may contain repeated values, such as song ratings collected in order. Write `dedupe_sorted(head)` that removes the repeats in place, keeping one node of each value, and returns the head. Use O(1) extra space: no set.
+A sorted linked list may contain repeated values. Write `dedupe_sorted(head)` that removes the repeats in place, keeping one node of each value, and returns the head. Use O(1) extra space: no set.
 
 ```python
 print(show(dedupe_sorted(build([1, 1, 2, 3, 3, 3, 4]))))
@@ -114,7 +152,7 @@ When `cur.next` has the same value as `cur`, skip it with `cur.next = cur.next.n
 
 ### Exercise 4: Palindrome linked list
 
-Write `is_palindrome(head)` that returns `True` if the values read the same forwards and backwards. Copying the values into a Python list is the O(n) space idea; your final version must use O(1) extra space.
+Write `is_palindrome(head)` that returns `True` if the values read the same forwards and backwards, otherwise `False`. An empty list counts as a palindrome. Copying the values into a Python list uses O(n) space; your final version must use O(1) extra space.
 
 ```python
 print(is_palindrome(build(["r", "a", "c", "e", "c", "a", "r"])))
@@ -139,14 +177,14 @@ Three techniques from the lesson, one after another: find the middle with fast a
 
 <details><summary>Hint 2</summary>
 
-Compare while the reversed second half still has nodes. With an odd length the middle node ends up in the second half and is compared with itself, which is fine. In an interview, mention that a polite function would reverse the second half back afterwards, so the caller's list is not left changed.
+Compare while the reversed second half still has nodes. With an odd length, the middle node ends up in the second half and is compared with itself, which is fine. A careful function reverses the second half back afterwards, so the caller's list is left unchanged.
 </details>
 
 ---
 
 ### Exercise 5: Add two big numbers
 
-A number is stored as a linked list of digits, **in reverse order**: 342 is `2 -> 4 -> 3`. Programs that handle numbers too long for a fixed-size integer can store them as chains of digits like this. Write `add_numbers(a, b)` that returns the sum as a new list in the same format.
+A number is stored as a linked list of digits, **in reverse order**: 342 is `2 -> 4 -> 3`. Write `add_numbers(first, second)` that adds two such numbers and returns the sum as a new linked list in the same format. Each list has at least one node. Do not convert the lists to Python integers.
 
 ```python
 print(show(add_numbers(build([2, 4, 3]), build([5, 6, 4]))))
@@ -164,19 +202,19 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-This is the column addition you learned at school, starting from the ones digit. Because the lists are reversed, the ones digits are the heads. Keep a `carry` of 0 or 1 between columns. `divmod(total, 10)` gives the new carry and the digit.
+This is column addition, starting from the ones digit. Because the lists are reversed, the ones digits are the heads. Keep a `carry` of 0 or 1 between columns. `divmod(total, 10)` gives the new carry and the digit.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Build the result with a dummy node and a `tail` pointer. Keep looping while `a` or `b` or `carry` is still non-zero; treat a finished list as digit 0. The last test needs the final carry to make a new node.
+Build the result with a dummy node and a `tail` pointer. Keep looping while `first` or `second` has nodes left, or `carry` is not zero. Treat a finished list as digit 0. The second test needs the final carry to make a new node.
 </details>
 
 ---
 
 ### Exercise 6: Urgent first
 
-A support queue holds ticket priorities. Write `partition(head, x)` that moves every node with a value less than `x` before every node with a value of at least `x`. Inside each group, keep the original order. Rearrange the existing nodes; do not create new ones.
+A support queue holds ticket priorities. Write `partition(head, limit)` that returns a list where every node with a value less than `limit` comes before every node with a value of `limit` or more. Inside each group, keep the original order. Rearrange the existing nodes; do not create new ones.
 
 ```python
 print(show(partition(build([1, 4, 3, 2, 5, 2]), 3)))
@@ -208,7 +246,7 @@ At the end, connect the tail of the small list to the first real node of the big
 
 ### Exercise 7: Reverse in groups of k
 
-Write `reverse_k_group(head, k)` that reverses the nodes `k` at a time and returns the new head. If fewer than `k` nodes are left at the end, leave them as they are. Use O(1) extra space.
+Write `reverse_k_group(head, k)` that reverses the nodes `k` at a time and returns the new head. `k` is 1 or more. If fewer than `k` nodes are left at the end, leave them as they are. Use O(1) extra space.
 
 ```python
 print(show(reverse_k_group(build([1, 2, 3, 4, 5]), 2)))
@@ -238,15 +276,15 @@ Start the reversal with `prev` set to the node **after** the group, not `None`. 
 
 ### Exercise 8: Where two lists join
 
-Two linked lists may share their tail: from some node onwards they are the very same nodes, like two train lines that merge into one track. Write `get_intersection(a, b)` that returns the first shared node, or `None` if they never join. Compare nodes with `is`. Aim for O(a + b) time and O(1) space.
+Two linked lists may share their tail: from some node onwards they are the very same node objects, like two train lines that merge into one track. Write `get_intersection(first, second)` that returns the first shared node, or `None` if they never join. Compare nodes with `is`, not values. Aim for O(m + n) time, where m and n are the two lengths, and O(1) space.
 
 ```python
 shared = build([8, 4, 5])
-a = Node(4, Node(1, shared))
-b = Node(5, Node(6, Node(1, shared)))
-print(get_intersection(a, b).value)
+line_one = Node(4, Node(1, shared))
+line_two = Node(5, Node(6, Node(1, shared)))
+print(get_intersection(line_one, line_two).value)
 print(get_intersection(build([1, 2]), build([1, 2])))
-print(get_intersection(a, shared).value)
+print(get_intersection(line_one, shared).value)
 ```
 
 Expected output:
@@ -259,12 +297,12 @@ None
 
 <details><summary>Hint 1</summary>
 
-The easy version stores every node of `a` in a set, then walks `b` until it finds a node in the set: O(a + b) time but O(a) space. Start there. Note that the second test has equal values but no shared nodes.
+The easy version stores every node of `first` in a set, then walks `second` until it finds a node in the set: O(m + n) time but O(m) space. Start there. Note that the second test has equal values but no shared nodes.
 </details>
 
 <details><summary>Hint 2</summary>
 
-The O(1) space trick: walk two pointers, one from each head. When a pointer reaches the end, send it to the start of the **other** list. Both then walk exactly `a + b` nodes in total, so they arrive at the joining node at the same moment, or at `None` together if there is none.
+For O(1) space, walk two pointers, one from each head. When a pointer reaches the end, send it to the start of the **other** list. Both then walk the same total distance, so they arrive at the joining node at the same moment, or at `None` together if there is none.
 </details>
 
 ---
@@ -281,30 +319,30 @@ Build the play queue of a music app, with previous and next buttons, "play next"
 - [ ] `play_next(title)` inserts a song right after the current song in O(1)
 - [ ] `next()` and `prev()` move the current song and return its title, or return `None` and stay put when there is no song in that direction
 - [ ] `remove(title)` removes a song. If it was the current song, the song after it becomes current (or the one before it, if it was the last)
-- [ ] `show()` returns the queue as text with the current song in square brackets
+- [ ] `show()` returns the queue as text, titles joined by ` -> `, with the current song in square brackets
 - [ ] `recently_played()` returns the last 3 different songs that became current (through `add`, `next()` or `prev()`), newest first, using an `OrderedDict` as an LRU (lesson Section 14)
 - [ ] A comment at the top states the time complexity of every method
 
 Example script and output:
 
 ```python
-q = MusicQueue()
+player = MusicQueue()
 for title in ["Intro", "Sunrise", "Monsoon", "Outro"]:
-    q.add(title)
-print(q.show())
-q.next()
-q.next()
-print(q.show())
-q.play_next("City Lights")
-print(q.show())
-q.remove("Sunrise")
-print(q.prev())
-print(q.show())
-q.next()
-q.next()
-print(q.show())
-print(q.next(), q.next())
-print(q.recently_played())
+    player.add(title)
+print(player.show())
+player.next()
+player.next()
+print(player.show())
+player.play_next("City Lights")
+print(player.show())
+player.remove("Sunrise")
+print(player.prev())
+print(player.show())
+player.next()
+player.next()
+print(player.show())
+print(player.next(), player.next())
+print(player.recently_played())
 ```
 
 ```
@@ -332,7 +370,7 @@ Write a second helper `_play(node)` that sets the current node and records the t
 
 - Add `move_up(title)` that swaps a song with the one before it, by changing arrows only, never values.
 - Add `shuffle()` that puts the songs in a random order in O(n) using `random.shuffle` on a list of nodes, then relinks them.
-- Add `__len__` and `__iter__` so that `len(q)` is O(1) and `for title in q:` works.
+- Add `__len__` and `__iter__` so that `len(player)` is O(1) and `for title in player:` works.
 
 ---
 

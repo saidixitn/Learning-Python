@@ -6,8 +6,8 @@
 - Attempt each exercise for at least 20 minutes before opening a hint.
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 2 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
-- Treat every exercise as an interview question. Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
-- Draw the input on paper first. Boxes for list items, arrows for the steps.
+- Before coding, write a comment with: the problem in your own words, two examples (one of them an edge case such as an empty list), and the simplest slow idea. After coding, add a comment with the time and space complexity.
+- Draw the input on paper first: boxes for list items, arrows for the steps.
 
 ---
 
@@ -15,7 +15,10 @@
 
 ### Exercise 1: Step counter ranges
 
-A fitness app stores the steps you walked each day. Write `build_prefix(nums)`, which returns the prefix sum list (starting with 0), and `range_sum(prefix, l, r)`, which returns the total from day `l` to day `r`, both included, in O(1).
+A fitness app stores the steps you walked each day. Write two functions:
+
+- `build_prefix(nums)` returns the prefix sum list, starting with 0.
+- `range_sum(prefix, start, end)` returns the total from day `start` to day `end`, both included, in O(1).
 
 ```python
 steps = [4200, 8100, 6000, 3500, 9900, 7300, 5000]
@@ -42,14 +45,14 @@ Start the prefix list with `[0]`. For each number, append the last prefix value 
 
 <details><summary>Hint 2</summary>
 
-`prefix[i]` is the total of everything before index `i`. So the total of `l..r` is everything before `r + 1` minus everything before `l`.
+`prefix[i]` is the total of everything before index `i`. So the total of `start..end` is everything before `end + 1` minus everything before `start`.
 </details>
 
 ---
 
 ### Exercise 2: Rotate a playlist left, in place
 
-Write `rotate_left(a, k)`, which moves the first `k` items to the end, in place, with O(1) extra space. It returns nothing. Slicing such as `a[k:] + a[:k]` is not allowed. It must work when `k` is larger than the list, and on an empty list.
+Write `rotate_left(nums, k)`. It moves the first `k` items to the end, in place, with O(1) extra space, and returns nothing. Slicing such as `nums[k:] + nums[:k]` is not allowed. It must work when `k` is larger than the list, and on an empty list.
 
 ```python
 songs = ["intro", "rain", "drive", "home", "outro"]
@@ -73,7 +76,7 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Write a helper `reverse_range(a, lo, hi)` that swaps from both ends inwards. Rotating left uses the same three reversals as rotating right, in a different order.
+Write a helper `reverse_range(nums, lo, hi)` that swaps from both ends inwards. Rotating left uses the same three reversals as rotating right, in a different order.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -85,7 +88,11 @@ Try it on paper with `[1, 2, 3, 4, 5]` and `k = 2`; the goal is `[3, 4, 5, 1, 2]
 
 ### Exercise 3: Seat map
 
-Write `make_hall(rows, cols)`, which returns a grid of `"."` strings, `book(hall, r, c)`, which marks a seat `"X"` and returns `True`, or returns `False` if the seat is already taken or outside the hall, and `show(hall)`, which prints each row with spaces between the seats.
+Write three functions:
+
+- `make_hall(rows, cols)` returns a grid of `"."` strings: `rows` lists of `cols` seats each.
+- `book(hall, row, col)` marks that seat `"X"` and returns `True`. It returns `False`, and changes nothing, if the seat is already taken or outside the hall.
+- `show(hall)` prints each row on its own line, with a space between seats. It returns nothing.
 
 ```python
 hall = make_hall(3, 5)
@@ -109,7 +116,7 @@ If booking seat `(0, 0)` puts an `X` in every row, you built the grid with `*` o
 
 <details><summary>Hint 2</summary>
 
-Check the bounds before you read the seat: `0 <= r < len(hall)` and `0 <= c < len(hall[0])`. To print a row, use `" ".join(row)`.
+Check the bounds before you read the seat: `0 <= row < len(hall)` and `0 <= col < len(hall[0])`. To print a row, use `" ".join(...)` on it.
 </details>
 
 ---
@@ -118,15 +125,15 @@ Check the bounds before you read the seat: `0 <= r < len(hall)` and `0 <= c < le
 
 ### Exercise 4: Remove bad readings in place
 
-A sensor writes `-1` when a reading fails. Write `remove_value(a, val)`, which removes every `val` from `a` in place, keeps the order of the other items, and returns `k`, the number of items kept. The first `k` items of `a` must be the kept items; what comes after them does not matter. Use O(n) time and O(1) extra space, and do not call `remove()` or `pop()`.
+A sensor writes `-1` when a reading fails. Write `remove_value(nums, value)`. It removes every `value` from `nums` in place, keeps the order of the other items, and returns the number of items kept. If it keeps `kept` items, they must be the first `kept` items of `nums`; what comes after them does not matter. Use O(n) time and O(1) extra space, and do not call `remove()` or `pop()`.
 
 ```python
 readings = [3, -1, 7, -1, -1, 8, 2, -1]
-k = remove_value(readings, -1)
-print(k, readings[:k])
+kept = remove_value(readings, -1)
+print(kept, readings[:kept])
 same = [5, 5, 5]
-k = remove_value(same, 5)
-print(k, same[:k])
+kept = remove_value(same, 5)
+print(kept, same[:kept])
 print(remove_value([1, 2, 3], 9))
 ```
 
@@ -145,14 +152,14 @@ This is the read and write pointer pattern from Move Zeroes. The read pointer vi
 
 <details><summary>Hint 2</summary>
 
-You do not need to swap here, because the items after `k` do not matter. Copy the kept item to `a[write]` and move `write` forward. At the end, `write` is `k`.
+You do not need to swap here, because the items after the kept ones do not matter. Copy the kept item to `nums[write]` and move `write` forward. At the end, `write` is the number kept.
 </details>
 
 ---
 
 ### Exercise 5: Where is the best run?
 
-Extend Kadane's algorithm. Write `max_subarray_range(nums)`, which returns a tuple `(best, start, end)`: the largest subarray sum and the first and last index of that subarray. If two runs tie, keep the one found first.
+Extend Kadane's algorithm. Write `max_subarray_range(nums)`. It returns a tuple `(best, start, end)`: the largest subarray sum, and the first and last index of that subarray. If two runs have the same sum, return the one found first. `nums` has at least one number.
 
 ```python
 print(max_subarray_range([-2, 1, -3, 4, -1, 2, 1, -5, 4]))
@@ -170,7 +177,7 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Keep a variable `start` for where the current run began. When starting fresh at `i` is better than extending (`x > cur + x`), set `start = i`.
+Keep a variable `start` for where the current run began. When starting fresh at `i` is better than extending (`nums[i] > cur + nums[i]`), set `start = i`.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -182,7 +189,7 @@ Only update `best`, and copy `start` and `i` into the saved answer, when `cur` i
 
 ### Exercise 6: Compress a string
 
-Write `compress(s)`, which replaces each run of the same character with the character and the length of the run, so `"aaab"` becomes `"a3b1"`. If the result is not shorter than `s`, return `s` unchanged. It must run in O(n) time.
+Write `compress(text)`. It returns a new string where each run of the same character is replaced by the character and the length of the run, so `"aaab"` becomes `"a3b1"`. If the result is not shorter than `text`, return `text` unchanged. It must run in O(n) time.
 
 ```python
 print(compress("aaabccdddd"))
@@ -204,7 +211,7 @@ The last line of the output is empty, because the empty string is printed.
 
 <details><summary>Hint 1</summary>
 
-Walk through the string with an index `i`. From `i`, move a second index `j` forward while `s[j] == s[i]`. The run length is `j - i`. Then jump `i` to `j`.
+Walk through the string with an index `i`. From `i`, move a second index `j` forward while `text[j] == text[i]`. The run length is `j - i`. Then jump `i` to `j`.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -218,7 +225,7 @@ Do not build the result with `+=`. Append each `char + str(count)` piece to a li
 
 ### Exercise 7: Fill a spiral
 
-Write `spiral_fill(n)`, which returns an `n` by `n` grid filled with the numbers 1 to `n * n` in spiral order: along the top, down the right side, back along the bottom, up the left side, and inwards. `spiral_fill(0)` returns `[]`.
+Write `spiral_fill(n)`. It returns an `n` by `n` grid (a list of `n` row lists) filled with the numbers 1 to `n * n` in spiral order: along the top, down the right side, back along the bottom, up the left side, and inwards. `spiral_fill(0)` returns `[]`.
 
 ```python
 for row in spiral_fill(4):
@@ -252,7 +259,7 @@ Keep the two `if` checks from the lesson's `spiral()` before the bottom row and 
 
 ### Exercise 8: Trapping rain water
 
-The list `heights` gives the height of walls of width 1, side by side. After rain, water collects between taller walls. Write `trap(heights)`, which returns how many units of water are trapped. It must run in O(n) time.
+The list `heights` gives the heights of walls of width 1, side by side. After rain, water collects between taller walls. Write `trap(heights)`. It returns how many units of water are trapped. It must run in O(n) time.
 
 ```python
 print(trap([0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]))
@@ -293,7 +300,7 @@ Build the back end of a small cinema booking screen. Create `my-code/cinema.py`.
 - [ ] `find_block(k)` returns the label of the first seat of the first run of `k` free seats next to each other in one row, checking row A first and left to right, or `None`. It must be O(rows x cols): one pass per row, keeping a count of free seats in a row
 - [ ] `book_block(k)` books that block and returns the list of labels, or `[]`
 - [ ] `show()` prints the seat map with seat numbers on top, building each line with `join()`
-- [ ] `SalesLog(daily)` builds a prefix sum array once; `between(d1, d2)` returns the tickets sold from day `d1` to day `d2` in O(1)
+- [ ] `SalesLog(daily)` builds a prefix sum array once; `between(first_day, last_day)` returns the tickets sold from `first_day` to `last_day`, both included, in O(1)
 - [ ] `best_run(target)` subtracts `target` from each day's sales, runs Kadane's algorithm on those differences, and returns `(gain, start_day, end_day)`: the run of days that beat the target by the most in total
 - [ ] A comment above each method gives its time and space complexity
 
@@ -334,12 +341,12 @@ Turn a label into grid positions with `ord(label[0]) - ord("A")` for the row and
 
 <details><summary>Hint 2</summary>
 
-In `find_block`, keep `run`, the number of free seats in a row ending at the current seat. A free seat adds 1, a booked seat resets it to 0. When `run == k`, the block starts at column `c - k + 1`.
+In `find_block`, keep `run`, the number of free seats in a row ending at the current seat. A free seat adds 1, a booked seat resets it to 0. When `run == k`, the block starts at column `col - k + 1`.
 </details>
 
 **Extensions**
 
-- Make `find_block(k)` prefer the middle row and the seats closest to the centre, as real booking apps do.
+- Make `find_block(k)` prefer the middle row and the seats closest to the centre.
 - Add `cancel(label)` and a `seats_left()` method that runs in O(1) by keeping a counter up to date.
 
 ---

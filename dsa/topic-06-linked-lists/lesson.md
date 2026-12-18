@@ -1,6 +1,6 @@
 # Topic 6: Linked Lists
 
-A Python list keeps its items side by side in one block of memory. A **linked list** does the opposite: every item lives in its own small object, called a node, and each node holds an arrow to the next one. Think of a treasure hunt where each clue tells you where the next clue is hidden, or a music playlist where each song knows which song plays after it. This topic teaches you to build a linked list from scratch, to walk it, insert and delete nodes, and to solve the classic interview problems: reversing a list, finding the middle, detecting a loop, merging two sorted lists and removing the n-th node from the end. You will finish with doubly linked lists and the LRU cache, a favourite interview design question that browsers and databases use every day.
+A Python list keeps its items side by side in one block of memory. A **linked list** works differently: each item lives in its own small object, called a node, and each node points to the next one. This topic shows how to build a linked list, walk it, insert and delete nodes, and solve the common problems: reversing a list, finding the middle, detecting a loop, merging two sorted lists and removing the n-th node from the end. It ends with doubly linked lists and the LRU cache.
 
 **Time:** about 3 hours
 
@@ -31,29 +31,29 @@ By the end of this topic you will be able to:
 | **Traversal** | Visiting every node from the head to the end, one by one | printing a playlist |
 | **Singly linked list** | Each node points only forward, to the next node | a treasure hunt |
 | **Doubly linked list** | Each node points both forward (`next`) and backward (`prev`) | browser back and forward |
-| **Dummy node** | An extra node placed before the real head so that the head is never a special case | `dummy = Node(None, head)` |
+| **Dummy node** | An extra node placed before the real head, so the head is never a special case | `dummy = Node(None, head)` |
 | **Fast and slow pointers** | Two references that move through the list at different speeds | finding the middle |
 | **Cycle** | A loop: following `next` from some node brings you back to it, so the list never ends | the last node points to the third |
 | **Stability** | When two items have equal values, they keep their original order | merging `a` before `b` on ties |
 | **Floyd's algorithm** | Cycle detection with a slow pointer (1 step) and a fast pointer (2 steps), also called tortoise and hare | `has_cycle(head)` |
 | **Sentinel** | Another name for a dummy node, often used at both ends of a doubly linked list | dummy head and tail |
-| **Cache** | A small, fast store of recent results kept close at hand so they need not be fetched or computed again | a browser keeping recent pages |
+| **Cache** | A small, fast store of recent results, so they need not be fetched or computed again | a browser keeping recent pages |
 | **LRU cache** | A fixed-size store that throws out the Least Recently Used item when it is full | a browser's page cache |
-| **`OrderedDict`** | A dictionary from `collections` that can move a key to the end in O(1) | `od.move_to_end(key)` |
+| **`OrderedDict`** | A dictionary from `collections` that can move a key to the end in O(1) | `pages.move_to_end(key)` |
 
-Terms used from earlier: class, `__init__`, `self` and `__repr__` (Day 13); aliasing, when two names refer to the same list (Day 5); `is` for identity (Day 9); Big O, O(1) and O(n) (Topic 1); `list.insert(0, x)` costs O(n) (Topic 1); two pointers (Topic 4); `deque` (Topic 5).
+Terms used from earlier: class, `__init__`, `self` and `__repr__` (Day 13); aliasing, when two names refer to the same list (Day 5); `is` for identity (Day 9); Big O, O(1) and O(n) (Topic 1); `list.insert(0, item)` costs O(n) (Topic 1); two pointers (Topic 4); `deque` (Topic 5).
 
 ## Recall
 
-1. What is the time complexity of `my_list.insert(0, x)` on a list of n items, and why?
-2. After `a = [1, 2]` and `b = a` and `b.append(3)`, what is `a`?
-3. What is the difference between `x == y` and `x is y`?
+1. What is the time complexity of `my_list.insert(0, item)` on a list of n items, and why?
+2. After `scores = [1, 2]`, `same_list = scores` and `same_list.append(3)`, what is `scores`?
+3. What is the difference between `first == second` and `first is second`?
 
 <details>
 <summary>Answers</summary>
 
 1. O(n). Every item already in the list must shift one slot to the right to make room at the front (Topic 1).
-2. `[1, 2, 3]`. `a` and `b` are two names for the same list object; nothing was copied (Day 5).
+2. `[1, 2, 3]`. `scores` and `same_list` are two names for the same list object; nothing was copied (Day 5).
 3. `==` asks "do they have equal values?" and `is` asks "are they the very same object in memory?" (Day 9).
 
 </details>
@@ -62,29 +62,27 @@ Terms used from earlier: class, `__init__`, `self` and `__repr__` (Day 13); alia
 
 ## 1. A Chain of Clues
 
-Imagine a treasure hunt in a park. You are given the first clue. It says "the next clue is by the bench". At the bench you find the second clue, which says "the next clue is in the oak tree". You keep following clues until one says "you found the treasure". The clues are not lined up in a row. They are scattered all over the park. The only thing that gives them an order is that each clue knows where the next one is.
+Imagine a treasure hunt in a park. The first clue says "the next clue is by the bench". At the bench, the second clue says "the next clue is in the oak tree". You keep following clues until you find the treasure. The clues are scattered around the park, not lined up in a row. Their order comes only from each clue saying where the next one is.
 
 ![A treasure hunt in a park. The first clue is at the gate and says the next is at the bench. The bench clue points to the oak tree, which points to the fountain where the treasure is. The clues are scattered, not in a row. Below, the same hunt drawn as a linked list: gate, bench, oak tree, fountain, then None, with head on the first node.](images/ll-treasure-hunt.svg)
 
-A linked list works exactly like this. Each **node** is one clue: it holds a value (the message) and a reference to the next node (where to go next). You only need to remember the first node, the **head**, to reach everything else. The last node points to nothing, which Python writes as `None`.
+A linked list works the same way. Each **node** is one clue: it holds a value and a reference to the next node. You only need the first node, the **head**, to reach everything else. The last node points to nothing, which Python writes as `None`.
 
-A music playlist is the same idea. Each song knows which song plays after it. To play the whole playlist you start at the first song and follow the "next" links until there are none left. To add a song after "Monsoon", you do not move any other song; you just change who points to whom.
-
-This is the big difference from a Python list. A Python list stores its items in numbered slots, side by side, so it can jump straight to slot 3. A linked list has no numbered slots. It has a head and a chain of arrows.
+A Python list stores its items in numbered slots, so it can jump straight to slot 3. A linked list has no numbered slots. It has a head and a chain of arrows. To add an item in the middle, you do not move any other item; you only change which node points to which.
 
 ---
 
 ## 2. The Node Class
 
-A node is a tiny class with two attributes: `value`, the data it stores, and `next`, a reference to the following node or `None`. Interviewers expect you to write this class from memory in under a minute.
+A node is a small class with two attributes: `value`, the data it stores, and `next`, a reference to the following node or `None`. Practise writing this class from memory.
 
 ![One node drawn large: a value cell holding the string Bench and a next cell whose arrow points to the next node. Below, three nodes Bench, Oak tree and Treasure linked in a chain, with head on the first node and the last next pointing to None.](images/ll-node-chain.svg)
 
 ```python
 class Node:
-    def __init__(self, value, next=None):
+    def __init__(self, value, next_node=None):
         self.value = value
-        self.next = next             # the next node, or None at the end
+        self.next = next_node        # the next node, or None at the end
 
     def __repr__(self):
         return f"Node({self.value!r})"
@@ -109,28 +107,28 @@ Treasure
 None
 ```
 
-Read `head.next.next.value` from left to right: start at the head, follow one arrow, follow another arrow, then read the value. Each `.next` is one hop along the chain.
+Read `head.next.next.value` from left to right: start at the head, follow one arrow, follow another, then read the value. Each `.next` is one hop along the chain.
 
-Two details to notice:
+Two details:
 
-- `next` is also the name of a built-in Python function. Using it as an attribute name is fine and is what every interview platform does. As a parameter name it hides the built-in only inside `__init__`, where we never need it.
+- `next` is also the name of a built-in function. As an attribute (`self.next`) it causes no problem, and it is the usual name. The parameter is called `next_node` so it does not hide the built-in.
 - The nodes were created from the back. `clue3` had to exist before `clue2` could point to it.
 
 ---
 
 ## 3. Walking Through a List
 
-To do anything with a linked list, you walk it. Start a reference called `cur` (short for current) at the head. Do something with `cur.value`, then move with `cur = cur.next`. Stop when `cur` becomes `None`. This walk is called a **traversal** and it costs O(n) time for n nodes.
+To do anything with a linked list, you walk it. Start a reference called `cur` (short for current) at the head. Use `cur.value`, then move with `cur = cur.next`. Stop when `cur` becomes `None`. This walk is called a **traversal**. It takes O(n) time for n nodes.
 
 ![Traversal frame by frame. The current pointer cur starts on Intro and the count is 1, then moves to Sunrise with count 2, Monsoon with count 3 and Outro with count 4. In the last frame cur is None, so the loop stops and the length is 4.](images/ll-traverse.svg)
 
-First, a helper that builds a linked list from a normal Python list, so we do not have to link nodes by hand. It builds from the back, like Section 2, putting each new node in front of the ones already built:
+First, three helpers. `build` makes a linked list from a Python list, building from the back like Section 2. `show` returns the list as text. `length` counts the nodes:
 
 ```python
 def build(values):
     head = None
-    for v in reversed(values):
-        head = Node(v, head)         # new node in front of the rest
+    for value in reversed(values):
+        head = Node(value, head)     # new node in front of the rest
     return head
 
 def show(head):
@@ -163,17 +161,15 @@ Intro -> Sunrise -> Monsoon -> Outro -> None
 None
 ```
 
-`build` is O(n) time. `show` and `length` are O(n) time. `length` uses O(1) extra space: one counter and one reference, whatever the length.
+All three are O(n) time. `length` uses O(1) extra space: one counter and one reference. A Python list stores its length, so `len()` is O(1). A linked list must walk the whole chain, unless you keep a counter yourself.
 
-Notice that `length` must walk the whole chain. A Python list stores its length, so `len()` is O(1). A bare linked list does not, unless you keep a counter yourself.
-
-The most common traversal bug is forgetting `cur = cur.next`. Then `cur` never changes and the loop runs forever. Make it a habit: as soon as you type `while cur:`, write `cur = cur.next` as the last line of the loop body, then fill in the work above it.
+The most common traversal bug is forgetting `cur = cur.next`. Then `cur` never changes and the loop runs forever. As soon as you type `while cur:`, write `cur = cur.next` as the last line of the loop body, then fill in the work above it.
 
 ---
 
 ## 4. Why Linked Lists Exist
 
-Inserting at the front of a Python list is slow. To put a new song in slot 0, every song already in the list must move one slot to the right. With a million songs that is a million moves, every time. A linked list does the same job by creating one node and pointing it at the old head: one step, whatever the length.
+Inserting at the front of a Python list is slow. To put a new song in slot 0, every song already in the list must move one slot to the right. A linked list does the same job by creating one node and pointing it at the old head: one step, whatever the length.
 
 ![Inserting Intro at the front. In a Python list, Sunrise, Monsoon and Outro each shift one slot right before Intro fits in slot 0: O(n) moves. In a linked list, a new Intro node simply points at the old head Sunrise and becomes the new head: one new arrow, O(1).](images/ll-insert-shift.svg)
 
@@ -182,35 +178,33 @@ import time
 
 for n in (10_000, 20_000):
     start = time.perf_counter()
-    arr = []
+    numbers = []
     for i in range(n):
-        arr.insert(0, i)             # shifts every item each time: O(n)
-    t_list = time.perf_counter() - start
+        numbers.insert(0, i)         # shifts every item each time: O(n)
+    list_seconds = time.perf_counter() - start
 
     start = time.perf_counter()
     front = None
     for i in range(n):
         front = Node(i, front)       # one new node, one arrow: O(1)
-    t_linked = time.perf_counter() - start
-    print(f"n={n:>6}  list.insert(0, x): {t_list * 1000:6.1f} ms   linked list: {t_linked * 1000:5.1f} ms")
+    linked_seconds = time.perf_counter() - start
+    print(f"n={n:>6}  list.insert(0, i): {list_seconds * 1000:6.1f} ms   linked list: {linked_seconds * 1000:5.1f} ms")
 ```
 
 Output (your times will differ; look at how each column grows when n doubles):
 
 ```
-n= 10000  list.insert(0, x):   11.8 ms   linked list:   2.1 ms
-n= 20000  list.insert(0, x):   44.9 ms   linked list:   4.3 ms
+n= 10000  list.insert(0, i):   11.8 ms   linked list:   2.1 ms
+n= 20000  list.insert(0, i):   44.9 ms   linked list:   4.3 ms
 ```
 
-Doubling n made the list version about four times slower, which is O(n^2) in total, and the linked version about twice as slow, which is O(n) in total, or O(1) per insert.
+Doubling n makes the list version about four times slower: O(n^2) in total. The linked version only gets about twice as slow: O(n) in total, or O(1) per insert.
 
 The same is true in the middle. If you already hold a reference to a node, you can insert after it or remove the node after it in O(1), by changing one or two arrows. A Python list would shift every item after that position.
 
-Real-world examples: a music app that lets you drag songs around a long queue, a text editor that inserts characters in the middle of a huge document, and an operating system that keeps a list of waiting tasks.
-
 ### The Cost: No Jumping to an Index
 
-A linked list gives up one thing in exchange: you cannot jump to position `i`. A Python list computes the address of slot `i` in one step. A linked list has no slots, so to reach the fourth node you must start at the head and follow three arrows. Reading item `i` costs O(i), which is O(n) in the worst case.
+A linked list gives up one thing: you cannot jump to position `i`. To reach the fourth node you must start at the head and follow three arrows. Reading item `i` costs O(i), which is O(n) in the worst case.
 
 ![Reading item 3. A Python list jumps straight to slot 3, Outro, in one step. A linked list must start at the head and follow three arrows, Intro to Sunrise to Monsoon to Outro, so reading item i costs O(i), O(n) in the worst case.](images/ll-no-index.svg)
 
@@ -229,8 +223,8 @@ print(get(playlist, 0))
 print(get(playlist, 3))
 try:
     get(playlist, 9)
-except IndexError as e:
-    print("IndexError:", e)
+except IndexError as err:
+    print("IndexError:", err)
 ```
 
 Output:
@@ -241,13 +235,13 @@ Outro
 IndexError: linked list index out of range
 ```
 
-Each node also costs more memory than a list slot, because it stores a reference to the next node as well as the value. So a linked list is the right choice when you insert and delete a lot at known places, and the wrong choice when you read by position a lot. In everyday Python code you will rarely write one: `list` and `collections.deque` cover most needs. In interviews, linked lists are popular because they test whether you can move references carefully without losing part of the chain.
+Each node also uses more memory than a list slot, because it stores a reference to the next node as well as the value. So a linked list suits many inserts and deletes at known places, and a Python list suits many reads by position. In everyday Python you will rarely write one: `list` and `collections.deque` cover most needs. Linked list problems are good practice in moving references carefully without losing part of the chain.
 
 ---
 
 ## 5. Inserting a Node
 
-There are three places to insert: at the head, at the tail, and after a node you already hold. Each one is a few lines, and each one has a cost you should be able to state.
+There are three places to insert: at the head, at the tail, and after a node you already hold.
 
 ![Two inserts. At the head, a new node 0 points at the old first node 1 and becomes the head, in O(1). At the tail, cur walks from 1 to 2 to 3, the last node, and then 3 points to the new node 4, in O(n). Keeping a tail reference makes the tail insert O(1) too.](images/ll-insert-ends.svg)
 
@@ -280,13 +274,13 @@ Output:
 Intro -> Sunrise -> Monsoon -> Outro -> None
 ```
 
-Both functions return the head, because the head can change. Inserting at the head always makes a new head. If you write `insert_head(songs, "Intro")` without `songs = ...`, the new node is created and then lost, and `songs` still points at "Sunrise".
+`insert_head` and `insert_tail` return the head, because the head can change. If you write `insert_head(songs, "Intro")` without `songs = ...`, the new node is lost, and `songs` still points at "Sunrise".
 
-Inserting at the tail walks the whole list, so it is O(n). Real linked lists, such as the one inside `collections.deque`, keep a second reference called `tail` so they can add at the end in O(1) too.
+Inserting at the tail walks the whole list, so it is O(n). Keeping a second reference called `tail` makes adding at the end O(1) too.
 
 ### Inserting in the Middle
 
-To insert a new node after node `cur`, two arrows must change, and the order matters. First point the new node at the rest of the list, then point `cur` at the new node. If you do it the other way round, the only reference to the rest of the list is overwritten and that part of the chain is lost.
+To insert a new node after node `cur`, two arrows change, and the order matters. First point the new node at the rest of the list. Then point `cur` at the new node. The other way round, the only reference to the rest of the list is overwritten and that part of the chain is lost.
 
 ![Inserting X after A, in three frames. Before: cur is on A and the new node X floats unlinked. Step 1, new.next = cur.next: X points at B, and A still points at B too, so nothing is lost. Step 2, cur.next = new: A points at X, giving A, X, B, C, None.](images/ll-insert-middle.svg)
 
@@ -302,7 +296,7 @@ Output:
 Intro -> Sunrise -> Monsoon -> City Lights -> Outro -> None
 ```
 
-`insert_after` does both steps in one line: `Node(value, node.next)` builds the new node already pointing at the rest, then `node.next = ...` links it in. Here is what goes wrong with the steps in the wrong order:
+`insert_after` does both steps in one line: `Node(value, node.next)` builds the new node already pointing at the rest, then `node.next = ...` links it in. The wrong way, with the steps in the wrong order:
 
 ```python
 broken = build(["A", "B", "C"])
@@ -318,13 +312,13 @@ Output:
 True
 ```
 
-The node now points to itself and "B" and "C" are lost. Printing this list would loop forever. In an interview, say the order out loud: "new node first, then the old node".
+The new node now points to itself, and "B" and "C" are lost. Printing this list would loop forever. The right order: link the new node first, then the old node.
 
 ---
 
 ## 6. Deleting a Node
 
-To delete a node you do not destroy it. You make the node **before** it skip over it: `cur.next = cur.next.next`. Once nothing points to the removed node, Python frees its memory automatically. Because you need the node before the target, the loop looks one step ahead with `cur.next`.
+To delete a node, make the node **before** it skip over it: `cur.next = cur.next.next`. Once nothing points to the removed node, Python frees its memory. Because you need the node before the target, the loop looks one step ahead with `cur.next`.
 
 ![Deleting Monsoon. First stand cur on Sunrise, the node before the target. Then cur.next = cur.next.next makes Sunrise's arrow jump over Monsoon straight to Outro. Nothing points to Monsoon any more, so Python frees it.](images/ll-delete.svg)
 
@@ -359,19 +353,17 @@ Sunrise -> City Lights -> Outro -> None
 
 Finding the target is O(n). The deletion itself, once you stand on the node before it, is O(1). Space is O(1).
 
-Real-world example: removing a song from a long queue. Nothing else moves; the song before it simply starts pointing at the song after it.
-
 ---
 
 ## 7. The Dummy Head Trick
 
-Look again at `delete_value`. It needs a special case when the target is the head, because the head has no node before it. Special cases cause bugs. The fix is a **dummy node**: a fake node placed in front of the real head. Now every real node, including the first, has a node before it, so one rule handles them all. At the end, the real list starts at `dummy.next`.
+`delete_value` needs a special case when the target is the head, because the head has no node before it. Special cases cause bugs. The fix is a **dummy node**: an extra node placed in front of the real head. Now every real node has a node before it, so one rule handles them all. At the end, the real list starts at `dummy.next`.
 
 ![A dummy node sits in front of the list 7, 7, 3, 7, 5. Because even the first 7 has a node before it, one rule deletes every 7 with no special case for the head. Afterwards the dummy points to 3, then 5, and the function returns dummy.next.](images/ll-dummy.svg)
 
 ```python
 def delete_all(head, target):
-    dummy = Node(None, head)         # a fake node in front of the head
+    dummy = Node(None, head)         # an extra node in front of the head
     cur = dummy
     while cur.next:
         if cur.next.value == target:
@@ -395,15 +387,15 @@ None
 
 Time O(n), space O(1): one extra node, whatever the length.
 
-Use a dummy node whenever the head might change: deleting, merging two lists, partitioning a list, or building a new list node by node. It is one line of setup and it removes a whole family of `if head is None` bugs. Interviewers notice it.
+Use a dummy node whenever the head might change: deleting, merging two lists, or building a new list node by node.
 
-Notice also the `else`: after skipping a node, `cur` stays where it is, because the new `cur.next` could also be a 7. Moving forward every time would miss two 7s in a row.
+Notice the `else`: after skipping a node, `cur` stays where it is, because the new `cur.next` could also be a 7. Moving forward every time would miss two 7s in a row.
 
 ---
 
 ## 8. Reversing a Linked List
 
-Reversing a linked list is the most asked linked list question. The idea: walk the list once and turn every arrow around. You need three references. `prev` is the part already reversed, `cur` is the node you are working on, and `nxt` saves the rest of the list before you break the arrow that leads to it.
+Reversing a linked list is a very common question. The idea: walk the list once and turn every arrow around. You need three references. `prev` is the part already reversed, `cur` is the node you are working on, and `next_node` saves the rest of the list before you break the arrow that leads to it.
 
 ![Reversing 1, 2, 3, 4 frame by frame. At the start prev is None and cur is on 1. After step 1, node 1 points left to None, prev is on 1 and cur on 2. After step 2, 2 points to 1. After step 3, 3 points to 2. After step 4, 4 points to 3, prev is on 4, the new head, and cur is None.](images/ll-reverse.svg)
 
@@ -412,10 +404,10 @@ def reverse(head):
     prev = None
     cur = head
     while cur:
-        nxt = cur.next               # 1. save the rest of the list
+        next_node = cur.next         # 1. save the rest of the list
         cur.next = prev              # 2. turn this node's arrow around
         prev = cur                   # 3. the reversed part grows by one
-        cur = nxt                    # 4. move on to the rest
+        cur = next_node              # 4. move on to the rest
     return prev                      # prev is the new head
 
 print(show(reverse(build([1, 2, 3, 4]))))
@@ -440,9 +432,9 @@ def reverse_traced(head):
     prev, cur = None, head
     step = 0
     while cur:
-        nxt = cur.next
+        next_node = cur.next
         cur.next = prev
-        prev, cur = cur, nxt
+        prev, cur = cur, next_node
         step += 1
         print(f"step {step}: reversed = {show(prev):<24} rest = {show(cur)}")
     return prev
@@ -459,11 +451,9 @@ step 3: reversed = 3 -> 2 -> 1 -> None      rest = 4 -> None
 step 4: reversed = 4 -> 3 -> 2 -> 1 -> None rest = None
 ```
 
-Real-world example: an "undo history" stored oldest first that you want to replay newest first, without building a second copy.
-
 ### Reversing with Recursion
 
-Reversing can also be written with recursion. Trust the function to reverse everything after the head. Then fix one arrow: the node after the head must now point back to the head, and the head must point to `None`.
+Reversing can also be written with recursion. Let the function reverse everything after the head. Then fix one arrow: the node after the head must now point back to the head, and the head must point to `None`.
 
 ![Recursive reversal unwinding. reverse_rec(4) is the base case and returns node 4, the new head. Back in reverse_rec(3), node 4 is made to point at 3. Back in reverse_rec(2), 3 points at 2. Back in reverse_rec(1), 2 points at 1 and 1 points at None, so the list reads 4, 3, 2, 1.](images/ll-reverse-rec.svg)
 
@@ -485,13 +475,13 @@ Output:
 4 -> 3 -> 2 -> 1 -> None
 ```
 
-Time O(n). Space O(n), because there is one call frame on the stack for every node. With Python's limit of about 1,000 frames, a list of 5,000 nodes raises `RecursionError`, so the loop version is the better answer. Mention both in an interview and say why you prefer the loop. Topic 7 explains recursion and the call stack in depth.
+Time O(n). Space O(n), because there is one call frame on the stack for every node. With Python's limit of about 1,000 frames, a list of 5,000 nodes raises `RecursionError`, so the loop version is better. Topic 7 covers recursion in depth.
 
 ---
 
 ## 9. Fast and Slow Pointers: Finding the Middle
 
-Two runners start together on a track. One runs twice as fast as the other. When the fast runner reaches the finish line, the slow runner is exactly halfway. The same trick finds the middle of a linked list in one pass, without knowing its length: `slow` moves one node per step and `fast` moves two.
+Two runners start together. One runs twice as fast as the other. When the fast runner finishes, the slow runner is halfway. The same idea finds the middle of a linked list in one pass, without knowing its length: `slow` moves one node per step and `fast` moves two.
 
 ![Finding the middle of 1, 2, 3, 4, 5. At the start slow and fast are both on 1. After step 1 slow is on 2 and fast on 3. After step 2 slow is on 3 and fast on 5, whose next is None, so the loop stops and slow is on the middle node 3.](images/ll-middle.svg)
 
@@ -516,19 +506,19 @@ Output:
 9
 ```
 
-Time O(n), space O(1). With an even number of nodes this returns the second of the two middle nodes. The obvious alternative, counting the length and then walking half way, is also O(n) but takes two passes; interviewers usually want the one-pass version.
+Time O(n), space O(1). With an even number of nodes, this returns the second of the two middle nodes. Counting the length and then walking halfway is also O(n), but takes two passes.
 
-The loop condition matters. `fast and fast.next` checks both: `fast.next` is `None` at the end of an odd-length list (fast stops on the last node), and `fast` itself is `None` at the end of an even-length list (fast jumps past the last node). Checking only `fast.next` crashes with `AttributeError` when `fast` is `None`.
+The loop condition checks both `fast` and `fast.next`. On an odd-length list, fast stops on the last node, so `fast.next` is `None`. On an even-length list, fast jumps past the end, so `fast` itself is `None`. Checking only `fast.next` crashes with `AttributeError` when `fast` is `None`.
 
 ---
 
 ## 10. Detecting a Cycle
 
-A broken linked list can contain a **cycle**: some node's `next` points back to an earlier node, so the chain never reaches `None`. Walking it with `while cur:` would loop forever. How can you tell, using O(1) memory?
+A broken linked list can contain a **cycle**: some node's `next` points back to an earlier node, so the chain never reaches `None`. Walking it with `while cur:` would loop forever. How can you detect this using O(1) memory?
 
 ![A list 1, 2, 3, 4, 5, 6 where node 6 points back to node 3, making a loop. A table follows slow and fast: at step 0 both are on 1, then slow 2 and fast 3, slow 3 and fast 5, slow 4 and fast 3, and at step 4 both are on node 5, where they meet.](images/ll-cycle.svg)
 
-Use the two runners again, this time on a circular track. If there is a loop, the fast runner enters it, goes round, and catches up with the slow runner from behind. If there is no loop, the fast runner simply reaches the end. This is **Floyd's cycle detection**, also called the tortoise and the hare.
+Use the two runners again, this time on a circular track. If there is a loop, the fast runner goes round it and catches up with the slow runner from behind. If there is no loop, the fast runner reaches the end. This is **Floyd's cycle detection**, also called the tortoise and the hare.
 
 ```python
 def has_cycle(head):
@@ -559,7 +549,7 @@ False
 
 Time O(n): once both are inside the loop, the gap between them shrinks by one node every step, so they meet within one lap. Space O(1). Use `is`, not `==`: you are asking whether they stand on the same node, not whether two nodes hold equal values.
 
-The simpler idea uses a set of nodes already seen. It is also O(n) time, but O(n) space. Give it as your first idea, then improve it:
+A simpler idea uses a set of nodes already seen. It is also O(n) time, but uses O(n) space:
 
 ```python
 def has_cycle_set(head):
@@ -580,8 +570,6 @@ Output:
 ```
 True False
 ```
-
-Real-world examples: detecting a redirect loop between web pages, or a chain of "forward this email to" rules that leads back to itself.
 
 ### Finding Where the Cycle Starts
 
@@ -616,7 +604,7 @@ Output:
 None
 ```
 
-Why does it work? Let `a` be the number of steps from the head to the loop start, `b` the steps from the loop start to the meeting point, and `c` the length of the loop. When they meet, slow has walked `a + b` steps and fast has walked twice as many. The extra `a + b` steps that fast walked were spent going round the loop, so `a + b` is a whole number of laps. Now stand at the meeting point, which is `b` steps into the loop, and walk `a` more steps. You are then `a + b` steps into the loop, a whole number of laps, which is the loop start again. A pointer that walks `a` steps from the head arrives there at the same moment. In our list `a = 2`, `b = 2` and `c = 4`: they meet at node 5, and two more steps from node 1 and from node 5 both land on node 3.
+Why does it work? Let `a` be the number of steps from the head to the loop start, `b` the steps from the loop start to the meeting point, and `c` the length of the loop. When they meet, slow has walked `a + b` steps and fast has walked twice as many. The extra `a + b` steps were spent going round the loop, so `a + b` is a whole number of laps. From the meeting point, `b` steps into the loop, walk `a` more steps: you are `a + b` steps into the loop, a whole number of laps, which is the loop start again. A pointer that walks `a` steps from the head arrives there at the same moment. In our list `a = 2`, `b = 2` and `c = 4`: two steps from node 1 and two steps from node 5 both land on node 3.
 
 The `while ... else` is a Python detail: the `else` block runs only when the loop ends normally, without `break`. Here that means fast reached the end, so there is no cycle.
 
@@ -624,13 +612,13 @@ The `while ... else` is a Python detail: the `else` block runs only when the loo
 
 ## 11. Merging Two Sorted Lists
 
-You have two sorted linked lists and want one sorted list with all the nodes. Think of two queues of passengers, each already sorted by seat number, boarding through one door: at each moment you let in whichever front passenger has the smaller number. Compare the two fronts, attach the smaller node to the result, and move forward in that list. When one list runs out, attach the rest of the other in one step.
+You have two sorted linked lists and want one sorted list with all the nodes. Compare the two front nodes, attach the smaller one to the result, and move forward in that list. When one list runs out, attach the rest of the other in one step.
 
 ![Merging a = 1, 4, 6 with b = 2, 3, 7, 9. A table shows each comparison of the two front values: take 1 from a, then 2 and 3 from b, then 4 and 6 from a; a is then empty, so 7 and 9 from b are attached in one step. The result after the dummy node is 1, 2, 3, 4, 6, 7, 9, with each node labelled by the list it came from.](images/ll-merge.svg)
 
 ```python
 def merge(a, b):
-    dummy = Node(None)               # the result starts after this fake node
+    dummy = Node(None)               # the result starts after this extra node
     tail = dummy
     while a and b:
         if a.value <= b.value:
@@ -656,15 +644,15 @@ Output:
 None
 ```
 
-Time O(a + b), where a and b are the two lengths: each node is attached once. Space O(1): no new nodes are created, only arrows change. The dummy node saves you from a special case for the first node of the result.
+Time O(a + b), where a and b are the two lengths: each node is attached once. Space O(1): no new nodes are created, only arrows change. The dummy node removes the special case for the first node of the result.
 
-Using `<=` instead of `<` keeps equal values in their original order, with the node from `a` first. This property is called **stability** (you met stable sorting on Day 9), and this function is the merge step of merge sort (Topic 8).
+Using `<=` instead of `<` keeps equal values in their original order, with the node from `a` first. This is called **stability**. This function is also the merge step of merge sort (Topic 8).
 
 ---
 
 ## 12. Removing the N-th Node from the End
 
-Remove the 2nd node from the end of `1 -> 2 -> 3 -> 4 -> 5`. The easy way counts the length first, then walks again: two passes. The one-pass way uses a gap. Picture a measuring stick n nodes long. Put its front end n nodes ahead, then slide the whole stick along until the front end reaches the last node. The back end is now just before the node to remove.
+Remove the 2nd node from the end of `1 -> 2 -> 3 -> 4 -> 5`. The easy way counts the length first, then walks again: two passes. The one-pass way uses two pointers with a gap of n nodes. Move `fast` n nodes ahead, then move both together until `fast` reaches the last node. `slow` is now just before the node to remove.
 
 ![Removing the 2nd node from the end of 1, 2, 3, 4, 5 with a dummy node in front. First fast moves 2 nodes ahead while slow stays on the dummy. Then both move together until fast is on 5, the last node; slow is now on 3. Finally slow.next = slow.next.next makes 3 skip over 4.](images/ll-nth-end.svg)
 
@@ -693,21 +681,19 @@ Output:
 None
 ```
 
-Time O(n), one pass. Space O(1). The dummy node handles the case where the node to remove is the head (the second and third calls). Without it, `slow` would have no node before the head to stand on.
-
-The same gap idea answers "find the k-th node from the end". When you hear "from the end" with a singly linked list, think of two pointers with a gap.
+Time O(n), one pass. Space O(1). The dummy node handles removing the head (the second and third calls): `slow` can stand on the dummy, before the head. The same gap idea finds "the k-th node from the end".
 
 ---
 
 ## 13. Doubly Linked Lists
 
-In a **doubly linked list** each node has two arrows: `next` to the following node and `prev` to the one before. Your browser's back and forward buttons work like this: from any page you can step either way. A music player's "previous track" button is the same.
+In a **doubly linked list** each node has two arrows: `next` to the following node and `prev` to the one before. A music player's "previous" and "next" buttons work like this: from any song you can step either way.
 
 ![A doubly linked list with sentinel nodes head and tail at the ends and Intro, Sunrise and Outro in between. Top arrows are next links pointing right; bottom arrows are prev links pointing left. Removing Sunrise changes two arrows, node.prev.next = node.next and node.next.prev = node.prev, so Intro and Outro now point at each other.](images/ll-doubly.svg)
 
-The extra arrow costs memory, but it buys two things. You can walk backwards. And if you hold a reference to a node, you can remove **that node itself** in O(1), because it knows its neighbours on both sides. In a singly linked list you would need the node before it, which means a walk from the head.
+The extra arrow uses memory, but gives two things. You can walk backwards. And if you hold a reference to a node, you can remove **that node itself** in O(1), because it knows both neighbours. In a singly linked list you would need the node before it, which means a walk from the head.
 
-Real implementations put a dummy node at both ends, called **sentinels**. Then every real node always has a real `prev` and a real `next`, and adding or removing never needs an `if`.
+It is common to put a dummy node at both ends, called **sentinels**. Then every real node has a `prev` and a `next`, and adding or removing never needs an `if`.
 
 ```python
 class DNode:
@@ -769,22 +755,22 @@ Output:
 ['Intro', 'Monsoon', 'Outro']
 ```
 
-Every insert in a doubly linked list changes four arrows and every removal changes two. Draw them before you code them, and check both directions afterwards, as `forward()` and `backward()` do here. `collections.deque` is built from blocks linked in both directions, which is why it adds and removes at both ends in O(1).
+Every insert changes four arrows and every removal changes two. Draw them before you code them, and check both directions afterwards, as `forward()` and `backward()` do here. `collections.deque` is built from blocks linked in both directions, which is why it is O(1) at both ends.
 
 ---
 
 ## 14. An LRU Cache
 
-A **cache** keeps a small number of recent results close at hand, so they do not have to be fetched or computed again. Think of a desk with room for three books. The rest live on a shelf across the room. When you need a fourth book on a full desk, you take back the book you have not touched for the longest time. That rule is called **Least Recently Used**, or LRU.
+A **cache** keeps a small number of recent results close at hand, so they do not have to be fetched or computed again. Think of a desk with room for three books. When you need a fourth book on a full desk, you put back the book you have not used for the longest time. That rule is called **Least Recently Used**, or LRU.
 
 ![An LRU cache of size 3 as a doubly linked list, newest on the left and oldest on the right. After putting home, cart and profile the order is profile, cart, home. get home moves home to the front: home, profile, cart. put search on the full cache adds search at the front and drops cart, the oldest. A dict called map finds any key's node in O(1).](images/ll-lru.svg)
 
-"Design an LRU cache with `get` and `put` in O(1)" is one of the most common interview design questions. Neither a dict nor a list can do it alone:
+The goal is an LRU cache whose `get` and `put` are both O(1). Neither a dict nor a linked list can do it alone:
 
 - A **dict** finds any key in O(1), but it does not track how recently each key was used.
 - A **doubly linked list** keeps keys in order of use, and can move or remove a node in O(1), but finding a key in it is O(n).
 
-Together they do everything in O(1). The dict maps each key to its node. The list keeps the most recently used node at the front and the least recently used at the back. Each `get` moves the node to the front; each `put` adds at the front and, if the cache is too big, removes the node at the back.
+Together they do everything in O(1). The dict maps each key to its node. The list keeps the most recently used node at the front and the least recently used at the back. Each `get` moves the node to the front. Each `put` adds at the front and, if the cache is too big, removes the node at the back.
 
 ```python
 class LRUCache:
@@ -857,7 +843,7 @@ None
 
 ### The Short Way: `OrderedDict`
 
-Python's `collections.OrderedDict` is a dict that remembers insertion order and can move a key to the end in O(1). Internally it is a dict plus a doubly linked list, exactly the design above. In real code, and in many interviews once you have explained the design, this is the way to write it:
+Python's `collections.OrderedDict` is a dict that remembers order and can move a key to the end in O(1). Inside, it is a dict plus a doubly linked list, the same design as above. In real code, write it this way:
 
 ```python
 from collections import OrderedDict
@@ -893,7 +879,7 @@ Output:
 ['a', 'c']
 ```
 
-The decorator `functools.lru_cache` (Day 17 shows decorators; Topic 13 uses it for dynamic programming) uses the same idea to remember the results of a function.
+The decorator `functools.lru_cache` uses the same idea to remember the results of a function (Topic 13 uses it).
 
 ---
 
@@ -916,11 +902,11 @@ The table compares a Python list with a singly linked list that keeps both `head
 | Extra memory per item | one reference | one reference per arrow, plus the node object |
 | Reverse in place | O(n) | O(n), O(1) space |
 
-And the interview patterns from this topic:
+And the patterns from this topic:
 
 | Problem | Pattern | Time | Space |
 |---|---|---|---|
-| Reverse a list | three pointers `prev`, `cur`, `nxt` | O(n) | O(1) |
+| Reverse a list | three pointers `prev`, `cur`, `next_node` | O(n) | O(1) |
 | Find the middle | fast and slow pointers | O(n) | O(1) |
 | Detect a cycle | Floyd: slow 1 step, fast 2 steps | O(n) | O(1) |
 | Find the start of the cycle | Floyd, then both from head and meeting point | O(n) | O(1) |
@@ -942,7 +928,7 @@ And the interview patterns from this topic:
 | Python itself | `collections.deque` and `OrderedDict` | O(1) work at both ends, O(1) move to the end |
 | Blockchains | each block stores a reference (hash) to the previous block | a chain where changing one link breaks every later one |
 
-The lesson for interviews is the same as in Topic 1: choose the structure by the operations you need. Many inserts and deletes at known places point to a linked list. Many reads by position point to an array.
+Choose the structure by the operations you need. Many inserts and deletes at known places suit a linked list. Many reads by position suit a Python list.
 
 ---
 
@@ -952,7 +938,7 @@ The lesson for interviews is the same as in Topic 1: choose the structure by the
 |---|---|---|---|
 | `while cur:` with no `cur = cur.next` | the program hangs | `cur` never moves, so the loop never ends | end the loop body with `cur = cur.next` |
 | `while fast.next:` | `AttributeError: 'NoneType' object has no attribute 'next'` | on an even-length list `fast` itself becomes `None` | `while fast and fast.next:` |
-| `cur.next = prev` before saving `cur.next` | the rest of the list is lost | the only reference to the rest was overwritten | save it first: `nxt = cur.next` |
+| `cur.next = prev` before saving `cur.next` | the rest of the list is lost | the only reference to the rest was overwritten | save it first: `next_node = cur.next` |
 | `reverse(head)` then `print(show(head))` | prints only `1 -> None` | the old head is now the last node | use the returned value: `head = reverse(head)` |
 | `insert_head(songs, "Intro")` without `songs =` | the new node disappears | the new head was returned and thrown away | `songs = insert_head(songs, "Intro")` |
 | `node.next = new` then `new.next = node.next` | the list loops forever | the steps are in the wrong order, so `new` points to itself | `new.next = node.next` first, then `node.next = new` |
@@ -965,8 +951,9 @@ The lesson for interviews is the same as in Topic 1: choose the structure by the
 
 ```python
 class Node:
-    def __init__(self, value, next=None):
-        self.value, self.next = value, next
+    def __init__(self, value, next_node=None):
+        self.value = value
+        self.next = next_node
 
 # Walk: O(n)
 cur = head
@@ -974,15 +961,18 @@ while cur:
     ...                                   # use cur.value
     cur = cur.next
 
-head = Node(x, head)                      # insert at head: O(1)
-node.next = Node(x, node.next)            # insert after node: O(1), new arrow first
+head = Node(value, head)                  # insert at head: O(1)
+node.next = Node(value, node.next)        # insert after node: O(1), new arrow first
 cur.next = cur.next.next                  # delete the node after cur: O(1)
-dummy = Node(None, head); ...; return dummy.next   # when the head may change
+# When the head may change: dummy = Node(None, head), work, return dummy.next
 
-prev, cur = None, head                    # reverse: O(n) time, O(1) space
-while cur:
-    nxt = cur.next; cur.next = prev; prev = cur; cur = nxt
-return prev
+def reverse(head):                        # O(n) time, O(1) space
+    prev, cur = None, head
+    while cur:
+        next_node = cur.next
+        cur.next = prev
+        prev, cur = cur, next_node
+    return prev
 
 slow = fast = head                        # middle and cycle: fast 2 steps, slow 1 step
 while fast and fast.next:
@@ -1011,7 +1001,7 @@ print(head.next.next.value)
 
 **2.** You need to read items by position many times and rarely insert. Should you use a linked list or a Python list? Why?
 
-**3.** In the iterative reversal, why must `nxt = cur.next` come before `cur.next = prev`?
+**3.** In the loop reversal, why must `next_node = cur.next` come before `cur.next = prev`?
 
 **4.** In Floyd's cycle detection, why must the loop condition be `while fast and fast.next` and not `while fast.next`?
 
@@ -1022,7 +1012,7 @@ print(head.next.next.value)
 
 1. `2`. The list is now `0 -> 1 -> 2 -> 3`. From the head, two hops land on the node holding 2.
 2. A Python list. Reading by index is O(1) for a list and O(n) for a linked list. A linked list only wins when you insert and delete a lot at places you already hold.
-3. `cur.next = prev` overwrites the only reference to the rest of the list. Saving it in `nxt` first means you can still move forward afterwards.
+3. `cur.next = prev` overwrites the only reference to the rest of the list. Saving it in `next_node` first means you can still move forward afterwards.
 4. On an even-length list without a cycle, `fast` jumps from the second-to-last node straight onto `None`. Then `fast.next` raises `AttributeError`. Checking `fast` first stops the loop safely.
 5. The dict finds a key's node in O(1). The doubly linked list keeps the order of use and lets you move or remove a node in O(1). When the least recently used node is removed from the back, its stored key tells you which dict entry to delete.
 

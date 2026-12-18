@@ -1,6 +1,6 @@
 # Topic 12: Graphs: BFS and DFS
 
-A city metro map is a graph. Each station is a point, and each track between two stations is a line joining them. Your friends on a social app form a graph too: each person is a point, and each friendship is a line. Graphs are the most common structure in hard interview questions, because so many real problems are about things that are connected: roads, flights, web pages, computers, course prerequisites, cells of a grid. This topic teaches you how to store a graph in Python, and how to walk through it with the two searches that solve most graph problems: breadth-first search (BFS), which spreads out level by level like ripples in a pond, and depth-first search (DFS), which follows one route as far as it goes before turning back. You will use them to find the fewest metro stops, count islands on a map, spot cycles, order tasks that depend on each other, and, with Dijkstra's algorithm, find the fastest route on a road map with travel times.
+A metro map is a graph: stations are points, and tracks are lines between them. Many real problems are about connected things: roads, flights, web pages, tasks that depend on each other. This topic shows how to store a graph in Python and how to walk through it. Breadth-first search (BFS) spreads out one step at a time. Depth-first search (DFS) follows one route as far as it goes, then backs up. You will use them to find the fewest stops, count islands, find loops and order tasks. Then Dijkstra's algorithm finds the fastest route when roads take different times.
 
 **Time:** about 3 hours
 
@@ -36,7 +36,7 @@ By the end of this topic you will be able to:
 | **Cycle** | A path that comes back to where it started | a circle line |
 | **Connected component** | A group of vertices that can all reach each other, with no edge to the rest | one friend group |
 | **Adjacency list** | A dictionary from each vertex to the list of its neighbours | `{"Bay": ["Fort", "Park"]}` |
-| **Adjacency matrix** | A V x V grid where cell `[i][j]` is 1 if there is an edge from `i` to `j` | `m[0][1] == 1` |
+| **Adjacency matrix** | A V x V grid where cell `[i][j]` is 1 if there is an edge from `i` to `j` | `matrix[0][1] == 1` |
 | **Edge list** | A plain list of the edges as pairs | `[("Bay", "Fort"), ...]` |
 | **BFS** | Breadth-first search: visit all vertices 1 step away, then 2 steps, and so on, using a queue | fewest metro stops |
 | **DFS** | Depth-first search: follow one path as deep as it goes, then back up, using a stack or recursion | exploring a maze |
@@ -70,13 +70,13 @@ Terms used from earlier topics: Big O (Topic 1); dictionary and set (Topic 3); s
 
 ## 1. What Is a Graph
 
-Look at a metro map. It does not show the real shape of the city: the tracks are drawn as straight lines and the stations as dots. All it keeps is **which station connects to which**. That is exactly a graph. The stations are the **vertices** (also called **nodes**) and the tracks between them are the **edges**.
+A metro map does not show the real shape of the city. It keeps only **which station connects to which**. That is a graph. The stations are the **vertices** (also called **nodes**). The tracks are the **edges**.
 
 ![On the left, a metro map with seven stations: Bay, Fort, Park, Mall, Zoo, Dock and Hill, joined by tracks. On the right, the same map as a graph: each station is a circle, called a vertex, and each track is a line, called an edge. The graph keeps only which station connects to which: 7 vertices and 8 edges.](images/metro-graph.svg)
 
-A tree from Topic 10 is a special graph: it has a root, every node has one parent, and there are no loops. A general graph has no root, any vertex can join any other, and you can go round in circles. That freedom is why graph code always needs a **visited set**: without one, a search would walk round a loop forever.
+A tree (Topic 10) is a special graph. It has a root, every other node has one parent, and there are no loops. A general graph has no root, and it can have loops. So graph code always needs a **visited set**. Without one, a search would go round a loop forever.
 
-In Python the most common way to store a graph is a dictionary where each vertex maps to the list of its neighbours:
+The usual way to store a graph in Python is a dictionary. Each vertex maps to the list of its neighbours:
 
 ```python
 metro = {
@@ -91,7 +91,7 @@ metro = {
 
 print(len(metro), "stations")
 print("One stop from Park:", metro["Park"])
-tracks = sum(len(nbrs) for nbrs in metro.values()) // 2
+tracks = sum(len(neighbours) for neighbours in metro.values()) // 2
 print(tracks, "tracks")
 ```
 
@@ -103,11 +103,11 @@ One stop from Park: ['Bay', 'Mall', 'Zoo']
 8 tracks
 ```
 
-Each track appears twice in the dictionary, once from each end, so the count of tracks is the total length of all lists divided by 2. In graph language this metro has V = 7 vertices and E = 8 edges. This `metro` graph is used all through the topic.
+Each track appears twice, once from each end. So the number of tracks is the total length of all lists divided by 2. This metro has V = 7 vertices and E = 8 edges. The topic uses this `metro` graph throughout.
 
 ### Directed and weighted graphs
 
-Not every connection works both ways. On a social app, you can follow a singer without the singer following you back. That is a **directed** graph: each edge is an arrow from one vertex to another. And not every edge is equal. On a road map, one road takes 2 minutes and another takes 10. That is a **weighted** graph: each edge carries a number.
+Some connections work only one way. On a social app, you can follow a singer who does not follow you back. That is a **directed** graph: each edge is an arrow. Some edges also cost more than others. One road takes 2 minutes, another takes 10. That is a **weighted** graph: each edge carries a number.
 
 ![Three kinds of graph. Undirected: asha, ben and chen are friends, and each line works both ways. Directed: arrows show who follows whom; asha follows ben, but ben does not follow asha. Weighted: roads between Home, Park and Shop are labelled with minutes, 1, 2 and 4.](images/graph-kinds.svg)
 
@@ -136,28 +136,28 @@ ben follows asha: False
 Home to Shop takes 4 minutes
 ```
 
-For a directed graph, store each edge only once, under the vertex the arrow leaves. For a weighted graph, use a dictionary of dictionaries, or a list of `(neighbour, weight)` pairs.
+In a directed graph, store each edge once, under the vertex the arrow leaves. In a weighted graph, use a dictionary of dictionaries, or a list of `(neighbour, weight)` pairs.
 
 ---
 
 ## 2. Degree, Path, Cycle and Component
 
-Four more words come up in almost every graph question. Each one has a simple picture.
+Four more words come up often. Each one has a simple picture.
 
 ![Four small graphs. Degree: vertex C touches three edges, so its degree is 3. Path: A, B, C, D are joined one after another, a path of length 3. Cycle: A, B, C, D and back to A. Components: A, B and C are joined to each other and D and E to each other, with no edge between the groups, so there are 2 components.](images/graph-vocab.svg)
 
 - The **degree** of a vertex is the number of edges touching it. In a directed graph, the **in-degree** counts arrows coming in and the **out-degree** counts arrows going out.
-- A **path** is a list of vertices where each one is joined to the next. Its **length** is the number of edges, which is the number of stops you ride.
+- A **path** is a list of vertices where each one is joined to the next. Its **length** is the number of edges: the number of stops you ride.
 - A **cycle** is a path that ends where it started without reusing an edge. The metro has the loop Bay, Fort, Mall, Park, Bay.
 - A **connected component** is a group of vertices that can all reach each other. A friend network may split into several separate groups.
 
 ```python
-degree = {station: len(nbrs) for station, nbrs in metro.items()}
+degree = {station: len(neighbours) for station, neighbours in metro.items()}
 print(degree)
 print("Busiest station:", max(degree, key=degree.get))
 
 def is_path(graph, stops):
-    return all(b in graph[a] for a, b in zip(stops, stops[1:]))
+    return all(second in graph[first] for first, second in zip(stops, stops[1:]))
 
 print(is_path(metro, ["Bay", "Park", "Zoo", "Dock", "Hill"]))
 print(is_path(metro, ["Bay", "Zoo"]))
@@ -174,34 +174,34 @@ False
 True
 ```
 
-`max` returns the first of the three stations with degree 3. A useful fact for interviews: the degrees always add up to `2 * E`, because each edge adds 1 to the degree of both its ends. Here `2 + 2 + 3 + 3 + 2 + 3 + 1 = 16 = 2 * 8`.
+Three stations have degree 3; `max` returns the first one. A useful check: the degrees always add up to `2 * E`, because each edge touches two vertices. Here `2 + 2 + 3 + 3 + 2 + 3 + 1 = 16 = 2 * 8`.
 
 ---
 
 ## 3. Three Ways to Store a Graph
 
-The same graph can be written down in three ways. Each one is fast at a different question.
+You can write the same graph down in three ways. Each one is fast at a different question.
 
 ![One graph with vertices A, B, C and D and edges A-B, A-C, B-C and C-D, stored three ways. The adjacency list maps A to B and C, B to A and C, C to A, B and D, and D to C. The adjacency matrix is a 4 by 4 grid with a 1 for each edge, in both directions; the cell for B and D is 0. The edge list is just the four pairs.](images/three-ways.svg)
 
-- An **adjacency list** maps each vertex to its neighbours. It uses O(V + E) memory and lists the neighbours of a vertex in O(degree). This is the default choice in interviews.
-- An **adjacency matrix** is a V x V grid of 0s and 1s. Cell `[i][j]` is 1 when there is an edge from `i` to `j`. It answers "is there an edge between these two?" in O(1), but it always uses O(V^2) memory, even when there are few edges.
-- An **edge list** is a plain list of pairs. It is how graphs usually arrive in a problem statement or a file, and what Kruskal's algorithm sorts (Topic 15).
+- An **adjacency list** maps each vertex to its neighbours. It uses O(V + E) memory. Listing the neighbours of a vertex takes O(degree). This is the usual choice.
+- An **adjacency matrix** is a V x V grid of 0s and 1s. Cell `[i][j]` is 1 when there is an edge from `i` to `j`. It answers "is there an edge between these two?" in O(1). But it always uses O(V^2) memory, even when there are few edges.
+- An **edge list** is a plain list of pairs. Problems and files often give graphs this way. Kruskal's algorithm sorts one (Topic 15).
 
 ```python
 names = ["A", "B", "C", "D"]
 edge_list = [("A", "B"), ("A", "C"), ("B", "C"), ("C", "D")]
 
 adj_list = {name: [] for name in names}
-for a, b in edge_list:
-    adj_list[a].append(b)
-    adj_list[b].append(a)
+for first, second in edge_list:
+    adj_list[first].append(second)
+    adj_list[second].append(first)
 
 index = {name: i for i, name in enumerate(names)}
 matrix = [[0] * len(names) for _ in names]
-for a, b in edge_list:
-    matrix[index[a]][index[b]] = 1
-    matrix[index[b]][index[a]] = 1
+for first, second in edge_list:
+    matrix[index[first]][index[second]] = 1
+    matrix[index[second]][index[first]] = 1
 
 print(adj_list)
 for name, row in zip(names, matrix):
@@ -227,13 +227,13 @@ Edge B-D? False
 | List the neighbours of `u` | O(degree of `u`) | O(V) | O(E) |
 | Best for | BFS, DFS, almost everything | small, dense graphs | sorting edges by weight |
 
-A matrix of an undirected graph is symmetric: row `i` and column `i` are the same. Most real graphs are **sparse**: each vertex has a few neighbours out of millions. A matrix for a social network of 1 million people would need a trillion cells, while the adjacency list stores only the friendships.
+Most real graphs are **sparse**: each vertex has a few neighbours out of millions. A matrix for 1 million people would need a trillion cells. An adjacency list stores only the friendships.
 
 ---
 
 ## 4. Building a Graph from an Edge List
 
-Interview problems rarely hand you an adjacency list. They give you `n` and a list of edges, such as `[[0, 1], [1, 2]]`, or pairs of names. The first lines of your solution turn that into an adjacency list. `collections.defaultdict(list)` makes this short: a missing key starts as an empty list.
+Problems usually give you a list of edges, such as `[[0, 1], [1, 2]]`, not an adjacency list. So the first step is to build one. `collections.defaultdict(list)` makes this short: a missing key starts as an empty list.
 
 ![Building an adjacency list from four friendship pairs. The first pair, Asha and Ben, adds two entries: Ben to Asha's list and Asha to Ben's list. After all four pairs, Asha has Ben and Chen, Ben has Asha and Chen, Chen has Ben and Asha, Dev has Eva and Eva has Dev. Gus has no friendships, so Gus never appears unless every person is added first.](images/build-graph.svg)
 
@@ -242,10 +242,10 @@ from collections import defaultdict
 
 def build_graph(pairs, directed=False):
     graph = defaultdict(list)
-    for a, b in pairs:
-        graph[a].append(b)
+    for first, second in pairs:
+        graph[first].append(second)
         if not directed:
-            graph[b].append(a)
+            graph[second].append(first)
     return graph
 
 friendships = [("Asha", "Ben"), ("Ben", "Chen"), ("Dev", "Eva"), ("Asha", "Chen")]
@@ -261,17 +261,26 @@ Output:
 []
 ```
 
-Building the graph is O(V + E) time and space: each edge is handled once. One trap: a vertex with no edges never appears in the dictionary. If the problem says there are `n` vertices, start with `graph = {i: [] for i in range(n)}` so that lonely vertices are not lost. Reading `friends["Gus"]` above also quietly added `"Gus"` to the `defaultdict`, which can surprise you inside a loop over the keys.
+This takes O(V + E) time and space: each edge is handled once.
+
+Watch for two things:
+
+- A vertex with no edges never appears. If the problem says there are `n` vertices, start with `graph = {i: [] for i in range(n)}`.
+- Reading `friends["Gus"]` above also added `"Gus"` to the `defaultdict`. This can cause errors inside a loop over the keys.
 
 ---
 
 ## 5. Breadth-First Search
 
-Drop a stone in a pond. The ripple reaches everything 1 metre away, then everything 2 metres away, then 3. **Breadth-first search** explores a graph the same way: first the start, then every vertex 1 edge away, then every vertex 2 edges away, and so on.
+Drop a stone in a pond. The ripple reaches everything 1 metre away, then 2 metres, then 3. **Breadth-first search** explores a graph the same way: first the start, then every vertex 1 edge away, then every vertex 2 edges away, and so on.
 
 ![BFS on the metro from Bay, one row per step. Take Bay: the queue becomes Fort, Park. Take Fort: Park, Mall. Take Park: Mall, Zoo. Take Mall: Zoo, Dock. Take Zoo: Dock. Take Dock: Hill. Take Hill: empty. The visited set grows as stations are added to the queue. The map shows the visit order 1 to 7.](images/bfs-frames.svg)
 
-The tool that keeps this order is a **queue** (Topic 5): first in, first out. Take the vertex at the front, look at its neighbours, and add every neighbour you have not seen before to the back. Mark a vertex as visited **when you add it to the queue**, not when you take it out. That way no vertex is ever added twice.
+BFS uses a **queue** (Topic 5): first in, first out.
+
+1. Take the vertex at the front of the queue.
+2. Add each neighbour you have not seen yet to the back.
+3. Mark a vertex as visited **when you add it to the queue**, not when you take it out. Then no vertex is added twice.
 
 ```python
 from collections import deque
@@ -283,10 +292,10 @@ def bfs(graph, start):
     while queue:
         station = queue.popleft()                 # O(1) from the front
         order.append(station)
-        for nxt in graph[station]:
-            if nxt not in visited:
-                visited.add(nxt)                  # mark when added, not when taken
-                queue.append(nxt)
+        for neighbour in graph[station]:
+            if neighbour not in visited:
+                visited.add(neighbour)            # mark when added, not when taken
+                queue.append(neighbour)
         print(f"took {station:<4}  queue: {list(queue)}")
     return order
 
@@ -306,11 +315,11 @@ took Hill  queue: []
 ['Bay', 'Fort', 'Park', 'Mall', 'Zoo', 'Dock', 'Hill']
 ```
 
-Read the queue column from top to bottom. When Park is taken, Mall is already in the queue (Fort found it first), so Park only adds Zoo. Each station enters the queue once and leaves once, and each list of neighbours is read once. That makes BFS **O(V + E) time** and **O(V) space** for the visited set and the queue.
+When Park is taken, Mall is already in the queue (Fort found it), so Park only adds Zoo. Each station enters and leaves the queue once. Each neighbour list is read once. So BFS takes **O(V + E) time** and **O(V) space**.
 
 ### Distance layers
 
-Because BFS finishes everything 1 step away before it starts on anything 2 steps away, the first time it reaches a vertex is always by the fewest edges. Keep a dictionary of distances instead of a plain visited set, and BFS gives you the number of stops from the start to every station.
+BFS finishes everything 1 step away before anything 2 steps away. So it always reaches a vertex first by the fewest edges. Store a distance for each vertex instead of a plain visited set, and BFS gives the number of stops to every station.
 
 ![The metro redrawn by BFS layer from Bay. Layer 0 is Bay. Layer 1 is Fort and Park. Layer 2 is Mall and Zoo. Layer 3 is Dock. Layer 4 is Hill. Every edge joins neighbouring layers, so each layer is the number of stops from Bay, like ripples spreading from a stone dropped in a pond.](images/bfs-layers.svg)
 
@@ -320,19 +329,19 @@ def bfs_distances(graph, start):
     queue = deque([start])
     while queue:
         node = queue.popleft()
-        for nxt in graph[node]:
-            if nxt not in dist:
-                dist[nxt] = dist[node] + 1
-                queue.append(nxt)
+        for neighbour in graph[node]:
+            if neighbour not in dist:
+                dist[neighbour] = dist[node] + 1
+                queue.append(neighbour)
     return dist
 
 stops = bfs_distances(metro, "Bay")
 print(stops)
 layers = defaultdict(list)
-for station, d in stops.items():
-    layers[d].append(station)
-for d in sorted(layers):
-    print(d, "stops:", layers[d])
+for station, count in stops.items():
+    layers[count].append(station)
+for count in sorted(layers):
+    print(count, "stops:", layers[count])
 ```
 
 Output:
@@ -346,13 +355,13 @@ Output:
 4 stops: ['Hill']
 ```
 
-This is the "people you may know" idea on a social app: friends are layer 1, friends of friends are layer 2.
+A social app uses the same idea for "people you may know": friends are layer 1, friends of friends are layer 2.
 
 ---
 
 ## 6. Shortest Path with BFS
 
-A journey planner asks: what is the route from Bay to Hill with the **fewest stops**? In an unweighted graph, BFS answers this directly. The only extra piece is a **parent** dictionary: when BFS reaches a station for the first time, write down which station it came from. At the end, start at the destination and follow the parents back to the start, then reverse the list.
+What is the route from Bay to Hill with the **fewest stops**? In an unweighted graph, BFS answers this. Add a **parent** dictionary: when BFS first reaches a station, record which station it came from. At the end, follow the parents back from the goal to the start, then reverse the list.
 
 ![BFS from Bay records a parent for each station: Fort and Park came from Bay, Mall from Fort, Zoo from Park, Dock from Mall and Hill from Dock. To rebuild the route, start at Hill and follow the parents back: Hill, Dock, Mall, Fort, Bay, then None. Reversed, the route is Bay, Fort, Mall, Dock, Hill: 4 stops.](images/shortest-path.svg)
 
@@ -364,10 +373,10 @@ def fewest_stops(graph, start, goal):
         node = queue.popleft()
         if node == goal:
             break                                 # BFS reached it first by the fewest edges
-        for nxt in graph[node]:
-            if nxt not in parent:
-                parent[nxt] = node
-                queue.append(nxt)
+        for neighbour in graph[node]:
+            if neighbour not in parent:
+                parent[neighbour] = node
+                queue.append(neighbour)
     if goal not in parent:
         return None                               # no route at all
     path = []
@@ -391,19 +400,19 @@ Output:
 None
 ```
 
-There are other 4-stop routes, such as Bay, Park, Zoo, Dock, Hill. BFS returns the one it found first, which depends on the order of the neighbour lists. Time O(V + E), space O(V).
+Other 4-stop routes exist, such as Bay, Park, Zoo, Dock, Hill. BFS returns the one it finds first, which depends on the order of the neighbour lists. Time O(V + E), space O(V).
 
-Remember the limit: BFS counts **edges**, not minutes. If tracks take different times, the fewest stops may not be the fastest journey. That needs Dijkstra's algorithm (Section 12).
+BFS counts **edges**, not minutes. If tracks take different times, the fewest stops may not be the fastest trip. For that, use Dijkstra's algorithm (Section 12).
 
 ---
 
 ## 7. Depth-First Search
 
-Imagine exploring a maze with one rule: keep walking forward; when you hit a dead end, walk back to the last junction and try the next way. That is **depth-first search**. It goes as deep as it can along one path before it tries another.
+Picture exploring a maze. Keep walking forward. At a dead end, walk back to the last junction and try the next way. That is **depth-first search**: it goes as deep as it can along one path before it tries another.
 
 ![Recursive DFS from Bay goes Bay, Fort, Mall, Park, Zoo, Dock, Hill: one long path before it backs up. Solid arrows are the calls DFS made; dashed lines lead to stations that were already visited. At the deepest point seven calls are waiting on the call stack, from dfs Bay at the bottom to dfs Hill on top.](images/dfs-order.svg)
 
-Recursion (Topic 7) gives DFS almost for free, because the call stack remembers the way back. Visit a vertex, then call DFS on each neighbour you have not seen.
+Recursion (Topic 7) fits DFS well, because the call stack remembers the way back. Visit a vertex, then call DFS on each neighbour you have not seen.
 
 ```python
 def dfs(graph, node, visited=None, order=None):
@@ -411,9 +420,9 @@ def dfs(graph, node, visited=None, order=None):
         visited, order = set(), []
     visited.add(node)
     order.append(node)
-    for nxt in graph[node]:
-        if nxt not in visited:
-            dfs(graph, nxt, visited, order)       # go deeper before trying the next neighbour
+    for neighbour in graph[node]:
+        if neighbour not in visited:
+            dfs(graph, neighbour, visited, order)  # go deeper before trying the next neighbour
     return order
 
 print(dfs(metro, "Bay"))
@@ -425,15 +434,23 @@ Output:
 ['Bay', 'Fort', 'Mall', 'Park', 'Zoo', 'Dock', 'Hill']
 ```
 
-Compare it with BFS, which gave `Bay, Fort, Park, Mall, Zoo, Dock, Hill`. DFS went Bay, Fort, Mall and then on to Park through Mall, instead of going back to Bay's second neighbour. It is still O(V + E) time. The space is O(V) for the visited set plus the recursion depth, which can be V for a graph shaped like a long line. Python's recursion limit is about 1,000, so for big graphs use the stack version below.
+BFS gave `Bay, Fort, Park, Mall, Zoo, Dock, Hill`. DFS went Bay, Fort, Mall, and then reached Park through Mall. It did not go back to Bay's second neighbour first.
 
-The `visited=None` default is deliberate. A default of `visited=set()` would be created once and shared by every call of `dfs`, so a second search would start with old stations already marked.
+DFS is also O(V + E) time. Space is O(V) for the visited set plus the recursion depth, which can reach V. Python's default recursion limit is 1,000 calls, so use the stack version below for big graphs.
+
+Why `visited=None` and not `visited=set()`? A default value is created only once. A `set()` default would be shared by every call, so a second search would start with old stations already marked.
 
 ### DFS with a stack
 
-You can replace the call stack with your own list used as a stack (Topic 5). Pop a vertex from the top; if it is already visited, skip it; otherwise visit it and push its unvisited neighbours. Push them in reverse order so the first neighbour is popped first, and the order matches the recursive version.
+You can replace the call stack with your own list used as a stack (Topic 5):
 
 ![Iterative DFS with a stack, one row per pop. Took Bay: stack Park, Fort. Took Fort: Park, Mall. Took Mall: Park, Dock, Park. Took Park: Park, Dock, Zoo. Took Zoo: Park, Dock, Dock. Took Dock: Park, Dock, Hill. Took Hill: Park, Dock. Then Dock and Park are popped again and skipped because they were already visited.](images/dfs-stack.svg)
+
+1. Pop a vertex from the top.
+2. If it is already visited, skip it.
+3. Otherwise, visit it and push its unvisited neighbours.
+
+Push the neighbours in reverse order. Then the first neighbour is popped first, and the order matches the recursive version.
 
 ```python
 def dfs_stack(graph, start):
@@ -447,9 +464,9 @@ def dfs_stack(graph, start):
             continue
         visited.add(node)
         order.append(node)
-        for nxt in reversed(graph[node]):
-            if nxt not in visited:
-                stack.append(nxt)
+        for neighbour in reversed(graph[node]):
+            if neighbour not in visited:
+                stack.append(neighbour)
         print(f"took {node:<4}  stack: {stack}")
     return order
 
@@ -471,22 +488,26 @@ skip Park  stack: []
 ['Bay', 'Fort', 'Mall', 'Park', 'Zoo', 'Dock', 'Hill']
 ```
 
-A station can sit on the stack twice (Park and Dock do), because here a vertex is marked visited when it is **popped**, not when it is pushed. The stack can grow to O(E) entries, which is still fine. The only difference from BFS is the container: swap the queue for a stack and breadth-first becomes depth-first.
+Here a vertex is marked visited when it is **popped**, not when it is pushed. So a station can be on the stack twice, like Park and Dock. The stack can grow to O(E) entries, which is fine.
+
+Compare this with BFS. The only real difference is the container: a stack instead of a queue.
 
 ---
 
 ## 8. Connected Components
 
-A party has guests who know each other in separate groups. How many separate groups are there? In graph terms: how many **connected components**? The method is a loop around a search. Go through every person. If a person has not been seen yet, they start a new group: run a DFS or BFS from them and mark everyone it reaches. The number of searches you start is the number of groups.
+A party has guests who know each other in separate groups. How many groups are there? In graph terms: how many **connected components**?
 
 ![Six guests at a party form three friend groups. Asha, Ben and Chen all know each other through friendships. Dev and Eva know each other. Gus knows nobody. A search starts at the first unseen person of each group, Asha, Dev and Gus, so three searches means three groups.](images/components.svg)
 
+Go through every person. If a person has not been seen yet, they start a new group. Run a DFS or BFS from them and mark everyone it reaches. The number of searches you start is the number of groups.
+
 ```python
 def friend_groups(people, pairs):
-    graph = {p: [] for p in people}               # everyone, even people with no friends
-    for a, b in pairs:
-        graph[a].append(b)
-        graph[b].append(a)
+    graph = {person: [] for person in people}     # everyone, even people with no friends
+    for first, second in pairs:
+        graph[first].append(second)
+        graph[second].append(first)
     seen = set()
     groups = []
     for person in people:
@@ -496,12 +517,12 @@ def friend_groups(people, pairs):
         stack = [person]
         group = []
         while stack:
-            cur = stack.pop()
-            group.append(cur)
-            for f in graph[cur]:
-                if f not in seen:
-                    seen.add(f)
-                    stack.append(f)
+            current = stack.pop()
+            group.append(current)
+            for friend in graph[current]:
+                if friend not in seen:
+                    seen.add(friend)
+                    stack.append(friend)
         groups.append(sorted(group))
     return groups
 
@@ -516,35 +537,40 @@ Output:
 3 groups: [['Asha', 'Ben', 'Chen'], ['Dev', 'Eva'], ['Gus']]
 ```
 
-Every person and every friendship is handled once over the whole loop, not once per group, so the total is still O(V + E) time and O(V) space. Gus has no friends but is still a group of one, which is why the graph starts with every person. Topic 15 solves the same problem with union-find, which also handles friendships that arrive one at a time.
+Each person and each friendship is handled once in total, not once per group. So this is still O(V + E) time and O(V) space. Gus has no friends but is still a group of one. That is why the graph starts with every person. Topic 15 solves the same problem with union-find.
 
 ---
 
 ## 9. Number of Islands
 
-A satellite photo of the sea is a grid: `"1"` is land and `"0"` is water. An island is a group of land cells joined up, down, left or right. "How many islands are there?" is one of the most asked graph questions, and there is no graph in sight. The trick is to **see the grid as a graph**: every land cell is a vertex, and it has an edge to each of its up to 4 land neighbours. Then counting islands is counting connected components.
+A map of the sea is a grid: `"1"` is land and `"0"` is water. An island is a group of land cells joined up, down, left or right. How many islands are there?
 
 ![On the left, a 4 by 5 grid of land and water. Island A covers four cells in the top left, island B three cells on the right, and island C one cell in the bottom left. On the right, one land cell is a vertex with up to four neighbours: up, down, left and right; diagonal cells are not neighbours.](images/islands.svg)
+
+There is no graph given, but you can **see the grid as a graph**. Each land cell is a vertex. It has an edge to each of its up to 4 land neighbours. Counting islands is then counting connected components.
 
 ```python
 def count_islands(grid):
     rows, cols = len(grid), len(grid[0])
     seen = set()
     sizes = []
-    for r in range(rows):
-        for c in range(cols):
-            if grid[r][c] != "1" or (r, c) in seen:
+    for row in range(rows):
+        for col in range(cols):
+            if grid[row][col] != "1" or (row, col) in seen:
                 continue
-            seen.add((r, c))                      # a new island starts here
-            stack = [(r, c)]
+            seen.add((row, col))                  # a new island starts here
+            stack = [(row, col)]
             size = 0
             while stack:
-                cr, cc = stack.pop()
+                cell_row, cell_col = stack.pop()
                 size += 1
-                for nr, nc in ((cr - 1, cc), (cr + 1, cc), (cr, cc - 1), (cr, cc + 1)):
-                    if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == "1" and (nr, nc) not in seen:
-                        seen.add((nr, nc))
-                        stack.append((nr, nc))
+                neighbours = ((cell_row - 1, cell_col), (cell_row + 1, cell_col),
+                              (cell_row, cell_col - 1), (cell_row, cell_col + 1))
+                for next_row, next_col in neighbours:
+                    inside = 0 <= next_row < rows and 0 <= next_col < cols
+                    if inside and grid[next_row][next_col] == "1" and (next_row, next_col) not in seen:
+                        seen.add((next_row, next_col))
+                        stack.append((next_row, next_col))
             sizes.append(size)
     return len(sizes), sizes
 
@@ -563,15 +589,19 @@ Output:
 (3, [4, 3, 1])
 ```
 
-The four neighbours are written as a tuple of `(row, column)` offsets, and the bounds check `0 <= nr < rows` keeps the search inside the grid. A grid of R rows and C columns has R x C vertices and at most 4 edges each, so the cost is O(R x C) time and O(R x C) space for the seen set. Many solutions save that space by overwriting land with `"0"` as they go, but that changes the caller's grid; say so in an interview.
+The check `0 <= next_row < rows` keeps the search inside the grid. A grid of R rows and C columns has R x C vertices, each with at most 4 edges. So the cost is O(R x C) time, and O(R x C) space for the `seen` set.
+
+Some solutions save that space by overwriting land with `"0"` as they go. That changes the caller's grid, so only do it when that is allowed.
 
 ---
 
 ## 10. Cycle Detection
 
-A loop in a graph is sometimes useful (a circle metro line) and sometimes a bug: a spreadsheet where cell A1 uses B1 and B1 uses A1 can never be computed. To detect a cycle in an **undirected** graph, run DFS and remember the **parent**, the vertex you came from. If you meet a neighbour that is already visited and is not your parent, you have found a second way to reach it, which means a loop.
+A loop in a graph can be fine (a circle metro line) or a bug. For example, if spreadsheet cell A1 uses B1 and B1 uses A1, neither can be computed.
 
 ![Two undirected graphs searched with DFS. Left: the line A, B, C. From B, the visited neighbour A is B's parent, the edge it arrived on, so there is no cycle. Right: Bay, Fort, Mall and Park in a square. DFS goes Bay, Fort, Mall, Park; from Park it sees Bay, which is visited and is not Park's parent, so there is a cycle.](images/cycle-undirected.svg)
+
+To find a cycle in an **undirected** graph, run DFS and remember each vertex's **parent**: the vertex you came from. If you meet a neighbour that is already visited and is not your parent, you found a second way to reach it. That means a loop.
 
 ```python
 def has_cycle_undirected(graph):
@@ -583,11 +613,11 @@ def has_cycle_undirected(graph):
         stack = [(start, None)]                   # (vertex, the vertex we came from)
         while stack:
             node, parent = stack.pop()
-            for nxt in graph[node]:
-                if nxt not in visited:
-                    visited.add(nxt)
-                    stack.append((nxt, node))
-                elif nxt != parent:
+            for neighbour in graph[node]:
+                if neighbour not in visited:
+                    visited.add(neighbour)
+                    stack.append((neighbour, node))
+                elif neighbour != parent:
                     return True                   # seen before, and not the way back
     return False
 
@@ -603,13 +633,19 @@ True
 False
 ```
 
-The parent check matters because in an undirected graph every edge appears in both lists. From B you see A again, but that is just the edge you arrived on, not a loop. Time O(V + E), space O(V).
+Why the parent check? In an undirected graph, every edge is in both lists. From B you see A again, but that is just the edge you came along, not a loop. Time O(V + E), space O(V).
 
 ### Cycles in directed graphs
 
-In a directed graph the parent trick does not work. Arrows A to C and B to C both reach C, which is no loop. Instead, track the vertices **on the current path**. Give every vertex one of three colours: white (not visited), gray (on the path right now), black (finished, every route from it explored). Reaching a gray vertex means you followed arrows back into your own path: a cycle.
+The parent check does not work with arrows. Arrows A to C and B to C both reach C, but that is not a loop. Instead, track the vertices **on the current path**. Give every vertex one of three colours:
 
 ![Three colours for directed cycle detection. Left: Maths, Physics and Robotics are finished, marked black. Art also points to Robotics, but a finished course is safe, so there is no cycle. Right: Maths points to Physics, Physics to Robotics, and Robotics back to Maths. All three are gray, on the current path, so the arrow back to Maths closes a cycle.](images/cycle-directed.svg)
+
+- **White**: not visited yet.
+- **Gray**: on the current path.
+- **Black**: finished; every route from it was checked.
+
+Reaching a gray vertex means you followed arrows back into your own path. That is a cycle.
 
 ```python
 WHITE, GRAY, BLACK = 0, 1, 2
@@ -619,15 +655,15 @@ def has_cycle_directed(graph):
 
     def visit(node):
         colour[node] = GRAY                       # on the current path
-        for nxt in graph[node]:
-            if colour[nxt] == GRAY:
+        for neighbour in graph[node]:
+            if colour[neighbour] == GRAY:
                 return True                       # an arrow back into the path
-            if colour[nxt] == WHITE and visit(nxt):
+            if colour[neighbour] == WHITE and visit(neighbour):
                 return True
         colour[node] = BLACK                      # fully explored, safe
         return False
 
-    return any(colour[n] == WHITE and visit(n) for n in graph)
+    return any(colour[node] == WHITE and visit(node) for node in graph)
 
 courses = {"Maths": ["Physics"], "Physics": ["Robotics"], "Robotics": []}
 loop = {"Maths": ["Physics"], "Physics": ["Robotics"], "Robotics": ["Maths"]}
@@ -642,38 +678,38 @@ False
 True
 ```
 
-A black vertex is safe to meet again: everything after it has already been checked, and none of it led back. Time O(V + E), space O(V).
+Meeting a black vertex again is safe: everything after it was already checked. Time O(V + E), space O(V).
 
 ---
 
 ## 11. Topological Sort
 
-Getting dressed has rules: pants before shoes, socks before shoes, shirt before tie, tie and belt before jacket. A **topological order** is any order that follows every rule, so every arrow points forward. Course prerequisites, build systems and spreadsheet recalculation all need one.
+Getting dressed has rules: pants and socks before shoes, shirt before tie, tie and belt before jacket. A **topological order** is any order that follows every rule, so every arrow points forward. Course prerequisites and build tools need this too.
 
 ![Getting dressed as a graph of arrows: socks and pants before shoes, pants and shirt before belt, shirt before tie, belt and tie before jacket. Each item shows its in-degree. Kahn's algorithm starts with pants, socks and shirt, which have in-degree 0, and takes items from the queue one at a time. The final order is pants, socks, shirt, shoes, belt, tie, jacket.](images/kahn.svg)
 
-**Kahn's algorithm** does it with in-degrees. The in-degree of a task is how many tasks must happen before it. A task with in-degree 0 is ready now.
+**Kahn's algorithm** uses in-degrees. The in-degree of a task is how many tasks must happen before it. A task with in-degree 0 is ready now.
 
 1. Count the in-degree of every task.
 2. Put every task with in-degree 0 in a queue.
-3. Take a task from the queue and add it to the order. For each task that was waiting on it, subtract 1 from its in-degree. If that reaches 0, it is ready: add it to the queue.
-4. If the order has fewer tasks than the graph, the rest are stuck in a cycle and no valid order exists.
+3. Take a task from the queue and add it to the order. For each task that was waiting on it, subtract 1 from its in-degree. If that reaches 0, add it to the queue.
+4. If the order has fewer tasks than the graph, the rest are stuck in a cycle. No valid order exists.
 
 ```python
-def kahn(graph):
+def topological_order(graph):
     indegree = {node: 0 for node in graph}
     for node in graph:
-        for nxt in graph[node]:
-            indegree[nxt] += 1
-    queue = deque(n for n in graph if indegree[n] == 0)
+        for neighbour in graph[node]:
+            indegree[neighbour] += 1
+    queue = deque(node for node in graph if indegree[node] == 0)
     order = []
     while queue:
         node = queue.popleft()
         order.append(node)
-        for nxt in graph[node]:
-            indegree[nxt] -= 1                    # one requirement done
-            if indegree[nxt] == 0:
-                queue.append(nxt)                 # all requirements done: ready
+        for neighbour in graph[node]:
+            indegree[neighbour] -= 1              # one requirement done
+            if indegree[neighbour] == 0:
+                queue.append(neighbour)           # all requirements done: ready
     return order if len(order) == len(graph) else []
 
 dressing = {
@@ -685,8 +721,8 @@ dressing = {
     "tie":    ["jacket"],
     "jacket": [],
 }
-print(kahn(dressing))
-print(kahn(loop))                                 # Maths -> Physics -> Robotics -> Maths
+print(topological_order(dressing))
+print(topological_order(loop))                    # Maths -> Physics -> Robotics -> Maths
 ```
 
 Output:
@@ -696,17 +732,23 @@ Output:
 []
 ```
 
-An arrow `a -> b` here means "a comes before b". Many valid orders usually exist; Kahn's algorithm returns one of them. Every task enters the queue once and every arrow is followed once: O(V + E) time, O(V) space. A topological order only exists for a directed graph with no cycles, called a **DAG** (directed acyclic graph). The empty result for `loop` is how the "Course Schedule" interview problem detects an impossible timetable.
+An arrow `a -> b` means "a comes before b". There are usually many valid orders; Kahn's algorithm returns one. Every task enters the queue once and every arrow is followed once: O(V + E) time, O(V) space.
+
+A topological order exists only for a directed graph with no cycles, called a **DAG** (directed acyclic graph). The empty result for `loop` shows there is no valid order.
 
 ---
 
 ## 12. Dijkstra's Algorithm
 
-On a road map the roads take different times. BFS would find the route with the fewest roads, but a route with three short roads can beat one long road. **Dijkstra's algorithm** finds the cheapest route when every edge weight is zero or more.
+On a road map, roads take different times. BFS finds the route with the fewest roads. But three short roads can beat one long road. **Dijkstra's algorithm** finds the cheapest route when every edge weight is zero or more.
 
 ![A town with five places joined by roads labelled with minutes. The fastest route from Home to Work, drawn with arrows, is Home, Park, Shop, Bank, Work: 1 plus 2 plus 1 plus 3 is 7 minutes. The route with the fewest roads, Home, Shop, Work, takes 4 plus 6, which is 10 minutes. Each place shows its best time from Home: 0, 1, 3, 4 and 7.](images/dijkstra-map.svg)
 
-The idea: keep the best known time to every place, starting with 0 for home and infinity for everything else. Use a **min-heap** (Topic 11) of `(time, place)` to always pick the closest place not yet settled. When a place comes off the heap, its time is final, because every other route would have to pass through a place that is already farther away. Then try every road out of it: if going this way is faster than the best known time to the neighbour, update it and push the new time.
+How it works:
+
+1. Keep the best known time to every place: 0 for the start, infinity for the rest.
+2. Keep a **min-heap** (Topic 11) of `(time, place)`. Pop the closest place not yet settled. Its time is now final: any other route would pass through a place that is already farther away.
+3. Try every road out of that place. If it gives a faster time to a neighbour, update the time and push it on the heap.
 
 ```python
 import heapq
@@ -725,20 +767,21 @@ def dijkstra(graph, start):
     parent = {start: None}
     heap = [(0, start)]
     while heap:
-        d, node = heapq.heappop(heap)             # the closest place not yet settled
-        if d > dist[node]:
+        time_so_far, node = heapq.heappop(heap)   # the closest place not yet settled
+        if time_so_far > dist[node]:
             continue                              # an old, worse entry: skip it
-        for nxt, minutes in graph[node].items():
-            new = d + minutes
-            if new < dist[nxt]:                   # a faster way to nxt
-                dist[nxt] = new
-                parent[nxt] = node
-                heapq.heappush(heap, (new, nxt))
+        for neighbour, minutes in graph[node].items():
+            new_time = time_so_far + minutes
+            if new_time < dist[neighbour]:        # a faster way to the neighbour
+                dist[neighbour] = new_time
+                parent[neighbour] = node
+                heapq.heappush(heap, (new_time, neighbour))
     return dist, parent
 
 dist, parent = dijkstra(town, "Home")
 print(dist)
-path, node = [], "Work"
+path = []
+node = "Work"
 while node is not None:
     path.append(node)
     node = parent[node]
@@ -752,11 +795,11 @@ Output:
 ['Home', 'Park', 'Shop', 'Bank', 'Work'] 7 minutes
 ```
 
-The direct road from Home to Shop takes 4 minutes, but Home, Park, Shop takes 3. The fastest way to Work uses four roads, while the route with the fewest roads, Home, Shop, Work, takes 10 minutes.
+The direct road from Home to Shop takes 4 minutes, but Home, Park, Shop takes 3. The fastest way to Work uses four roads. The route with the fewest roads, Home, Shop, Work, takes 10 minutes.
 
 ### Dijkstra step by step
 
-The heap can hold an old entry for a place after a better time was found, such as `(4, "Shop")` after Shop improved to 3. Instead of deleting it from the middle of the heap, which is slow, the `d > dist[node]` check skips it when it comes out. This trace prints the best known times after each place is settled:
+The heap can keep an old entry after a better time is found, such as `(4, "Shop")` after Shop improved to 3. Removing it from the middle of a heap is slow. So the code leaves it there, and the `time_so_far > dist[node]` check skips it when it comes out. This trace prints the best known times after each place is settled:
 
 ![Dijkstra from Home, one row per heap pop, with the best known time to each place and the heap after the step. Settle Home 0: Park 1, Shop 4. Settle Park 1: Shop improves to 3, Bank 6. Settle Shop 3: Bank improves to 4, Work 9. Settle Bank 4: Work improves to 7. Old entries Shop 4 and Bank 6 are skipped. Settle Work 7. The old entry Work 9 is skipped and the heap is empty.](images/dijkstra-table.svg)
 
@@ -766,16 +809,16 @@ def dijkstra_trace(graph, start):
     dist[start] = 0
     heap = [(0, start)]
     while heap:
-        d, node = heapq.heappop(heap)
-        if d > dist[node]:
-            print(f"skip   {node} {d} (old entry)")
+        time_so_far, node = heapq.heappop(heap)
+        if time_so_far > dist[node]:
+            print(f"skip   {node} {time_so_far} (old entry)")
             continue
-        for nxt, minutes in graph[node].items():
-            if d + minutes < dist[nxt]:
-                dist[nxt] = d + minutes
-                heapq.heappush(heap, (dist[nxt], nxt))
-        table = "  ".join(f"{k}={'-' if v == float('inf') else v}" for k, v in dist.items())
-        print(f"settle {node} {d}:  {table}")
+        for neighbour, minutes in graph[node].items():
+            if time_so_far + minutes < dist[neighbour]:
+                dist[neighbour] = time_so_far + minutes
+                heapq.heappush(heap, (dist[neighbour], neighbour))
+        table = "  ".join(f"{place}={'-' if best == float('inf') else best}" for place, best in dist.items())
+        print(f"settle {node} {time_so_far}:  {table}")
 
 dijkstra_trace(town, "Home")
 ```
@@ -793,13 +836,15 @@ settle Work 7:  Home=0  Park=1  Shop=3  Bank=4  Work=7
 skip   Work 9 (old entry)
 ```
 
-Each edge can push one entry, so the heap holds at most O(E) items and each push or pop is O(log E). That is the same as O(log V), because E is at most V^2 and log(V^2) = 2 log V. Dijkstra's algorithm is **O((V + E) log V)** time and O(V + E) space. It does **not** work with negative weights: a settled time could later be beaten by a road that subtracts time. For those, interviews expect you to name the Bellman-Ford algorithm.
+Each edge can push at most one entry, so the heap holds O(E) items. Each push or pop costs O(log E), which is the same as O(log V) (because E is at most V^2). So Dijkstra's algorithm is **O((V + E) log V)** time and O(V + E) space.
+
+It does **not** work with negative weights: a settled time could later be beaten by a road that subtracts time. For negative weights, use the Bellman-Ford algorithm.
 
 ---
 
 ## 13. Choosing BFS, DFS or Dijkstra
 
-All three searches visit every vertex they can reach. They differ in the container that decides which vertex comes next: a queue, a stack or a heap. Read the question, then pick the tool from this table.
+All three searches visit every vertex they can reach. They differ in what decides the next vertex: a queue, a stack or a heap. Read the question, then pick from this table.
 
 ![A decision chart. If the edges have weights, use Dijkstra with a heap. If not, and the question asks for the fewest steps or for levels, use BFS with a queue. If not, and tasks depend on each other, use topological sort. Otherwise, to check reachability, count groups or find cycles, use DFS with a stack or recursion.](images/choose-search.svg)
 
@@ -821,27 +866,32 @@ A quick rule: "shortest" with no weights means BFS. "Shortest" with weights mean
 
 ## 14. Big O of Graph Algorithms
 
-Why is a graph search O(V + E) and not O(V x E)? Count what the search touches. Every vertex enters the queue or stack once and leaves once: that is V steps. When a vertex leaves, the search reads its list of neighbours. Over the whole search, those lists add up to E entries for a directed graph and 2E for an undirected one, because each edge is listed at both ends. V steps plus about E steps is O(V + E).
+Why is a graph search O(V + E) and not O(V x E)? Count the work:
 
 ![The metro's adjacency list. BFS takes each of the 7 stations out of the queue once, and reads each of the 16 neighbour entries once, because the 8 edges appear at both ends. That is 7 plus 16, 23 steps: O(V plus E), not V times E.](images/big-o-ve.svg)
 
+- Every vertex enters the queue or stack once and leaves once: V steps.
+- When a vertex leaves, the search reads its neighbour list. Over the whole search, those lists hold E entries (directed) or 2E entries (undirected, since each edge is listed at both ends).
+
+V steps plus about E steps is O(V + E).
+
 ```python
-calls = {"vertices": 0, "edge checks": 0}
+counts = {"vertices": 0, "edge checks": 0}
 
 def bfs_counted(graph, start):
     seen = {start}
     queue = deque([start])
     while queue:
         node = queue.popleft()
-        calls["vertices"] += 1
-        for nxt in graph[node]:
-            calls["edge checks"] += 1
-            if nxt not in seen:
-                seen.add(nxt)
-                queue.append(nxt)
+        counts["vertices"] += 1
+        for neighbour in graph[node]:
+            counts["edge checks"] += 1
+            if neighbour not in seen:
+                seen.add(neighbour)
+                queue.append(neighbour)
 
 bfs_counted(metro, "Bay")
-print(calls, "V + 2E =", 7 + 2 * 8)
+print(counts, "V + 2E =", 7 + 2 * 8)
 ```
 
 Output:
@@ -860,7 +910,7 @@ Output:
 | Dijkstra with a heap | O((V + E) log V) | O(V + E) |
 | Any search on an adjacency matrix | O(V^2) | O(V^2) for the matrix |
 
-The last row explains why lists beat matrices for search: with a matrix, finding the neighbours of a vertex means scanning a whole row of V cells, even when it has only 2 neighbours.
+The last row is why adjacency lists are usually better for searching. With a matrix, finding a vertex's neighbours means scanning a whole row of V cells, even if it has only 2 neighbours.
 
 ---
 
@@ -875,9 +925,9 @@ The last row explains why lists beat matrices for search: with a matrix, finding
 | Network routing on the internet | routers and cables weighted by delay | shortest path algorithms such as Dijkstra in the OSPF protocol |
 | Spreadsheets | cells and "uses the value of" arrows | topological sort to recalculate, cycle detection for circular references |
 | Image editors, paint bucket fill | pixels and their 4 neighbours | BFS or DFS flood fill, the islands algorithm |
-| Garbage collection in Python | objects and references | a search from the live objects; unreached objects are freed |
+| Garbage collectors | objects and references | a search from the objects in use; objects it cannot reach are freed |
 
-The interview lesson is the same in every row: first say what the vertices and edges are. Once the problem is a graph, the algorithm is usually one you already know.
+In every row, the first step is the same: decide what the vertices and edges are. Once the problem is a graph, the algorithm is usually one you already know.
 
 ---
 
@@ -885,8 +935,8 @@ The interview lesson is the same in every row: first say what the vertices and e
 
 | Code | Error | Cause | Fix |
 |---|---|---|---|
-| BFS or DFS without a `visited` set | program never ends, or `RecursionError` | the search walks round a cycle forever | add a set, and check it before adding a neighbour |
-| `visited.add(node)` only after `popleft()` in BFS | slow, and wrong distances in some versions | the same vertex is added to the queue many times | mark a vertex when you add it to the queue |
+| BFS or DFS without a `visited` set | program never ends, or `RecursionError` | the search goes round a cycle forever | add a set, and check it before adding a neighbour |
+| `visited.add(node)` only after `popleft()` in BFS | slow, and sometimes wrong distances | the same vertex is added to the queue many times | mark a vertex when you add it to the queue |
 | `queue.pop(0)` on a list | slow: O(V^2) on large graphs | `pop(0)` shifts every item | `collections.deque` and `popleft()` |
 | `graph[a].append(b)` only, for friendships | some vertices cannot reach others | an undirected edge must be stored at both ends | also `graph[b].append(a)` |
 | `def dfs(node, visited=set()):` | second search finds nothing | the default set is shared by every call | `visited=None`, then create the set inside |
@@ -903,27 +953,36 @@ The interview lesson is the same in every row: first say what the vertices and e
 from collections import deque, defaultdict
 import heapq
 
-graph = defaultdict(list)                      # adjacency list: O(V + E) memory
-for a, b in edges:
-    graph[a].append(b); graph[b].append(a)     # both ends when undirected
+edges = [("A", "B"), ("B", "C"), ("C", "A")]
+start = "A"
 
-# BFS: queue, mark when added. Fewest edges. O(V + E)
-seen, q = {s}, deque([s])
-while q:
-    u = q.popleft()
-    for v in graph[u]:
-        if v not in seen: seen.add(v); parent[v] = u; q.append(v)
+# Adjacency list: O(V + E) memory
+graph = defaultdict(list)
+for first, second in edges:
+    graph[first].append(second)
+    graph[second].append(first)                # both ends when undirected
 
-# DFS: stack or recursion. Reachability, components, cycles. O(V + E)
-def dfs(u):
-    seen.add(u)
-    for v in graph[u]:
-        if v not in seen: dfs(v)
+# BFS: a queue; mark a vertex when you add it. Fewest edges. O(V + E)
+seen = {start}
+queue = deque([start])
+while queue:
+    node = queue.popleft()
+    for neighbour in graph[node]:
+        if neighbour not in seen:
+            seen.add(neighbour)
+            queue.append(neighbour)
 
-# Grid as a graph: 4 neighbours, check 0 <= r < R and 0 <= c < C
-# Cycle: undirected -> visited neighbour that is not the parent; directed -> GRAY vertex
-# Kahn: queue of in-degree 0, subtract 1 per arrow; short result means a cycle
-# Dijkstra: heap of (dist, node), skip old entries. O((V + E) log V), no negative weights
+# DFS: a stack or recursion. Reachability, groups, cycles. O(V + E)
+def dfs(node, visited):
+    visited.add(node)
+    for neighbour in graph[node]:
+        if neighbour not in visited:
+            dfs(neighbour, visited)
+
+# Grid as a graph: 4 neighbours, check 0 <= row < rows and 0 <= col < cols
+# Cycle: undirected -> a visited neighbour that is not the parent; directed -> a GRAY vertex
+# Kahn: queue of in-degree 0, subtract 1 per arrow; a short result means a cycle
+# Dijkstra: heap of (time, node), skip old entries. O((V + E) log V), no negative weights
 ```
 
 ---
@@ -956,10 +1015,10 @@ def bfs(graph, start):
 <details>
 <summary>Answers</summary>
 
-1. BFS finishes every vertex 1 edge away before any vertex 2 edges away, so the first time it reaches a vertex is by the fewest edges. DFS follows one route deep first and can reach a vertex by a long route before it tries the short one.
+1. BFS finishes every vertex 1 edge away before any vertex 2 edges away, so it first reaches a vertex by the fewest edges. DFS follows one route deep first, so it can reach a vertex by a long route before it tries the short one.
 2. An adjacency list. It stores about 10 million entries, O(V + E). A matrix needs 10^12 cells, O(V^2), almost all zeros.
 3. It has no visited set. In an undirected graph every edge leads back, so vertices are added again and again and the loop never ends. Add `visited`, and only add neighbours that are not in it.
-4. The graph has a cycle. The 2 missing tasks are on a cycle, or wait on a task that is, so their in-degree never reaches 0, and no valid order exists.
+4. The graph has a cycle. The 2 missing tasks are on a cycle, or wait on a task that is. Their in-degree never reaches 0, so no valid order exists.
 5. BFS counts edges, not minutes, so it can pick 2 slow roads over 4 fast ones. Dijkstra's algorithm with a heap finds the fastest route in O((V + E) log V) time, as long as no time is negative.
 
 </details>

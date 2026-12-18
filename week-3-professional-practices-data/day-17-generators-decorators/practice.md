@@ -19,7 +19,7 @@
 transactions = [499, 1250, 80]
 ```
 
-Using `iter()` and `next()`, print the first two transactions with labels. Then use a `for` loop **on the same iterator** to print the remaining ones. Finally, call `next()` once more with a default value so that no exception is raised.
+Using `iter()` and `next()`, print the first two transactions with labels. Then use a `for` loop **on the same iterator** to print the rest. Finally, call `next()` once more with a default value, so no exception is raised.
 
 Expected output:
 
@@ -32,14 +32,14 @@ No more transactions
 
 <details><summary>Hint</summary>
 
-A `for` loop over an iterator continues from the iterator's current position, not from the beginning. `next(iterator, default)` returns `default` when the iterator is exhausted.
+A `for` loop over an iterator carries on from where the iterator is, not from the start. `next(iterator, default)` returns `default` when the iterator is exhausted.
 </details>
 
 ---
 
 ### Exercise 2: A generator function
 
-Write a generator function `squares_up_to(limit: int)` that yields the squares `1, 4, 9, ...` as long as the square is not greater than `limit`. Print `list(squares_up_to(50))` and `sum(squares_up_to(1000))`.
+Write a generator function `squares_up_to(limit: int)` that yields the squares `1, 4, 9, ...` while the square is not greater than `limit`. Print `list(squares_up_to(50))` and `sum(squares_up_to(1000))`.
 
 Expected output:
 
@@ -50,7 +50,7 @@ Expected output:
 
 <details><summary>Hint</summary>
 
-Keep a counter `n` that starts at 1. Use a `while` loop whose condition checks `n * n` against the limit, yield the square, then increase `n`. You do not know in advance how many squares there will be, which is why a `while` loop fits better than `for ... in range(...)`.
+Keep a counter `number` that starts at 1. Use a `while` loop that checks `number * number` against the limit, yield the square, then add 1 to `number`. You do not know in advance how many squares there will be, so a `while` loop fits better than `for ... in range(...)`.
 </details>
 
 ---
@@ -61,7 +61,7 @@ Keep a counter `n` that starts at 1. Use a `while` loop whose condition checks `
 orders = [("Pune", 450), ("Delhi", 1200), ("Pune", 300), ("Mumbai", 800), ("Delhi", 150)]
 ```
 
-Produce each line below with a single expression that uses a generator expression. Do not create any list, and do not write a `for` statement on its own line. "Big orders" are orders above 500; the last line lists their cities in the order they appear.
+Print each line below using one generator expression per line. Do not create any list, and do not write a `for` loop on its own line. "Big orders" are orders above 500. The last line lists their cities in the order they appear.
 
 Expected output:
 
@@ -75,7 +75,7 @@ Big orders from: Delhi, Mumbai
 
 <details><summary>Hint 1</summary>
 
-Unpack each tuple inside the expression: `for city, amount in orders`. A condition can be added at the end with `if`.
+Unpack each tuple inside the expression: `for city, amount in orders`. Add a condition at the end with `if`.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -104,7 +104,7 @@ Highest: 92
 Average: 0.0
 ```
 
-In a comment at the top of your file, explain in two sentences why the average is `0.0` and why no error was raised. Then fix the code. Also replace the hard-coded `4` with something that stays correct if marks are added.
+In a comment at the top of your file, explain in two sentences why the average is `0.0` and why no error was raised. Then fix the code. Also replace the fixed `4` with something that stays correct if more marks are added.
 
 Expected output after the fix:
 
@@ -122,7 +122,7 @@ What type of object does `map()` return, and what happens to it after `max()` ha
 
 ### Exercise 5: Transaction log pipeline
 
-Create `transactions.log` with this content (the empty line is intentional):
+Create `transactions.log` with this content (the empty line is on purpose):
 
 ```
 2026-12-18 09:15 TXN1001 450 SUCCESS
@@ -153,7 +153,7 @@ Failed total: Rs. 4200
 
 <details><summary>Hint 1</summary>
 
-`read_lines` opens the file with `with` and loops over the file object, yielding inside the `with` block. The file stays open while the generator is paused, and closes when the generator finishes.
+`read_lines` opens the file with `with` and loops over it, yielding inside the `with` block. The file stays open while the generator is paused, and closes when it finishes.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -165,7 +165,7 @@ The pipeline is exhausted after the first loop. For the total, build a new pipel
 
 ### Exercise 6: A logging decorator
 
-Write a decorator `log_call` that prints the function name with its arguments before each call, and the return value after it. Use `repr()` for argument values, write keyword arguments as `name=value`, and use `@wraps`. Apply it to:
+Write a decorator `log_call`. Before each call, it prints the function name and its arguments. After the call, it prints the return value. Use `repr()` for argument values, write keyword arguments as `name=value`, and use `@wraps`. Apply it to:
 
 ```python
 @log_call
@@ -201,7 +201,7 @@ Build a list of strings: one `repr(value)` for each item in `args`, and one `f"{
 
 <details><summary>Hint 2</summary>
 
-The arguments are printed before the call, so the second line shows the cart as it was before `"samosa"` was added. Remember to return the result from the wrapper.
+The arguments are printed before the call, so the third line shows the cart before `"samosa"` was added. Remember to return the result from the wrapper.
 </details>
 
 ---
@@ -217,28 +217,27 @@ Write a decorator factory `retry(attempts: int, delay: float, exceptions: tuple)
 - Any other exception type is **not** retried: it passes straight through to the caller.
 - On success, print which attempt succeeded and return the result.
 
-Test it with this simulated stock-quote function, which fails twice and then succeeds:
+Test it with this pretend share-price function, which fails twice and then succeeds:
 
 ```python
-calls = 0
+server_answers = iter(["timeout", "reset", 2450.75])
 
 
 @retry(attempts=3, delay=0.5, exceptions=(ConnectionError, TimeoutError))
 def fetch_quote(symbol: str) -> float:
     """Pretend to fetch a share price; fails on the first two calls."""
-    global calls
-    calls += 1
-    if calls == 1:
+    answer = next(server_answers)
+    if answer == "timeout":
         raise TimeoutError("no response")
-    if calls == 2:
+    if answer == "reset":
         raise ConnectionError("connection reset")
-    return 2450.75
+    return answer
 
 
 print("Quote:", fetch_quote("ACME"))
 ```
 
-Then decorate a second function, `bad_input(symbol)`, with the same `@retry(...)` line. It always raises `ValueError("symbol must not be empty")`. Call it inside `try`/`except ValueError as error:` and print `f"ValueError: {error}"`. Because `ValueError` is not in the `exceptions` tuple, it must not be retried, so no retry message appears.
+Then decorate a second function, `bad_input(symbol)`, with the same `@retry(...)` line. It always raises `ValueError("symbol must not be empty")`. Call it inside `try`/`except ValueError as error:` and print `f"ValueError: {error}"`. `ValueError` is not in the `exceptions` tuple, so it must not be retried, and no retry message appears.
 
 Expected output:
 
@@ -252,19 +251,19 @@ ValueError: symbol must not be empty
 
 <details><summary>Hint 1</summary>
 
-`except exceptions as error:` works with a tuple of exception classes. Any exception not in the tuple is not caught by that block, so it leaves the wrapper automatically.
+`except exceptions as error:` works with a tuple of exception classes. Any other exception is not caught by that block, so it leaves the wrapper by itself.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Inside the `except` block, check whether this was the last attempt. If it was, a bare `raise` re-raises the exception that is currently being handled. Keep the current delay in a local variable inside the wrapper and double it after each sleep.
+Inside the `except` block, check whether this was the last attempt. If it was, `raise` on its own raises the same exception again. Keep the current delay in a variable inside the wrapper, and double it after each sleep.
 </details>
 
 ---
 
 ### Exercise 8: Measure a cache
 
-Combine `@timer` (Section 11 of the lesson) and `@cache` on a function that simulates a slow API call:
+Put `@timer` (Section 11 of the lesson) and `@cache` on a function that pretends to be a slow API call. Import `time` and `cache` first:
 
 ```python
 @timer
@@ -291,20 +290,20 @@ slow_square took 200.30 ms
 25
 ```
 
-Then swap the two decorator lines, so that `@cache` is on top, and run the program again. In a comment, explain why the output changes, using the rule that decorators are applied from the bottom up.
+Then swap the two decorator lines, so `@cache` is on top, and run the program again. In a comment, explain why the output changes. Use the rule that decorators apply from the bottom up.
 
 <details><summary>Hint</summary>
 
-Write out the equivalent assignment for each order, for example `slow_square = timer(cache(slow_square))`. Then ask: when a result comes from the cache, is the timing wrapper still called?
+Write out the matching assignment for each order, for example `slow_square = timer(cache(slow_square))`. Then ask: when a result comes from the cache, is the timing wrapper still called?
 </details>
 
 ---
 
 ## Project: Server Log Analyzer
 
-Analyse a web server log with 200,000 lines using a generator pipeline, without ever loading the whole file into memory.
+Analyse a web server log with 200,000 lines using a generator pipeline. Never load the whole file into memory.
 
-**Setup.** Save this script as `my-code/make_log.py` and run it once. It creates `access.log` (about 7 MB) with simulated requests. It is setup code, not part of the exercise, so you may copy it. Add `access.log` to your `.gitignore`.
+**Setup.** Save this script as `my-code/make_log.py` and run it once. It creates `access.log` (about 7 MB) with made-up requests. It is setup code, not part of the exercise, so you may copy it. Add `access.log` to your `.gitignore`.
 
 ```python
 """Create access.log: 200,000 simulated web server requests (setup script)."""
@@ -339,12 +338,12 @@ Each line looks like this:
 2026-12-18 09:00 /order 200 150ms
 ```
 
-Because the random generator is created with a fixed seed (`42`), your file will contain exactly the same lines as the sample, so your numbers should match the sample output below.
+The random numbers use a fixed seed (`42`), so your file has exactly the same lines as ours. Your numbers should match the sample output below.
 
 **Requirements** (in `my-code/log_analyzer.py`)
 
 - [ ] `read_lines(path)` and `parse(lines)` are generator functions; no line of your code calls `read()` or `readlines()`
-- [ ] One function `analyze(path)` makes a **single pass** over the pipeline and collects: the number of requests, the count per status code, the average response time per path, and the number of `5xx` errors per minute
+- [ ] One function `analyze(path)` goes through the pipeline **once** and collects: the number of requests, the count per status code, the average response time per path, and the number of `5xx` errors per minute
 - [ ] A `@timer` decorator (with `@wraps` and `time.perf_counter()`) reports how long `analyze` took
 - [ ] The report prints the error count and percentage (`4xx` and `5xx` together), the counts by status in ascending order, the average time per path from slowest to fastest, and the minute with the most server errors
 - [ ] Use `itertools.batched` to take the first 1,000 parsed records and print the slowest response among them

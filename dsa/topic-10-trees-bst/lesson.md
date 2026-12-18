@@ -1,6 +1,6 @@
 # Topic 10: Trees and Binary Search Trees
 
-Lists, stacks and queues keep items in a line. Many things in real life are not a line: a company has a boss, managers under the boss and staff under each manager; a computer has folders inside folders. These shapes are **trees**, and they are the most common data structure in coding interviews after arrays and hash maps. This topic teaches you the words used to describe a tree, how to build one in Python, the four ways to visit every node, and how to solve tree problems with short recursive functions. You will then learn the **binary search tree**, which keeps its values in sorted order so you can search, insert and delete in O(log n) time when the tree stays balanced. Every section draws the tree first, because interviewers expect you to sketch one before you code.
+Lists, stacks and queues keep items in a line. Many things are not a line: a company has a boss, managers and staff; a computer has folders inside folders. These shapes are **trees**. This topic covers the words for a tree's parts, how to build one in Python, four ways to visit every node, and short recursive functions that solve tree problems. Then it covers the **binary search tree**, which keeps values sorted so search, insert and delete take O(log n) time when the tree is balanced.
 
 **Time:** about 3 hours
 
@@ -32,7 +32,7 @@ By the end of this topic you will be able to:
 | **Leaf** | A node with no children | a file, not a folder |
 | **Subtree** | A node together with everything below it | one manager's whole team |
 | **Depth of a node** | The number of edges from the root down to that node | the root has depth 0 |
-| **Height of a tree** | The number of nodes on the longest path from the root to a leaf (this track counts nodes) | a tree with only a root has height 1 |
+| **Height of a tree** | The number of nodes on the longest path from the root to a leaf (this topic counts nodes) | a tree with only a root has height 1 |
 | **Level** | All nodes with the same depth | everyone who reports directly to the CEO |
 | **Binary tree** | A tree where each node has at most two children, called left and right | a yes-or-no question tree |
 | **Traversal** | Visiting every node exactly once in a fixed order | printing every file name |
@@ -71,11 +71,11 @@ Terms used from earlier: class and `__init__` (Day 13); the call stack (Day 10, 
 
 ## 1. What Is a Tree?
 
-Picture a company org chart. The CEO sits at the top. Two managers report to the CEO. Each manager has a few people in their team. Every person except the CEO has exactly one boss, and nobody is their own boss's boss. That shape, one top item that branches downward with no loops, is a **tree**.
+Picture a company org chart. The CEO sits at the top. Two managers report to the CEO. Each manager has a few people in their team. Every person except the CEO has exactly one boss, and nobody is their own boss's boss. One top item that branches downward with no loops: that shape is a **tree**.
 
 ![A company org chart drawn as a tree. Meera the CEO is the root at the top. Priya in Engineering and Karan in Sales report to her. Ravi, Sara and Tom report to Priya; Uma and Vik report to Karan. The five people at the bottom have nobody reporting to them, so they are leaves.](images/org-chart.svg)
 
-The links always point from a boss down to the people they manage. To find who Ravi reports to, you follow the link up. To list everyone in Priya's team, you start at Priya and follow every link down. Almost every tree question is one of these two walks.
+To find who Ravi reports to, follow the link up. To list everyone in Priya's team, start at Priya and follow every link down. Most tree questions are one of these two walks.
 
 ```python
 org = {
@@ -105,21 +105,21 @@ Meera (CEO)
     Vik
 ```
 
-The function prints a person, then calls itself on each of their reports. A tree is made of smaller trees, so recursive code fits it naturally.
+The function prints a person, then calls itself on each of their reports. A tree is made of smaller trees, so recursion fits it well.
 
 ### Folder trees
 
-Your computer stores files the same way. The drive is the root. Each folder can hold files and more folders. A file is a leaf: it holds nothing. The path `C:/Users/asha/Photos/beach.jpg` is the list of nodes you pass through, from the root down to the leaf.
+Your computer stores files the same way. The drive is the root. Each folder holds files and more folders. A file is a leaf: it holds nothing. The path `C:/Users/asha/Photos/beach.jpg` lists the nodes from the root down to the leaf.
 
 ![A folder tree. The drive C: is the root. It holds Users and Windows. Users holds asha, which holds Photos and notes.txt. Photos holds beach.jpg and cat.png, and Windows holds system.dll. The path C:/Users/asha/Photos/beach.jpg is highlighted from the root down to the leaf.](images/folder-tree.svg)
 
-To count the files in a folder, ask each child to count its own files and add the answers. The question "how many files are in this folder?" is the same question for every folder, only smaller. That is why tree code is almost always recursive.
+To count the files in a folder, ask each child folder to count its own files, then add the answers. Each folder asks the same question on a smaller part.
 
 ---
 
 ## 2. Tree Vocabulary
 
-Interviewers use these words without explaining them, so learn them on one picture. Here is a small tree with seven nodes.
+Here are the words for the parts of a tree, shown on one small tree with seven nodes.
 
 ![A binary tree with root A, children B and C, and leaves D, E, F and G. Depth labels on the left show depth 0 for A, 1 for B and C, and 2 for the leaves. A dashed outline marks the subtree of B, which is B, D and E. C is labelled the parent of F and G. A bracket on the right shows the height is 3. The tree has 7 nodes and 6 edges.](images/tree-vocab.svg)
 
@@ -132,17 +132,17 @@ Interviewers use these words without explaining them, so learn them on one pictu
 - A **level** is every node with the same depth. Level 2 is `D`, `E`, `F`, `G`.
 - The **height** of the tree is the number of nodes on the longest root-to-leaf path. Here it is 3.
 
-Some books count height in edges instead of nodes, which gives 2 for this tree. Both are fine. Say which one you mean in an interview. This track counts nodes, because that is what the usual `max_depth` function returns.
+Some books count height in edges instead, which gives 2 here. This topic counts nodes, because that is what the usual `max_depth` function returns.
 
 ---
 
 ## 3. Binary Trees and the TreeNode Class
 
-A **binary tree** is a tree where each node has at most two children, called `left` and `right`. Most interview tree questions use binary trees. Each node is a small object with three fields: its value and two links. A missing child is `None`.
+A **binary tree** is a tree where each node has at most two children, called `left` and `right`. Each node is a small object with three fields: its value and two links. A missing child is `None`.
 
 ![Each TreeNode drawn as three cells: a left link, the value and a right link. Root points to A. A's links point to B and C. B's links point to D and E. C's left link is None and its right link points to F. D, E and F have None in both links.](images/treenode-links.svg)
 
-This is just like a linked list node from Topic 6, but with two `next` links instead of one.
+It is like a linked list node from Topic 6, but with two links instead of one.
 
 ```python
 class TreeNode:
@@ -176,11 +176,11 @@ TreeNode('D') None
 F
 ```
 
-The variable `root` is the whole tree. You reach every other node by following `left` and `right` links from it. There is no index: you cannot jump to "node 5" in O(1) like in a list.
+The variable `root` stands for the whole tree. You reach every other node by following `left` and `right` links. There is no index, so you cannot jump to "node 5" in O(1) as in a list.
 
 ### Building a tree from a list
 
-Typing nested `TreeNode(...)` calls gets tiring. Interview sites write a tree as a list in **level order**: the root, then the next level from left to right, and so on, with `None` for a missing child. This function builds the tree from such a list using a queue. It takes the nodes in order and gives each one its next two values as children.
+Typing nested `TreeNode(...)` calls is slow. Practice sites write a tree as a list in **level order**: the root, then each level from left to right, with `None` for a missing child. This function builds the tree from such a list with a queue. It takes the nodes in order and gives each one the next two values as children.
 
 ![The level-order list A, B, C, D, E, None, F becomes a tree. A takes the next two values, B and C, as its children. B takes D and E. C takes None and F, so C has no left child and F as its right child.](images/build-from-list.svg)
 
@@ -215,13 +215,13 @@ Output:
 TreeNode('E') TreeNode('F')
 ```
 
-This builds the same tree as before. Building is O(n) time and O(n) space. We will use `build_tree` for the rest of the topic.
+This builds the same tree as before, in O(n) time and O(n) space. The rest of the topic uses `build_tree`.
 
 ---
 
 ## 4. Depth-First Traversals
 
-A **traversal** visits every node once. **Depth-first** traversals go all the way down the left side first, then come back up and try the right side. There are three of them, and they differ only in **when you record the node itself**.
+A **traversal** visits every node once. **Depth-first** traversals go all the way down the left side first, then come back up and try the right side. There are three, and they differ only in **when you record the node itself**.
 
 ![The same tree three times with the visit order written beside each node. Preorder visits A, B, D, E, C, F. Inorder visits D, B, E, A, C, F. Postorder visits D, E, B, F, C, A.](images/dfs-orders.svg)
 
@@ -281,7 +281,7 @@ When to use each one:
 
 ### Walking around the tree
 
-A quick trick for whiteboards: draw a line that walks around the outside of the tree, starting at the root on its left side and keeping the tree on your right hand. You pass each node three times. Write it down when you pass its **left side** for preorder, its **bottom** for inorder, and its **right side** for postorder.
+To work out these orders by hand, draw a line around the outside of the tree, starting on the left of the root. You pass each node three times. Write the node down when you pass its **left side** for preorder, its **bottom** for inorder, and its **right side** for postorder.
 
 ![A dashed line walks around the outside of the tree, starting at the left of A and ending at its right. Each node is passed three times. A blue dot on its left side marks the preorder moment, a yellow dot below marks the inorder moment, and a green dot on its right marks the postorder moment.](images/euler-walk.svg)
 
@@ -310,7 +310,7 @@ Output:
 ['A', 'B', 'D', 'E', 'C', 'F']
 ```
 
-Interviewers sometimes ask for the iterative version because very deep trees can hit Python's recursion limit of about 1,000 calls.
+The loop version is useful for very deep trees, which can hit Python's recursion limit of about 1,000 calls.
 
 ---
 
@@ -318,11 +318,11 @@ Interviewers sometimes ask for the iterative version because very deep trees can
 
 ![Level order with a queue. The tree A, B, C, D, E, F is drawn on the left. On the right, each round starts with the queue holding exactly one level: first A, then B and C, then D, E and F. Each round empties those nodes into a level list and adds their children to the back of the queue.](images/bfs-queue.svg)
 
-**Breadth-first search (BFS)**, also called **level order**, visits the root, then every node on level 1, then every node on level 2, and so on. It is how you would read an org chart aloud: first the CEO, then everyone who reports to the CEO, then the next layer.
+**Breadth-first search (BFS)**, also called **level order**, visits the root, then every node on level 1, then level 2, and so on. It is how you would read an org chart aloud: the CEO, then everyone who reports to the CEO, then the next layer.
 
-BFS uses a **queue**, first in first out (Topic 5). Put the root in. Then repeat: take a node from the front, record it, and add its children to the back. The children of level 1 join the queue behind every other node of level 1, so the levels come out in order.
+BFS uses a **queue**, first in first out (Topic 5). Put the root in. Then repeat: take a node from the front, record it, and add its children to the back. Children always join behind the rest of their parent's level, so the levels come out in order.
 
-To group the nodes by level, note how many nodes are in the queue at the start of each round. Exactly that many belong to the current level.
+To group nodes by level, count the nodes in the queue at the start of each round. Exactly that many belong to the current level.
 
 ```python
 def level_order(root):
@@ -353,25 +353,25 @@ Output:
 
 Time is **O(n)**, because each node enters and leaves the queue once. Space is **O(w)**, where `w` is the widest level. In a full tree the bottom level holds about half the nodes, so the space is O(n) in the worst case.
 
-BFS answers "level" questions directly: the right side view of a tree (the last node of each level), the average of each level, or the minimum depth (the first level that contains a leaf). Topic 12 uses the same queue idea to find shortest paths in graphs.
+BFS answers "level" questions directly: the last node of each level, the average of each level, or the first level that contains a leaf. Topic 12 uses the same queue idea to find shortest paths in graphs.
 
 ---
 
 ## 6. Recursion on Trees
 
-Most tree questions are solved by a short recursive function. Each call handles one node and trusts its two children to handle their own subtrees. The answers then flow up from the leaves to the root.
+Most tree problems are solved by a short recursive function. Each call handles one node and lets its two children handle their own subtrees. The answers flow up from the leaves to the root.
 
 ![max_depth on the tree 4, 9, 2, 3, 7, 1. Each node shows in green the number its call returns. The empty right child of 9 returns 0. The leaves 3, 7 and 1 return 1. Nodes 9 and 2 return 2, and the root 4 returns 1 plus the bigger of 2 and 2, which is 3.](images/depth-returns.svg)
 
-Almost every tree problem has the same three-line shape:
+Almost every tree function has the same three steps:
 
 1. **Base case**: what is the answer for an empty tree (`None`)?
 2. **Ask the children**: call the function on `node.left` and `node.right`.
 3. **Combine**: build this node's answer from the two child answers and `node.val`.
 
-Trust the recursion. You do not need to trace the whole tree in your head. Only ask: "if my children already gave me the right answers, how do I combine them?"
+You do not need to trace the whole tree in your head. Only ask: "if my children already gave me the right answers, how do I combine them?"
 
-Maximum depth is the classic example. An empty tree has depth 0. Any other tree is 1 (this node) plus the deeper of its two subtrees. Think of a manager asking each of their two team leads "how many layers are under you?" and adding one for themselves.
+Maximum depth is a good first example. An empty tree has depth 0. Any other tree is 1 (this node) plus the deeper of its two subtrees.
 
 ```python
 def max_depth(node):
@@ -408,11 +408,11 @@ Output:
 3 0
 ```
 
-Each function visits every node once: **O(n) time, O(h) space** for the call stack. Notice that these are all postorder: a node waits for both children's answers before it computes its own.
+Each function visits every node once: **O(n) time, O(h) space** for the call stack. All three are postorder: a node waits for both children's answers before it computes its own.
 
 ### Mirror a tree
 
-To **mirror** (or **invert**) a tree, swap the left and right child of every node. The left side becomes the right side, like holding the org chart up to a mirror. This is a famous interview question because the answer is only a few lines.
+To **mirror** (or **invert**) a tree, swap the left and right child of every node, like holding the org chart up to a mirror.
 
 ![Mirroring the tree. Before: 4 has left subtree 9 with child 3, and right subtree 2 with children 7 and 1. After: the subtrees swap sides at every node, so 2 with children 1 and 7 is on the left and 9 with child 3 is on the right.](images/mirror.svg)
 
@@ -436,7 +436,7 @@ Output:
 [[4], [2, 9], [1, 7, 3]]
 ```
 
-The right-hand side of the swap is worked out first, so both children are mirrored before they are stored. Time O(n), space O(h).
+Python works out the right-hand side of the swap first, so both children are mirrored before they are stored. Time O(n), space O(h).
 
 ---
 
@@ -446,15 +446,15 @@ The height of a tree decides how fast it is. Most tree operations walk one path 
 
 ![The values 1 to 7 in two shapes. Inserted as 4, 2, 6, 1, 3, 5, 7 they form a balanced tree of height 3. Inserted as 1 to 7 in order, each node becomes the right child of the last, a skewed chain of height 7. A million nodes would need about 20 levels balanced, but a million levels skewed.](images/balanced-skewed.svg)
 
-A **balanced** tree spreads its nodes out. Each level holds twice as many nodes as the one above, so 15 nodes fit in 4 levels and a million nodes fit in about 20. A **skewed** tree gives every node only one child. It is really a linked list, and its height equals the number of nodes.
+A **balanced** tree spreads its nodes out. Each level holds twice as many nodes as the one above, so 15 nodes fit in 4 levels and a million fit in about 20. A **skewed** tree gives every node only one child. It is really a linked list, and its height equals the number of nodes.
 
 ```python
 balanced = build_tree(list(range(1, 16)))   # 15 nodes, every level full
 
 chain = TreeNode(1)                         # 15 nodes, each one the right child of the last
 tail = chain
-for v in range(2, 16):
-    tail.right = TreeNode(v)
+for value in range(2, 16):
+    tail.right = TreeNode(value)
     tail = tail.right
 
 print("balanced height:", max_depth(balanced))
@@ -472,7 +472,7 @@ Same 15 values, but finding the bottom node takes 4 steps in one tree and 15 in 
 
 ### Checking if a tree is balanced
 
-A tree is **balanced** if, at every node, the heights of the left and right subtrees differ by at most 1. Checking the heights separately at every node would repeat work and cost O(n^2). The fast way computes the height and the check in the same postorder pass, and returns `-1` as a signal meaning "already unbalanced, stop".
+A tree is **balanced** if, at every node, the left and right subtree heights differ by at most 1. Computing heights separately at every node repeats work and costs O(n^2). The fast way computes the height and the check in one postorder pass. It returns `-1` to mean "already unbalanced, stop".
 
 ```python
 def height_or_fail(node):
@@ -513,9 +513,9 @@ The rule, at every node:
 - every value in the **left** subtree is **smaller** than the node, and
 - every value in the **right** subtree is **bigger** than the node.
 
-The rule is about the **whole** subtree, not only the direct children. In the tree below, everything left of 8 is smaller than 8, including 7, which is two levels down.
+The rule is about the **whole** subtree, not only the direct children. In the tree above, everything left of 8 is smaller than 8, including 7, two levels down.
 
-This rule turns a tree into a sorted structure. It works like the binary search from Topic 9: at each node, one comparison tells you which half to throw away. Think of a librarian sorting returned books: "earlier in the alphabet than this shelf? Go left. Later? Go right."
+This rule keeps the tree sorted. It works like binary search from Topic 9: at each node, one comparison tells you which half to skip.
 
 ```python
 #            8
@@ -550,13 +550,13 @@ Output:
 
 The smallest value is the leftmost node and the largest is the rightmost. Each costs O(h). The inorder traversal of a BST comes out sorted; Section 10 explains why.
 
-BSTs normally do not store duplicates. If you need them, keep a count in each node, or send equal values consistently to one side.
+BSTs normally do not store duplicates. If you need them, keep a count in each node, or always send equal values to the same side.
 
 ---
 
 ## 9. Searching and Inserting in a BST
 
-Searching a BST is binary search on a tree. Each comparison sends you left or right, and the whole subtree on the other side is never looked at.
+Searching a BST is binary search on a tree. Each comparison sends you left or right, and the subtree on the other side is skipped.
 
 ![Searching the BST for 6. At 8, 6 is smaller, so go left. At 3, 6 is bigger, so go right. The next node is 6: found in 3 steps. The other subtrees are never looked at.](images/bst-search.svg)
 
@@ -567,7 +567,7 @@ To **search** for a value, start at the root and compare:
 - bigger: go right;
 - you fell off the tree (`None`): the value is not there.
 
-You only ever walk down one path, so the cost is O(h): O(log n) when the tree is balanced.
+You walk down one path only, so the cost is O(h): O(log n) when the tree is balanced.
 
 ```python
 def search(node, target):
@@ -598,7 +598,7 @@ Searching for 6 compares with 8 (go left), 3 (go right), then 6 (found). Searchi
 
 ![Inserting 5 into the BST. 5 is smaller than 8, go left. 5 is bigger than 3, go right. 5 is smaller than 6, go left. 5 is bigger than 4, and 4 has no right child, so 5 becomes the new right child of 4. No other node moves.](images/bst-insert.svg)
 
-**Insert** walks the same path as search. When it falls off the tree, that empty spot is exactly where the new value belongs. A new value always becomes a **leaf**. The existing nodes never move.
+**Insert** walks the same path as search. When it falls off the tree, that empty spot is where the new value belongs. A new value always becomes a **leaf**, and no existing node moves.
 
 ```python
 def insert(node, val):
@@ -629,8 +629,8 @@ The order of inserts decides the shape. Inserting values in sorted order gives a
 ```python
 def build_bst(values):
     root = None
-    for v in values:
-        root = insert(root, v)
+    for value in values:
+        root = insert(root, value)
     return root
 
 print(max_depth(build_bst([4, 2, 6, 1, 3, 5, 7])))
@@ -644,7 +644,7 @@ Output:
 7
 ```
 
-Same seven values, height 3 or height 7. Real databases use **self-balancing trees**, such as red-black trees and B-trees, that rearrange their nodes after each insert or delete to keep the height near log n. You will not be asked to code those in an interview, but you should know they exist and why.
+Same seven values, height 3 or height 7. Real databases use **self-balancing trees**, such as red-black trees and B-trees. They rearrange nodes after each insert or delete to keep the height near log n. You do not need to write one, but know that they exist and why.
 
 ---
 
@@ -654,7 +654,7 @@ Inorder visits the left subtree, then the node, then the right subtree. In a BST
 
 ![The BST drawn so that each node sits above its place in sorted order. Dashed lines drop from every node to a row below, which reads 1, 3, 4, 5, 6, 7, 8, 10, 13, 14 from left to right: the inorder traversal, in sorted order.](images/inorder-sorted.svg)
 
-If you shine a light from above, each node drops a shadow on a line below the tree. In a BST the shadows land in sorted order from left to right, and inorder reads them in exactly that order.
+Picture each node dropped straight down onto a line below the tree. In a BST they land in sorted order from left to right, and inorder reads them in that order.
 
 ```python
 print(inorder(bst, []))
@@ -666,7 +666,7 @@ Output:
 [1, 3, 4, 5, 6, 7, 8, 10, 13, 14]
 ```
 
-This fact solves many interview questions. "Find the kth smallest value" becomes "do an inorder walk and stop at the kth node". This version uses a stack instead of recursion, so it can stop early without visiting the rest of the tree:
+This fact solves many problems. "Find the kth smallest value" becomes "do an inorder walk and stop at the kth node". This version uses a stack instead of recursion, so it can stop early:
 
 ```python
 def kth_smallest(root, k):
@@ -696,7 +696,7 @@ Time O(h + k): it walks down to the smallest value, then takes k steps. Space O(
 
 ## 11. Deleting from a BST
 
-Deleting is the hardest BST operation, because the tree must stay a valid BST afterwards. First find the node, the same way as search. What happens next depends on how many children the node has.
+Deleting is the hardest BST operation, because the tree must stay a valid BST afterwards. First find the node, as in search. The next step depends on how many children the node has.
 
 ![The two easy delete cases. Case 1: 7 is a leaf under 6, so it is simply removed and 6 keeps only its left child 4. Case 2: 14 has one child, 13, so 13 moves up and becomes the right child of 10.](images/bst-delete-simple.svg)
 
@@ -704,9 +704,7 @@ There are three cases:
 
 1. **The node is a leaf.** Just remove it: its parent's link becomes `None`.
 2. **The node has one child.** Replace the node with that child. The whole subtree moves up one level, and it is still in the right place.
-3. **The node has two children.** You cannot simply remove it, because two subtrees would need one parent link.
-
-Think of a manager leaving a company. If they have no team, their desk is cleared. If they have one team lead, that lead takes over. If they have two teams, someone has to step into the exact position, as explained below.
+3. **The node has two children.** You cannot simply remove it, because two subtrees would need one parent link. Another value must take its place, as explained below.
 
 ```python
 def delete(node, val):
@@ -740,11 +738,11 @@ Output:
 [[8], [3, 10], [1, 6, 13], [4]]
 ```
 
-Cases 1 and 2 share code: if the left child is missing, return the right child, which is `None` for a leaf. The parent's call stores whatever comes back, so the link is updated on the way back up.
+Cases 1 and 2 share code: if the left child is missing, return the right child, which is `None` for a leaf. The parent's call stores whatever comes back, so the link is updated on the way up.
 
 ### Two children: use the successor
 
-For case 3, find the **inorder successor**: the smallest value in the node's right subtree. Go right once, then left as far as you can. The successor is bigger than everything on the left and smaller than everything else on the right, so it can sit in the deleted node's place without breaking the rule. Copy its value into the node, then delete the successor from the right subtree. The successor has no left child, so that second delete is always case 1 or case 2.
+For case 3, find the **inorder successor**: the smallest value in the node's right subtree. Go right once, then left as far as you can. The successor is bigger than everything on the left and smaller than everything else on the right, so it can take the deleted node's place. Copy its value into the node, then delete the successor from the right subtree. The successor has no left child, so that second delete is always case 1 or case 2.
 
 ![Deleting 3, which has two children, in three frames. Frame 1: find the successor by going right once to 6, then left to 4. Frame 2: copy 4 into the node that held 3. Frame 3: delete the old 4, a leaf. The tree now reads 1, 4, 6, 8, 10, 13 in order.](images/bst-delete-two.svg)
 
@@ -761,13 +759,13 @@ Output:
 [1, 4, 6, 8, 10, 13]
 ```
 
-The inorder list is still sorted, which proves the tree is still a valid BST. Deleting costs O(h) time: one walk down to find the node and one more to find the successor. You could use the **inorder predecessor** instead (the largest value on the left); both are correct.
+The inorder list is still sorted, so the tree is still a valid BST. Deleting costs O(h) time: one walk down to find the node and one more to find the successor. Using the **inorder predecessor** (the largest value on the left) instead also works.
 
 ---
 
 ## 12. Validating a BST
 
-"Is this binary tree a valid BST?" is one of the most asked tree questions. The tempting answer checks only that each left child is smaller and each right child is bigger. That is **wrong**. In the tree below every parent-child pair looks fine, but 6 sits in the right subtree of 10, where every value must be bigger than 10.
+"Is this binary tree a valid BST?" is a common question. A first idea is to check only that each left child is smaller and each right child is bigger. That is **wrong**. In the tree below every parent-child pair looks fine, but 6 sits in the right subtree of 10, where every value must be bigger than 10.
 
 ![The trap tree 10, 5, 15, 6, 20 with the allowed range written beside each node. The root allows anything. 5 must be under 10. 15 must be above 10. 6 is the left child of 15, so it must be between 10 and 15, but 6 is less than 10, so it is shown in red and the tree is not a valid BST. 20 must be above 15.](images/validate-bounds.svg)
 
@@ -784,7 +782,7 @@ def is_valid_bst(node, low=float("-inf"), high=float("inf")):
 
 trap = build_tree([10, 5, 15, None, None, 6, 20])
 
-def only_checks_children(node):             # the wrong idea, for comparison
+def only_checks_children(node):             # WRONG: only compares parent and child
     if node is None:
         return True
     if node.left and node.left.val >= node.val:
@@ -810,22 +808,22 @@ The wrong check says `True` for the trap; the range check catches it. Time O(n),
 
 ## 13. Lowest Common Ancestor in a BST
 
-The **lowest common ancestor (LCA)** of two nodes is the deepest node that has both of them below it (a node counts as below itself). In an org chart it is the closest manager that both people report to, directly or indirectly. If two engineers disagree, their LCA is the person who decides.
+The **lowest common ancestor (LCA)** of two nodes is the deepest node that has both of them below it (a node counts as below itself). In an org chart it is the closest manager that both people report to, directly or indirectly.
 
 ![Finding the lowest common ancestor of 4 and 7 in the BST. At 8, both are smaller, so go left. At 3, both are bigger, so go right. At 6, 4 is smaller and 7 is bigger, so they split here: 6 is the lowest common ancestor.](images/lca-bst.svg)
 
-In a general binary tree you need a full search. In a BST the sorted rule makes it simple. Start at the root:
+In a plain binary tree you need a full search. In a BST the sorted rule makes it simple. Start at the root:
 
 - both values smaller than the node: the LCA is on the left, go left;
 - both values bigger: go right;
 - otherwise the two values **split** here, one on each side (or one of them is this node). This node is the LCA.
 
 ```python
-def lca_bst(node, p, q):
+def lca_bst(node, first, second):
     while node:
-        if p < node.val and q < node.val:
+        if first < node.val and second < node.val:
             node = node.left
-        elif p > node.val and q > node.val:
+        elif first > node.val and second > node.val:
             node = node.right
         else:
             return node.val                 # the split point
@@ -850,7 +848,7 @@ For 4 and 7, both are smaller than 8 (go left), both bigger than 3 (go right), a
 
 ## 14. Path Sum
 
-A **root-to-leaf path** starts at the root and ends at a leaf. "Is there a root-to-leaf path whose values add up to a target?" is a classic. Picture a game where each choice adds points and you finish at a leaf: can a player end with exactly 22 points?
+A **root-to-leaf path** starts at the root and ends at a leaf. A common problem: is there a root-to-leaf path whose values add up to a target, such as 22?
 
 ![Path sum with target 22. The remaining amount is passed down: 22 minus 5 leaves 17, minus 4 leaves 13, minus 11 leaves 2, and minus 2 leaves 0 at a leaf, so the green path 5, 4, 11, 2 adds up to 22.](images/path-sum.svg)
 
@@ -920,11 +918,11 @@ Output:
 
 ## 15. Serialising a Tree as a List
 
-Objects in memory disappear when a program stops. To save a tree to a file, or send it to another computer, you **serialise** it: turn it into a flat list or string. To **deserialise** is to build the tree back. This is exactly the list format that `build_tree` reads.
+Objects in memory disappear when a program stops. To save a tree to a file, or send it to another computer, you **serialise** it: turn it into a flat list or string. To **deserialise** is to build the tree back. Here we use the same list format that `build_tree` reads.
 
 ![Saving the tree A, B, C, D, E, F as the level-order list A, B, C, D, E, None, F, where None marks the missing left child of C. build_tree reads the list and builds the same tree back.](images/serialise.svg)
 
-Walk the tree in level order. Write each node's value, and write `None` for every missing child so the shape is kept. At the end, drop the `None` values at the tail, because they carry no information.
+Walk the tree in level order. Write each node's value, and write `None` for every missing child so the shape is kept. At the end, drop the `None` values at the tail; they add nothing.
 
 ```python
 def serialise(root):
@@ -944,8 +942,8 @@ def serialise(root):
 
 saved = serialise(letters)
 print(saved)
-copy = build_tree(saved)
-print(serialise(copy) == saved, copy is letters)
+rebuilt = build_tree(saved)
+print(serialise(rebuilt) == saved, rebuilt is letters)
 ```
 
 Output:
@@ -955,9 +953,9 @@ Output:
 True False
 ```
 
-The copy has the same shape and values but is a new set of objects. A list like this is easy to save with `json.dumps` (Day 11), where `None` becomes `null`.
+The rebuilt tree has the same shape and values but is a new set of objects. A list like this is easy to save with `json.dumps` (Day 11), where `None` becomes `null`.
 
-Both directions are O(n) time and O(n) space. A preorder list with a marker such as `"#"` for `None` also works and is another common interview answer.
+Both directions are O(n) time and O(n) space. A preorder list with a marker such as `"#"` for `None` also works.
 
 ---
 
@@ -984,7 +982,7 @@ Compare a BST with the structures you already know:
 | Hash map (dict) | O(1) average | O(1) average | O(1) average | no |
 | Balanced BST | O(log n) | O(log n) | O(log n) | yes |
 
-A balanced BST is the only one that is fast at everything **and** keeps the values sorted. That is why it is used for "find all prices between 100 and 200" or "the next booking after 3 pm".
+Only the balanced BST is fast at everything **and** keeps the values sorted. That is why it is used for "find all prices between 100 and 200" or "the next booking after 3 pm".
 
 ### Trees in real software
 

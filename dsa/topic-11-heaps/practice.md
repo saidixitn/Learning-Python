@@ -6,7 +6,7 @@
 - Attempt each exercise for at least 20 minutes before opening a hint.
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 11 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
-- Treat every exercise as an interview question. Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
+- Before coding, write in a comment: the problem in your own words, two examples (one an edge case) and the simplest slow idea. After coding, add the time and space complexity in a comment.
 - Draw the heap on paper first, as a tree and as a list. Write the index under every node and redraw the list after each swap.
 
 ---
@@ -15,7 +15,9 @@
 
 ### Exercise 1: Max-heap check and heap height
 
-Write `is_max_heap(lst)` that returns `True` when every parent in the list is bigger than or equal to its children, using only index arithmetic. Then write `heap_levels(n)` that returns how many levels a heap of `n` items has (for `n >= 1`).
+Write `is_max_heap(items)`. It takes a list of numbers and returns `True` when every parent is bigger than or equal to its children, using index arithmetic. An empty list counts as a heap.
+
+Then write `heap_levels(n)`. It takes a whole number `n >= 1` and returns how many levels a heap of `n` items has.
 
 ```python
 print(is_max_heap([9, 5, 8, 1, 3]), is_max_heap([9, 5, 8, 6, 3]), is_max_heap([]))
@@ -43,7 +45,7 @@ Level `k` holds up to `2^k` items, so `n` items need the number of binary digits
 
 ### Exercise 2: The k cheapest products
 
-Write `k_cheapest(prices, k)` that returns the `k` lowest prices from smallest to biggest using `heapq.heapify` and `heapq.heappop`, not `sorted()` and not `nsmallest`. It must not change the caller's list. If `k` is bigger than the list, return every price.
+Write `k_cheapest(prices, k)`. It returns a list of the `k` lowest prices, smallest first. Use `heapq.heapify` and `heapq.heappop`, not `sorted()` or `nsmallest`. Do not change the caller's list. If `k` is bigger than the list, return every price.
 
 ```python
 prices = [499, 120, 75, 980, 60, 310]
@@ -76,7 +78,7 @@ Pop `min(k, len(heap))` times so you never pop from an empty heap. The cost is O
 
 ### Exercise 3: Last stone
 
-You have stones with weights. Each turn, take the two heaviest stones and smash them together. If they weigh the same, both are destroyed. If not, the lighter one is destroyed and the heavier one now weighs the difference. Write `last_stone(stones)` that returns the weight of the last stone, or `0` if none is left.
+You have a list of stone weights (whole numbers). Each turn, take the two heaviest stones. If they weigh the same, remove both. If not, remove the lighter one, and the heavier one now weighs the difference. Write `last_stone(stones)` that returns the weight of the last stone left, or `0` if none is left.
 
 ```python
 print(last_stone([2, 7, 4, 1, 8, 1]))
@@ -110,7 +112,7 @@ Loop while the heap has at least two stones: pop twice (remember to negate back)
 
 ### Exercise 4: Top k words
 
-Write `top_k_words(words, k)` that returns the `k` most frequent words, most frequent first. When two words have the same count, the one that comes first in the alphabet wins. This is how a search engine shows "trending searches".
+Write `top_k_words(words, k)`. It takes a list of words and returns a list of the `k` most frequent words, most frequent first. When two words have the same count, the one that comes first in the alphabet goes first. If there are fewer than `k` different words, return them all.
 
 ```python
 words = "the cat and the dog and the bird".split()
@@ -141,12 +143,12 @@ Turn each pair into `(-count, word)`. Now "best" means "smallest tuple", so `hea
 
 ### Exercise 5: Nearest taxis
 
-A ride app knows the position `(x, y)` of every taxi, and the customer is at `(0, 0)`. Write `k_closest(points, k)` that returns the `k` closest taxis, closest first. When two taxis are the same distance away, the smaller point (comparing the tuples) comes first.
+A ride app knows the position `(x, y)` of every taxi, and the customer is at `(0, 0)`. Write `k_closest(points, k)`. It takes a list of `(x, y)` tuples and returns a list of the `k` closest, closest first. When two taxis are the same distance away, the smaller tuple comes first.
 
 ```python
-pts = [(1, 3), (-2, 2), (5, -1), (0, 1), (3, 3)]
-print(k_closest(pts, 2))
-print(k_closest(pts, 3))
+taxis = [(1, 3), (-2, 2), (5, -1), (0, 1), (3, 3)]
+print(k_closest(taxis, 2))
+print(k_closest(taxis, 3))
 print(k_closest([(2, 0), (0, 2), (-2, 0)], 2))
 ```
 
@@ -165,14 +167,14 @@ You do not need the square root. If `x*x + y*y` is smaller, the distance is smal
 
 <details><summary>Hint 2</summary>
 
-`heapq.nsmallest(k, points, key=...)` accepts a key, like `sorted()`. The key can return a tuple: the squared distance, then the point itself for ties. For the interview version, keep a max-heap of size k with negated distances and explain why it is O(n log k).
+`heapq.nsmallest(k, points, key=...)` accepts a key, like `sorted()`. The key can return a tuple: the squared distance, then the point itself for ties. As an extra, keep a max-heap of size k with negated distances and explain why it is O(n log k).
 </details>
 
 ---
 
 ### Exercise 6: Sort a nearly sorted list
 
-Every item in `nums` is at most `k` places away from where it belongs in sorted order. A delivery tracker gets updates like this: almost in time order, but a few arrive slightly late. Write `sort_nearly(nums, k)` that sorts it in O(n log k) time.
+Every item in `nums` is at most `k` places away from where it belongs in sorted order. A delivery tracker gets updates like this: almost in time order, but a few arrive slightly late. Write `sort_nearly(nums, k)` that returns a new sorted list in O(n log k) time.
 
 ```python
 print(sort_nearly([3, 1, 2, 6, 4, 5, 9, 7, 8], 2))
@@ -234,13 +236,13 @@ Keep a `time` variable. In each round: if the heap is empty and the next task ha
 
 ### Exercise 8: Name the meeting rooms
 
-Lesson Section 14 counted the rooms. Now the office wants to know which room each meeting uses. Rooms are numbered from 0. Write `assign_rooms(meetings)` that processes the meetings by start time (equal starts keep their input order) and gives each one the **lowest-numbered free room**. It returns the list of `(start, end, room)` and the number of rooms used.
+Lesson Section 14 counted the rooms. Now the office wants to know which room each meeting uses. Rooms are numbered from 0. Write `assign_rooms(meetings)`. It takes a list of `(start, end)` tuples, handles them by start time (equal starts keep their input order) and gives each one the **lowest-numbered free room**. A room is free if its last meeting ended at or before the new start. Return a tuple: the list of `(start, end, room)`, and the number of rooms used.
 
 ```python
-plan, n = assign_rooms([(9, 11), (9, 10), (10, 12), (10, 11), (11, 13)])
-for m in plan:
-    print(m)
-print("rooms:", n)
+plan, room_count = assign_rooms([(9, 11), (9, 10), (10, 12), (10, 11), (11, 13)])
+for meeting in plan:
+    print(meeting)
+print("rooms:", room_count)
 print(assign_rooms([]))
 ```
 
@@ -258,7 +260,7 @@ rooms: 3
 
 <details><summary>Hint 1</summary>
 
-Use two heaps: `busy` holds `(end_time, room)` for rooms in use, and `free` holds the numbers of rooms that are empty. `sorted(meetings, key=lambda m: m[0])` keeps equal starts in input order, because Python's sort is stable.
+Use two heaps: `busy` holds `(end_time, room)` for rooms in use, and `free` holds the numbers of rooms that are empty. `sorted(meetings, key=lambda meeting: meeting[0])` keeps equal starts in input order, because Python's sort is stable.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -314,7 +316,7 @@ Use `itertools.count()` for the arrival counter, as in lesson Section 9. Store t
 
 <details><summary>Hint 2</summary>
 
-Keep a `collections.defaultdict(list)` from urgency to the list of waits. Print the statistics with `for u in sorted(waits):` and an f-string such as `{average:.1f}`. Use `{minute:>2}` to line up the minutes.
+Keep a `collections.defaultdict(list)` from urgency to the list of waits. Print the statistics with `for urgency in sorted(waits):` and an f-string such as `{average:.1f}`. Use `{minute:>2}` to line up the minutes.
 </details>
 
 **Extensions**

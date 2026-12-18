@@ -1,6 +1,6 @@
 # Week 3: Professional Practices and Data
 
-This week has two halves. The first half (Days 15–17) covers practices used in professional code: calling web APIs, testing with `pytest`, type hints, and advanced language features such as generators and decorators. The second half (Days 18–21) introduces NumPy and pandas, the two libraries on which almost all data science and machine learning work in Python is built.
+This week has two parts. Days 15–17 cover habits of professional code: calling web APIs, testing with `pytest`, type hints, generators and decorators. Days 18–21 teach NumPy and pandas, the two libraries behind most data science and machine learning work in Python.
 
 ## Objectives
 
@@ -9,7 +9,7 @@ By the end of this week you will be able to:
 - Request data from a web API, handle its errors, and keep API keys out of your code
 - Write automated tests with `pytest`, and document code with type hints and docstrings
 - Explain iterators, write generators, and create decorators
-- Create and manipulate NumPy arrays using vectorised operations and broadcasting
+- Create and change NumPy arrays with whole-array (vectorised) operations and broadcasting
 - Load, inspect, filter, clean, group and merge tabular data with pandas
 
 ## Schedule
@@ -24,11 +24,11 @@ By the end of this week you will be able to:
 | [20](day-20-pandas-part-1/lesson.md) | pandas, part 1 | Cuisine Snapshot Tool |
 | [21](day-21-pandas-part-2/lesson.md) | pandas, part 2 | Restaurant Scorecard |
 
-**Setup:** before each session, open the `Learning-Python` folder in VS Code and activate the virtual environment you created on Day 12: `.venv\Scripts\Activate.ps1` on Windows, `source .venv/bin/activate` on macOS. The terminal prompt then starts with `(.venv)`. The datasets used this week are in the [`datasets/`](../datasets/) folder.
+**Setup:** before each session, open the `Learning-Python` folder in VS Code and activate the virtual environment from Day 12: `.venv\Scripts\Activate.ps1` on Windows, `source .venv/bin/activate` on macOS. The terminal prompt then starts with `(.venv)`. This week's data files are in the [`datasets/`](../datasets/) folder.
 
 ## Week 3 Completion Criteria
 
-You are ready for Week 4 when you can, without assistance:
+You are ready for Week 4 when you can, on your own:
 
 - [ ] call an API with `requests`, check the status code and read the JSON response
 - [ ] write and run `pytest` tests for your own functions

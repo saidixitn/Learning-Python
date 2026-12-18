@@ -1,6 +1,6 @@
 # Topic 2: Arrays and Strings
 
-Arrays and strings are the most common input in coding interviews. Almost every problem hands you a list of numbers or a piece of text. This topic shows what a Python list really looks like in memory, which operations are cheap and which hide a loop, and how 2-D grids and strings are built on the same idea. Then it teaches the techniques that turn slow O(n^2) answers into fast O(n) ones: prefix sums, in-place edits with a read and a write pointer, Kadane's algorithm, and matrix walks. You will finish with three classic interview problems solved step by step, the way you would explain them at a whiteboard.
+Most coding problems give you a list of numbers or a piece of text. This topic shows how a Python list is stored in memory, which operations are cheap and which hide a loop, and how grids and strings build on the same idea. Then it teaches methods that turn slow O(n^2) answers into fast O(n) ones: prefix sums, in-place edits with read and write pointers, Kadane's algorithm and matrix walks. It ends with worked problems solved step by step.
 
 **Time:** about 3 hours
 
@@ -30,13 +30,13 @@ By the end of this topic you will be able to:
 | **Reference** | A small value that points to where an object lives in memory | each list slot holds one |
 | **Slice** | A copy of part of a sequence | `row[1:4]` |
 | **Shift** | Moving every item after a position one slot left or right | what `insert(0, x)` does |
-| **2-D grid (matrix)** | A list of rows, where each row is a list | `hall[r][c]` |
+| **2-D grid (matrix)** | A list of rows, where each row is a list | `hall[row][seat]` |
 | **Aliasing** | Two names, or two slots, that point to the same object | `[[0] * 3] * 3` |
 | **Immutable** | Cannot be changed after it is created | a string |
 | **Subarray** | A run of items next to each other in a list | `[4, -1, 2]` inside a list |
 | **Substring** | A run of characters next to each other in a string | `"sky"` in `"the sky"` |
-| **Prefix sum** | The total of all items before a position | `prefix[i] = sum(a[:i])` |
-| **In place** | Changing the input directly, with O(1) extra memory | `a.reverse()` |
+| **Prefix sum** | The total of all items before a position | `prefix[i] = sum(nums[:i])` |
+| **In place** | Changing the input directly, with O(1) extra memory | `nums.reverse()` |
 | **Two pointers** | Two index variables that move through the list in a planned way | `left` and `right` |
 | **Kadane's algorithm** | An O(n) way to find the largest sum of any subarray | best run of profit days |
 | **Transpose** | Turning rows into columns | `[[1, 2], [3, 4]]` becomes `[[1, 3], [2, 4]]` |
@@ -50,16 +50,16 @@ Terms used from earlier: string methods (Day 2); list, slicing, aliasing, nested
 
 ## Recall
 
-1. What is the time complexity of `my_list.insert(0, x)`, and why?
+1. What is the time complexity of `my_list.insert(0, item)`, and why?
 2. What does `"a-b-c".split("-")` return?
-3. After `b = a`, where `a` is a list, you run `b.append(1)`. Does `a` change?
+3. After `copy_name = names`, where `names` is a list, you run `copy_name.append("Eva")`. Does `names` change?
 
 <details>
 <summary>Answers</summary>
 
 1. O(n). Every item already in the list moves one slot to the right (Topic 1).
 2. The list `['a', 'b', 'c']` (Day 5).
-3. Yes. `b = a` does not copy the list; both names point to the same list object (Day 5).
+3. Yes. `copy_name = names` does not copy the list. Both names point to the same list object (Day 5).
 
 </details>
 
@@ -71,7 +71,7 @@ Picture one row in a cinema. The seats are bolted to the floor side by side, all
 
 ![A cinema row of seven numbered seats, 0 to 6, holding Asha, Ben, an empty seat, Chen, Dev, an empty seat and Eva. To reach seat 3 you do not walk past the others: start of the row plus 3 times the seat width gives its place in one step. A Python list works the same way.](images/cinema-row.svg)
 
-An **array** works exactly like that row. It is a block of memory split into equal slots, one after another, each with an index. Because every slot has the same size, the computer finds slot `i` with one sum: start of the row plus `i` times the slot width. That is why reading any item by its index is O(1). A Python list is an array that can also grow at the end.
+An **array** works like that row. It is a block of memory split into equal slots, one after another, each with an index. Every slot has the same size, so the computer finds slot `i` with one sum: start of the row plus `i` times the slot width. That is why reading any item by its index is O(1). A Python list is an array that can also grow at the end.
 
 ```python
 row = ["Asha", "Ben", None, "Chen", "Dev", None, "Eva"]
@@ -92,7 +92,7 @@ Chen
 
 ### How a Python List Is Stored
 
-A Python list does not keep its items inside its own slots. Each slot holds a **reference**, a small fixed-size value that points to an object somewhere else in memory. That is how one list can hold a number, a string and another list at the same time: the slots are all the same size even though the objects are not.
+A Python list does not keep its items inside its own slots. Each slot holds a **reference**: a small value that points to an object somewhere else in memory. That is how one list can hold a number, a string and another list at once. The slots are all the same size even though the objects are not.
 
 ![The list seats is one block of four equal slots side by side. Each slot holds an arrow, called a reference, to an object stored elsewhere. Slots 0 and 1 both point to the same string Asha, slot 2 points to the number 42 and slot 3 points to another list [1, 2].](images/list-memory.svg)
 
@@ -137,13 +137,13 @@ Eva Asha
 True
 ```
 
-An index past either end raises an error. Interview code often fails here on an empty list or on the last item, so test both edges.
+An index past either end raises an error. Code often fails here on an empty list or on the last item, so test both edges.
 
 ```python
 try:
     print(row[5])
-except IndexError as e:
-    print("IndexError:", e)
+except IndexError as error:
+    print("IndexError:", error)
 ```
 
 Output:
@@ -152,7 +152,7 @@ Output:
 IndexError: list index out of range
 ```
 
-Real-world example: an app showing "your last 3 orders" reads `orders[-3:]`, so it does not need to know how many orders there are.
+Negative indexes are handy: `orders[-3:]` gives the last 3 orders without knowing how many there are.
 
 ---
 
@@ -179,7 +179,7 @@ Ben
 ['Asha', 'Chen', 'Eva'] ['Farah', 'Eva']
 ```
 
-Slicing looks free because it is one short expression. It is not. A common interview mistake is slicing inside a loop or a recursive call, which copies the list again and again:
+Slicing looks free because it is one short expression. It is not. A common mistake is slicing inside a loop or a recursive call, which copies the list again and again:
 
 ```python
 def total_slow(nums):            # O(n^2): each call copies the rest of the list
@@ -201,13 +201,13 @@ Output:
 14 14
 ```
 
-Rule for interviews: pass **index boundaries** (`lo`, `hi`) instead of slices when a function calls itself or runs in a loop.
+Rule: pass **index boundaries** (`lo`, `hi`) instead of slices when a function calls itself or runs in a loop.
 
 ---
 
 ## 4. Inserting and Deleting in the Middle
 
-Back in the cinema, a latecomer wants seat 2 in a full row. Everyone from seat 2 onwards must stand up and move one seat to the right. If the row has 300 seats and the latecomer wants seat 0, all 300 people move. A list does the same: `insert(i, x)` shifts every item from `i` to the end one slot right, and `pop(i)` shifts every item after `i` one slot left.
+Back in the cinema, a latecomer wants seat 2 in a full row. Everyone from seat 2 onwards must move one seat to the right. If the row has 300 seats and the latecomer wants seat 0, all 300 people move. A list does the same: `insert(i, x)` shifts every item from `i` to the end one slot right, and `pop(i)` shifts every item after `i` one slot left.
 
 ![Inserting Zara at index 2 of Asha, Ben, Chen, Dev, Eva. Step 1: Chen, Dev and Eva each move one slot to the right, leaving slot 2 free. Step 2: Zara is written into slot 2. Inserting at index i moves n minus i items, so insert(0, x) moves all of them.](images/insert-shift.svg)
 
@@ -242,7 +242,7 @@ Removing items one at a time inside a loop shifts the list again for every remov
 
 ```python
 scores = [70, 0, 85, 0, 0, 90, 60]
-kept = [s for s in scores if s != 0]       # O(n): one pass, no shifting
+kept = [score for score in scores if score != 0]   # O(n): one pass, no shifting
 print(kept)
 ```
 
@@ -258,7 +258,7 @@ Section 9 shows how to do the same job in place, without a second list.
 
 ## 5. 2-D Grids: Lists of Lists
 
-A whole cinema hall is a grid: rows of seats. In Python a grid is a list of rows, and each row is a list. `hall[r][c]` means "row `r`, seat `c`". The first index picks the row, the second picks the seat inside it. Grids appear in many interview problems: game boards, maps, images and spreadsheets.
+A whole cinema hall is a grid: rows of seats. In Python a grid is a list of rows, and each row is a list. `hall[row][seat]` means "row `row`, seat `seat`". The first index picks the row, the second picks the seat inside it. Game boards, maps, images and spreadsheets are all grids.
 
 ![The cinema hall as a grid. The outer list hall has three slots, one per row, and each slot points to a row list of six seats holding 1 for booked or 0 for free. hall[1] picks row 1, then [3] picks seat 3 in that row. Visiting every cell costs O(rows times cols).](images/grid-hall.svg)
 
@@ -286,12 +286,12 @@ Output:
 Visiting every cell is O(rows x cols). Many grid problems ask you to look at the cells next to a cell: up, down, left and right. Keep the four moves in a tuple and check the edges before you step:
 
 ```python
-def neighbours(grid, r, c):
+def neighbours(grid, row, col):
     result = []
-    for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):     # up, down, left, right
-        nr, nc = r + dr, c + dc
-        if 0 <= nr < len(grid) and 0 <= nc < len(grid[0]):
-            result.append((nr, nc))
+    for row_step, col_step in ((-1, 0), (1, 0), (0, -1), (0, 1)):   # up, down, left, right
+        new_row, new_col = row + row_step, col + col_step
+        if 0 <= new_row < len(grid) and 0 <= new_col < len(grid[0]):
+            result.append((new_row, new_col))
     return result
 
 print(neighbours(hall, 0, 0))
@@ -309,7 +309,7 @@ The corner cell has only two neighbours. Topic 12 uses this same helper to explo
 
 ### The Aliasing Trap
 
-`[0] * 3` makes a list of three zeros. So it is tempting to make a 3 by 3 grid with `[[0] * 3] * 3`. But `* 3` copies the **reference** to the row, not the row. The outer list ends up with three slots pointing to one single row object, so a change to one row shows up in all three.
+`[0] * 3` makes a list of three zeros. So it is tempting to make a 3 by 3 grid with `[[0] * 3] * 3`. But `* 3` copies the **reference** to the row, not the row itself. The outer list ends up with three slots pointing to one row object, so a change to one row shows up in all three.
 
 ![Left: [[0] * 3] * 3 makes an outer list whose three slots all point to one single row, so setting bad[0][0] to 9 shows a 9 in every row. Right: the list comprehension builds a new row for each slot, so only the first row changes.](images/alias-trap.svg)
 
@@ -338,7 +338,7 @@ True False
 
 ## 6. Strings Are Immutable Sequences
 
-A string is a sequence of characters. You can index it, slice it and loop over it just like a list, and `s[i]` is O(1). The big difference is that a string is **immutable**: once it exists, it can never change. Every "change" builds a new string.
+A string is a sequence of characters. You can index it, slice it and loop over it just like a list, and `text[i]` is O(1). The big difference is that a string is **immutable**: once it exists, it can never change. Every "change" builds a new string.
 
 ![The string ticket holds SEAT-A7. Trying ticket[5] = B raises TypeError because strings cannot change. Instead a new string fixed is built: the first five characters and the last one are copied and a new B goes in the middle. ticket itself is unchanged.](images/string-immutable.svg)
 
@@ -347,8 +347,8 @@ ticket = "SEAT-A7"
 print(ticket[0], ticket[-2:], len(ticket))
 try:
     ticket[5] = "B"
-except TypeError as e:
-    print("TypeError:", e)
+except TypeError as error:
+    print("TypeError:", error)
 fixed = ticket[:5] + "B" + ticket[6:]       # builds a new string
 print(fixed, ticket)
 ```
@@ -377,28 +377,26 @@ wrad
 97 2 z
 ```
 
-Every character has a code number. The built-in function **`ord()`** returns the code number of a character, and **`chr()`** does the reverse: it turns a code number back into a character. The lowercase letters `a` to `z` have the codes 97 to 122, one after another, so `ord(ch) - ord("a")` turns a lowercase letter into a number from 0 to 25. Section 12 uses it to count letters in a list of 26 slots.
-
-Real-world example: a text editor does not store a document as one Python-style string. It uses structures that can change in the middle cheaply, because users type in the middle all day.
+Every character has a code number. **`ord()`** returns the code number of a character, and **`chr()`** turns a code number back into a character. The lowercase letters `a` to `z` have the codes 97 to 122, in order, so `ord(char) - ord("a")` turns a lowercase letter into a number from 0 to 25. Section 12 uses this to count letters in a list of 26 slots.
 
 ---
 
 ## 7. Building Strings with join
 
-Because strings cannot change, `s = s + piece` copies the whole of `s` every time. Adding `n` single characters this way copies 1 + 2 + 3 + ... + n characters, which is about `n^2 / 2`. That is O(n^2).
+Because strings cannot change, `s = s + piece` copies the whole of `s` every time. Adding `n` single characters this way copies 1 + 2 + 3 + ... + n characters, about `n^2 / 2`. That is O(n^2).
 
 ![Left: building ABCD with s = s + piece copies the whole string every time: 1, then 2, then 3, then 4 characters, which adds up to about n squared over 2 copies. Right: join takes the list of pieces A, B, C and D and copies each one once into a single result, which is O(n).](images/join-vs-plus.svg)
 
-`"sep".join(pieces)` first adds up the lengths of all the pieces, makes one string of exactly that size, and copies each piece in once. That is O(total length).
+`"sep".join(pieces)` adds up the lengths of all the pieces, makes one string of that size, and copies each piece in once. That is O(total length).
 
 ```python
 seats = ["A1", "A2", "A3", "B1"]
 print(", ".join(seats))
 
 parts = []
-for r in "AB":
-    for c in range(1, 4):
-        parts.append(f"{r}{c}")     # append is O(1)
+for row in "AB":
+    for seat in range(1, 4):
+        parts.append(f"{row}{seat}")   # append is O(1)
 print("-".join(parts))              # one O(n) join at the end
 ```
 
@@ -424,7 +422,7 @@ Output:
 1000 characters copied by join
 ```
 
-CPython, the standard Python from python.org, can sometimes grow a string in place and hide this cost, but other Python implementations cannot, and interviewers expect you to know the rule: **collect pieces in a list, join once.**
+The standard Python can sometimes hide this cost, but you cannot rely on it. The rule is: **collect pieces in a list, join once.**
 
 ---
 
@@ -434,19 +432,19 @@ A cinema records how many tickets it sold each day. The manager keeps asking: "H
 
 ![Daily ticket sales 12, 7, 3, 9, 15, 4, 8 and their prefix sum array 0, 12, 19, 22, 31, 46, 50, 58, where each prefix value is the one before plus that day's sales. The total of days 2 to 5, highlighted, is prefix[6] minus prefix[2], which is 50 minus 19, 31: one subtraction.](images/prefix-sums.svg)
 
-A **prefix sum** array fixes this. `prefix[i]` holds the total of the first `i` days, so `prefix[0]` is 0. Build it once in O(n). Then the total from day `l` to day `r`, both included, is one subtraction: everything up to `r` minus everything before `l`.
+A **prefix sum** array fixes this. `prefix[i]` holds the total of the first `i` days, so `prefix[0]` is 0. Build it once in O(n). Then the total from day `start` to day `end`, both included, is one subtraction: everything up to `end` minus everything before `start`.
 
-`sum(l..r) = prefix[r + 1] - prefix[l]`
+`sum(start..end) = prefix[end + 1] - prefix[start]`
 
 ```python
 sales = [12, 7, 3, 9, 15, 4, 8]
 prefix = [0]
-for s in sales:
-    prefix.append(prefix[-1] + s)
+for amount in sales:
+    prefix.append(prefix[-1] + amount)
 print(prefix)
 
-def range_sum(l, r):             # total of sales[l..r], both ends included
-    return prefix[r + 1] - prefix[l]
+def range_sum(start, end):       # total of sales[start..end], both ends included
+    return prefix[end + 1] - prefix[start]
 
 print(range_sum(2, 5), sum(sales[2:6]))
 print(range_sum(0, 6), range_sum(3, 3))
@@ -460,7 +458,7 @@ Output:
 58 9
 ```
 
-Cost: O(n) time and O(n) space to build, then O(1) per question. The prefix array has one more item than the input, and the extra `0` at the front means `l = 0` needs no special case.
+Cost: O(n) time and O(n) space to build, then O(1) per question. The prefix array has one more item than the input. The extra `0` at the front means `start = 0` needs no special case.
 
 `itertools.accumulate()` builds the same running totals for you:
 
@@ -475,7 +473,7 @@ Output:
 [0, 12, 19, 22, 31, 46, 50, 58]
 ```
 
-Interview signal: "sum of a subarray" or "many range questions" means prefix sums. Topic 3 combines a prefix sum with a hash map to count subarrays with a given total.
+When a problem asks for "the sum of a subarray" or "many range questions", think of prefix sums. Topic 3 combines a prefix sum with a hash map to count subarrays with a given total.
 
 ---
 
@@ -483,29 +481,29 @@ Interview signal: "sum of a subarray" or "many range questions" means prefix sum
 
 ![Rotating 1 to 7 right by 3 with three reversals. Reverse the whole list to get 7 6 5 4 3 2 1. Reverse the first 3 to get 5 6 7 4 3 2 1. Reverse the rest to get 5 6 7 1 2 3 4. O(n) time and O(1) extra space.](images/rotate-reversal.svg)
 
-**In place** means changing the list you were given, using only a few extra variables: O(1) extra space. Interviewers often add "do it in place" to stop you from simply building a new list.
+**In place** means changing the list you were given, using only a few extra variables: O(1) extra space. Problems often say "do it in place" so that you do not simply build a new list.
 
-To rotate a list right by `k` steps, the last `k` items move to the front. Think of a carousel on a music app that scrolls by 3 cards. The slicing answer `a[-k:] + a[:-k]` is correct but uses O(n) extra space. The in-place trick uses three reversals:
+To rotate a list right by `k` steps, the last `k` items move to the front. The slicing answer `nums[-k:] + nums[:-k]` is correct but uses O(n) extra space. The in-place method uses three reversals:
 
 1. Reverse the whole list. The last `k` items are now at the front, but backwards.
 2. Reverse the first `k` items to put them back in order.
 3. Reverse the rest to put them back in order.
 
 ```python
-def reverse_range(a, lo, hi):
+def reverse_range(nums, lo, hi):
     while lo < hi:
-        a[lo], a[hi] = a[hi], a[lo]
+        nums[lo], nums[hi] = nums[hi], nums[lo]
         lo += 1
         hi -= 1
 
-def rotate_right(a, k):
-    n = len(a)
+def rotate_right(nums, k):
+    n = len(nums)
     if n == 0:
         return
-    k %= n                          # rotating by n changes nothing
-    reverse_range(a, 0, n - 1)      # 7 6 5 4 3 2 1
-    reverse_range(a, 0, k - 1)      # 5 6 7 | 4 3 2 1
-    reverse_range(a, k, n - 1)      # 5 6 7 | 1 2 3 4
+    k %= n                             # rotating by n changes nothing
+    reverse_range(nums, 0, n - 1)      # 7 6 5 4 3 2 1
+    reverse_range(nums, 0, k - 1)      # 5 6 7 | 4 3 2 1
+    reverse_range(nums, k, n - 1)      # 5 6 7 | 1 2 3 4
 
 nums = [1, 2, 3, 4, 5, 6, 7]
 rotate_right(nums, 3)
@@ -522,16 +520,16 @@ Each item is swapped at most twice, so this is O(n) time and O(1) extra space. `
 
 ### Move Zeroes
 
-A warehouse shelf has boxes and empty spaces, written as 0. Push all the empty spaces to the end and keep the boxes in their original order, without a second shelf. Use two pointers: `read` visits every slot, and `write` marks where the next box should go. When `read` finds a box, swap it into `write` and move `write` forward.
+A shelf has boxes and empty spaces, written as 0. Move all the empty spaces to the end and keep the boxes in their original order, without a second shelf. Use two pointers: `read` visits every slot, and `write` marks where the next box should go. When `read` finds a box, swap it into `write` and move `write` forward.
 
 ![Moving zeroes to the end of 0 4 0 0 7 2 0 5. The read pointer r visits every slot; the write pointer w marks where the next non-zero goes. When r finds 4, 7, 2 and then 5, each is swapped into slot w, which then moves on. The result is 4 7 2 5 0 0 0 0.](images/move-zeroes.svg)
 
 ```python
-def move_zeroes(a):
+def move_zeroes(nums):
     write = 0                       # the next place for a non-zero
-    for read in range(len(a)):
-        if a[read] != 0:
-            a[write], a[read] = a[read], a[write]
+    for read in range(len(nums)):
+        if nums[read] != 0:
+            nums[write], nums[read] = nums[read], nums[write]
             write += 1
 
 shelf = [0, 4, 0, 0, 7, 2, 0, 5]
@@ -551,21 +549,21 @@ O(n) time, O(1) space. The **read and write pointer** pattern also removes dupli
 
 ## 10. Kadane's Maximum Subarray
 
-A food stall records its profit or loss each day. The owner asks: "Which run of days in a row made the most money?" That is the **maximum subarray** problem, and it is one of the most asked array questions.
+A food stall records its profit or loss each day. The owner asks: "Which run of days in a row made the most money?" That is the **maximum subarray** problem.
 
 ![Kadane's algorithm on the daily profits -2, 1, -3, 4, -1, 2, 1, -5, 4. Under each day, cur is the best run ending that day and best is the best seen so far. On days 1 and 3 the old run was worse than the day alone, so a new run starts. best reaches 6 with the run 4, -1, 2, 1.](images/kadane.svg)
 
-The brute force tries every start and every end: O(n^2) pairs. Kadane's algorithm does it in one pass with one question per day: **is it better to add today to the current run, or to start a new run today?** If the run so far is negative, it can only drag today down, so start again.
+The brute force tries every start and every end: O(n^2) pairs. Kadane's algorithm does it in one pass with one question per day: **is it better to add today to the current run, or to start a new run today?** If the run so far is negative, it can only pull today down, so start again.
 
-- `cur` = the best total of a run that ends today = `max(x, cur + x)`
+- `cur` = the best total of a run that ends today = `max(today, cur + today)`
 - `best` = the best `cur` seen on any day
 
 ```python
 def max_subarray(nums):
     cur = best = nums[0]
     for i in range(1, len(nums)):
-        x = nums[i]
-        cur = max(x, cur + x)        # extend the run, or start again here
+        today = nums[i]
+        cur = max(today, cur + today)   # extend the run, or start again here
         best = max(best, cur)
     return best
 
@@ -585,44 +583,44 @@ The best run is `[4, -1, 2, 1]`, which adds up to 6. When every day is a loss, t
 
 ```python
 cur = best = profit[0]
-print(f"{'x':>3} {'cur':>4} {'best':>5}")
-print(f"{profit[0]:>3} {cur:>4} {best:>5}")
-for x in profit[1:]:
-    cur = max(x, cur + x)
+print(f"{'today':>5} {'cur':>4} {'best':>5}")
+print(f"{profit[0]:>5} {cur:>4} {best:>5}")
+for today in profit[1:]:
+    cur = max(today, cur + today)
     best = max(best, cur)
-    print(f"{x:>3} {cur:>4} {best:>5}")
+    print(f"{today:>5} {cur:>4} {best:>5}")
 ```
 
 Output:
 
 ```
-  x  cur  best
- -2   -2    -2
-  1    1     1
- -3   -2     1
-  4    4     4
- -1    3     4
-  2    5     5
-  1    6     6
- -5    1     6
-  4    5     6
+today  cur  best
+   -2   -2    -2
+    1    1     1
+   -3   -2     1
+    4    4     4
+   -1    3     4
+    2    5     5
+    1    6     6
+   -5    1     6
+    4    5     6
 ```
 
-O(n) time, O(1) space. Kadane's algorithm is a tiny example of dynamic programming (Topic 13): each day's answer is built from the day before.
+O(n) time, O(1) space. Kadane's algorithm is a small example of dynamic programming (Topic 13): each day's answer is built from the day before.
 
 ---
 
 ## 11. Matrix Traversal: Transpose and Spiral
 
-To **transpose** a grid is to turn its rows into columns. A shop's sales table with one row per shop and one column per day becomes one row per day and one column per shop. Cell `[r][c]` moves to `[c][r]`.
+To **transpose** a grid is to turn its rows into columns. A sales table with one row per shop and one column per day becomes one row per day and one column per shop. Cell `[row][col]` moves to `[col][row]`.
 
 ![Rotating a 3 by 3 image 90 degrees clockwise in two steps. The original has rows 1 2 3, 4 5 6, 7 8 9. Transposing swaps rows and columns, so the top row 1 2 3 becomes the left column. Reversing each row then moves it to the right column, giving 7 4 1, 8 5 2, 9 6 3.](images/rotate-matrix.svg)
 
 ```python
 grid = [[1, 2, 3],
         [4, 5, 6]]
-t = [[grid[r][c] for r in range(len(grid))] for c in range(len(grid[0]))]
-print(t)
+transposed = [[grid[row][col] for row in range(len(grid))] for col in range(len(grid[0]))]
+print(transposed)
 print([list(col) for col in zip(*grid)])
 ```
 
@@ -635,20 +633,20 @@ Output:
 
 The `*` in `zip(*grid)` unpacks the list, so the call is the same as `zip(grid[0], grid[1])`: each row becomes a separate argument. `zip()` then pairs up the first items of the rows, then the second items, and so on. Both versions are O(rows x cols).
 
-A classic interview question: rotate a square image 90 degrees clockwise, in place. The trick is two simple steps: transpose (swap across the diagonal), then reverse each row.
+A common problem: rotate a square image 90 degrees clockwise, in place. It takes two simple steps: transpose (swap across the diagonal), then reverse each row.
 
 ```python
-def rotate_90(m):                    # square matrix, in place
-    n = len(m)
-    for r in range(n):
-        for c in range(r + 1, n):    # only above the diagonal, or you swap twice
-            m[r][c], m[c][r] = m[c][r], m[r][c]
-    for row in m:
+def rotate_90(matrix):               # square matrix, in place
+    n = len(matrix)
+    for i in range(n):
+        for j in range(i + 1, n):    # only above the diagonal, or you swap twice
+            matrix[i][j], matrix[j][i] = matrix[j][i], matrix[i][j]
+    for row in matrix:
         row.reverse()
 
-img = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
-rotate_90(img)
-for row in img:
+image = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+rotate_90(image)
+for row in image:
     print(row)
 ```
 
@@ -664,30 +662,30 @@ O(n^2) time for an n by n image, which is the size of the input, and O(1) extra 
 
 ### Spiral Order
 
-Spiral order walks around the outside of the grid clockwise, then around the next ring inwards, like peeling an onion. Keep four boundaries: `top`, `bottom`, `left` and `right`. Walk along the top row, then down the right column, then back along the bottom row, then up the left column. After each walk, move that boundary inwards by one.
+Spiral order walks around the outside of the grid clockwise, then around the next ring inwards. Keep four boundaries: `top`, `bottom`, `left` and `right`. Walk along the top row, then down the right column, then back along the bottom row, then up the left column. After each walk, move that boundary inwards by one.
 
 ![Spiral order on a 3 by 4 grid numbered 1 to 12. The path goes right along the top row 1 to 4, down the right column to 8 and 12, left along the bottom row to 9, up to 5, then around the inner ring 6 and 7. After each side, that boundary moves one step inwards.](images/spiral.svg)
 
 ```python
-def spiral(m):
-    out = []
-    top, bottom, left, right = 0, len(m) - 1, 0, len(m[0]) - 1
+def spiral(matrix):
+    result = []
+    top, bottom, left, right = 0, len(matrix) - 1, 0, len(matrix[0]) - 1
     while top <= bottom and left <= right:
-        for c in range(left, right + 1):          # along the top row
-            out.append(m[top][c])
+        for col in range(left, right + 1):          # along the top row
+            result.append(matrix[top][col])
         top += 1
-        for r in range(top, bottom + 1):          # down the right column
-            out.append(m[r][right])
+        for row in range(top, bottom + 1):          # down the right column
+            result.append(matrix[row][right])
         right -= 1
         if top <= bottom:
-            for c in range(right, left - 1, -1):  # back along the bottom row
-                out.append(m[bottom][c])
+            for col in range(right, left - 1, -1):  # back along the bottom row
+                result.append(matrix[bottom][col])
             bottom -= 1
         if left <= right:
-            for r in range(bottom, top - 1, -1):  # up the left column
-                out.append(m[r][left])
+            for row in range(bottom, top - 1, -1):  # up the left column
+                result.append(matrix[row][left])
             left += 1
-    return out
+    return result
 
 board = [[1, 2, 3, 4],
          [5, 6, 7, 8],
@@ -707,21 +705,21 @@ The two `if` checks stop the walk from visiting a row or column twice when the g
 
 ## 12. Common String Problems
 
-Three string questions come up again and again. Each has a slow answer and an O(n) answer.
+Three string problems come up often. Each has a slow answer and an O(n) answer.
 
 ![Two pointers check Never odd or even. i starts at the left and j at the right. Spaces are skipped, and each pair of letters compared, N and n, e and e, v and v, e and e, r and r, o and o, d and d, matches, so it is a palindrome. In race a car the fourth pair, e and a, differs, so the answer is False.](images/palindrome.svg)
 
 A **palindrome** reads the same both ways, ignoring spaces, punctuation and case. Put one pointer at each end. Skip anything that is not a letter or digit, compare the two characters, and move both pointers inwards.
 
 ```python
-def is_palindrome(s):
-    i, j = 0, len(s) - 1
+def is_palindrome(text):
+    i, j = 0, len(text) - 1
     while i < j:
-        if not s[i].isalnum():
+        if not text[i].isalnum():
             i += 1
-        elif not s[j].isalnum():
+        elif not text[j].isalnum():
             j -= 1
-        elif s[i].lower() != s[j].lower():
+        elif text[i].lower() != text[j].lower():
             return False
         else:
             i += 1
@@ -739,7 +737,7 @@ True
 False
 ```
 
-O(n) time, O(1) space. The short answer, `clean == clean[::-1]`, is also O(n) time but builds two copies, so it uses O(n) space. Say this trade-off out loud in an interview.
+O(n) time, O(1) space. The short answer, `clean == clean[::-1]`, is also O(n) time, but it builds copies of the text, so it uses O(n) space. Mention this trade-off when you explain your answer.
 
 ### Anagrams by Counting
 
@@ -748,15 +746,15 @@ Two words are anagrams when they use the same letters the same number of times. 
 ![Counting letters to test anagrams. Each letter of listen adds 1 to its slot, so e, i, l, n, s and t each hold 1. Each letter of silent takes 1 away, and every slot ends at 0, so they are anagrams. For rat and car the slots for c and t end at minus 1 and 1, so they are not.](images/anagram-counts.svg)
 
 ```python
-def is_anagram(a, b):
-    if len(a) != len(b):
+def is_anagram(first, second):      # lowercase letters a to z only
+    if len(first) != len(second):
         return False
     counts = [0] * 26                 # one slot per letter a to z
-    for ch in a:
-        counts[ord(ch) - ord("a")] += 1
-    for ch in b:
-        counts[ord(ch) - ord("a")] -= 1
-    return all(c == 0 for c in counts)
+    for char in first:
+        counts[ord(char) - ord("a")] += 1
+    for char in second:
+        counts[ord(char) - ord("a")] -= 1
+    return all(count == 0 for count in counts)
 
 print(is_anagram("listen", "silent"), is_anagram("rat", "car"))
 print(sorted("listen") == sorted("silent"))
@@ -776,8 +774,8 @@ The count list always has 26 slots, whatever the length of the words, so the ext
 To reverse the order of words, split the text into words, reverse the list and join it. `split()` with no argument also removes extra spaces.
 
 ```python
-def reverse_words(s):
-    return " ".join(reversed(s.split()))
+def reverse_words(text):
+    return " ".join(reversed(text.split()))
 
 print(reverse_words("  the sky   is blue "))
 ```
@@ -808,9 +806,9 @@ O(n) time and O(n) space for the list of words.
 def max_profit(prices):
     lowest = prices[0]
     best = 0
-    for p in prices:
-        lowest = min(lowest, p)           # the cheapest day to buy so far
-        best = max(best, p - lowest)      # what if we sell today?
+    for price in prices:
+        lowest = min(lowest, price)       # the cheapest day to buy so far
+        best = max(best, price - lowest)  # what if we sell today?
     return best
 
 print(max_profit([7, 1, 5, 3, 6, 4]))
@@ -921,13 +919,13 @@ Most array speed-ups come from one of two moves: **remember something as you go*
 | Code | Error | Cause | Fix |
 |---|---|---|---|
 | `grid = [[0] * 3] * 3` then `grid[0][0] = 1` | every row changes | all three rows are the same list object | `[[0] * 3 for _ in range(3)]` |
-| `a[len(a)]` | `IndexError: list index out of range` | the last index is `len(a) - 1` | use `a[-1]` or `a[len(a) - 1]` |
-| `s[0] = "J"` on a string | `TypeError: 'str' object does not support item assignment` | strings are immutable | `s = "J" + s[1:]`, or edit `list(s)` and join |
-| `for x in a:` then `a.remove(x)` | items are skipped | the list shifts under the loop | build a new list, or use read and write pointers |
+| `items[len(items)]` | `IndexError: list index out of range` | the last index is `len(items) - 1` | use `items[-1]` or `items[len(items) - 1]` |
+| `name[0] = "J"` on a string | `TypeError: 'str' object does not support item assignment` | strings are immutable | `name = "J" + name[1:]`, or edit `list(name)` and join |
+| `for item in items:` then `items.remove(item)` | items are skipped | the list shifts under the loop | build a new list, or use read and write pointers |
 | `result += word` in a long loop | slow: O(n^2) | each `+=` copies the whole string | collect pieces in a list, then `"".join(pieces)` |
 | `helper(nums[1:])` in recursion | slow: O(n^2) and O(n^2) memory | every call copies the rest of the list | pass an index: `helper(nums, i + 1)` |
-| `prefix[r] - prefix[l]` for `a[l..r]` | off by one: misses `a[r]` | `prefix[i]` is the total before index `i` | `prefix[r + 1] - prefix[l]` |
-| `rotate_right(a, k)` with `k > len(a)` | `IndexError` or a wrong answer | `k` was not reduced | `k %= len(a)` first, and handle an empty list |
+| `prefix[end] - prefix[start]` for `nums[start..end]` | off by one: misses `nums[end]` | `prefix[i]` is the total before index `i` | `prefix[end + 1] - prefix[start]` |
+| `rotate_right(nums, k)` with `k > len(nums)` | `IndexError` or a wrong answer | `k` was not reduced | `k %= len(nums)` first, and handle an empty list |
 | `cur = best = 0` in Kadane's algorithm | returns 0 for all-negative input | 0 is not the sum of any subarray | start both at `nums[0]` |
 
 ---
@@ -935,19 +933,20 @@ Most array speed-ups come from one of two moves: **remember something as you go*
 ## Summary
 
 ```python
-a[i]; a[-1]; len(a)                      # O(1): index = start + i x slot size
-a.append(x); a.pop()                     # O(1) amortized: nothing shifts
-a.insert(i, x); a.pop(i); a.remove(x)    # O(n): items after i shift
-a[i:j]                                   # O(j - i): a copy. Pass indexes, not slices
-grid = [[0] * cols for _ in range(rows)] # never [[0] * cols] * rows
-grid[r][c]                               # row first, then column
-"".join(parts)                           # O(n). Never += in a long loop
-list(s) ... "".join(chars)               # edit a string as a list
+items[i]; items[-1]; len(items)                 # O(1): index = start + i x slot size
+items.append(item); items.pop()                 # O(1) amortized: nothing shifts
+items.insert(i, item); items.pop(i)             # O(n): items after i shift
+items[i:j]                                      # O(j - i): a copy. Pass indexes, not slices
+grid = [[0] * cols for _ in range(rows)]        # never [[0] * cols] * rows
+grid[row][col]                                  # row first, then column
+"".join(parts)                                  # O(n). Never += in a long loop
+chars = list(text)                              # edit a string as a list, then "".join(chars)
 
-prefix = [0]; prefix.append(prefix[-1] + x)   # then sum(l..r) = prefix[r + 1] - prefix[l]
+# prefix sums: prefix = [0], then append prefix[-1] + value for each value
+# sum(start..end) = prefix[end + 1] - prefix[start]
 # rotate right by k: reverse all, reverse first k, reverse the rest. O(n), O(1) space
 # move zeroes: read pointer scans, write pointer marks the next free slot
-# Kadane: cur = max(x, cur + x); best = max(best, cur)
+# Kadane: cur = max(today, cur + today); best = max(best, cur)
 # rotate 90 clockwise: transpose, then reverse each row
 # spiral: top, bottom, left, right boundaries, shrink after each side
 # palindrome: i from the left, j from the right. Anagram: count 26 letters
@@ -967,11 +966,11 @@ grid[1][0] = 5
 print(grid)
 ```
 
-**2.** A list has `n` items. What is the time complexity of `a.insert(0, x)`, and of `a.append(x)`? Why are they different?
+**2.** A list has `n` items. What is the time complexity of `items.insert(0, item)`, and of `items.append(item)`? Why are they different?
 
-**3.** `prefix = [0, 4, 6, 13, 14]` is the prefix sum array of a list `a`. What is the sum of `a[1]` to `a[3]`, both included?
+**3.** `prefix = [0, 4, 6, 13, 14]` is the prefix sum array of a list `nums`. What is the sum of `nums[1]` to `nums[3]`, both included?
 
-**4.** Why is building a long string with `s += ch` in a loop slow, and what should you do instead?
+**4.** Why is building a long string with `text += char` in a loop slow, and what should you do instead?
 
 **5.** What does Kadane's algorithm return for `[-1, 3, -2, 5, -7]`, and which subarray gives it?
 
@@ -979,7 +978,7 @@ print(grid)
 <summary>Answers</summary>
 
 1. `[[5, 0], [5, 0]]`. Both slots of the outer list point to the same row, so changing it through `grid[1]` also changes `grid[0]`.
-2. `insert(0, x)` is O(n), because every item shifts one slot right. `append(x)` is O(1) amortized, because it fills a spare slot at the end and nothing moves.
+2. `insert(0, item)` is O(n), because every item shifts one slot right. `append(item)` is O(1) amortized, because it fills a spare slot at the end and nothing moves.
 3. `prefix[4] - prefix[1] = 14 - 4 = 10`.
 4. Strings are immutable, so each `+=` copies the whole string so far, which adds up to O(n^2). Append the pieces to a list and call `"".join(pieces)` once: O(n).
 5. 6, from the subarray `[3, -2, 5]`.

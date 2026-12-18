@@ -164,7 +164,7 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Write the EMI formula as a normal function first and test it with `print()`. Add FastAPI only when the numbers match.
+Write the EMI formula as a normal function first and check it with `print()`. Add FastAPI only when the numbers match.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -210,7 +210,7 @@ The next ID can be calculated from the number of tasks already stored. `list(TAS
 
 <details><summary>Hint 3</summary>
 
-The data lives in memory, so it disappears when the server restarts. With `--reload`, saving the file restarts the server. This is expected; a database solves it, and you will use one in later projects.
+The data lives in memory, so it is lost when the server restarts. With `--reload`, saving the file restarts the server. This is expected. A database solves it, and you will use one in later projects.
 </details>
 
 ---
@@ -219,7 +219,7 @@ The data lives in memory, so it disappears when the server restarts. With `--rel
 
 ### Exercise 7: Fix the broken API
 
-The code below contains **four** problems. Save it as `ex7/main.py`, write a test script, and fix the problems one at a time, reading each error message.
+The code below has **four** problems. It is broken on purpose. Save it as `ex7/main.py`, write a test script, and fix the problems one at a time, reading each error message.
 
 ```python
 from fastapi import FastAPI
@@ -280,7 +280,7 @@ Requesting a product that does not exist raises a `KeyError` inside the function
 
 Create `POST /users`. The request model `UserIn` has `username` (at least 3 characters), `email` (string) and `password` (at least 8 characters). The response model `UserOut` has `username`, `email` and `is_active` (default `True`).
 
-Inside the function, deliberately build and return a dictionary that **includes** the password, as a buggy real-world function might. The response model must make sure it is never sent.
+Inside the function, build and return a dictionary that **includes** the password on purpose, as a buggy function might. The response model must make sure the password is never sent.
 
 Test with a valid user, check whether the key `password` is in the response, and send a short password.
 
@@ -294,7 +294,7 @@ False
 
 <details><summary>Hint 1</summary>
 
-Use two separate models: one for what the client sends in, one for what the API sends out. This input-model and output-model pattern is used in almost every real API.
+Use two separate models: one for what the client sends in, one for what the API sends out. This input and output model pattern is common in real APIs.
 </details>
 
 <details><summary>Hint 2</summary>

@@ -4,9 +4,9 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 13 review`.
-- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
-- For every class you write, check it against the class checklist at the end of Section 9 of the lesson.
+- You get hints, not full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 13 review`.
+- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py` (on macOS, `python3 ex1.py` if the course environment is not active).
+- Check every class you write against the checklist at the end of Section 9 of the lesson.
 
 ---
 
@@ -14,7 +14,7 @@
 
 ### Exercise 1: Your first class
 
-Write a class `Book` whose `__init__` stores three instance attributes: `title`, `author` and `pages`. Create two books, named `book_1` and `book_2`, and print one line for each, reading the attributes with dot notation.
+Write a class `Book`. Its `__init__` stores three instance attributes: `title`, `author` and `pages`. Create two books named `book_1` and `book_2`. Print one line for each, reading the attributes with a dot (`book_1.title`).
 
 Expected output:
 
@@ -25,14 +25,14 @@ Code and Coffee by Arjun Rao, 198 pages
 
 <details><summary>Hint</summary>
 
-`__init__` takes `self` followed by three parameters. Each parameter must be stored on the object with `self.name = name`, otherwise it is lost when `__init__` returns.
+`__init__` takes `self` and then three parameters. Store each one on the object, for example `self.title = title`. Otherwise it is lost when `__init__` ends.
 </details>
 
 ---
 
 ### Exercise 2: Readable and debuggable output
 
-Add `__str__` and `__repr__` to the `Book` class from Exercise 1. Then run these three lines:
+Add `__str__` and `__repr__` to the `Book` class from Exercise 1. Then run these three lines after creating the two books:
 
 ```python
 print(book_1)
@@ -55,16 +55,16 @@ Both methods must **return** a string, not print it.
 
 <details><summary>Hint 2</summary>
 
-To get the quotes around the title and author in the `repr`, use the `!r` conversion flag inside the f-string: `{self.title!r}`.
+To get quotes around the title and author, use `!r` inside the f-string: `{self.title!r}`.
 </details>
 
 ---
 
 ### Exercise 3: Rectangle
 
-Write a class `Rectangle` with `width` and `height` attributes and three methods: `area()`, `perimeter()` and `is_square()`. The initialiser must raise `ValueError("Width and height must be positive")` if either value is zero or negative.
+Write a class `Rectangle` with `width` and `height` attributes and three methods: `area()`, `perimeter()` and `is_square()`. If either value is zero or negative, `__init__` must raise `ValueError("Width and height must be positive")`.
 
-Create a 4 x 6 rectangle and a 5 x 5 rectangle and print a line for each. Then try to create a rectangle with width `-2` inside `try`/`except` and print the error.
+Create a 4 x 6 rectangle and a 5 x 5 rectangle, and print a line for each. Then, inside `try`/`except`, try to create a rectangle with width `-2` and print the error.
 
 Expected output:
 
@@ -76,7 +76,7 @@ Error: Width and height must be positive
 
 <details><summary>Hint</summary>
 
-`is_square()` is a query method: it returns the result of a comparison, which is already a Boolean. You do not need an `if` statement inside it.
+`is_square()` can return the comparison itself, which is already `True` or `False`. You do not need an `if` inside it.
 </details>
 
 ---
@@ -88,11 +88,11 @@ Error: Width and height must be positive
 Fitness apps count your steps towards a daily goal. Write a class `StepTracker`:
 
 - `__init__(self, owner, daily_goal=10000)` stores the owner, the goal and a step count that starts at 0
-- `add_steps(steps)` adds to the count; it raises `ValueError` if `steps` is not positive
+- `add_steps(steps)` adds to the count; it raises `ValueError` if `steps` is zero or negative
 - `progress()` returns the percentage of the goal reached, rounded to 1 decimal place
 - `goal_reached()` returns `True` or `False`
 
-Add three walks of 3500, 4200 and 2900 steps, printing the progress after each one.
+Create a tracker with the default goal. Add three walks of 3500, 4200 and 2900 steps, and print the progress after each one.
 
 Expected output:
 
@@ -110,21 +110,23 @@ Store the walks in a list and loop over it with `enumerate(walks, start=1)` to g
 
 <details><summary>Hint 2</summary>
 
-The format specifier `:,` adds thousands separators: `f"{7700:,}"` gives `7,700`.
+`:,` adds commas between thousands: `f"{7700:,}"` gives `7,700`.
 </details>
 
 ---
 
 ### Exercise 5: Student report
 
-Write a class `Student` that stores a name and an empty dictionary of marks (created in `__init__`). Add these methods:
+Write a class `Student` that stores a name and a dictionary of marks. The dictionary starts empty and is created in `__init__`. Add these methods:
 
-- `add_mark(subject, mark)`: stores the mark; raises `ValueError(f"Mark must be between 0 and 100, got {mark}")` for values outside 0 to 100
+- `add_mark(subject, mark)`: stores the mark; raises `ValueError(f"Mark must be between 0 and 100, got {mark}")` if the mark is below 0 or above 100
 - `average()`: returns the average of all marks
 - `best_subject()`: returns the subject with the highest mark
-- `__str__()`: returns the name followed by every subject and mark
+- `__str__()`: returns the name, a colon, then each subject and mark, separated by commas (see the first line below)
 
-Expected output (for marks Maths 92, Physics 78, English 85, then an attempt to add 105 for Chemistry):
+Create a student named Riya and add Maths 92, Physics 78 and English 85. Print the student, the average and the best subject. Then, inside `try`/`except`, try to add 105 for Chemistry and print the error.
+
+Expected output:
 
 ```
 Riya: Maths 92, Physics 78, English 85
@@ -154,7 +156,7 @@ A customer support system gives every ticket a unique ID. Write a class `Ticket`
 - `close()` sets the status to `"closed"`
 - `__str__()` returns `ID | customer | issue`
 
-Create three tickets and print each one. Close the second ticket, print the number of tickets issued (from the class attribute), and print the IDs of the open tickets, collected with a list comprehension.
+Create the three tickets below and print each one. Close the second ticket. Print the number of tickets issued (from the class attribute). Then print the IDs of the open tickets, collected with a list comprehension.
 
 Expected output:
 
@@ -173,7 +175,7 @@ Update the counter through the class name, `Ticket.issued += 1`, not through `se
 
 <details><summary>Hint 2</summary>
 
-The format specifier `:04d` pads an integer with zeros to four digits: `f"{7:04d}"` gives `0007`.
+`:04d` pads a whole number with zeros to four digits: `f"{7:04d}"` gives `0007`.
 </details>
 
 ---
@@ -182,7 +184,7 @@ The format specifier `:04d` pads an integer with zeros to four digits: `f"{7:04d
 
 ### Exercise 7: Fix the wallet
 
-This class contains **five** bugs. Some raise exceptions and some silently produce wrong results. Type it exactly as shown, run it, and fix one bug at a time. For each bug, add a comment in the format `# BUG: ... | FIX: ...`. When it is fixed, `__str__` must return text such as `Riya: Rs. 550`.
+This code has **five** bugs. Some raise errors and some give wrong results without any error. Type it as shown, run it, and fix one bug at a time. For each bug, add a comment like `# BUG: ... | FIX: ...`. When fixed, `__str__` must return text such as `Riya: Rs. 550`.
 
 ```python
 class Wallet:
@@ -208,20 +210,20 @@ class Wallet:
         return self.balance
 
 
-w1 = Wallet("Riya", 500)
-w2 = Wallet("Arjun")
-w1.add_money(200)
-w2.add_money(100)
-w1.pay(150)
-print(w1)
-print(w1.owner, w1.transactions)
-print(w2.owner, w2.transactions)
+riya_wallet = Wallet("Riya", 500)
+arjun_wallet = Wallet("Arjun")
+riya_wallet.add_money(200)
+arjun_wallet.add_money(100)
+riya_wallet.pay(150)
+print(riya_wallet)
+print(riya_wallet.owner, riya_wallet.transactions)
+print(arjun_wallet.owner, arjun_wallet.transactions)
 
 try:
-    w2.pay(1000)
+    arjun_wallet.pay(1000)
 except ValueError as error:
     print("Rejected:", error)
-print(w2)
+print(arjun_wallet)
 ```
 
 Expected output after all fixes:
@@ -236,12 +238,12 @@ Arjun: Rs. 100
 
 <details><summary>Hint 1</summary>
 
-Three bugs raise exceptions: a method without `self`, an attribute that is never stored on the object, and a special method that returns the wrong type.
+Three bugs raise errors: a method without `self`, an attribute that is never stored on the object, and a special method that returns the wrong type.
 </details>
 
 <details><summary>Hint 2</summary>
 
-Two bugs produce wrong results without any exception. One concerns a list that every wallet shares. The other concerns the order of "check" and "change" in `pay()`: what is the balance after a rejected payment?
+Two bugs give wrong results without an error. One is a list that every wallet shares. The other is the order of "check" and "change" in `pay()`: what is the balance after a rejected payment?
 </details>
 
 ---
@@ -257,7 +259,9 @@ Use composition to model the stock of a small electronics shop.
   - `total_value()`: the sum of price times quantity for all items
   - `low_stock(threshold=5)`: a list of the names of items whose quantity is below the threshold
 
-Stock: USB cable (Rs. 199, 40 units), Phone charger (Rs. 649, 12), Earphones (Rs. 899, 4), Power bank (Rs. 1499, 7). Print the stock value. Then sell 9 phone chargers, try to sell 10 earphones, and try to sell 1 `"Mouse"`, each inside `try`/`except`: print `Sold ...` when a sale succeeds and `Error: ...` when it is rejected. Finally, print the stock value again and the low-stock list.
+Add this stock: USB cable (Rs. 199, 40 units), Phone charger (Rs. 649, 12), Earphones (Rs. 899, 4), Power bank (Rs. 1499, 7). Print the stock value.
+
+Then make three sales, each inside its own `try`/`except`: 9 phone chargers, 10 earphones, and 1 `"Mouse"`. Print `Sold ...` when a sale works and `Error: ...` when it is rejected. Finally, print the stock value again and the low-stock list.
 
 Expected output:
 
@@ -272,7 +276,7 @@ Low stock: ['Phone charger', 'Earphones']
 
 <details><summary>Hint 1</summary>
 
-Store the items in a dictionary inside `Inventory`, with the item name as the key and the `Item` object as the value. This makes the lookup in `sell()` direct, and the duplicate check in `add_item()` becomes a membership test.
+Inside `Inventory`, store the items in a dictionary: the item name is the key and the `Item` object is the value. Then `sell()` can find an item by name, and `add_item()` can check for a duplicate with `in`.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -284,7 +288,7 @@ In `sell()`, check both error conditions before changing the quantity, so that a
 
 ## Project: Bank Account System
 
-Build `my-code/bank.py`, a menu-driven banking program. A bank account is the classic example of encapsulation: the balance must only ever change through validated operations, and every change must be recorded.
+Build `my-code/bank.py`, a banking program with a menu. A bank account is a good example of encapsulation: the balance changes only through methods that check the rules, and every change is recorded.
 
 ### Requirements
 
@@ -314,12 +318,12 @@ Build `my-code/bank.py`, a menu-driven banking program. A bank account is the cl
 **Program**
 
 - [ ] A menu loop: open account, deposit, withdraw, transfer, statement, exit
-- [ ] Wrap each menu action in `try`/`except ValueError`, so that invalid input or a rejected operation prints a clear message and the program continues
+- [ ] Wrap each menu action in `try`/`except ValueError`, so bad input or a rejected action prints a clear message and the program goes on
 - [ ] Text that is not a number prints `Error: Amount must be a number`; the program never crashes
 
 ### Sample run
 
-The menu is printed before every `Choose:` prompt; after the first time it is omitted below to save space.
+The menu is printed before every `Choose:` prompt. To save space, it is shown only the first time below.
 
 ```
 === Python Co-operative Bank ===
@@ -379,34 +383,34 @@ Goodbye.
 
 <details><summary>Hint 1: structure</summary>
 
-Write and test the classes first, without any menu. Create two accounts at the bottom of the file, call each method, and print the results. Add the menu loop only when every method behaves correctly, including the rejected cases.
+Write and test the classes first, without a menu. Create two accounts at the bottom of the file, call each method, and print the results. Add the menu only when every method works, including the rejected cases.
 </details>
 
 <details><summary>Hint 2: recording history</summary>
 
-A small non-public helper method such as `_record(kind, amount)` that creates a `Transaction` and appends it to `self._history` avoids repeating the same two lines in `deposit()`, `withdraw()` and `transfer_to()`.
+Write a small helper method `_record(kind, amount)` that creates a `Transaction` and appends it to `self._history`. Then `deposit()`, `withdraw()` and `transfer_to()` each need only one line to record a change.
 </details>
 
 <details><summary>Hint 3: transfers</summary>
 
-A transfer is a withdrawal from one account followed by a deposit into the other. If you call your own `withdraw()` first, its validation runs automatically, and if it raises an exception, the deposit line is never reached.
+The statement must show `TRANSFER OUT` and `TRANSFER IN`, not `WITHDRAWAL` and `DEPOSIT`. Put the withdrawal checks in a helper method, such as `_check_withdrawal(amount)`, that raises `ValueError` when the amount is not allowed. Call it from both `withdraw()` and `transfer_to()`, before any balance changes.
 </details>
 
-<details><summary>Hint 4: a friendly number message</summary>
+<details><summary>Hint 4: a clear number message</summary>
 
-Write a small function `read_amount(prompt)` that calls `float(input(prompt))` inside `try`/`except ValueError` and raises `ValueError("Amount must be a number")` from the `except` block.
+Write a small function `read_amount(prompt)`. It calls `float(input(prompt))` inside `try`/`except ValueError`, and in the `except` block raises `ValueError("Amount must be a number")`.
 </details>
 
 <details><summary>Hint 5: statement alignment</summary>
 
-Use width specifiers in `Transaction.__str__`: `{self.kind:<13}` pads the kind to 13 characters, and `{self.amount:>10,.2f}` right-aligns the amount in 10 characters with thousands separators and two decimal places.
+Use widths in `Transaction.__str__`: `{self.kind:<13}` pads the kind to 13 characters. `{self.amount:>10,.2f}` right-aligns the amount in 10 characters, with commas and two decimal places.
 </details>
 
 ### Extensions
 
 1. Add a daily withdrawal limit of Rs. 25,000 per account, stored as a class attribute.
-2. Add the date and time to every transaction. Read the documentation of the `datetime` module in the standard library and use `datetime.now().strftime("%d-%m-%Y %H:%M")`.
-3. Save all accounts to `bank.json` when the program exits and load them when it starts (Day 11). You will need to convert each object to a dictionary and back.
+2. Add the date and time to every transaction with `datetime.now().strftime("%d-%m-%Y %H:%M")` (from the `datetime` module).
+3. Save all accounts to `bank.json` when the program exits, and load them when it starts (Day 11). You need to turn each object into a dictionary and back.
 4. After Day 14: create a `SavingsAccount` subclass that adds an `add_interest(rate)` method.
 
 ---

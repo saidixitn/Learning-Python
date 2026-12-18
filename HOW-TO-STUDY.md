@@ -1,12 +1,12 @@
 # How to Study
 
-Most people who start learning to program stop within the first two weeks. The usual reason is not ability; it is the method. This page describes a method that works: what to do each day, and what to do when you are stuck.
+How you study matters more than talent. This page explains what to do each day, and what to do when you are stuck.
 
 ---
 
 ## Daily Routine (about 3 hours)
 
-Each day has two pages: the **lesson** (notes and examples) and the **practice** (exercises and a project). Work through them in this order.
+Each day has two pages: the **lesson** (notes and examples) and the **practice** (exercises and a project). Follow these steps in order.
 
 | Step | What to do | Where | Time |
 |---|---|---|---|
@@ -18,43 +18,43 @@ Each day has two pages: the **lesson** (notes and examples) and the **practice**
 
 Day 1 has no recall questions; start at step 2.
 
-**Pass mark:** 4 out of 5 on the self-check. If you score 4 or 5, the day is complete: select **Mark day complete** on the website. If you score lower, reread the sections behind the questions you missed the next morning, answer the self-check again, then continue.
+**Pass mark:** 4 out of 5 on the self-check. If you pass, select **Mark day complete** on the website. If not, reread the sections for the questions you missed the next morning, try the self-check again, then continue.
 
-You do not have to finish a day in one sitting. Stop at the end of any section and continue the next day.
+You do not have to finish a day in one sitting. You can stop at the end of any section.
 
 ---
 
 ## Using the Website
 
-- **Run buttons:** every example in a lesson has a **Run** button that runs the code in your browser. Use it to check what an example prints. Then type the example yourself in VS Code; running someone else's code is not practice.
-- **Playground:** an empty editor in the browser for quick experiments, such as "what does `7 // 2` give?"
-- **Glossary:** every technical term in the course, with a plain definition and a link to the lesson that teaches it.
-- **Progress:** **Mark day complete** at the end of each day records your progress. Without an account it is saved in that browser only. With a free account (**Sign in**, then **Create account**) it is saved to your account, so it follows you to any device, and you appear on the **People board**, which shows where each learner is in the course.
+- **Run:** every example has a **Run** button that runs it in your browser. Use it to check the output, then type the example yourself in VS Code. Running code you did not type is not practice.
+- **Playground:** an empty editor for quick experiments, such as "what does `7 // 2` give?"
+- **Glossary:** every term in the course, with a short meaning and a link to the lesson that teaches it.
+- **Progress:** **Mark day complete** saves your progress in this browser. With a free account (**Sign in**, then **Create account**), it is saved to your account and works on any device. You also appear on the **People board**, which shows where each learner is.
 
 ---
 
 ## When You Are Stuck
 
-Being stuck is a normal part of programming, not a sign that you are doing badly. Work through these steps in order.
+Everyone gets stuck. It is a normal part of programming. Try these steps in order.
 
-1. **Read the error message from the last line upward.** The last line states the error type and the cause, for example `NameError: name 'totl' is not defined`. The lines above it show which line of your file failed.
-2. **Check the lesson's Common Errors table.** Each lesson lists the errors beginners usually meet that day, with the cause and the fix.
-3. **Compare your code with the example, character by character.** Most early errors are a missing colon, bracket or quote, wrong indentation, or a misspelled name.
-4. **Print the values.** Add `print()` lines to show what each variable holds just before the line that fails. Day 7 teaches this method in detail.
-5. **Look up unfamiliar words** in the [Glossary](GLOSSARY.md), and reread the section of the lesson that introduces them.
-6. **Apply the 20-minute rule.** Work on the problem alone for 20 minutes. Then open one hint. If you are still stuck after another 10 minutes, open the next hint.
-7. **Ask for a hint, not the answer.** Send your code and the full error message to Claude (see below) and ask for one hint.
-8. **Move on and come back.** If an exercise still does not work after about an hour in total, note it, continue with the next one, and return to it the next day. A rested mind often sees the problem at once.
+1. **Read the error from the bottom up.** The last line gives the error type and cause, for example `NameError: name 'totl' is not defined`. The lines above show which line failed.
+2. **Check the lesson's Common Errors table.** It lists the usual errors for that day, with the fix.
+3. **Compare your code with the example, character by character.** Look for a missing colon, bracket or quote, wrong indentation, or a misspelled name.
+4. **Print the values.** Add `print()` lines just before the line that fails, to see what each variable holds. Day 7 teaches this.
+5. **Look up unfamiliar words** in the [Glossary](GLOSSARY.md).
+6. **Use the 20-minute rule.** Work alone for 20 minutes, then open one hint. After 10 more minutes, open the next hint.
+7. **Ask for a hint, not the answer.** Send your code and the full error to Claude (see below) and ask for one hint.
+8. **Move on and come back.** If an exercise still fails after about an hour, go to the next one and return to it tomorrow.
 
 ---
 
 ## Study Rules
 
-1. **Type the code; never copy and paste.** Typing forces you to notice every colon, bracket and quote, which is where most early errors occur.
-2. **Predict before you run.** Before running any code, state what you expect it to output. When your prediction is wrong, you have found exactly what you need to learn.
-3. **Cause errors deliberately.** Remove a bracket or misspell a name, run the code, and read the message. You will then recognise that error immediately when it occurs naturally.
-4. **Explain your code aloud.** If you cannot explain what a line does and why, you do not yet understand it.
-5. **Never skip two days in a row.** On a difficult day, study for 30 minutes. Consistency matters more than the length of any single session.
+1. **Type the code; do not copy and paste.** Typing makes you notice every colon, bracket and quote.
+2. **Predict before you run.** Say what you expect the output to be. If you are wrong, you have found something to learn.
+3. **Make errors on purpose.** Remove a bracket or misspell a name, run the code, and read the message. Then you will recognise it later.
+4. **Explain your code aloud.** If you cannot explain a line, you do not understand it yet.
+5. **Do not skip two days in a row.** On a busy day, study for 30 minutes. Studying a little every day matters more than long sessions.
 
 ---
 
@@ -62,22 +62,22 @@ Being stuck is a normal part of programming, not a sign that you are doing badly
 
 | Mistake | Correction |
 |---|---|
-| Reading notes without typing the examples | Reading is not practice. Type and run every example. |
-| Asking an AI tool to write the code | Ask for a hint or an explanation of a concept, never the complete solution. |
-| Treating error messages as failure | An error message is a precise report of what went wrong and where. Read it. |
-| Restarting from Day 1 when confused | Never restart. Repeat only the specific day or section that is unclear. |
-| Assuming slow progress means lack of ability | Speed comes from repetition, not talent. Everyone is slow at first. |
-| Stopping during Days 8–14 (functions and classes) | These topics are difficult for everyone. Persist; later topics build on them and become easier. |
-| Moving to AI libraries too early | NumPy and pandas are straightforward only when lists, loops and dictionaries are solid. |
-| Starting a large project too soon | Small programs that work teach more than large programs that do not. |
-| Comparing your progress with others online | Compare only with your own progress from the previous week. Use the People board for motivation, not as a race. |
-| Studying at random times | Use the same time and place each day until it becomes routine. |
+| Reading notes without typing the examples | Type and run every example. |
+| Asking an AI tool to write the code | Ask for a hint or an explanation, not the full solution. |
+| Treating error messages as failure | An error message tells you what went wrong and where. Read it. |
+| Restarting from Day 1 when confused | Repeat only the day or section that is unclear. |
+| Thinking slow progress means you are not good at this | Everyone is slow at first. Speed comes with practice. |
+| Stopping during Days 8–14 (functions and classes) | These topics are hard for everyone. Keep going; later topics build on them. |
+| Moving to AI libraries too early | NumPy and pandas are easier once lists, loops and dictionaries are solid. |
+| Starting a large project too soon | A small program that works teaches more than a large one that does not. |
+| Comparing your progress with others | Compare with your own progress last week. The People board is not a race. |
+| Studying at random times | Study at the same time and place each day. |
 
 ---
 
 ## Working with Claude as Your Tutor
 
-Claude is an AI assistant (claude.ai). Use it as a tutor that explains and gives hints. Start a message with one of these phrases:
+Claude is an AI assistant (claude.ai). Use it as a tutor that explains ideas and gives hints. Start your message with one of these:
 
 | You send | Claude responds with |
 |---|---|
@@ -88,15 +88,15 @@ Claude is an AI assistant (claude.ai). Use it as a tutor that explains and gives
 | `Quiz me on Days 1–4` | A recall quiz on earlier topics |
 | `Explain Day 4 loops differently` | A second explanation using a different approach |
 
-If Claude gives you a complete solution, do not copy it. Close it, wait ten minutes, and write the solution yourself from memory.
+If you see a full solution, do not copy it. Close it, wait ten minutes, and write your own version.
 
 ---
 
 ## When Progress Feels Slow
 
-- Confusion is a normal part of learning something new. It shows that you are working at the edge of your current knowledge.
-- Step away for five minutes. Solutions often become clear after a short break.
-- Look at your commit history on GitHub, or the days you have marked complete on the website, to see how much you have already done.
-- Keep the goal in view: Python is the first step towards a data or AI engineering role.
+- Feeling confused is normal when you learn something new. It means you are learning.
+- Take a five-minute break. Problems often look clearer afterwards.
+- Look at your commits on GitHub, or the days marked complete on the website, to see how far you have come.
+- Remember your goal: Python is the first step towards a data or AI role.
 
 Next: [Day 1](week-1-basics/day-01-hello-python/lesson.md)

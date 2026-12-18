@@ -1,6 +1,14 @@
 # Day 14: Object-Oriented Programming, Part 2, and Week 2 Review
 
-Day 13 showed how to design a single class. Real systems contain families of related classes: a payment can be made by UPI, by card or in cash; a notification can go by email, SMS or push message. This lesson covers the tools Python provides for such families: **inheritance**, which lets one class reuse and specialise another; **polymorphism**, which lets one piece of code work with many related types; **properties**, which attach rules to attributes; **special methods**, which let your objects work with operators such as `+`, `==` and `<`; and **dataclasses**, which remove most of the repetitive code from classes that mainly hold data. These ideas appear constantly in the libraries of Weeks 3 and 4. Every scikit-learn model has the same `fit()` and `predict()` methods, which is polymorphism; NumPy arrays support `+` and `@` through special methods; and Pydantic models, used with FastAPI on Day 27, are built on the same idea as dataclasses. The second half of the lesson reviews all of Week 2 and ends with the Week 2 test.
+Day 13 showed how to write one class. Real programs have families of related classes. For example, a payment can be made by UPI, by card or in cash. Today you learn:
+
+- **inheritance**: one class reuses another and changes only what is different
+- **polymorphism**: one piece of code works with many related classes
+- **properties**: attributes with rules
+- **special methods**: your objects work with `+`, `==` and `<`
+- **dataclasses**: less repeated code for classes that mainly hold data
+
+The libraries in Weeks 3 and 4 use all of these. The second half of the lesson reviews Week 2 and ends with the Week 2 test.
 
 **Time:** about 3 hours
 
@@ -48,7 +56,7 @@ By the end of this lesson you will be able to:
 | **`asdict()`** | A function from the `dataclasses` module that converts a dataclass instance into a dictionary | `asdict(order)` |
 | **"Has-a" relationship** | The relationship that composition (Day 13) models: one object contains another | a cart has products |
 
-Terms you already know: **class**, **instance**, **`self`**, **special method**, **`__str__`**, **`__repr__`**, **encapsulation**, **invariant** and **composition** (Day 13). You met **base classes**, **subclasses** and **`issubclass()`** on Day 10, where the built-in exception classes form a family; today you build families of your own classes.
+Terms you already know: **class**, **instance**, **`self`**, **special method**, **`__str__`**, **`__repr__`**, **encapsulation**, **invariant** and **composition** (Day 13). You met **base classes** and **subclasses** on Day 10, where the built-in exceptions form a family. Today you build families of your own.
 
 ## Recall
 
@@ -79,19 +87,19 @@ Terms you already know: **class**, **instance**, **`self`**, **special method**,
 | 13 | Object-oriented programming, Part 1 | A class bundles data (attributes) with behaviour (methods). `__init__` sets up each instance, and `self` is that instance. Validate before changing state. |
 | 14 | Object-oriented programming, Part 2 | Inheritance reuses and specialises a class. Polymorphism lets one loop handle many types. Properties attach rules to attributes, special methods connect objects to operators, and dataclasses remove repetitive code. |
 
-At the start of Week 2 you could write scripts that run from top to bottom. You can now organise a program into functions, modules and classes, protect it from bad input, store its data in files, and manage it as a professional project.
+At the start of Week 2 you wrote scripts that run from top to bottom. Now you can split a program into functions, modules and classes, handle bad input, save data in files, and manage a project with a virtual environment and Git.
 
 ---
 
 ## 2. Inheritance: Reusing and Specialising a Class
 
-An online shop accepts several kinds of payment. Every payment has an amount, a fee and a total, and every payment prints a receipt. Most of the logic is identical; only the fee differs. Writing a separate, complete class for each kind would repeat the same code several times, and a bug fixed in one copy would remain in the others.
+An online shop accepts several kinds of payment. Every payment has an amount, a fee and a total, and prints a receipt. Only the fee is different. A separate full class for each kind would repeat the same code, and a bug fixed in one copy would stay in the others.
 
 ![Inheritance. SavingsAccount and CurrentAccount are both kinds of Account. They inherit deposit and withdraw from Account and add their own features: interest for savings, an overdraft limit for current.](images/inheritance.svg)
 
 ![How cash.total() is found. cash is a CashOnDelivery object. Python looks for total in CashOnDelivery, does not find it, and goes up to Payment, where it finds total(), which runs self.amount + self.fee(). self is still cash, so the search for fee starts again at CashOnDelivery and finds its fee(), which returns 40. The total is 1200 + 40 = 1240. The search order is CashOnDelivery, then Payment, then object.](images/method-lookup.svg)
 
-**Inheritance** solves this. You write the shared logic once, in a **base class**, and then create **subclasses** that inherit everything and change only what is different.
+**Inheritance** solves this. You write the shared code once, in a **base class**. Then you create **subclasses** that get everything from it and change only what is different.
 
 ```python
 class Payment:
@@ -137,19 +145,19 @@ True
 
 How it works:
 
-- `class CashOnDelivery(Payment):` declares that `CashOnDelivery` is a subclass of `Payment`. The base class is written in parentheses after the class name. You have used this syntax before: a custom exception such as `class InsufficientFundsError(Exception):` (Day 10) is a subclass of `Exception`.
-- `CashOnDelivery` defines only `fee()`. It inherits `__init__`, `total()` and `receipt()` from `Payment`, so `CashOnDelivery(1200)` runs the validation in `Payment.__init__`.
-- Defining `fee()` again in the subclass is called **method overriding**: for cash-on-delivery objects, the subclass version replaces the base version.
-- `type(self).__name__` gives the name of the object's actual class as a string, which is why the receipt shows `CashOnDelivery`.
-- `isinstance(cash, Payment)` is `True`. Inheritance models an **"is-a" relationship**: a cash-on-delivery payment *is a* payment, so it can be used anywhere a payment is expected. `issubclass()` performs the same check on classes.
+- `class CashOnDelivery(Payment):` makes `CashOnDelivery` a subclass of `Payment`. The base class goes in brackets after the name. You did this on Day 10: `class InsufficientFundsError(Exception):` is a subclass of `Exception`.
+- `CashOnDelivery` defines only `fee()`. It gets `__init__`, `total()` and `receipt()` from `Payment`. So `CashOnDelivery(1200)` runs the check in `Payment.__init__`.
+- Writing `fee()` again in the subclass is called **method overriding**. For cash-on-delivery objects, the subclass version is used.
+- `type(self).__name__` is the name of the object's own class, so the receipt shows `CashOnDelivery`.
+- `isinstance(cash, Payment)` is `True`. Inheritance means **"is-a"**: a cash-on-delivery payment *is a* payment, so you can use it anywhere a payment is expected. `issubclass()` does the same check on classes.
 
-### The most important detail: `self` is always the actual object
+### Key point: `self` is always the real object
 
-Look at `total()` in the base class. It calls `self.fee()`. When `cash.total()` runs, `self` is the `CashOnDelivery` object, so Python looks up `fee` starting from the class `CashOnDelivery` and finds the overriding version. Code written in the base class automatically uses the subclass's methods. This is what makes inheritance powerful: `Payment` defines the overall procedure (total = amount + fee), and each subclass fills in only the step that differs.
+Look at `total()` in the base class. It calls `self.fee()`. When `cash.total()` runs, `self` is the `CashOnDelivery` object. So Python finds `fee()` in `CashOnDelivery` first. Code in the base class uses the subclass's methods. `Payment` sets out the steps (total = amount + fee), and each subclass fills in only the step that differs.
 
 ### How Python finds a method
 
-Python searches the instance, then its class, then the base class, and so on up the hierarchy. The order is called the **method resolution order (MRO)**, and every class stores it:
+Python looks in the object, then its class, then the base class, and so on upwards. This order is called the **method resolution order (MRO)**. Every class stores it:
 
 ```python
 print(CashOnDelivery.__mro__)
@@ -161,13 +169,13 @@ Output:
 (<class '__main__.CashOnDelivery'>, <class '__main__.Payment'>, <class 'object'>)
 ```
 
-The last entry is **`object`**, the class at the top of every hierarchy. Every class you write inherits from `object`, even when you do not say so. That is where the default `__repr__` you saw on Day 13 (`<__main__.MetroCard object at 0x...>`) comes from, and also the default `__eq__`, which compares identity, as Section 6 shows.
+The last entry is **`object`**, the class at the top of every family. Every class inherits from `object`, even when you do not write it. The default `__repr__` from Day 13 (`<__main__.MetroCard object at 0x...>`) comes from `object`. So does the default `__eq__`, which checks identity (Section 6).
 
 ---
 
 ## 3. Extending the Parent with `super()`
 
-Some payments need extra data. A UPI payment needs a UPI ID, and a card payment needs the last four digits of the card. The subclass therefore needs its own `__init__`. But if a subclass defines `__init__`, it overrides the parent's version completely, and the amount is never validated or stored. The solution is **`super()`**, which gives access to the base class's methods so that the subclass can **extend** them instead of replacing them.
+Some payments need extra data. A UPI payment needs a UPI ID, and a card payment needs the last four digits of the card. So the subclass needs its own `__init__`. But a subclass `__init__` replaces the parent's one, so the amount is never checked or stored. The fix is **`super()`**. It calls the base class's method, so the subclass can **add to** it instead of replacing it.
 
 ![Inside UPIPayment.__init__, super().__init__(amount) calls Payment.__init__, which checks and stores self.amount. The child then adds self.upi_id, so UPIPayment(850, "riya@okbank") has amount 850 from the parent and upi_id from the child.](images/super-init.svg)
 
@@ -215,20 +223,20 @@ Rejected: Invalid UPI ID: 'riya.okbank'
 
 How it works:
 
-- `super().__init__(amount)` calls `Payment.__init__` with the current object as `self`. The parent's validation runs, and `self.amount` is created. The subclass then adds its own attributes.
-- Call `super().__init__(...)` as the **first** statement of the subclass's `__init__`, so that every inherited attribute exists before the subclass code uses it.
-- `CardPayment.receipt()` calls `super().receipt()` to get the base text and adds to it. Overriding with `super()` means "do what the parent does, plus this".
-- Do not pass `self` to `super().__init__()`. Python passes it automatically, exactly as with any method call.
+- `super().__init__(amount)` calls `Payment.__init__` for this object. The parent's check runs and `self.amount` is created. Then the subclass adds its own attributes.
+- Call `super().__init__(...)` **first** in the subclass's `__init__`, so the parent's attributes exist before your code uses them.
+- `CardPayment.receipt()` calls `super().receipt()` to get the parent's text, then adds to it: "do what the parent does, plus this".
+- Do not pass `self` to `super().__init__()`. Python passes it for you.
 
-If you forget the `super().__init__(amount)` line, the object is created without an `amount` attribute, and the error appears later, far from its cause: `AttributeError: 'UPIPayment' object has no attribute 'amount'`.
+If you forget `super().__init__(amount)`, the object has no `amount`. The error appears later: `AttributeError: 'UPIPayment' object has no attribute 'amount'`.
 
-A note on security: `CardPayment` deliberately stores only the last four digits. Real payment systems are forbidden from storing full card numbers in ordinary databases. Deciding what a class should **not** store is part of good design.
+`CardPayment` stores only the last four digits on purpose. Real payment systems must not store full card numbers. Deciding what a class should **not** store is part of good design.
 
 ---
 
 ## 4. Polymorphism: One Interface, Many Forms
 
-Because every payment class has the same methods, one loop can process all of them without knowing which kind each one is:
+Every payment class has the same methods. So one loop can handle all of them without knowing which kind each one is:
 
 ![The same call, payment.receipt(), runs a different version for each class: UPIPayment adds a fee of Rs. 0, CardPayment adds 2 percent, and CashOnDelivery adds Rs. 40.](images/polymorphism.svg)
 
@@ -255,11 +263,11 @@ CashOnDelivery  Rs.   560.00 + fee Rs.  40.00 = Rs.   600.00
 Collected today: Rs. 3,898.00
 ```
 
-This is **polymorphism** (from Greek: "many forms"): the same call, `payment.receipt()`, does the right thing for each object, because each object brings its own version of the method. The loop contains no `if` statements that check the type. When the shop adds a new payment method next year, such as a wallet payment, you write one new subclass, and this loop works with it unchanged.
+This is **polymorphism** ("many forms"). The same call, `payment.receipt()`, does the right thing for each object, because each object has its own version of the method. The loop has no `if` to check the type. If the shop adds a new kind of payment later, you write one new subclass, and this loop works with it as it is.
 
 ### Duck typing
 
-Python does not actually require the objects to share a base class. It only requires that each object has the methods being called. An object that is not a `Payment` at all still works in the loop if it has `receipt()` and `total()`:
+Python does not need the objects to share a base class. It only needs each object to have the methods being called. An object that is not a `Payment` still works in the loop if it has `receipt()` and `total()`:
 
 ```python
 class GiftVoucher:
@@ -286,13 +294,13 @@ CashOnDelivery  Rs.   560.00 + fee Rs.  40.00 = Rs.   600.00
 GiftVoucher     code DIWALI500, value Rs. 500.00
 ```
 
-This approach is called **duck typing**, after the saying "if it walks like a duck and quacks like a duck, it is a duck". Python asks "can this object do what I need?", not "what class is it?". Duck typing is why `for` loops work on lists, strings, dictionaries and files alike: each of them can produce items one at a time.
+This is called **duck typing**, from the saying "if it walks like a duck and quacks like a duck, it is a duck". Python asks "can this object do what I need?", not "what class is it?". This is why a `for` loop works on lists, strings, dictionaries and files alike.
 
-Real-world note: scikit-learn, which you use on Days 25 and 26, is built on this idea. Every model has `fit()` and `predict()` methods. You can replace a `LinearRegression` model with a decision tree model by changing one line, and the rest of your code works unchanged.
+scikit-learn (Days 25 and 26) works this way. Every model has `fit()` and `predict()` methods. You can swap one model for another by changing one line, and the rest of your code stays the same.
 
 ### Requiring subclasses to provide a method
 
-Sometimes a base class cannot provide a sensible default. A base class for notifications cannot know how to send a message; only its subclasses can. The base method raises **`NotImplementedError`** to make the requirement explicit:
+Sometimes a base class has no sensible default. A base class for notifications cannot know how to send a message; only its subclasses can. So the base method raises **`NotImplementedError`**:
 
 ```python
 class Notifier:
@@ -330,17 +338,17 @@ Email to riya@example.com: Your order #48213 is out for delivery
 SMS to 98765-43210: Your order #48213 is out
 ```
 
-If someone writes a new subclass and forgets `send()`, the first call raises `NotImplementedError: Subclasses must implement send()`, which states the problem precisely. (The standard library's `abc` module offers a stricter version of this idea; you will meet it when reading library source code.)
+If a new subclass forgets `send()`, the first call raises `NotImplementedError: Subclasses must implement send()`, which names the problem clearly.
 
 ---
 
 ## 5. Properties: Attributes with Rules
 
-On Day 13, the metro card stored its balance in `_balance` and exposed it through a method, `current_balance()`. That works, but it is clumsy to call. A **property** is a method that is accessed like an attribute, without parentheses. It lets you write `card.balance` while the class keeps full control.
+On Day 13, the metro card stored its balance in `_balance` and gave it out through a method, `current_balance()`. That works, but it is long to type. A **property** is a method that you use like an attribute, without parentheses. You write `card.balance`, and the class stays in control.
 
 ![What the price property does for a Product called case. case.price = 349 runs the setter, which checks the value and stores self._price = 349. case.price = -10 runs the setter, which raises ValueError and stores nothing. Reading case.price runs the getter, which returns self._price, 349. Reading case.price_with_gst runs a getter that computes 411.82 each time.](images/property-gate.svg)
 
-The line `@property` above a method uses decorator syntax: a line beginning with `@` that modifies the function defined below it. Day 17 explains how decorators work. For now, read `@property` as "make this method behave like an attribute".
+A line starting with `@` above a function is a decorator: it changes the function below it. Day 17 explains decorators. For now, read `@property` as "make this method act like an attribute".
 
 ### A read-only attribute
 
@@ -377,11 +385,11 @@ Output:
 Rejected: property 'balance' of 'MetroCard' object has no setter
 ```
 
-`card.balance` runs the `balance()` method and returns its value. Because the property has no setter, assigning to it raises `AttributeError`. The balance can now be read easily but changed only through `recharge()`. This completes the encapsulation started on Day 13.
+`card.balance` runs the `balance()` method and returns its value. The property has no setter, so assigning to it raises `AttributeError`. Now the balance is easy to read but changes only through `recharge()`.
 
-### A validated attribute and a computed attribute
+### A checked attribute and a computed attribute
 
-A property has a **getter** (the method that runs on reading) and can also have a **setter** (the method that runs on assignment). The setter is the natural place for validation.
+A property has a **getter** (runs when you read it) and can also have a **setter** (runs when you assign to it). The setter is the right place to check the new value.
 
 ```python
 class Product:
@@ -432,18 +440,18 @@ Rejected: Price cannot be negative, got -1
 
 How it works:
 
-- `@property` above `price()` defines the getter. `@price.setter` above a second method with the same name defines the setter for the same property.
-- The value is stored in `self._price`, with an underscore. The property and the stored attribute must have **different names**. If the setter wrote `self.price = value`, it would call itself again and again until Python stopped with `RecursionError: maximum recursion depth exceeded`.
-- In `__init__`, `self.price = price` goes through the setter, so a product can never be created with a negative price.
-- `price_with_gst` is a **computed attribute**: a property with only a getter, calculated from other attributes every time it is read. It can never be out of date. If it were stored as a normal attribute in `__init__`, changing the price would leave it holding the old value.
+- `@property` above `price()` makes the getter. `@price.setter` above a second method with the same name makes the setter.
+- The value is stored in `self._price`, with an underscore. The property and the stored attribute need **different names**. If the setter wrote `self.price = value`, it would call itself again and again until Python stopped with `RecursionError`.
+- In `__init__`, `self.price = price` goes through the setter, so you can never create a product with a negative price.
+- `price_with_gst` is a **computed attribute**: a property with only a getter, worked out each time you read it. So it is never out of date.
 
-Python style is to start with plain attributes and to turn one into a property only when it needs a rule. Because the caller writes `case.price` in both cases, the change does not break any existing code. This is why Python code rarely contains `get_price()` and `set_price()` methods.
+In Python, start with plain attributes. Turn one into a property only when it needs a rule. The caller writes `case.price` either way, so no other code has to change. That is why Python code rarely has `get_price()` and `set_price()` methods.
 
 ---
 
 ## 6. Special Methods: Making Objects Work with Operators
 
-On Day 13 you wrote `__init__`, `__str__` and `__repr__`. Python has a special method for almost every operator and built-in function. Defining them is called **operator overloading**: you give an operator a meaning for your own type.
+On Day 13 you wrote `__init__`, `__str__` and `__repr__`. Python has a special method for almost every operator and built-in function. Writing them is called **operator overloading**: you give an operator a meaning for your own class.
 
 ![Python turns operators into special method calls. song_a + song_b becomes song_a.__add__(song_b), which returns Duration(8, 15), printed as 8:15. Duration(3, 30) == Duration(0, 210) becomes a call to __eq__, which returns True. len(focus) becomes focus.__len__(), which returns 3. "Deep Work" in focus becomes focus.__contains__("Deep Work"), which returns True.](images/operator-translate.svg)
 
@@ -464,7 +472,7 @@ Output:
 False
 ```
 
-Two durations of three and a half minutes are clearly equal, but they are two separate objects, and the default `__eq__` inherited from `object` checks only identity. A complete version:
+Both are three and a half minutes, but they are two separate objects, and the default `__eq__` only checks identity. A full version:
 
 ```python
 class Duration:
@@ -514,10 +522,10 @@ True
 
 How it works:
 
-- The built-in function `divmod(a, b)` returns the pair `(a // b, a % b)`, so `divmod(225, 60)` is `(3, 45)`: 3 minutes and 45 seconds.
-- `song_a + song_b` is translated by Python into `song_a.__add__(song_b)`, which returns a **new** `Duration`. Arithmetic methods should return a new object rather than change either operand, just as `3 + 4` changes neither 3 nor 4.
-- `==` calls `__eq__`. If the other object is not a `Duration`, the method returns the special value **`NotImplemented`**, which tells Python "this comparison is not supported here", and Python then evaluates `==` as `False` instead of crashing.
-- `sorted()`, `min()` and `max()` compare elements with `<`, so defining `__lt__` makes a list of durations sortable.
+- `divmod(a, b)` returns the pair `(a // b, a % b)`. So `divmod(225, 60)` is `(3, 45)`: 3 minutes and 45 seconds.
+- Python turns `song_a + song_b` into `song_a.__add__(song_b)`, which returns a **new** `Duration`. Like `3 + 4`, adding should not change either value.
+- `==` calls `__eq__`. If the other object is not a `Duration`, the method returns the special value **`NotImplemented`** ("I cannot compare with this"). Python then gives `False` instead of an error.
+- `sorted()`, `min()` and `max()` compare items with `<`, so `__lt__` makes a list of durations sortable.
 
 ### Container behaviour: `len()` and `in`
 
@@ -561,7 +569,7 @@ True False
 Total: 13:15
 ```
 
-`len(focus)` calls `focus.__len__()`, and `"Deep Work" in focus` calls `focus.__contains__("Deep Work")`. Your class now behaves like a built-in container.
+`len(focus)` calls `focus.__len__()`, and `"Deep Work" in focus` calls `focus.__contains__("Deep Work")`. Your class now works like a built-in list or dictionary.
 
 ### Common special methods
 
@@ -577,15 +585,15 @@ Total: 13:15
 | `str(a)`, `print(a)` | `a.__str__()` |
 | `repr(a)` | `a.__repr__()` |
 
-Real-world note: this table explains much of the syntax of the data libraries. In NumPy, `prices * 1.18` multiplies every element because arrays define `__mul__`. In pandas, `df["price"]` selects a column because a `DataFrame` defines `__getitem__`.
+This table explains much of the data libraries. In NumPy, `prices * 1.18` multiplies every item because arrays define `__mul__`. In pandas, `df["price"]` picks a column because a `DataFrame` defines `__getitem__`.
 
-One consequence to remember: when a class defines `__eq__`, Python makes its instances **unhashable**, so they can no longer be stored in a set or used as dictionary keys (Day 6). Trying gives a `TypeError` that says `unhashable type: 'Duration'`. The frozen dataclasses in the next section solve this.
+Remember: when a class defines `__eq__`, its objects become **unhashable**. You can no longer put them in a set or use them as dictionary keys (Day 6). Trying gives a `TypeError` that says `unhashable type: 'Duration'`. Frozen dataclasses, in the next section, solve this.
 
 ---
 
 ## 7. Dataclasses: Less Code for Classes That Hold Data
 
-Many classes exist mainly to hold data: an order, a transaction, a configuration, a row of a dataset. For such classes, `__init__`, `__repr__` and `__eq__` are repetitive. You list every attribute in the parameters, assign every one to `self`, and list every one again in `__repr__`. The **dataclass** feature of the standard library writes these methods for you.
+Many classes mainly hold data: an order, a transaction, a setting, a row of a table. For these, `__init__`, `__repr__` and `__eq__` are repetitive: you write every attribute name three times. A **dataclass** writes these methods for you.
 
 ![The @dataclass Order lists five fields: order_id: int, customer: str, amount: float, items: list[str] = field(default_factory=list) and status: str = "placed". From them Python writes __init__, which takes the fields in order; __repr__, which shows Order(order_id=48213, ...); and __eq__, which says two orders are equal when all fields are equal. __post_init__ runs right after __init__ and holds the validation.](images/dataclass-writes.svg)
 
@@ -637,17 +645,17 @@ Rejected: Order amount must be positive, got 0
 
 How it works:
 
-- `@dataclass` above the class tells Python to generate `__init__`, `__repr__` and `__eq__` from the **fields**: the names listed in the class body with a **type hint**, such as `customer: str`.
-- A type hint states the expected type of a value. Python does not check it when the program runs, so `Order("abc", 5, 99.0)` would still be created, with a string as the ID and a number as the customer; type hints document your intent and help editors and tools find mistakes. Day 16 covers them in depth. `list[str]` means "a list of strings".
-- The generated `__init__` takes the fields as parameters, in the order they are listed. Fields with a default value must come after fields without one, as with function parameters.
-- `items: list[str] = []` is not allowed, for the same reason as the shared `Playlist` list on Day 13: one list would be shared by every order. **`field(default_factory=list)`** tells the dataclass to call `list()` and create a fresh, empty list for every new instance.
-- **`__post_init__`** runs automatically right after the generated `__init__`. It is the place for validation.
-- Dataclasses are ordinary classes. They can have methods (`mark_delivered()`), properties and subclasses.
-- **`asdict()`** converts an instance into a dictionary, which is exactly what the `json` module needs (Day 11).
+- `@dataclass` above the class makes Python write `__init__`, `__repr__` and `__eq__` from the **fields**: the names in the class body with a **type hint**, such as `customer: str`.
+- A type hint says what type a value should be. Python does not check it when the program runs. It documents your intent and helps your editor find mistakes (Day 16). `list[str]` means "a list of strings".
+- The generated `__init__` takes the fields in the order they are listed. Fields with a default must come after fields without one, as with function parameters.
+- `items: list[str] = []` is not allowed, for the same reason as the shared `Playlist` list on Day 13. **`field(default_factory=list)`** makes a new empty list for each order.
+- **`__post_init__`** runs right after the generated `__init__`. Put your checks there.
+- Dataclasses are normal classes. They can have methods (`mark_delivered()`), properties and subclasses.
+- **`asdict()`** turns an object into a dictionary, ready for the `json` module (Day 11).
 
 ### Saving and loading dataclasses as JSON
 
-`asdict()` turns an object into a dictionary, and `**` unpacking (Day 9) turns a dictionary back into keyword arguments. Together they convert objects to JSON and back:
+`asdict()` turns an object into a dictionary. `**` (Day 9) turns a dictionary back into keyword arguments. Together they turn objects into JSON and back:
 
 ```python
 import json
@@ -666,7 +674,7 @@ Output:
 True
 ```
 
-`Order(**data)` passes every key of the dictionary as a keyword argument: `Order(order_id=48213, customer="Kavya", ...)`. Because `__post_init__` runs again, data loaded from a file is validated too. You will use this pattern in today's project.
+`Order(**data)` passes each key of the dictionary as a keyword argument: `Order(order_id=48213, customer="Kavya", ...)`. `__post_init__` runs again, so data loaded from a file is checked too. You will use this in today's project.
 
 ### Ordering and immutability
 
@@ -685,7 +693,7 @@ print("1.10.0" < "1.2.5")
 print(Version(1, 10) < Version(1, 2, 5))
 
 releases = [Version(2, 0), Version(1, 10), Version(1, 2, 5)]
-print([str(v) for v in sorted(releases)])
+print([str(version) for version in sorted(releases)])
 print(len({Version(1, 2), Version(1, 2, 0)}))
 
 try:
@@ -706,25 +714,25 @@ Rejected: cannot assign to field 'major'
 
 How it works:
 
-- Comparing version numbers as strings gives the wrong answer: `"1.10.0" < "1.2.5"` is `True`, because strings are compared character by character and `"1"` comes before `"2"`. Library versions in `requirements.txt` (Day 12), such as `numpy==2.5.5`, must be compared as numbers.
-- `order=True` generates `__lt__`, `__le__`, `__gt__` and `__ge__`. Instances are compared field by field, in the order the fields are listed, like tuples. So `Version(1, 10)` is correctly greater than `Version(1, 2, 5)`.
-- `frozen=True` creates a **frozen dataclass**: its fields cannot be changed after creation. Assigning to a field raises `FrozenInstanceError`, a subclass of `AttributeError`, which is why `except AttributeError` catches it.
-- Frozen dataclasses are hashable, so they can be stored in sets and used as dictionary keys. `Version(1, 2)` and `Version(1, 2, 0)` are equal, so the set contains one element.
+- Comparing versions as strings gives the wrong answer. `"1.10.0" < "1.2.5"` is `True`, because strings are compared one character at a time, and `"1"` comes before `"2"`. Versions must be compared as numbers.
+- `order=True` writes `__lt__`, `__le__`, `__gt__` and `__ge__`. Objects are compared field by field, in order, like tuples. So `Version(1, 10)` is correctly greater than `Version(1, 2, 5)`.
+- `frozen=True` makes a **frozen dataclass**: its fields cannot change after creation. Assigning to a field raises `FrozenInstanceError`, a kind of `AttributeError`, so `except AttributeError` catches it.
+- Frozen dataclasses are hashable, so you can put them in sets and use them as dictionary keys. `Version(1, 2)` and `Version(1, 2, 0)` are equal, so the set has one item.
 
 ### Regular class or dataclass?
 
 | Use | When | Examples |
 |---|---|---|
 | a dataclass | the class mainly stores data, and the default `__init__`, `__repr__` and `__eq__` are what you want | an order, an expense, a setting, a record from a CSV file |
-| a regular class | behaviour and protected state dominate, and the data must change only through methods | a bank account, a game engine, a connection to a database |
+| a regular class | the class is mainly about behaviour, and the data must change only through methods | a bank account, a game, a database connection |
 
-Pydantic, which you use with FastAPI on Day 27, looks very similar to a dataclass but also **checks** the type hints at runtime, rejecting `"abc"` where an `int` is expected. That is exactly the validation a web API needs.
+Pydantic, which you use on Day 27, looks like a dataclass but also **checks** the type hints when the program runs. For example, it rejects `"abc"` where an `int` is expected.
 
 ---
 
 ## 8. Composition or Inheritance?
 
-Both inheritance and composition (Day 13) let you reuse code. Choosing the wrong one is a common design mistake.
+Both inheritance and composition (Day 13) let you reuse code. Picking the wrong one is a common design mistake.
 
 ![Two ways to reuse code. Is-a, inheritance: a CardPayment is a Payment, written class CardPayment(Payment):. Has-a, composition: a Car has an Engine, stored as self.engine = Engine(). Writing class Car(Engine) is wrong, because a car is not a kind of engine.](images/is-a-has-a.svg)
 
@@ -733,19 +741,19 @@ Both inheritance and composition (Day 13) let you reuse code. Choosing the wrong
 | Is every B a kind of A? ("is-a") | inheritance: `class B(A)` | a card payment **is a** payment |
 | Does B contain or use an A? ("has-a") | composition: store an A as an attribute of B | a cart **has** products; a car **has** an engine |
 
-Typical mistakes:
+Common mistakes:
 
 - **Inheriting only to reuse a method.** `class Car(Engine)` gives the car every method of an engine, which makes no sense. A car has an engine: `self.engine = Engine()`.
-- **Deep hierarchies.** A chain such as `Payment -> OnlinePayment -> CardPayment -> CreditCardPayment -> PremiumCreditCardPayment` is hard to follow, because a reader must open five classes to understand one. Keep hierarchies to one or two levels.
-- **Inheriting from built-in types** such as `list` or `dict` to add a few methods. The built-in types have dozens of methods that your rules do not control. Store a list as an attribute instead, as the `Cart` did on Day 13.
+- **Long chains of subclasses.** `Payment -> OnlinePayment -> CardPayment -> CreditCardPayment -> PremiumCreditCardPayment` is hard to follow: you must open five classes to understand one. Keep it to one or two levels.
+- **Inheriting from `list` or `dict`** to add a few methods. These types have many methods that skip your rules. Store a list as an attribute instead, as the `Cart` did on Day 13.
 
-When unsure, prefer composition. It keeps classes small and independent, and you can change the contained object without affecting the rest.
+When unsure, use composition. It keeps classes small and separate.
 
 ---
 
 ## 9. Week 2 in One Program
 
-Read this program slowly. For each marked line, name the day it comes from before reading the comment. Save it as `my-code/reading_log.py` and run it.
+Read this program slowly. For each marked line, name the day it comes from before you read the comment. Save it as `my-code/reading_log.py` and run it.
 
 ![The three layers of the reading log program. The script under if __name__ == "__main__": calls log.add(), log.read() and log.save(). ReadingLog, the logic layer, holds a list of Book objects, the data layer. save() writes the books to reading_log.json with asdict() and json.dump(), and _load() reads them back with json.load() and Book(**record). read() raises BookNotFoundError for an unknown title, and the script catches it.](images/reading-log-layers.svg)
 
@@ -755,7 +763,7 @@ import json                                                # Day 12: standard li
 from dataclasses import dataclass, asdict
 from pathlib import Path
 
-DATA_FILE = Path("reading_log.json")                       # Day 11: pathlib
+DATA_FILE = Path(__file__).parent / "reading_log.json"     # Day 11: pathlib
 
 
 class BookNotFoundError(Exception):                        # Day 10: custom exception
@@ -829,7 +837,7 @@ if __name__ == "__main__":                                 # Day 12: script entr
     reloaded.report(finished_only=True)
 ```
 
-Output on the first run (delete `reading_log.json` to run it again from the start):
+Output on the first run (the program saves `reading_log.json` next to itself; delete that file to start again):
 
 ```
 Error: No book titled 'Unknown Book'
@@ -841,12 +849,12 @@ Code and Coffee    198/198 100%
 
 How it works:
 
-- The program has three layers: data (`Book`), logic (`ReadingLog`) and the script at the bottom, which only runs when the file is executed directly. Another file could `import` the classes without running the demonstration.
-- `_load()` treats a missing file as an empty log, so the first run works. `Book(**record)` rebuilds each object from its dictionary and validates it in `__post_init__`.
-- `reloaded` is a completely new object, built only from what was saved in the JSON file. Its report proves that saving and loading worked.
-- `read()` raises a custom exception instead of printing a message. The class reports the problem; the calling code decides what to do about it. This separation makes the class reusable in a menu program, a web API or a test.
+- The program has three layers: data (`Book`), logic (`ReadingLog`) and the script at the bottom. The script runs only when you run the file directly, so another file can `import` the classes without running it.
+- `_load()` treats a missing file as an empty log, so the first run works. `Book(**record)` rebuilds each book from its dictionary and checks it in `__post_init__`.
+- `reloaded` is a new object, built only from the JSON file. Its report shows that saving and loading worked.
+- `read()` raises an exception instead of printing a message. The class reports the problem, and the calling code decides what to do. So the class can be reused in a menu program, a web API or a test.
 
-Nothing in this program is new. It is built entirely from Week 2's building blocks, combined carefully.
+Nothing in this program is new. It is all Week 2.
 
 ---
 
@@ -888,9 +896,9 @@ class CardPayment(Payment):                  # CardPayment is a Payment
     def fee(self):                           # method overriding
         return round(self.amount * 0.02, 2)
 
-for p in [Payment(100), CardPayment(200, "4821")]:   # polymorphism
-    print(p.total())
-isinstance(p, Payment)                       # True for any payment subclass
+for payment in [Payment(100), CardPayment(200, "4821")]:   # polymorphism
+    print(payment.total())
+isinstance(payment, Payment)                 # True for any payment subclass
 issubclass(CardPayment, Payment)             # True
 CardPayment.__mro__                          # method resolution order
 
@@ -934,7 +942,7 @@ expense = Expense(**data)                    # dict -> object
 
 ## Self-Check: Week 2 Test
 
-This test covers all of Week 2. Write your answers on paper before opening the answers. Pass mark: 8 out of 10.
+This test covers all of Week 2. Write your answers down before you open the answers. Pass mark: 8 out of 10.
 
 **1.** (Day 8) What does this code print?
 
@@ -1001,11 +1009,11 @@ class Account:
         self.owner = owner
 
 
-a = Account("Asha")
-b = Account("Ben")
-a.rate = 0.07
+asha = Account("Asha")
+ben = Account("Ben")
+asha.rate = 0.07
 Account.rate = 0.06
-print(a.rate, b.rate)
+print(asha.rate, ben.rate)
 ```
 
 **9.** (Day 14) What does this code print?
@@ -1049,28 +1057,28 @@ class Task:
     done: bool = False
 
 
-t1 = Task("Write tests")
-t2 = Task("Write tests")
-t1.tags.append("urgent")
-print(t1 == t2, t2)
+first = Task("Write tests")
+second = Task("Write tests")
+first.tags.append("urgent")
+print(first == second, second)
 ```
 
 <details>
 <summary>Answers</summary>
 
-1. `1000 None`. Assigning to the parameter `price` creates a new local value inside the function; it does not change `total`. The function has no `return` statement, so it returns `None`.
-2. `2 ['size', 'sugar']`. The positional arguments are collected in the tuple `args`, and the keyword arguments in the dictionary `kwargs`; `sorted()` on a dictionary returns its sorted keys.
-3. `{'data': 4, 'model': 5}` and then `ai`. The comprehension keeps only words longer than 2 characters. `sorted()` with `key=len` is stable, so of the two 2-letter words, `"ai"` keeps its place before `"ml"`.
-4. `valid`, then `checked`, then `42`. The `else` block runs because no exception was raised; `finally` always runs, even when the function is returning; the returned value is printed last.
-5. Mode `"w"` erases the existing content as soon as the file is opened. Mode `"a"` (append) writes at the end instead. The `with` statement closes the file automatically when the block ends, even if an exception is raised inside it.
-6. With `python pricing.py`, `__name__` is `"__main__"`, so the block runs. When the file is imported, `__name__` is `"pricing"`, so the block does not run, and the importing file receives only the functions and classes.
-7. Any two of: `.env`, because it contains secrets such as API keys that must never be published; `.venv/`, because the virtual environment is large, specific to one computer, and can be recreated from `requirements.txt`; `__pycache__/`, because it contains compiled files that Python regenerates automatically.
-8. `0.07 0.06`. `a.rate = 0.07` created an instance attribute on `a` that hides the class attribute. `b` has no instance attribute, so it reads the class attribute, which is now `0.06`.
-9. `Bruno says Woof`. `Puppy` inherits `introduce()` from `Animal` and `speak()` from `Dog`. Inside `introduce()`, `self.speak()` is looked up from the actual object's class, `Puppy`, and the first match in the MRO is `Dog.speak`.
-10. `False Task(title='Write tests', tags=[], done=False)`. `default_factory=list` gave each task its own list, so only `t1` has the tag. The generated `__eq__` compares all fields, and the `tags` fields differ.
+1. `1000 None`. Assigning to the parameter `price` changes only the local name inside the function, not `total`. The function has no `return`, so it returns `None`.
+2. `2 ['size', 'sugar']`. Positional arguments go into the tuple `args`, and keyword arguments into the dictionary `kwargs`. `sorted()` on a dictionary returns its keys in order.
+3. `{'data': 4, 'model': 5}` and then `ai`. The comprehension keeps only words longer than 2 characters. `sorted()` keeps equal items in their original order, so `"ai"` stays before `"ml"`.
+4. `valid`, then `checked`, then `42`. The `else` block runs because there was no exception. `finally` always runs, even while the function is returning. The returned value is printed last.
+5. Mode `"w"` erases the content as soon as the file opens. Mode `"a"` (append) adds to the end instead. `with` closes the file when the block ends, even if an exception happens.
+6. With `python pricing.py`, `__name__` is `"__main__"`, so the block runs. When imported, `__name__` is `"pricing"`, so the block does not run.
+7. Any two of: `.env`, because it holds secrets such as API keys; `.venv/`, because it is large, works only on your computer, and can be rebuilt from `requirements.txt`; `__pycache__/`, because Python recreates these files by itself.
+8. `0.07 0.06`. `asha.rate = 0.07` created an attribute on `asha` that hides the class attribute. `ben` has no own `rate`, so it reads the class attribute, which is now `0.06`.
+9. `Bruno says Woof`. `Puppy` gets `introduce()` from `Animal` and `speak()` from `Dog`. Inside `introduce()`, Python looks for `self.speak()` starting from the object's own class, `Puppy`, and the first match is `Dog.speak`.
+10. `False Task(title='Write tests', tags=[], done=False)`. `default_factory=list` gave each task its own list, so only `first` has the tag. The generated `__eq__` compares all fields, and the `tags` differ.
 
 </details>
 
 With 8 or more correct answers, you have completed the Week 2 lessons. Continue with [practice.md](practice.md).
 
-With fewer than 8, return to the lesson of each question you missed and redo that section before continuing.
+With fewer than 8, go back to the lesson for each question you missed and redo that section first.

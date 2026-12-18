@@ -1,17 +1,17 @@
 # Data Structures and Algorithms for Interviews
 
-This track teaches the data structures and algorithms that coding interviews test, in Python, with a picture for almost every idea. Each topic has a lesson and a practice page, like the days of the main course. Every lesson starts from a real-world example, draws the structure step by step, and ends with the interview patterns that use it. Every code example runs in your browser.
+This track teaches the data structures and algorithms that coding interviews ask about, in Python, with many diagrams. Each topic has a lesson and a practice page. Each lesson starts with an everyday example, builds the idea step by step, and ends with the common interview patterns. Every code example runs in your browser.
 
-Take this track after Week 2 of the Python course, when you know functions, lists, dictionaries and classes. Day 28 is a short preview of four patterns; this track covers them and many more in depth.
+Start after Week 2, when you know functions, lists, dictionaries and classes. Day 28 previews four patterns; this track covers them and many more.
 
 ## How to use this track
 
-- Work through the topics in order. Later topics use earlier ones: a heap is drawn as a tree, and graph search uses a queue and a stack.
-- Plan about 3 hours per topic: 90 minutes for the lesson, 90 minutes for practice.
-- Draw each structure on paper before you code it. Interviewers expect you to sketch boxes and arrows on a whiteboard.
-- Say the time and space complexity of every solution aloud. This is asked in almost every interview.
-- Save your code in a `my-code` folder inside each topic folder, for example `dsa/topic-01-big-o/my-code/ex1.py`. Create the folder the first time (in VS Code, right-click the topic folder and select **New Folder**).
-- Only hints are given, never full solutions. For a code review, send your code to Claude with `DSA topic 3 review`.
+- Do the topics in order. Later topics use earlier ones: a heap is drawn as a tree, and graph search uses a queue and a stack.
+- Plan about 3 hours per topic: 90 minutes for the lesson and 90 for practice.
+- Draw each structure on paper before you code it. In interviews you often sketch boxes and arrows.
+- Say the time and space complexity of each solution aloud. Interviews almost always ask for it.
+- Save your code in a `my-code` folder inside each topic folder, for example `dsa/topic-01-big-o/my-code/ex1.py`. To create it in VS Code, right-click the topic folder and select **New Folder**.
+- The practice gives hints, not solutions. For a code review, send your code to Claude with `DSA topic 3 review`.
 
 ## Topics
 
@@ -35,7 +35,7 @@ Take this track after Week 2 of the Python course, when you know functions, list
 
 ## What each diagram colour means
 
-The colours mean the same thing in every picture:
+The colours mean the same in every diagram:
 
 | Colour | Meaning |
 |---|---|

@@ -339,7 +339,7 @@ def uf_forest():
 @diagram(T, "## 10. Find with Path Compression")
 def path_compression():
     d = D("path-compression", 720, 350, "Before: a chain where 5 points to 4, 4 to 3, down to 0, the root; find of 5 walks 5 steps up. After find of 5 with path compression, every item on the path points straight at 0, so the chain becomes a star and the parent list changes from 0, 0, 1, 2, 3, 4 to all zeros.")
-    d.title("`find(5)` flattens the path it walks")
+    d.title("`find_root(5)` flattens the path it walks")
     d.text(110, 64, "Before: a chain", size=14)
     for k in range(6):
         y = 96 + k * 44
@@ -349,7 +349,7 @@ def path_compression():
     d.text(134, 96, "root", anchor="start", size=12)
     d.text(134, 316, "start", anchor="start", size=12)
     d.arrow((210, 160), (370, 160))
-    d.text(290, 142, "`find(5)`", size=13)
+    d.text(290, 142, "`find_root(5)`", size=13)
     d.text(290, 180, "`5` steps up", size=12)
     d.text(540, 64, "After: a star", size=14)
     d.circle(540, 104, 18, "`0`", tone="green", size=13)

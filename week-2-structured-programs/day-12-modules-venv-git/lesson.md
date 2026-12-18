@@ -1,6 +1,13 @@
 # Day 12: Modules, Packages, Virtual Environments and Git
 
-Until now, each program has been a single file that uses only what Python provides by default. Professional projects are different. They are split into several files, they use libraries written by other people, such as pandas and scikit-learn, and their history is tracked with Git. This lesson teaches the tools that make that possible: modules and packages for organising code, `pip` and virtual environments for installing libraries safely, `.env` files for keeping secrets out of code, and Git for saving and sharing your work. At the end of the lesson you will create the virtual environment and install the libraries you need for Weeks 3 and 4.
+So far, each program has been one file that uses only what comes with Python. Real projects are split into several files, use libraries written by other people, and save their history with Git. Today you learn the tools for this:
+
+- modules and packages, to organise your code
+- `pip` and virtual environments, to install libraries
+- `.env` files, to keep secrets out of your code
+- Git, to save and share your work
+
+At the end, you set up the libraries for Weeks 3 and 4.
 
 **Time:** about 3 hours, plus 15 to 30 minutes for the setup at the end (mostly download time)
 
@@ -105,15 +112,15 @@ Output:
 
 How it works:
 
-- `import math` runs the `math` module once and binds the name `math` to the module object.
-- `math.sqrt` uses dot notation: "the name `sqrt` inside the module `math`".
-- `ceil()` rounds up to the nearest integer and `floor()` rounds down.
+- `import math` loads the module and gives you the name `math`.
+- `math.sqrt` means "the name `sqrt` inside the module `math`".
+- `ceil()` rounds up to a whole number. `floor()` rounds down.
 
-Each module has its own **namespace**: a separate collection of names. The `sqrt` inside `math` cannot clash with a variable called `sqrt` in your own code, because you always reach it as `math.sqrt`. This is the main reason modules exist: large programs contain thousands of names, and namespaces keep them apart.
+Each module has its own **namespace**: its own set of names. The `sqrt` inside `math` cannot clash with a variable called `sqrt` in your code, because you reach it as `math.sqrt`. Namespaces keep names apart in large programs.
 
 ### Three forms of import
 
-**1. Import the module** (the safest and clearest form):
+**1. Import the module** (the clearest form):
 
 ```python
 import math
@@ -136,7 +143,7 @@ Output:
 4
 ```
 
-The names `sqrt` and `ceil` are now available directly, without the `math.` prefix. The name `math` itself is not defined.
+You can now use `sqrt` and `ceil` without the `math.` prefix. The name `math` itself is not defined.
 
 **3. Import with an alias.** An **alias** is an alternative name given with `as`:
 
@@ -158,7 +165,7 @@ Output:
 85
 ```
 
-Aliases are used mainly to shorten long names. The data science libraries have standard aliases that every developer recognises, and you should always use them:
+Aliases make long names shorter. The data science libraries have standard aliases. Always use these:
 
 ```python
 import numpy as np
@@ -176,11 +183,11 @@ import seaborn as sns
 | `import module as alias` | the community has a standard alias | `import pandas as pd` |
 | `from module import *` | **never** in your own code | |
 
-`from module import *` copies every public name of a module into your namespace. It can silently replace your own variables, and a reader can no longer see where a name comes from.
+`from module import *` copies every name from a module into your file. It can silently replace your own variables, and readers cannot see where a name comes from.
 
 ### Where imports go
 
-By convention (PEP 8), all imports go at the top of the file, in three groups separated by a blank line: standard library modules, third-party packages, and your own modules.
+Put all imports at the top of the file (PEP 8, the Python style guide). Use three groups with a blank line between them: standard library, third-party packages, then your own modules.
 
 ```python
 import csv
@@ -196,7 +203,7 @@ import pricing
 
 ## 2. A Tour of the Standard Library
 
-The standard library is often described as "batteries included": many common tasks need no installation at all.
+The standard library covers many common tasks, with nothing to install.
 
 | Module | Purpose | Example |
 |---|---|---|
@@ -238,11 +245,11 @@ chai
 
 How it works:
 
-- `randint(1, 6)` returns a random integer from 1 to 6, **including** both ends (unlike `range()`).
-- `choice()` picks one item; `sample()` picks several different items; `shuffle()` reorders a list in place.
-- Computers generate "random" numbers with a formula. The **seed** is the starting value of that formula. With the same seed, the sequence is always the same, so you get exactly the output above. Remove the `random.seed(42)` line and the output changes on every run.
+- `randint(1, 6)` returns a whole number from 1 to 6, **including** both ends (unlike `range()`).
+- `choice()` picks one item. `sample()` picks several different items. `shuffle()` reorders a list in place.
+- Computers make "random" numbers with a formula. The **seed** is the starting value. The same seed always gives the same sequence, so you get exactly the output above. Remove the `random.seed(42)` line and the output changes on every run.
 
-Seeds matter a great deal in machine learning. Splitting data into training and test sets, and initialising a model, both involve randomness. Fixing the seed makes an experiment reproducible: anyone who runs your code gets the same result. You will set seeds in NumPy on Day 19 and in scikit-learn on Day 25.
+Seeds matter in machine learning. Fixing the seed means anyone who runs your code gets the same result. You will set seeds in NumPy on Day 19 and in scikit-learn on Day 25.
 
 ### `datetime`: dates and durations
 
@@ -271,13 +278,13 @@ Output:
 
 How it works:
 
-- A `date` object represents a calendar date. A `timedelta` represents a duration.
-- Adding a `timedelta` to a date handles month and year boundaries correctly, which is difficult to do by hand.
-- Subtracting two dates gives a `timedelta`; its `.days` attribute is the number of days.
-- `strftime()` ("string format time") formats a date as text. `%d` is the day, `%B` the full month name and `%Y` the four-digit year.
+- A `date` is a calendar date. A `timedelta` is a length of time.
+- Adding a `timedelta` to a date handles the change of month and year for you.
+- Subtracting two dates gives a `timedelta`. Its `.days` attribute is the number of days.
+- `strftime()` formats a date as text. `%d` is the day, `%B` the full month name and `%Y` the four-digit year.
 - `weekday()` returns 0 for Monday up to 6 for Sunday, so `4` means Friday.
 
-Real-world use: a loan app calculates due dates with `timedelta`, and a train booking system checks whether a travel date falls inside its booking window by subtracting dates. For the current date and time, use `date.today()` and `datetime.now()`; their output depends on when you run the code.
+For example, a loan app uses `timedelta` to work out due dates. For the current date, use `date.today()`. For the current date and time, use `datetime.now()`.
 
 ### `collections.Counter`
 
@@ -302,11 +309,11 @@ Counter({'chai': 3, 'coffee': 2, 'tea': 1})
 [('chai', 3), ('coffee', 2)]
 ```
 
-A `Counter` is a dictionary that maps items to counts. `most_common(n)` returns the `n` most frequent items as `(item, count)` tuples.
+A `Counter` is a dictionary that maps each item to its count. `most_common(n)` returns the `n` most frequent items as `(item, count)` tuples.
 
 ### Reading the documentation
 
-Every standard library module is documented at docs.python.org (open **Library Reference**). You can also ask Python directly by running these two lines as a script:
+Every standard library module is documented at docs.python.org (open **Library Reference**). You can also ask Python. Run these two lines as a script:
 
 ```python
 import math
@@ -322,15 +329,15 @@ ceil(x, /)
     Return the ceiling of x as an Integral.
 ```
 
-When the help text is longer than the terminal window, it opens in a simple text viewer. Press Space to see more and `q` to return to the prompt.
+If the help text is longer than the window, it opens in a simple viewer. Press Space to see more and `q` to close it.
 
-Reading official documentation is a core professional skill. Before searching the web for how a function works, read its documentation first.
+When you want to know how a function works, read its documentation before searching the web.
 
 ---
 
 ## 3. Writing Your Own Module
 
-Any `.py` file is a module. To use functions from one file in another, put both files in the same folder and import the first one by its file name without `.py`.
+Any `.py` file is a module. To use one file's functions in another file, put both in the same folder. Then import the first file by its name, without `.py`.
 
 Create `my-code/pricing.py`:
 
@@ -363,7 +370,7 @@ print(pricing.format_rupees(total))
 print(pricing.GST_RATE)
 ```
 
-Run `shop.py` (in the terminal, from inside `my-code`: `python shop.py`; on macOS, `python3 shop.py` if `python` is not found):
+In the terminal, move into `my-code` and run `python shop.py` (on macOS, `python3 shop.py`):
 
 ```
 Rs. 1,250.00
@@ -373,11 +380,11 @@ Rs. 1,475.00
 
 How it works:
 
-- `import pricing` finds `pricing.py`, runs it from top to bottom, and creates a module object. Running the module defines the constant `GST_RATE` and the two functions.
-- In `shop.py`, those names live in the `pricing` namespace: `pricing.add_gst`, `pricing.GST_RATE`.
-- The format specifier `:,.2f` adds commas as thousands separators and shows two decimal places.
+- `import pricing` finds `pricing.py` and runs it from top to bottom. This defines `GST_RATE` and the two functions.
+- In `shop.py`, you reach those names through `pricing`: `pricing.add_gst`, `pricing.GST_RATE`.
+- `:,.2f` adds commas between thousands and shows two decimal places.
 
-The other import forms work in the same way:
+The other import forms work too:
 
 ```python
 from pricing import add_gst, format_rupees
@@ -399,9 +406,9 @@ When you write `import pricing`, Python searches these locations in order and us
 2. The standard library
 3. The `site-packages` folder, where `pip` installs third-party packages
 
-This order explains two things. Your own modules must be in the same folder as the script you run (or in a package, Section 6). And a file of yours can accidentally hide a standard library module (Section 5).
+This order explains two things. Your own modules must be in the same folder as the script you run (or in a package, Section 6). And a file of yours can hide a standard library module by accident (Section 5).
 
-After the first import, you may see a new folder named **`__pycache__`** next to `pricing.py`. It contains a compiled version of the module: Python has already translated the code into a lower-level form, called bytecode, and reuses it so that the next import is faster. You can ignore it; it is listed in `.gitignore` so that it is never committed.
+After the first import, a folder named **`__pycache__`** may appear next to `pricing.py`. Python saves a translated copy of the module there, so the next import is faster. You can ignore it. It is listed in `.gitignore`, so Git never saves it.
 
 ### Why split code into modules
 
@@ -429,7 +436,7 @@ To see this, add one line at the end of `pricing.py`:
 print(f"pricing.py is running. __name__ is {__name__!r}")
 ```
 
-The `!r` conversion flag (Day 7) prints the value with its quotes, so you can see that `__name__` holds a string. Run `pricing.py` directly:
+The `!r` (Day 7) prints the value with its quotes, so you can see that `__name__` is a string. Run `pricing.py` directly:
 
 ```
 pricing.py is running. __name__ is '__main__'
@@ -450,11 +457,11 @@ pricing.py is running. __name__ is 'pricing'
 Rs. 1,475.00
 ```
 
-The problem is visible: importing a module runs all of its top-level code, so the `print()` in `pricing.py` also runs inside `shop.py`. Any test code or demonstration you leave at the bottom of a module will run every time another file imports it.
+This shows the problem. Importing a module runs all of its top-level code, so the `print()` in `pricing.py` also runs inside `shop.py`. Any test code at the bottom of a module runs every time another file imports it.
 
 ### The main guard
 
-The solution is the **main guard**: put code that should run only when the file is run directly inside `if __name__ == "__main__":`. Replace the `print()` line at the end of `pricing.py` with:
+The fix is the **main guard**. Code inside `if __name__ == "__main__":` runs only when the file is run directly. Replace the `print()` line at the end of `pricing.py` with:
 
 ```python
 if __name__ == "__main__":
@@ -476,7 +483,7 @@ Run `shop.py`:
 Rs. 1,475.00
 ```
 
-The checks run when you run `pricing.py`, and they are skipped when `shop.py` imports it. You will see this pattern at the bottom of almost every Python program. The file you run to start a program is called its **entry point**, and it usually ends like this:
+The checks run when you run `pricing.py`. They are skipped when `shop.py` imports it. The file you run to start a program is its **entry point**. It usually ends like this:
 
 ```python
 def main():
@@ -491,7 +498,7 @@ if __name__ == "__main__":
 
 ## 5. Shadowing: Do Not Name Files After Modules
 
-Because Python searches the script's own folder first, a file of yours with the same name as a module hides that module. This is called **shadowing**. It is one of the most confusing beginner errors, because the code looks correct.
+Python searches the script's own folder first. So a file of yours with the same name as a module hides that module. This is called **shadowing**. The error is hard to spot, because the code looks correct.
 
 ![Shadowing. A file named random.py in my-code runs import random. Python searches the script's own folder first, finds that same random.py, and stops, so random.randint raises AttributeError. The real random module in the standard library, which has randint, is never reached. Renaming the file, for example to dice_game.py, fixes it.](images/shadowing.svg)
 
@@ -509,7 +516,7 @@ Output (last line, path shortened):
 AttributeError: module 'random' has no attribute 'randint' (consider renaming '...\my-code\random.py' since it has the same name as the standard library module named 'random' and prevents importing that standard library module)
 ```
 
-`import random` found your own `random.py` first, and your file has no `randint`. Python 3.13 and newer detect the situation and suggest the fix. Python 3.12 shows only the first part of the message.
+`import random` found your own `random.py` first, and your file has no `randint`. Python 3.13 and newer suggest the fix in brackets. Older versions show only the first part.
 
 The same happens with third-party packages. A file named `pandas.py` that runs `import pandas as pd` and calls `pd.read_csv()` fails with:
 
@@ -517,13 +524,13 @@ The same happens with third-party packages. A file named `pandas.py` that runs `
 AttributeError: module 'pandas' has no attribute 'read_csv' (consider renaming '...\pandas.py' if it has the same name as a library you intended to import)
 ```
 
-Never name your files `random.py`, `math.py`, `json.py`, `csv.py`, `statistics.py`, `test.py`, `numpy.py`, `pandas.py` or the name of any other module you use. Use descriptive names such as `dice_game.py` or `sales_analysis.py`. After renaming, also delete any `__pycache__` folder in the same directory.
+Never name your files `random.py`, `math.py`, `json.py`, `csv.py`, `statistics.py`, `test.py`, `numpy.py`, `pandas.py`, or after any other module you use. Use clear names such as `dice_game.py` or `sales_analysis.py`. After renaming, also delete the `__pycache__` folder in the same folder.
 
 ---
 
 ## 6. Packages
 
-A **package** is a folder that groups related modules. A folder becomes a regular package when it contains a file named **`__init__.py`**. The file can be empty; Python runs it when the package is first imported.
+A **package** is a folder of related modules. It contains a file named **`__init__.py`**. This file can be empty. Python runs it when the package is first imported.
 
 ![Reading from toolkit.money import format_rupees. toolkit is the package folder, which contains __init__.py, money.py and text.py. money is the file money.py inside it. format_rupees is the function defined in money.py. The folder toolkit sits next to main.py inside my-code.](images/package-tree.svg)
 
@@ -579,18 +586,18 @@ RS
 
 How it works:
 
-- A dotted name such as `toolkit.money` means "the module `money` inside the package `toolkit`".
+- `toolkit.money` means "the module `money` inside the package `toolkit`".
 - `from toolkit.money import format_rupees` imports one function from a module in the package.
-- `from toolkit import text` imports a whole module from the package; you then write `text.initials()`.
-- Python finds the `toolkit` folder because it is in the folder of the script you ran.
+- `from toolkit import text` imports a whole module. You then write `text.initials()`.
+- Python finds `toolkit` because it is in the same folder as the script you ran.
 
-The libraries you will use next week are large packages. `sklearn.model_selection` is the module `model_selection` inside the package `sklearn`, and `matplotlib.pyplot` is the module `pyplot` inside `matplotlib`. The dotted names you will type every day follow exactly this structure.
+The libraries you use next week are large packages. `matplotlib.pyplot` is the module `pyplot` inside the package `matplotlib`. `sklearn.model_selection` works the same way.
 
 ---
 
 ## 7. Third-Party Packages, PyPI and pip
 
-A **third-party package** is a package written by someone other than the Python core team, such as pandas or requests. They are published on **PyPI**, the Python Package Index (pypi.org), which hosts over half a million packages. **pip** is the standard tool that downloads packages from PyPI and installs them.
+A **third-party package** is written by someone outside the Python team, such as pandas or requests. These packages are published on **PyPI**, the Python Package Index (pypi.org). **pip** is the tool that downloads packages from PyPI and installs them.
 
 ![python -m pip install requests asks PyPI, the Python Package Index at pypi.org, for requests. pip downloads requests and the four packages it depends on, urllib3, idna, certifi and charset-normalizer, and installs all five into the site-packages folder of the python you ran.](images/pip-pypi.svg)
 
@@ -598,45 +605,51 @@ A **third-party package** is a package written by someone other than the Python 
 python -m pip install requests
 ```
 
-Always run pip as `python -m pip` rather than just `pip`. A computer often has more than one Python installation. `python -m pip` runs the pip that belongs to the `python` you are using, so the package is installed exactly where your code will look for it.
+Always write `python -m pip`, not just `pip`. A computer often has more than one Python. `python -m pip` uses the pip that belongs to the `python` you run, so the package goes where your code looks for it.
 
-A package that your project needs in order to run is called a **dependency**. Packages have their own dependencies: installing `requests` also installs `urllib3`, `idna`, `certifi` and `charset-normalizer`, because `requests` needs them.
+A package your project needs is called a **dependency**. Packages have their own dependencies. Installing `requests` also installs `urllib3`, `idna`, `certifi` and `charset-normalizer`, because `requests` needs them.
 
-### The problem with installing everything globally
+### The problem with one shared install
 
-If you install packages into your main Python installation, every project on your computer shares them. That causes conflicts:
+If you install packages into your main Python, every project on your computer shares them. That causes problems:
 
-- An older project needs pandas 2, and a new project needs pandas 3. Only one version can be installed at a time.
-- You upgrade a package for one project and another project stops working.
-- You cannot tell which packages a project actually needs, so it is difficult to run it on another computer.
+- An old project needs pandas 2 and a new one needs pandas 3. Only one version can be installed at a time.
+- You upgrade a package for one project, and another project stops working.
+- You cannot tell which packages a project needs, so it is hard to run it on another computer.
 
-The solution is a separate environment for each project.
+The fix is a separate environment for each project.
 
 ---
 
 ## 8. Virtual Environments
 
-A **virtual environment** is an isolated folder that contains its own Python executable (the program file that runs Python code) and its own `site-packages` folder. Packages installed while the environment is active go into that folder only. Each project has its own environment, so projects can never conflict.
+A **virtual environment** is a folder with its own copy of Python and its own `site-packages` folder. While it is active, packages you install go into that folder only. Each project has its own environment, so projects never get in each other's way.
 
 ![One Python on your computer, two projects. Each project has its own .venv folder with its own packages, so project A can use pandas 2 while project B uses pandas 3.](images/venv.svg)
 
 ![What activating .venv changes. Before activation, the prompt has no prefix, python is the global Python on your computer, and packages install into its shared site-packages. After .venv\Scripts\Activate.ps1, the prompt starts with (.venv), python means .venv\Scripts\python.exe, and packages install into .venv\Lib\site-packages, for this project only. sys.prefix ends in .venv when it is active.](images/venv-activate.svg)
 
-The convention is to create the environment inside the project folder and to name it `.venv`. The leading dot marks it as a tool folder rather than your own code, and most editors and `.gitignore` templates recognise the name.
+Create the environment inside the project folder and name it `.venv`. This is the usual name. The dot at the start marks it as a tool folder, not your own code. Editors and `.gitignore` files know this name.
 
-The steps below use PowerShell, the default terminal in VS Code on Windows; the macOS command is given after each Windows one. Do not run them yet: read the whole section first. You will perform them in Section 13.
+The steps below are for PowerShell, the default terminal in VS Code on Windows. The macOS command follows each Windows one. Do not run them yet. Read the whole section first; you will run them in Section 13.
 
 ### Step 1: Create the environment
 
-In the terminal, in the project's root folder, run:
+In the terminal, in the project's main folder, run:
 
 ```powershell
 python -m venv .venv
 ```
 
-On macOS, run `python3 -m venv .venv` instead. On a Mac, `python3` is the name of the Python you installed; plain `python` often does not exist until an environment is active.
+On macOS, run this instead:
 
-The command prints nothing when it succeeds, and a `.venv` folder appears in the VS Code Explorer. On Windows it has this structure:
+```bash
+python3 -m venv .venv
+```
+
+On a Mac, the Python you installed is called `python3`. Plain `python` often does not work until an environment is active.
+
+The command prints nothing when it works, and a `.venv` folder appears in the VS Code Explorer. On Windows it looks like this:
 
 ```
 .venv/
@@ -652,23 +665,23 @@ The command prints nothing when it succeeds, and a `.venv` folder appears in the
 └── pyvenv.cfg            records which Python created the environment
 ```
 
-On macOS the layout differs slightly: `bin/` (with `python`, `pip` and `activate`) instead of `Scripts/`, and `lib/python3.x/site-packages/` instead of `Lib/site-packages/`.
+On macOS it has `bin/` (with `python`, `pip` and `activate`) instead of `Scripts/`, and `lib/python3.x/site-packages/` instead of `Lib/site-packages/`.
 
 ### Step 2: Activate it
 
-To **activate** an environment means to switch the current terminal so that the commands `python` and `pip` refer to the environment's copies.
+To **activate** an environment means to switch the current terminal to it. After that, `python` and `pip` mean the environment's copies. On Windows:
 
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
 
-You can also type `.venv\Scripts\activate`; PowerShell finds the same script. On macOS, run:
+On macOS:
 
 ```bash
 source .venv/bin/activate
 ```
 
-When activation succeeds, the prompt starts with the environment name. On Windows:
+When it works, the prompt starts with `(.venv)`. On Windows:
 
 ```
 (.venv) PS C:\Users\Arjun\Documents\Learning-Python>
@@ -680,36 +693,38 @@ On macOS:
 (.venv) arjun@MacBook Learning-Python %
 ```
 
-Once the environment is active, `python` works on macOS too, because it now refers to the environment's Python.
+Once the environment is active, `python` works on macOS too.
 
 ### If activation is blocked (Windows only)
 
-On many Windows computers, the first attempt fails with a red error like this:
+On many Windows computers, the first try fails with a red error like this:
 
 ```
 .venv\Scripts\Activate.ps1 : File C:\Users\Arjun\Documents\Learning-Python\.venv\Scripts\Activate.ps1 cannot be loaded because running scripts is disabled on this system. For more information, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170.
 ```
 
-The cause is the PowerShell **execution policy**: a security setting that decides whether script files may run. The default setting on Windows client computers blocks all scripts, including `Activate.ps1`. Change it once for your user account:
+The cause is the PowerShell **execution policy**: a security setting that decides whether script files may run. By default, Windows blocks all scripts, including `Activate.ps1`. Change the setting once for your user account:
 
 ```powershell
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
-If PowerShell asks for confirmation, type `Y` and press Enter. Then run the activation command again.
+If PowerShell asks you to confirm, type `Y` and press Enter. Then run the activation command again.
 
-What this setting means:
+What this means:
 
-- `RemoteSigned` allows scripts created on your computer to run. Scripts downloaded from the internet must be digitally signed by a trusted publisher.
-- `-Scope CurrentUser` changes the setting only for your Windows account, so no administrator rights are needed and other users are not affected.
+- `RemoteSigned` lets scripts made on your computer run. Scripts downloaded from the internet must be signed by a trusted publisher.
+- `-Scope CurrentUser` changes the setting for your account only. You do not need administrator rights.
 
 ### Step 3: Check which Python is active
+
+This command is the same on Windows and macOS:
 
 ```powershell
 python -c "import sys; print(sys.prefix)"
 ```
 
-Output when the environment is active (your path will differ):
+`python -c "..."` runs one line of Python from the terminal. `sys.prefix` is the folder of the Python that is running. Output when the environment is active (your path will differ):
 
 ```
 C:\Users\Arjun\Documents\Learning-Python\.venv
@@ -717,40 +732,42 @@ C:\Users\Arjun\Documents\Learning-Python\.venv
 
 On macOS the path looks like `/Users/arjun/Documents/Learning-Python/.venv`.
 
-If the path does not end in `.venv`, the environment is not active, and packages you install will go to the wrong place. `python -c "..."` runs one line of Python code directly from the terminal; `sys.prefix` is the folder of the Python installation that is running.
+If the path does not end in `.venv`, the environment is not active. Packages you install would go to the wrong place.
 
 ### Step 4: Deactivate
+
+This command is the same on Windows and macOS:
 
 ```powershell
 deactivate
 ```
 
-The command is the same on Windows and macOS. The `(.venv)` prefix disappears and `python` refers to the main installation again. Closing the terminal also ends the activation.
+The `(.venv)` prefix disappears, and `python` means your main Python again. Closing the terminal also ends the activation.
 
 ### Using the environment in VS Code
 
 1. Press `Ctrl + Shift + P` (on macOS, `Cmd + Shift + P`), type **Python: Select Interpreter**, and press Enter.
 2. Choose the entry that shows `.\.venv\Scripts\python.exe` (on macOS, `./.venv/bin/python`).
 
-VS Code then uses this environment to run your files and activates it automatically in every new terminal you open (close the old terminal and open a new one with `` Ctrl + ` ``).
+VS Code now runs your files with this environment. It also activates it in every new terminal. Close the old terminal and open a new one (**Terminal > New Terminal**).
 
 ### Rules for virtual environments
 
 | Rule | Reason |
 |---|---|
-| One environment per project, in the project root, named `.venv` | Projects stay isolated, and tools find it automatically |
-| Activate it every time you open a new terminal | Otherwise `python` is the global installation and imports fail |
-| Never commit `.venv` to Git | It is large (often hundreds of megabytes) and specific to your computer; others recreate it from `requirements.txt` |
-| Never move or rename `.venv` | It contains absolute paths; delete it and create a new one instead |
-| Never put your own code inside `.venv` | It is a disposable tool folder |
+| One environment per project, in the project's main folder, named `.venv` | Projects stay separate, and tools find it automatically |
+| Activate it every time you open a new terminal | Otherwise `python` is your main Python and imports fail |
+| Never commit `.venv` to Git | It is large and only works on your computer; others rebuild it from `requirements.txt` |
+| Never move or rename `.venv` | It stores full folder paths; delete it and create a new one instead |
+| Never put your own code inside `.venv` | You may delete and rebuild it at any time |
 
-If you use Command Prompt instead of PowerShell on Windows, activate with `.venv\Scripts\activate.bat`. Linux uses the same commands as macOS.
+On Windows Command Prompt (not PowerShell), activate with `.venv\Scripts\activate.bat`. Linux uses the same commands as macOS.
 
 ---
 
 ## 9. Installing Packages with pip
 
-With the environment active, pip installs packages into it.
+With the environment active, pip installs packages into it. The pip commands are the same on Windows and macOS.
 
 ```powershell
 python -m pip install requests==2.34.2
@@ -767,7 +784,7 @@ Installing collected packages: urllib3, idna, charset-normalizer, certifi, reque
 Successfully installed certifi-2026.11.20 charset-normalizer-3.5.3 idna-3.22 requests-2.34.2 urllib3-2.8.1
 ```
 
-The last line is the one that matters: `Successfully installed`. pip installed `requests` and the four packages it depends on.
+Look at the last line: `Successfully installed`. pip installed `requests` and the four packages it needs.
 
 ### Common pip commands
 
@@ -800,15 +817,15 @@ Requires: certifi, charset_normalizer, idna, urllib3
 Required-by:
 ```
 
-The `Location` line confirms that the package is inside `.venv`, not in the global installation.
+The `Location` line shows that the package is inside `.venv`.
 
-Note that the name you install is not always the name you import. You install `scikit-learn` but write `import sklearn`, and you install `python-dotenv` but write `import dotenv`. Always copy the install name from the library's official documentation; similar-looking names on PyPI may belong to unrelated or even malicious packages.
+The name you install is not always the name you import. You install `scikit-learn` but write `import sklearn`. You install `python-dotenv` but write `import dotenv`. Copy the install name from the library's official documentation. Similar names on PyPI can belong to other packages, some of them harmful.
 
 ---
 
 ## 10. `requirements.txt` and Version Pinning
 
-A **`requirements.txt`** file lists a project's dependencies, one per line. Anyone can recreate your environment from it with one command:
+A **`requirements.txt`** file lists a project's dependencies, one per line. Anyone can rebuild your environment from it with one command:
 
 ![requirements.txt carries an environment to another computer. On your computer, .venv has pandas 3.1.2 and requests 2.34.2. requirements.txt lists pandas==3.1.2 and requests==2.34.2 and is committed to Git. On another computer, python -m pip install -r requirements.txt installs exactly the same versions.](images/requirements-flow.svg)
 
@@ -834,20 +851,22 @@ Versions use **semantic versioning**: `MAJOR.MINOR.PATCH`, for example `2.5.5`.
 | `pandas>=3.0` | version 3.0 or newer |
 | `pandas==3.1.2` | exactly version 3.1.2 (pinned) |
 
-Pin every version. A project that worked in December can fail in June if a new major version of a library is released and installed automatically. With pinned versions, every installation, on every computer, is identical. This is called a reproducible environment, and employers expect it.
+Pin every version. A project that worked in December can break in June if a new major version is installed. With pinned versions, every install on every computer is the same.
 
 ### Creating the file
 
 There are two ways:
 
-1. **Write it by hand**, listing only the packages you import directly, with pinned versions. This keeps the file short and readable. This course uses this method.
-2. **Generate it** with `pip freeze`, which lists every installed package, including the dependencies of your dependencies:
+1. **Write it by hand.** List only the packages you import, with pinned versions. The file stays short and easy to read. This course uses this way.
+2. **Generate it** with `pip freeze`. It lists every installed package, including the packages your packages need.
 
-   ```powershell
+   On macOS:
+
+   ```bash
    python -m pip freeze > requirements.txt
    ```
 
-   The `>` operator sends the output of a command into a file instead of the screen. On macOS this command works as shown. In Windows PowerShell 5.1 (the version included with Windows), `>` saves the file in UTF-16 encoding. pip can still read it, but Git and GitHub treat it as a binary file and cannot show its changes. Use this form instead, which saves it as UTF-8:
+   The `>` sends a command's output into a file instead of the screen. On Windows, use the command below instead. In the PowerShell that comes with Windows, `>` saves the file in an encoding (UTF-16) that Git cannot show as text. This form saves it as UTF-8:
 
    ```powershell
    python -m pip freeze | Out-File -Encoding utf8 requirements.txt
@@ -896,13 +915,13 @@ httpx==0.29.0
 | `fastapi`, `pydantic`, `uvicorn` | Day 27 | building and running an API server |
 | `httpx` | Day 27 | required by FastAPI's test client |
 
-Lines that start with `#` are comments; pip ignores them, as well as blank lines. You will create this file and install it in Section 13.
+pip ignores blank lines and lines that start with `#`. You will create this file and install it in Section 13.
 
 ---
 
 ## 11. Keeping Secrets Out of Code: `.env` and `python-dotenv`
 
-From Day 15 you will use API keys. An API key is a secret, like a password: anyone who has it can use the service in your name, and paid services bill you for that use. Your course repository is public. Automated programs scan public GitHub repositories continuously and find leaked keys within minutes.
+From Day 15 you will use API keys. An API key is a secret, like a password. Anyone who has it can use the service in your name, and paid services bill you. Your course repository is public, and programs scan public GitHub repositories for keys all the time.
 
 ![.env holds WEATHER_API_KEY=demo-key-123. load_dotenv() and os.getenv() read it into your code. .env is listed in .gitignore and never pushed; .env.example, with fake values, is pushed instead.](images/env-secrets.svg)
 
@@ -910,20 +929,26 @@ From Day 15 you will use API keys. An API key is a secret, like a password: anyo
 
 ### Environment variables
 
-An **environment variable** is a named text value set outside the program, by the operating system or the terminal. A program reads it with `os.getenv()` from the standard `os` module:
+An **environment variable** is a named text value set outside the program, by the operating system or the terminal. A program reads it with `os.getenv()` from the `os` module:
 
 ```python
 import os
 
 api_key = os.getenv("WEATHER_API_KEY")
-print(api_key)
+print(api_key is None)
 ```
 
-If the variable is not set, `os.getenv()` returns `None`. You can supply a default as the second argument: `os.getenv("APP_MODE", "production")`. The `os.getenv()` function always returns a string (or the default), so convert numbers with `int()`.
+Output (when the variable is not set):
+
+```
+True
+```
+
+If the variable is not set, `os.getenv()` returns `None`. You can give a default as the second argument: `os.getenv("APP_MODE", "production")`. The value is always a string (or the default), so convert numbers with `int()`.
 
 ### The `.env` file
 
-Setting environment variables by hand in every terminal is tedious. The usual solution is a **`.env` file**: a plain-text file of `NAME=value` lines in the project root.
+Setting environment variables by hand in every terminal is slow. Instead, use a **`.env` file**: a text file of `NAME=value` lines in the project's main folder.
 
 `.env`:
 
@@ -932,11 +957,11 @@ WEATHER_API_KEY=demo-key-123
 APP_MODE=development
 ```
 
-Format rules: one variable per line, no spaces around `=`, and no quotes needed. Variable names are written in capital letters by convention.
+Rules: one variable per line, no spaces around `=`, and no quotes. Names are written in capital letters.
 
-Create the file in VS Code (**File > New File**, then save it as `.env` in the repository root). Files whose names start with a dot are hidden in Finder on macOS and sometimes in File Explorer on Windows, but VS Code always shows them.
+Create the file in VS Code (**File > New File**, then save it as `.env` in the repository's main folder). Finder on macOS hides files whose names start with a dot, and File Explorer on Windows sometimes does too. VS Code always shows them.
 
-The **`python-dotenv`** package reads this file and loads its values into the environment. It is in the course `requirements.txt`, so the example below runs only after you have completed the setup in Section 13.
+The **`python-dotenv`** package reads this file and loads its values into the environment. You install it in Section 13, so the example below works only after that setup.
 
 ```python
 import os
@@ -966,14 +991,14 @@ Timeout: 10
 
 How it works:
 
-- `load_dotenv()` searches for a `.env` file, starting in the folder of the script and moving up through its parent folders. A single `.env` in the repository root is therefore found by scripts in any day folder.
+- `load_dotenv()` looks for a `.env` file in the script's folder, then in each folder above it. So one `.env` in the repository's main folder works for scripts in every day folder.
 - `TIMEOUT_SECONDS` is not in the file, so `os.getenv()` returns the default `"10"`.
-- The program prints facts about the key, never the key itself. Never print or log a secret; terminal output and log files are often shared.
+- The program prints facts about the key, never the key itself. Never print a secret: terminal output and log files are often shared.
 
 ### Protecting the `.env` file
 
 1. List `.env` in `.gitignore` (Section 12) so Git never commits it.
-2. Commit a file named `.env.example` instead. It contains the same variable names with placeholder values, so other people know which variables to set:
+2. Commit a file named `.env.example` instead. It has the same names with made-up values, so others know which variables to set:
 
    ```
    WEATHER_API_KEY=your-key-here
@@ -988,15 +1013,15 @@ How it works:
 
 ![How .gitignore filters git add .: the working folder holds shop.py, .env, pricing.py, .venv/, requirements.txt and __pycache__/. .gitignore lists .env, .venv/ and __pycache__/, so those are never staged or committed. Only shop.py, pricing.py and requirements.txt are staged.](images/gitignore-filter.svg)
 
-**Version control** is a system that records changes to files over time, so that you can review the history and return to any earlier state. **Git** is the most widely used version control system. Every software team uses it, and your GitHub profile, with its history of commits, is part of your portfolio as an engineer.
+**Version control** records changes to files over time. You can look back at the history and return to any earlier version. **Git** is the most widely used version control system. Almost every software team uses it.
 
-You have been running three Git commands since Day 1. This section explains what they do.
+You have been running three Git commands since Day 1. This section explains what they do. The Git commands are the same on Windows and macOS.
 
 ### The core ideas
 
-A **repository** (repo) is a project folder tracked by Git, including its complete history. The history is stored in a hidden `.git` folder.
+A **repository** (repo) is a project folder tracked by Git, with its full history. The history is stored in a hidden `.git` folder.
 
-A **commit** is a saved snapshot of your project at one moment, with a message, an author and a date. Commits are permanent records: you can always see what changed in each one and return to it.
+A **commit** is a saved snapshot of your project, with a message, an author and a date. You can see what changed in each commit and go back to it.
 
 Changes travel through three places:
 
@@ -1005,24 +1030,24 @@ working folder  --git add-->  staging area  --git commit-->  local repository  -
 (files you edit)              (next snapshot)                (history on your PC)            (history online)
 ```
 
-- The **staging area** is the set of changes selected for the next commit. It lets you choose exactly what goes into a snapshot, for example the finished exercise but not the half-written one.
-- A **remote** is a copy of the repository stored on another computer, usually GitHub. Its default name is `origin`.
-- To **push** is to upload your local commits to the remote.
+- The **staging area** holds the changes chosen for the next commit. You choose what goes in, for example the finished exercise but not the half-written one.
+- A **remote** is a copy of the repository on another computer, usually GitHub. Its usual name is `origin`.
+- To **push** is to upload your commits to the remote.
 
 ### One-time setup
 
-Git records an author name and email in every commit. Set them once per computer:
+Git saves an author name and email in every commit. Set them once on each computer:
 
 ```powershell
 git config --global user.name "Arjun Mehta"
 git config --global user.email "arjun@example.com"
 ```
 
-Run them in any terminal, in any folder: `--global` means the setting applies to every repository on this computer. They print nothing when they succeed. To check, run `git config --global user.name`; it prints the name you set. Use the email address of your GitHub account.
+Use your own name and the email of your GitHub account. Run them in any folder: `--global` means the setting applies to every repository on this computer. They print nothing when they work. To check, run `git config --global user.name`; it prints the name you set.
 
 ### Starting a new repository
 
-For a new project folder, run these commands in a terminal inside that folder. Do not run them inside `Learning-Python`: it is already a repository, and `git init` there would create a repository inside a repository. Exercise 7 of today's practice uses a separate folder for this reason.
+For a new project, run these commands in a terminal inside the project folder. Do not run them inside `Learning-Python`. It is already a repository, and `git init` there would put a repository inside a repository. That is why Exercise 7 of today's practice uses a separate folder.
 
 ```powershell
 git init
@@ -1056,12 +1081,12 @@ Untracked files:
         shop.py
 ```
 
-"Untracked" means Git has never stored this file. "Modified" means a tracked file has changed since the last commit.
+"Untracked" means Git has never saved this file. "Modified" means a saved file has changed since the last commit.
 
 ### Connecting to GitHub
 
-1. On GitHub, create a new repository. Leave it empty: do not add a README, `.gitignore` or licence, because those would create commits that your local repository does not have.
-2. Copy its URL and run:
+1. On GitHub, create a new repository. Leave it empty: do not add a README, `.gitignore` or licence. Those would create a commit that your computer does not have.
+2. Copy its URL and run (with your own username and repository name):
 
 ```powershell
 git remote add origin https://github.com/your-username/expense-tracker.git
@@ -1072,10 +1097,10 @@ git push -u origin main
 | Command | Effect |
 |---|---|
 | `git remote add origin URL` | registers the GitHub repository under the name `origin` |
-| `git branch -M main` | names the current branch `main`, the standard default name (a branch is a named line of commits; every repository starts with one) |
-| `git push -u origin main` | uploads the commits; `-u` remembers the target, so next time `git push` alone is enough |
+| `git branch -M main` | names the current branch `main` (a branch is a line of commits; every repository starts with one) |
+| `git push -u origin main` | uploads the commits; `-u` remembers where to push, so next time `git push` alone is enough |
 
-The first push from a computer asks you to sign in to GitHub, usually in a browser window. When the push succeeds, the last lines of the output mention `main -> main`, and the files appear on the repository's GitHub page when you refresh it.
+The first push asks you to sign in to GitHub, usually in a browser window. When the push works, the output ends with a line that mentions `main -> main`. Refresh the GitHub page to see your files.
 
 ### The daily workflow
 
@@ -1086,11 +1111,11 @@ git commit -m "Complete Day 12 exercises"
 git push
 ```
 
-Write commit messages that describe the change in the imperative mood, as if giving an instruction: `Add CSV export to expense tracker`, not `changes` or `done`. A good history lets you, and an interviewer reading your GitHub profile, understand how the project developed.
+Write commit messages that say what the change does, like an instruction: `Add CSV export to expense tracker`, not `changes` or `done`. Clear messages make the history easy to follow.
 
 ### `.gitignore`
 
-A **`.gitignore`** file lists patterns of files and folders that Git should not track. Git does not show them in `git status` and `git add .` skips them. Open the `.gitignore` in the root of this course repository. Its main part looks like this:
+A **`.gitignore`** file lists files and folders that Git should not track. Git does not show them in `git status`, and `git add .` skips them. Open the `.gitignore` in the main folder of this course repository. Its main part looks like this:
 
 ```
 # Python
@@ -1118,32 +1143,32 @@ Thumbs.db
 | `.env` | every file named exactly `.env` |
 | `# ...` | a comment |
 
-Create `.gitignore` as the **first** file of every new project, before your first commit. Once a file has been committed, adding it to `.gitignore` does not remove it from the history.
+Create `.gitignore` as the **first** file of every new project, before your first commit. Once a file is committed, adding it to `.gitignore` does not remove it from the history.
 
 ### If you commit a secret by mistake
 
 If a `.env` file or an API key reaches GitHub:
 
-1. **Revoke the key immediately** in the service's dashboard and create a new one. Assume the old key has already been copied. This step is the one that actually protects you.
+1. **Cancel (revoke) the key at once** on the service's website and create a new one. Assume someone has already copied the old key.
 2. Stop tracking the file: run `git rm --cached .env`, make sure `.env` is in `.gitignore`, then commit and push.
 
-Removing the file in a new commit does not remove it from the earlier commits, which are still public. That is why revoking the key comes first.
+A new commit does not remove the file from earlier commits, which are still public. That is why cancelling the key comes first.
 
 ---
 
 ## 13. Setup for Weeks 3 and 4
 
-Do this now. It prepares the virtual environment you will use for the rest of the course. You create one environment for the whole course repository, so every day folder uses the same libraries.
+Do this now. You create one environment for the whole course repository, and every day folder uses it.
 
-Type every command below in the VS Code terminal. Windows commands are shown first; where macOS differs, the macOS command follows.
+Type each command in the VS Code terminal. Windows commands come first. Where macOS is different, the macOS command follows.
 
-**Step 1.** Open the `Learning-Python` folder in VS Code (**File > Open Folder**) and open a terminal (**View > Terminal**). Check that you are in the repository root:
+**Step 1.** Open the `Learning-Python` folder in VS Code (**File > Open Folder**) and open a terminal (**View > Terminal**). Check which folder you are in (same command on Windows and macOS):
 
 ```powershell
 pwd
 ```
 
-`pwd` ("print working directory") works in PowerShell and on macOS. The path it prints must end in `Learning-Python`. If it does not, move there with `cd`, for example `cd $HOME\Documents\Learning-Python` on Windows or `cd ~/Documents/Learning-Python` on macOS (use the folder where your copy of the course actually is).
+The path must end in `Learning-Python`. If it does not, move there with `cd`. For example, `cd $HOME\Documents\Learning-Python` on Windows or `cd ~/Documents/Learning-Python` on macOS. Use the folder where your copy of the course is.
 
 **Step 2.** Create and activate the environment:
 
@@ -1159,7 +1184,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-The first command takes a few seconds and prints nothing. On Windows, if activation is blocked, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, answer `Y`, and activate again. The prompt must start with `(.venv)`. From this step on, `python` works on macOS too.
+The first command takes a few seconds and prints nothing. On Windows, if activation is blocked, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, answer `Y`, and activate again. The prompt must start with `(.venv)`. From now on, `python` works on macOS too, and the remaining commands are the same on both.
 
 **Step 3.** Upgrade pip inside the environment:
 
@@ -1167,9 +1192,9 @@ The first command takes a few seconds and prints nothing. On Windows, if activat
 python -m pip install --upgrade pip
 ```
 
-The last line starts with `Successfully installed pip-...`, or says `Requirement already satisfied` if pip was already the newest version. Both mean success.
+The last line starts with `Successfully installed pip-...` or says `Requirement already satisfied`. Both mean it worked.
 
-**Step 4.** In VS Code, create a new file named `requirements.txt` in the repository root (next to `README.md`). Type the contents shown in Section 10 and save it.
+**Step 4.** In VS Code, create a file named `requirements.txt` in the repository's main folder (next to `README.md`). Type the contents shown in Section 10 and save it.
 
 **Step 5.** Install everything:
 
@@ -1177,7 +1202,7 @@ The last line starts with `Successfully installed pip-...`, or says `Requirement
 python -m pip install -r requirements.txt
 ```
 
-This downloads several hundred megabytes and can take 5 to 15 minutes. Wait until the last line starts with `Successfully installed`. If the installation stops with an error, read the last lines of the output first; the most common causes are a lost internet connection (run the command again) and an inactive environment (check the `(.venv)` prefix).
+This downloads several hundred megabytes and can take 5 to 15 minutes. Wait until the last line starts with `Successfully installed`. If it stops with an error, read the last lines. The usual causes are a lost internet connection (run the command again) or an inactive environment (check for `(.venv)`).
 
 **Step 6.** Select the interpreter in VS Code: `Ctrl + Shift + P` (macOS: `Cmd + Shift + P`), **Python: Select Interpreter**, then `.\.venv\Scripts\python.exe` (macOS: `./.venv/bin/python`).
 
@@ -1232,7 +1257,7 @@ httpx          0.29.0
 All libraries imported successfully
 ```
 
-How it works: the `import` lines prove that each library can be loaded, and `importlib.metadata.version()` reads the installed version of each package by its install name. If any line raises `ModuleNotFoundError`, the environment is not active or the installation did not finish.
+How it works: the `import` lines prove that each library loads. `version()` reads the installed version of each package by its install name. If you get `ModuleNotFoundError`, the environment is not active or the install did not finish.
 
 **Step 8.** Check that Git ignores the environment, then commit the requirements file:
 
@@ -1240,7 +1265,7 @@ How it works: the `import` lines prove that each library can be loaded, and `imp
 git status
 ```
 
-`.venv` must **not** appear in the output. `requirements.txt` should appear as an untracked file, together with any exercise files you have not committed yet, such as `check_setup.py`. Then:
+`.venv` must **not** appear in the output. `requirements.txt` should appear as an untracked file, along with any files you have not committed yet, such as `check_setup.py`. Then:
 
 ```powershell
 git add requirements.txt
@@ -1248,13 +1273,13 @@ git commit -m "Add course requirements with pinned versions"
 git push
 ```
 
-**From now on, activate the environment every time you open a new terminal** (VS Code does this automatically once the interpreter is selected). If you ever see `ModuleNotFoundError: No module named 'pandas'`, the first thing to check is the `(.venv)` prefix.
+**From now on, activate the environment every time you open a new terminal.** VS Code does this for you once the interpreter is selected. If you see `ModuleNotFoundError: No module named 'pandas'`, first check for the `(.venv)` prefix.
 
 ---
 
 ## 14. Project Layout
 
-A **project layout** is the standard arrangement of folders and files in a project. Using the same layout as other developers means that anyone can open your project and immediately find the code, the tests and the instructions.
+A **project layout** is the usual arrangement of folders and files in a project. If you use the same layout as others, anyone can open your project and quickly find the code, the tests and the instructions.
 
 A typical layout for a small Python project:
 
@@ -1278,14 +1303,14 @@ expense-tracker/
 
 | Part | Why it is there |
 |---|---|
-| `README.md` | The first file anyone reads, on GitHub and in the folder. It answers: what is this, how do I install it, how do I run it. |
+| `README.md` | The first file people read. It says what the project is, how to install it and how to run it. |
 | `src/` | Keeps the program's code separate from data, tests and configuration files |
 | One package, several modules | Each module has one job, so the code is easy to find and to change |
 | `main.py` as the entry point | One obvious file to run: `python src/main.py` |
 | `data/` | Data files are not mixed with code |
 | `tests/` | Tests are kept separate from the code they test |
 
-Today's practice project uses this layout, and so does the capstone project on Days 29 and 30. The daily exercises in between stay in each day's `my-code` folder, but any project you build on your own should follow it.
+Today's practice project uses this layout, and so does the final project on Days 29 and 30. Daily exercises stay in each day's `my-code` folder. Any project you build on your own should use this layout.
 
 ---
 
@@ -1335,15 +1360,17 @@ api_key = os.getenv("API_KEY")       # None if not set; never print it
 ```
 
 ```powershell
-python -m venv .venv                         # create a virtual environment
+python -m venv .venv                         # create a virtual environment (Windows)
+python3 -m venv .venv                        # create a virtual environment (macOS)
 .venv\Scripts\Activate.ps1                   # activate (Windows PowerShell)
-source .venv/bin/activate                    # activate (macOS; create with python3 -m venv .venv)
-Set-ExecutionPolicy -Scope CurrentUser RemoteSigned   # once, if activation is blocked
+source .venv/bin/activate                    # activate (macOS)
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned   # Windows, once, if activation is blocked
 deactivate                                   # leave the environment
 python -m pip install pandas==3.1.2          # install a pinned version
 python -m pip install -r requirements.txt    # install everything in the file
 python -m pip list                           # list installed packages
-python -m pip freeze | Out-File -Encoding utf8 requirements.txt
+python -m pip freeze | Out-File -Encoding utf8 requirements.txt   # save list (Windows)
+python -m pip freeze > requirements.txt      # save list (macOS)
 
 git init                                     # start a repository
 git status                                   # what has changed

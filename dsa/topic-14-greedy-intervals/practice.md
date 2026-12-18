@@ -6,9 +6,9 @@
 - Attempt each exercise for at least 20 minutes before opening a hint.
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 14 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
-- Treat every exercise as an interview question. Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
+- Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
 - For every greedy exercise, also write the greedy choice in one sentence, and try to break it with a small input before you code it.
-- Draw intervals on a timeline on paper first: one bar per interval, one row per bar.
+- Draw intervals on paper first: one bar per interval on a timeline.
 
 ---
 
@@ -16,7 +16,7 @@
 
 ### Exercise 1: Can one person attend every meeting?
 
-Write `can_attend_all(meetings)` that returns `True` if no two meetings overlap. A meeting that ends at 5 and one that starts at 5 do not overlap.
+Write `can_attend_all(meetings)`. It takes a list of `(start, end)` pairs in any order and returns `True` if no two meetings overlap, otherwise `False`. A meeting that ends at 5 and one that starts at 5 do not overlap.
 
 ```python
 print(can_attend_all([(0, 30), (5, 10), (15, 20)]))
@@ -41,14 +41,14 @@ Comparing every pair is O(n^2). After sorting by start time, any clash must be b
 
 <details><summary>Hint 2</summary>
 
-Loop from the second meeting and compare its start with the previous meeting's end. Use `>=` so touching meetings are allowed. `all(...)` with a generator expression keeps it to one line.
+Loop from the second meeting and compare its start with the previous meeting's end. Use `>=` so touching meetings are allowed.
 </details>
 
 ---
 
 ### Exercise 2: The lemonade stand
 
-A lemonade costs 5. Customers stand in a queue and each pays with a 5, 10 or 20 note. You start with no money and must give exact change to every customer in order. Write `lemonade(bills)` that returns `True` if you can serve everyone.
+A lemonade costs 5. Customers queue, and each pays with one 5, 10 or 20 note. You start with no money and must give exact change to each customer, in order. Write `lemonade(bills)`. It takes the list of notes in queue order and returns `True` if you can give everyone correct change, otherwise `False`.
 
 ```python
 print(lemonade([5, 5, 5, 10, 20]))
@@ -80,7 +80,7 @@ For a 20 you owe 15: either a 10 and a 5, or three 5s. Greedy choice: give the 1
 
 ### Exercise 3: My free time today
 
-Write `free_slots(busy, day_start, day_end)` that returns the gaps in a day where you have no meeting, as a list of `(start, end)` pairs in order. Busy times may overlap, come in any order, and may stick out past the day's limits.
+Write `free_slots(busy, day_start, day_end)`. `busy` is a list of `(start, end)` meeting times. They may overlap, come in any order, and go past the day's start or end. Return the free gaps between `day_start` and `day_end` as a list of `(start, end)` pairs, in time order.
 
 ```python
 print(free_slots([(13, 15), (9, 10), (12, 13), (16, 17), (14, 15)], 9, 18))
@@ -103,7 +103,7 @@ First merge the busy times (lesson Section 4). Then the free slots are the gaps 
 
 <details><summary>Hint 2</summary>
 
-Keep a variable `t`, "free from this time". For each merged block, if the block starts after `t`, the slot `(t, block start)` is free. Then move `t` to the block's end. Do not forget the last slot from `t` to `day_end`, and clip blocks to the day.
+Keep a variable `free_from`, the time you are free from. For each merged block, if the block starts after `free_from`, the slot `(free_from, block start)` is free. Then move `free_from` to the block's end. Cut each block to fit inside the day, and add the last slot from `free_from` to `day_end` if it is not empty.
 </details>
 
 ---
@@ -112,7 +112,7 @@ Keep a variable `t`, "free from this time". For each merged block, if the block 
 
 ### Exercise 4: When are we both free?
 
-Two people share their free times as sorted lists of `(start, end)` pairs with no overlaps inside each list. Write `both_free(a, b)` that returns every time both are free, in order. Slots that only touch at one moment do not count.
+Two people share their free times. Each list holds `(start, end)` pairs, sorted, with no overlaps inside the list. Write `both_free(first, second)` that returns every slot when both people are free, as `(start, end)` pairs in time order. Slots that only touch at one moment do not count.
 
 ```python
 print(both_free([(0, 2), (5, 10), (13, 23), (24, 25)], [(1, 5), (8, 12), (15, 24), (25, 26)]))
@@ -135,7 +135,7 @@ Use two pointers (Topic 4), one in each list. The shared part of two intervals i
 
 <details><summary>Hint 2</summary>
 
-After comparing `a[i]` and `b[j]`, move the pointer of the interval that **ends first**: it cannot share time with anything later in the other list. The whole thing is O(len(a) + len(b)).
+After comparing `first[i]` and `second[j]`, move the pointer of the interval that **ends first**: it cannot share time with anything later in the other list. The whole thing is O(len(first) + len(second)).
 </details>
 
 ---
@@ -172,7 +172,7 @@ In the lesson, ends sort **before** starts at the same time. Here a departing tr
 
 ### Exercise 6: Split a playlist into parts
 
-A DJ app splits a string of track codes into as many parts as possible so that each letter appears in **one part only**. Write `partition_labels(s)` that returns the sizes of the parts, in order.
+A playlist is written as a string, one letter per song, where the same letter means the same artist. Split it into as many parts as possible so that each letter appears in **one part only**. Write `partition_labels(text)` that returns the sizes of the parts, in order.
 
 ```python
 print(partition_labels("ababcbacadefegdehijhklij"))
@@ -204,7 +204,7 @@ Walk the string, keeping `end`, the farthest last position of any letter in the 
 
 ### Exercise 7: Fewest fuel stops on a road trip
 
-A car must drive `target` km. It starts with `fuel` litres and uses 1 litre per km. Stations are given as `(distance from start, litres available)`, sorted by distance. At a station it can take all of that station's fuel. Write `min_refuel_stops(target, fuel, stations)` that returns the fewest stops needed, or -1 if the trip is impossible.
+A car must drive `target` km. It starts with `fuel` litres and uses 1 litre per km. Stations are `(distance from start, litres available)` pairs, sorted by distance. When the car stops at a station, it takes all of that station's fuel. Reaching a station or the target with exactly 0 litres left is fine. Write `min_refuel_stops(target, fuel, stations)` that returns the fewest stops needed, or -1 if the trip is impossible.
 
 ```python
 print(min_refuel_stops(100, 10, [(10, 60), (20, 30), (30, 30), (60, 40)]))
@@ -224,7 +224,7 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Think of it as "drive as far as you can, and only when you run out, decide **afterwards** which station you passed you wish you had stopped at". Pick the one with the most fuel. That choice is never worse.
+Drive as far as you can. Only when you run out, decide **afterwards** which station you passed that you should have stopped at. Pick the one with the most fuel. That choice is never worse.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -236,7 +236,7 @@ Keep a max-heap (store negative numbers in `heapq`) of the fuel at every station
 
 ### Exercise 8: The busiest meeting room
 
-An office has `n` rooms numbered 0 to `n - 1`. Meetings are handled in order of start time. Each meeting takes the **lowest-numbered free room**. If no room is free, the meeting waits for the room that frees up first (lowest number on a tie), and it keeps its original length, so it ends later. Write `busiest_room(n, meetings)` that returns the room that hosted the most meetings (lowest number on a tie) and the list of counts per room.
+An office has `room_count` rooms numbered 0 to `room_count - 1`. `meetings` is a list of `(start, end)` pairs in any order. Handle meetings in order of start time. Each meeting takes the **lowest-numbered free room**. If no room is free, the meeting waits for the room that frees up first (lowest number on a tie). It keeps its original length, so it ends later. Write `busiest_room(room_count, meetings)` that returns a tuple: the room that hosted the most meetings (lowest number on a tie), and the list of meeting counts per room.
 
 ```python
 print(busiest_room(2, [(0, 10), (1, 5), (2, 7), (3, 4)]))
@@ -259,7 +259,7 @@ Use two heaps: one of free room numbers, and one of `(end time, room number)` fo
 
 <details><summary>Hint 2</summary>
 
-If the free heap is empty, pop the busy room that ends first. The meeting starts at that room's end time, so it ends at `that end + (end - start)`. Push the room back with the new end time. Count each meeting against its room.
+If the free heap is empty, pop the busy room that frees up first. The meeting starts when that room is free, so its new end is `free time + (end - start)`. Push the room back with the new end time. Count each meeting against its room.
 </details>
 
 ---
@@ -273,9 +273,9 @@ Build the core of a meeting-room booking tool for one office day. Create `my-cod
 - [ ] `to_minutes("09:30")` returns `570`, and `to_clock(570)` returns `"09:30"`. All the logic works in minutes.
 - [ ] `rooms_needed(bookings)` uses a sweep line and returns the fewest rooms for a list of `(name, start, end)` bookings with `"HH:MM"` times. A booking ending at 10:00 frees its room for one starting at 10:00.
 - [ ] `assign_rooms(bookings)` handles bookings by start time and gives each the **lowest-numbered free room**, opening room `k + 1` when rooms 1 to `k` are all busy. It returns a dictionary from room number to the bookings in that room, in time order.
-- [ ] `common_free(calendars, day_start, day_end, length)` takes a dictionary of people's busy times and returns every slot of at least `length` minutes when **everyone** is free
-- [ ] A report prints the rooms needed, each room's schedule, and the free slots for 45 and 90 minutes in a working day from `"09:00"` to `"17:00"`
-- [ ] A comment gives the time complexity of each function
+- [ ] `common_free(calendars, day_start, day_end, length)` takes a dictionary of people's busy times and returns every slot of at least `length` minutes when **everyone** is free.
+- [ ] A report prints the rooms needed, each room's schedule, and the free slots for 45 and 90 minutes in a working day from `"09:00"` to `"17:00"`.
+- [ ] A comment gives the time complexity of each function.
 
 Use this data:
 

@@ -6,8 +6,8 @@
 - Attempt each exercise for at least 20 minutes before opening a hint.
 - Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 9 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
-- Treat every exercise as an interview question. Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
-- Draw the input on paper first. Boxes for list items, and `low`, `mid` and `high` written under them for every step.
+- Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the simple slow idea. After coding, write the time and space complexity in a comment.
+- Draw the input on paper first: boxes for list items, with `low`, `mid` and `high` written under them for every step.
 - Write the loops yourself in Exercises 1, 2, 4, 6, 7 and 8. `bisect` is allowed in Exercises 3 and 5.
 
 ---
@@ -16,12 +16,17 @@
 
 ### Exercise 1: Find a book on the shelf
 
-A library shelf holds books sorted by their call number. Write `binary_search(items, target)` that returns the index of `target` or `-1`, using Template A from lesson Section 5. The tests cover the edge cases every binary search must survive: first item, last item, middle item, missing and smaller than everything, missing and bigger than everything, an empty list and a one-item list.
+A library shelf holds books sorted by call number. Write `binary_search(items, target)` using Template A from lesson Section 5.
+
+- Input: a sorted list of numbers `items` and a number `target`.
+- Output: the index of `target`, or `-1` if it is not there.
+
+The tests cover the usual edge cases: first, last and middle item, a missing number smaller or bigger than everything, an empty list and a one-item list.
 
 ```python
 shelf = [102, 205, 311, 420, 518, 634, 777]
-for t in (102, 777, 420, 100, 800):
-    print(t, binary_search(shelf, t))
+for call_number in (102, 777, 420, 100, 800):
+    print(call_number, binary_search(shelf, call_number))
 print(binary_search([], 5), binary_search([5], 5))
 ```
 
@@ -50,12 +55,12 @@ For the empty list, `high` starts at `-1`, so `low <= high` is false at once and
 
 ### Exercise 2: Count the ratings
 
-An app stores star ratings in a sorted list. Write `count_occurrences(sorted_items, x)` that returns how many times `x` appears, in O(log n) time. Write your own `lower_bound` and `upper_bound` helpers, without `bisect`.
+An app stores star ratings in a sorted list. Write `count_occurrences(sorted_items, value)` that returns how many times `value` appears, in O(log n) time. Write your own `lower_bound` and `upper_bound` helpers, without `bisect`.
 
 ```python
 ratings = [1, 2, 2, 2, 3, 5, 5]
-for x in (2, 5, 4, 1):
-    print(x, count_occurrences(ratings, x))
+for rating in (2, 5, 4, 1):
+    print(rating, count_occurrences(ratings, rating))
 print(count_occurrences([], 3))
 ```
 
@@ -76,14 +81,14 @@ Use Template B for both helpers: `high` starts at `len(items)` and the loop runs
 
 <details><summary>Hint 2</summary>
 
-The answer is `upper_bound - lower_bound`. When `x` is missing, both bounds land on the same insertion point, so the difference is 0 without any special case.
+The answer is `upper_bound - lower_bound`. When `value` is missing, both bounds land on the same position, so the difference is 0 without any special case.
 </details>
 
 ---
 
 ### Exercise 3: Next train
 
-A station keeps its departure times as minutes after midnight, sorted. Write `next_train(times, now)` that returns the first departure at or after `now`, or `None` if the last train has gone. Use `bisect`.
+A station keeps its departure times as minutes after midnight, sorted. Write `next_train(times, now)` that returns the first departure time at or after `now`, or `None` if the last train has gone. Use `bisect`.
 
 ```python
 times = [360, 395, 430, 480, 545]
@@ -107,7 +112,7 @@ Expected output:
 
 <details><summary>Hint 2</summary>
 
-The function returns an index from 0 to `len(times)`. The value `len(times)` means "after every train", so check it before you read `times[i]`.
+`bisect` returns an index from 0 to `len(times)`. The value `len(times)` means "after every train", so check for it before you read `times[i]`.
 </details>
 
 ---
@@ -116,12 +121,14 @@ The function returns an index from 0 to `len(times)`. The value `len(times)` mea
 
 ### Exercise 4: The first bad build
 
-A team ships app builds numbered 1 to `n`. At some build a bug crept in, and every later build has it too. Checking one build takes several minutes, so you must check as few builds as possible. Write `first_bad_version(n, is_bad)` that returns a tuple: the first bad build and how many times it called `is_bad`. Use Template B with `low = 1` and `high = n` (build `n` is known to be bad, so it is a valid answer and you do not need `n + 1`).
+A team ships app builds numbered 1 to `n`. A bug appeared in one build, and every later build has it too. Checking a build is slow, so check as few as possible.
+
+Write `first_bad_version(n, is_bad)`. `is_bad(build)` returns `True` if that build has the bug. Return a tuple: the first bad build, and how many times you called `is_bad`. Use Template B with `low = 1` and `high = n`. Build `n` is known to be bad, so it is a valid answer and you do not need `n + 1`.
 
 ```python
-print(first_bad_version(100, lambda v: v >= 37))
-print(first_bad_version(1, lambda v: True))
-print(first_bad_version(2**31 - 1, lambda v: v >= 1_234_567_890))
+print(first_bad_version(100, lambda build: build >= 37))
+print(first_bad_version(1, lambda build: True))
+print(first_bad_version(2**31 - 1, lambda build: build >= 1_234_567_890))
 ```
 
 Expected output:
@@ -139,19 +146,19 @@ The builds look like good, good, good, bad, bad, bad. You want the first positio
 
 <details><summary>Hint 2</summary>
 
-With one build there is nothing to decide: the loop `while low < high` does not run, so there are zero calls. More than two billion builds need only 31 checks. That is the same idea `git bisect` uses (lesson Section 16).
+With one build there is nothing to decide: the loop `while low < high` does not run, so there are zero calls. Over two billion builds need only 31 checks. `git bisect` uses the same idea (lesson Section 16).
 </details>
 
 ---
 
 ### Exercise 5: Closest price
 
-A shop sells items at fixed price points, sorted. A customer has a budget and wants the price point nearest to it. Write `closest(prices, target)` that returns the price nearest to `target`. If two prices are equally near, return the smaller one. `prices` is never empty.
+A shop has a sorted list of price points. A customer wants the price nearest to their budget. Write `closest(prices, target)` that returns the price nearest to `target`. If two prices are equally near, return the smaller one. `prices` is never empty.
 
 ```python
 prices = [1, 4, 6, 9, 15]
-for t in (7, 8, 5, 0, 20, 9):
-    print(t, closest(prices, t))
+for budget in (7, 8, 5, 0, 20, 9):
+    print(budget, closest(prices, budget))
 ```
 
 Expected output:
@@ -179,7 +186,7 @@ Handle the two ends first: if `i` is 0 there is no price before it, and if `i` i
 
 ### Exercise 6: The kth missing ticket
 
-A concert hands out ticket numbers from 1 upwards. The sorted list `arr` holds the numbers that were scanned at the door. Write `kth_missing(arr, k)` that returns the kth ticket number that is **not** in the list, in O(log n) time.
+A concert hands out ticket numbers 1, 2, 3 and so on. The sorted list `scanned` holds the numbers scanned at the door, with no repeats. Write `kth_missing(scanned, k)` that returns the kth number (counting from 1) that is **not** in the list, in O(log n) time. For example, if `[2, 3, 4, 7, 11]` were scanned, the missing numbers are 1, 5, 6, 8, 9, 10, 12 and so on, so the 5th missing is 9.
 
 ```python
 print(kth_missing([2, 3, 4, 7, 11], 5))
@@ -199,7 +206,7 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-If nothing were missing, position `i` would hold `i + 1`. So the number of missing tickets before position `i` is `arr[i] - (i + 1)`. That count only grows as `i` grows: it is monotonic.
+If nothing were missing, position `i` would hold `i + 1`. So the number of missing tickets before position `i` is `scanned[i] - (i + 1)`. That count never goes down as `i` grows: it is monotonic.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -213,7 +220,12 @@ Use Template B to find the first position where the missing count reaches `k`. C
 
 ### Exercise 7: Space out the charging stations
 
-A city can build `k` electric car charging stations at some of the given positions along a road. To spread them out, it wants the **smallest gap** between any two chosen stations to be as **large** as possible. Write `max_min_gap(positions, k)` that returns that largest possible smallest gap. The positions are not sorted, and `2 <= k <= len(positions)`.
+A city will build `count` charging stations, choosing from the given positions along a road. To spread them out, it wants the **smallest gap** between two neighbouring stations to be as **large** as possible. Write `max_min_gap(positions, count)` that returns that gap.
+
+- `positions`: whole numbers, not sorted, all different.
+- `count`: `2 <= count <= len(positions)`.
+
+For example, with positions `[1, 2, 8, 4, 9]` and 3 stations, choosing 1, 4 and 8 (or 1, 4 and 9) gives gaps of at least 3. No choice does better, so the answer is 3.
 
 ```python
 print(max_min_gap([1, 2, 8, 4, 9], 3))
@@ -233,7 +245,7 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-This is binary search on the answer, but for a **maximum**. Write `fits(gap)` first: sort the positions, place a station at the first one, then walk right and place a station whenever it is at least `gap` past the last station placed. Does it place `k` stations? If a gap fits, every smaller gap fits too.
+This is binary search on the answer, but for a **maximum**. Write `fits(gap)` first: sort the positions, place a station at the first one, then walk right and place a station whenever it is at least `gap` past the last one placed. Does it place `count` stations? If a gap fits, every smaller gap fits too.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -245,12 +257,12 @@ Now the answers look like yes, yes, yes, no, no, and you want the **last** yes. 
 
 ### Exercise 8: Search a mountain
 
-A hiking app stores the heights along a trail that only climbs and then only descends, with no flat parts: a mountain list. Write `search_mountain(heights, target)` that returns the index of `target`, or `-1`. If the target appears on both slopes, return the smaller index. Use only O(log n) time: no scanning.
+A hiking app stores the heights along a trail that only climbs, then only descends, with no flat parts. This is called a mountain list. Write `search_mountain(heights, target)` that returns the index of `target`, or `-1` if it is not there. If the target is on both slopes, return the smaller index. Use O(log n) time: no scanning.
 
 ```python
 hill = [1, 3, 6, 9, 7, 4, 2]
-for t in (4, 3, 9, 5, 2):
-    print(t, search_mountain(hill, t))
+for target in (4, 3, 9, 5, 2):
+    print(target, search_mountain(hill, target))
 print(search_mountain([1, 5, 2], 2))
 ```
 
@@ -267,7 +279,7 @@ Expected output:
 
 <details><summary>Hint 1</summary>
 
-Split the problem into three binary searches: find the peak (lesson Section 10), then search the climbing part from 0 to the peak, then the descending part after the peak.
+Use three binary searches: find the peak (lesson Section 10), then search the climbing part from 0 to the peak, then the descending part after the peak.
 </details>
 
 <details><summary>Hint 2</summary>
@@ -279,15 +291,15 @@ The descending part is sorted from big to small, so the directions flip: if `hei
 
 ## Project: Delivery Planner
 
-Build a planner for a small delivery company. It finds the smallest truck that delivers a list of parcels, in order, within a deadline, shows the plan day by day, and picks a rental truck. Create `my-code/delivery_planner.py`.
+Build a planner for a small delivery company. It finds the smallest truck capacity that delivers a list of parcels, in order, within a deadline. It shows the plan day by day and picks a rental truck. Create `my-code/delivery_planner.py`.
 
 **Requirements**
 
 - [ ] `days_needed(weights, capacity)` counts the days with greedy loading, as in lesson Section 12
 - [ ] `min_capacity(weights, days)` uses binary search on the answer between `max(weights)` and `sum(weights)`
 - [ ] `plan(weights, capacity)` returns the list of daily loads, such as `[[12, 7, 3], [9, 14], [6, 8, 5]]`
-- [ ] `brute_min_capacity(weights, days)` tries every capacity from smallest to largest; a test loop checks that both functions agree on 200 random small inputs
-- [ ] Rental trucks come in sizes `[10, 20, 40, 80]` with daily fees `[50, 80, 120, 200]`; use `bisect` to pick the smallest size that is at least the capacity
+- [ ] `brute_min_capacity(weights, days)` tries every capacity from smallest to largest. A test loop checks that both functions agree on 200 random small inputs
+- [ ] Rental trucks come in sizes `[10, 20, 40, 80]` with daily fees `[50, 80, 120, 200]`. Use `bisect` to pick the smallest size that is at least the capacity. If no truck is big enough, print `no truck is big enough`
 - [ ] A report prints the parcels, the deadline, the capacity, the plan and the truck
 
 Example report for `parcels = [12, 7, 3, 9, 14, 6, 8, 5]` and a 3-day deadline:
@@ -305,17 +317,17 @@ rent truck size 40 for 120 per day
 
 <details><summary>Hint 1</summary>
 
-Use `random.seed(0)` before the random tests so a failure happens the same way every run. When the two functions disagree, print the weights and the deadline: that small input is the bug report.
+Call `random.seed(0)` before the random tests so every run uses the same inputs. When the two functions disagree, print the weights and the deadline: that small input shows the bug.
 </details>
 
 <details><summary>Hint 2</summary>
 
-`plan` uses the same greedy rule as `days_needed`, but keeps the parcels instead of only counting days. For the truck, `bisect_left(sizes, capacity)` gives the index of the first size at or above the capacity. What should happen if the capacity is bigger than 80?
+`plan` uses the same loading rule as `days_needed`, but keeps the parcels instead of only counting days. For the truck, `bisect_left(sizes, capacity)` gives the index of the first size at or above the capacity. If that index is `len(sizes)`, no truck is big enough.
 </details>
 
 **Extensions**
 
-- Add a cost search: for deadlines from 1 to 8 days, print the capacity, the truck and the total rental cost (`fee x days`), and mark the cheapest deadline.
+- For deadlines from 1 to 8 days, print the capacity, the truck and the total rental cost (`fee x days`), and mark the cheapest deadline.
 - Time `min_capacity` against `brute_min_capacity` on 1,000 parcels with weights up to 1,000. How many times faster is the binary search?
 
 ---
@@ -324,7 +336,7 @@ Use `random.seed(0)` before the random tests so a failure happens the same way e
 
 - [ ] All 8 exercises completed (or attempted for 20 minutes with hints)
 - [ ] Time and space complexity written in a comment for every exercise
-- [ ] Delivery Planner passes 200 random checks against the brute force
+- [ ] Delivery Planner passes 200 random checks against `brute_min_capacity`
 - [ ] Traced `low`, `mid` and `high` on paper for Exercises 1, 2 and 7
 - [ ] Self-check score of 4/5 or higher
 - [ ] Code committed and pushed to GitHub
