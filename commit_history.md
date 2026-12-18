@@ -1,6 +1,19 @@
 # Commit History
 
-## 2026-12-18 — DSA section for interviews (in progress)
+## 2026-12-18 — DSA Topics 2-15 finished
+- What changed:
+  - Added the other 14 DSA topics, so the track now has all 15. The new ones are arrays and strings, hash maps, two pointers and sliding window, stacks and queues, linked lists, recursion and backtracking, sorting, binary search, trees, heaps, graphs, dynamic programming, greedy and intervals, and tries and union-find.
+  - Each topic has a lesson with real-world examples and runnable Python, and a practice page with 8 hint-only exercises and a project.
+  - 268 new diagrams, 16 to 23 per topic. They show each structure, each step of each algorithm, and a real-world picture.
+- Why: You asked for the main interview topics, with many pictures and real-world examples.
+- Files: dsa/topic-02-* to dsa/topic-15-* (lesson.md, practice.md, images/), site_builder/diagrams_dsa_02.py to diagrams_dsa_15.py
+- Checked:
+  - All 334 code examples in the 14 new lessons run and print the outputs shown.
+  - Every practice "Expected output" was checked against worked solutions, which are not in the repo.
+  - Every diagram passed the overlap check and was looked at.
+  - The site builds 100 pages with 0 broken links.
+
+## 2026-12-18 — DSA section for interviews, with Topic 1
 - What changed:
   - New "DSA" link in the navbar and footer, and a DSA home page at `/dsa/` that lists the topics.
   - DSA topics use the same Lesson and Practice pages as the Python days, with Previous/Next, search and a "Mark topic complete" button. Finished topics do not count toward the 30-day course progress.
