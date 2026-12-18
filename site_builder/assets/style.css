@@ -232,6 +232,15 @@ kbd{font:500 .75rem var(--mono);padding:1px 6px;border-radius:4px;background:var
 .tbl td{padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--ink-2)}
 .tbl th+th,.tbl td+td{padding-left:12px;border-left:1px solid var(--line)}
 .tbl td:first-child{font-weight:500;color:var(--ink)}
+.tbl.terms tbody tr:nth-child(6n+1){--chip:var(--t-blue);--chip-i:var(--t-blue-i)}
+.tbl.terms tbody tr:nth-child(6n+2){--chip:var(--t-green);--chip-i:var(--t-green-i)}
+.tbl.terms tbody tr:nth-child(6n+3){--chip:var(--t-purple);--chip-i:var(--t-purple-i)}
+.tbl.terms tbody tr:nth-child(6n+4){--chip:var(--t-orange);--chip-i:var(--t-orange-i)}
+.tbl.terms tbody tr:nth-child(6n+5){--chip:var(--t-pink);--chip-i:var(--t-pink-i)}
+.tbl.terms tbody tr:nth-child(6n+6){--chip:var(--t-yellow);--chip-i:var(--t-yellow-i)}
+.tbl.terms tbody code{background:var(--chip);color:var(--chip-i);font-weight:500}
+.tbl.terms tbody td:first-child{position:relative;padding-left:16px}
+.tbl.terms tbody td:first-child::before{content:"";position:absolute;left:0;top:.95em;width:7px;height:7px;border-radius:50%;background:var(--chip-i)}
 
 /* toggles */
 .prose details{margin:0 0 10px;font-family:var(--sans);font-size:1rem}

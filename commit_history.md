@@ -1,5 +1,11 @@
 # Commit History
 
+## 2026-12-18 — Colour-coded Key Terms tables
+- What changed: In every Key Terms table, each row has its own colour from the home page tags (blue, green, purple, orange, pink, yellow). The code examples in the row use that colour, and a small dot of the same colour sits before each term.
+- Why: The tables were all one grey and hard to scan.
+- Files: site_builder/render.py, site_builder/assets/style.css
+- Checked: 29 Key Terms tables changed. Checked on the Day 2 page in light and dark themes.
+
 ## 2026-12-18 — Calmer heading sizes and spacing on day pages
 - What changed: The page title is a little smaller and less tightly spaced. Section titles ("Instructions", "5.2 Indexing") are now smaller than the page title and use a medium weight, with less empty space around them. The "Press Run" note uses the interface font instead of the reading font. There is more even spacing between the title, tabs and details line. "1 runnable examples" now reads "1 runnable example".
 - Why: The section titles were bigger than the page title, and the fonts and spacing clashed.

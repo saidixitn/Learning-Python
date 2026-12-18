@@ -159,6 +159,8 @@ def render_markdown(text: str, rewrite_url) -> Rendered:
     # Only real <a>/<img> tags: text inside code is escaped (&lt;a ...) and must stay untouched.
     out = re.sub(r"<(?:a|img)\s[^>]*>", lambda tag: re.sub(r'\b(href|src)="([^"]*)"', link, tag.group(0)), out)
     out = re.sub(r"<table>", '<div class="tbl"><table>', out).replace("</table>", "</table></div>")
+    # Key Terms tables get colour-coded rows, like the tags on the home page.
+    out = re.sub(r'<div class="tbl">(<table>\s*<thead>\s*<tr>\s*<th>Term</th>)', r'<div class="tbl terms">\1', out)
     # Task lists ("- [ ] ...") become tick boxes, like Notion to-dos.
     def _box(mark: str) -> str:
         return f'<input type="checkbox" class="todo-box" aria-label="Mark as done"{" checked" if mark.strip() else ""}>'
