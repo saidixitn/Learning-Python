@@ -1,5 +1,11 @@
 # Commit History
 
+## 2026-12-18 — Dark editor-style code blocks
+- What changed: Code blocks, practice editors and the Playground are now a dark editor panel with bright syntax colours, in both light and dark themes. Output boxes are white with a thin border, so results stand apart from code. The warm beige greys are now neutral greys.
+- Why: You said the beige code block colour looked bad.
+- Files: site_builder/assets/style.css, site_builder/editor/entry.js, site_builder/assets/editor.js
+- Checked: Build has 0 broken links. Day 5 code runs, and the result shows inside the dark panel. Checked the Playground editor and both themes.
+
 ## 2026-12-18 — Calmer inline code and the old logo
 - What changed: Code inside sentences (like `pd`) now uses the normal text colour instead of red, is sized to match the lesson font, and has tighter padding, so it no longer leaves a gap before punctuation. Removed the extra "Output" label inside output boxes, because the lesson already says "Output:" just above them. Brought back the old `</>` learningpython logo.
 - Why: You said inline code looked bad in paragraphs and preferred the old logo.

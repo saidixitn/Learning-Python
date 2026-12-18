@@ -26,18 +26,18 @@ const colours = HighlightStyle.define([
 const theme = EditorView.theme({
   "&": { color: "var(--code-ink)", backgroundColor: "transparent", fontSize: ".86rem" },
   ".cm-scroller": { fontFamily: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace', lineHeight: "1.65" },
-  ".cm-content": { padding: "10px 0 14px", caretColor: "var(--accent)" },
+  ".cm-content": { padding: "10px 0 14px", caretColor: "var(--sx-fn)" },
   ".cm-line": { padding: "0 16px 0 10px" },
-  ".cm-gutters": { backgroundColor: "transparent", color: "var(--faint)", border: "none", paddingLeft: "8px" },
+  ".cm-gutters": { backgroundColor: "transparent", color: "var(--code-faint)", border: "none", paddingLeft: "8px" },
   ".cm-lineNumbers .cm-gutterElement": { minWidth: "2.4ch", padding: "0 6px 0 4px" },
   ".cm-activeLine": { backgroundColor: "var(--code-active)" },
-  ".cm-activeLineGutter": { backgroundColor: "transparent", color: "var(--ink)" },
-  ".cm-cursor, .cm-dropCursor": { borderLeft: "2px solid var(--accent)" },
+  ".cm-activeLineGutter": { backgroundColor: "transparent", color: "var(--code-ink)" },
+  ".cm-cursor, .cm-dropCursor": { borderLeft: "2px solid var(--sx-fn)" },
   "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": { backgroundColor: "var(--code-sel) !important" },
   ".cm-matchingBracket": { backgroundColor: "var(--code-sel)", color: "inherit !important" },
   ".cm-nonmatchingBracket": { color: "var(--bad) !important" },
   "&.cm-focused": { outline: "none" }
-});
+}, { dark: true });
 
 export function createEditor(parent, doc, { onChange, onRun, minHeight } = {}) {
   const runKeys = Prec.highest(keymap.of([
