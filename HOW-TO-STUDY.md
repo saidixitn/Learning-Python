@@ -1,70 +1,68 @@
-# 🧭 How to Study (Read This Before Day 1)
+# How to Study
 
-Most people who start learning to code **quit in the first 2 weeks**.
-Not because they're not smart — because they study the wrong way.
-This page is how you won't be one of them.
+Most people who start learning to program stop within the first two weeks. The usual reason is not ability; it is the method. This page describes a method that works.
 
 ---
 
-## ⏰ Your 3-Hour Day
+## Daily Routine (3 hours)
 
-| Step | What you do | Time |
+| Step | Activity | Time |
 |---|---|---|
-| 🔁 **1. Warm-up** | Answer the recall questions at the top of the lesson (from old days) | 10 min |
-| 📖 **2. Lesson** | Read `lesson.md`. **Type every example.** Guess the output *before* you run it. | 60 min |
-| 💪 **3. Practice** | Do the exercises in `practice.md`. Alone. | 60 min |
-| 🛠️ **4. Mini build** | Build the small project at the end of `practice.md` | 35 min |
-| ✅ **5. Quiz + push** | Take the quiz at the end of the lesson. Push to GitHub. | 15 min |
+| 1. Recall | Answer the recall questions at the start of the lesson (from previous days) | 10 min |
+| 2. Lesson | Read `lesson.md`. Type every example. Predict the output before running it. | 60 min |
+| 3. Practice | Complete the exercises in `practice.md` without assistance | 60 min |
+| 4. Project | Build the project at the end of `practice.md` | 35 min |
+| 5. Self-check and commit | Answer the self-check questions, then commit and push your code | 15 min |
 
-**Pass mark:** 4 out of 5 on the quiz. Less than 4? Re-read the parts you missed tomorrow, *then* move on.
-
----
-
-## 📜 The 7 Golden Rules
-
-1. **Type it. Never copy-paste.** Your fingers learn too. Typing makes you notice every `:` and `(`.
-2. **Predict, then run.** Before you run any code, say out loud what it will print. Wrong guess = real learning.
-3. **The 20-minute rule.** Stuck? Try alone for 20 minutes. Then open *one* hint. Still stuck? Ask Claude for another hint — not the answer.
-4. **Read the error — the last line first.** Errors are not failure. They are Python telling you exactly what's wrong.
-5. **Break things on purpose.** Remove a bracket. Misspell a name. See what error you get. Now you'll recognize it later.
-6. **Explain it like a teacher.** If you can't explain a line of your code out loud, you don't understand it yet.
-7. **Never miss two days in a row.** Bad day? Do just 30 minutes. A small day beats a zero day.
+**Pass mark:** 4 out of 5 on the self-check. If you score lower, review the sections you missed the next morning, then continue.
 
 ---
 
-## 🚫 Mistakes That Make People Quit (and the fix)
+## Study Rules
 
-| ❌ Mistake | ✅ Do this instead |
+1. **Type the code; never copy and paste.** Typing forces you to notice every colon, bracket and quote, which is where most early errors occur.
+2. **Predict before you run.** Before running any code, state what you expect it to output. When your prediction is wrong, you have found exactly what you need to learn.
+3. **Apply the 20-minute rule.** When stuck, work on the problem alone for 20 minutes. Then open one hint. If you are still stuck, ask Claude for another hint, not the answer.
+4. **Read error messages from the last line upward.** The last line states the error type and the cause. It usually identifies the problem directly.
+5. **Cause errors deliberately.** Remove a bracket or misspell a name, run the code, and read the message. You will then recognise that error immediately when it occurs naturally.
+6. **Explain your code aloud.** If you cannot explain what a line does and why, you do not yet understand it.
+7. **Never skip two consecutive days.** On a difficult day, study for 30 minutes. Consistency matters more than the length of any single session.
+
+---
+
+## Common Mistakes and Corrections
+
+| Mistake | Correction |
 |---|---|
-| Reading the notes but not typing | Reading ≠ learning. Type everything. |
-| Asking AI to "just write it" | Ask for a **hint** or to **explain**. Never the full answer. |
-| Panicking at red error messages | Read the **last line**. It usually tells you the problem. |
-| Feeling lost and restarting from Day 1 | Never restart. Re-do only the one weak day. |
-| Thinking "I'm too slow / not smart enough" | Everyone is slow at first. Speed comes from practice, not talent. |
-| Struggling on Days 8–13 and quitting | Functions and classes are hard for **everyone**. It's the hill before it gets easier. |
-| Jumping ahead to AI libraries early | pandas and NumPy are easy *only* if lists, loops and dicts are strong. |
-| Building something huge too soon | Small working projects > big broken ones. |
-| Comparing yourself to others online | Compare yourself only with **you from last week**. |
-| Studying at random times | Same time, same place, every day. It becomes automatic. |
+| Reading notes without typing the examples | Reading is not practice. Type and run every example. |
+| Asking an AI tool to write the code | Ask for a hint or an explanation of a concept, never the complete solution. |
+| Treating error messages as failure | An error message is a precise report of what went wrong and where. Read it. |
+| Restarting from Day 1 when confused | Never restart. Repeat only the specific day or section that is unclear. |
+| Assuming slow progress means lack of ability | Speed comes from repetition, not talent. Everyone is slow at first. |
+| Stopping during Days 8–13 (functions and classes) | These topics are difficult for everyone. Persist; later topics build on them and become easier. |
+| Moving to AI libraries too early | NumPy and pandas are straightforward only when lists, loops and dictionaries are solid. |
+| Starting a large project too soon | Small programs that work teach more than large programs that do not. |
+| Comparing your progress with others online | Compare only with your own progress from the previous week. |
+| Studying at random times | Use the same time and place each day until it becomes routine. |
 
 ---
 
-## 🤝 How to Work With Claude (your teacher)
+## Working with Claude as Your Tutor
 
-| You say | Claude does |
+| You send | Claude responds with |
 |---|---|
-| `Day 4` | Teaches/explains Day 4, answers questions |
-| `Day 4 review` + your code | Reviews your code: bugs, better ways, bad habits. **No full answers.** |
-| `Hint for Day 4 exercise 6` | Gives one small hint |
-| `Explain this error:` + error | Explains what it means and where to look |
-| `Quiz me on Days 1–4` | Gives you a surprise recall quiz |
-| `Day 4 again, I didn't get loops` | Explains it again, a different way |
+| `Day 4` | An explanation of Day 4 and answers to your questions |
+| `Day 4 review` followed by your code | A code review: errors, improvements and habits to change. No complete solutions. |
+| `Hint for Day 4 exercise 6` | One hint |
+| `Explain this error:` followed by the error | What the error means and where to look |
+| `Quiz me on Days 1–4` | A recall quiz on earlier topics |
+| `Explain Day 4 loops differently` | A second explanation using a different approach |
 
 ---
 
-## 💡 When You Feel Stuck or Want to Quit
+## When Progress Feels Slow
 
-- Being confused **is** learning. The feeling means your brain is building something new.
-- Take a 5-minute walk. Seriously. Answers often appear when you stop staring.
-- Look at your GitHub — count how many days you've already done. That's real progress.
-- Remember why you started: **AI Engineer job in 6 months.** Python is step one.
+- Confusion is a normal part of learning something new. It indicates that you are working at the edge of your current knowledge.
+- Step away for five minutes. Solutions often become clear after a short break.
+- Review your GitHub commit history to see how much you have completed.
+- Keep the goal in view: Python is the first step towards an AI engineering role.

@@ -1,248 +1,477 @@
-# Day 4 — Loops 🔁
+# Day 4: Loops
 
-> Computers never get bored. Today you make them repeat things 10 times, 1,000 times, or until a condition is met.
-> This is where coding starts to feel like a **superpower**.
+This lesson covers how to make Python repeat a block of code. You will learn the `for` loop, the `range()` function, the `while` loop, the `break` and `continue` statements, the `for-else` construct, and nested loops. You will also learn two patterns that appear in almost every program: the accumulator and the counter. Repetition is what lets a short program process a thousand orders, a million rows of data, or every example in an AI training set.
 
-**⏱️ Time:** ~3 hours  **🎯 You'll learn:** `for`, `range()`, `while`, `break`, `continue`, counters and totals, nested loops  **🛠️ You'll build:** a number guessing game
+**Time:** about 3 hours
 
----
+## Objectives
 
-## 🔁 Warm-up (Days 1–3)
+By the end of this lesson you will be able to:
 
-1. What's the difference between `=` and `==`?
-2. What does this print? `print(10 > 5 and 3 > 7)`
-3. Fix the bug: `if ans == "yes" or "y":`
+- Explain what a loop, an iteration and an iterable are
+- Write `for` loops over `range()` and over strings
+- Use `range()` with a start, stop and step value
+- Write `while` loops and recognise and stop an infinite loop
+- Use the accumulator and counter patterns to total and count values
+- Control a loop with `break`, `continue` and `for-else`
+- Build a menu loop with `while True` and `break`
+- Write nested loops and align output with format width specifiers
 
-<details><summary>👀 Answers</summary>
+## Key Terms
 
-1. `=` stores, `==` compares
-2. `False` (the second part is False, and `and` needs both)
-3. `if ans == "yes" or ans == "y":`
+| Term | Meaning | Example |
+|---|---|---|
+| **Loop** | A statement that runs a block of code repeatedly | `for`, `while` |
+| **Iteration** | One single pass through the loop body | the third time the body runs |
+| **Iterate** | To go through items one at a time | iterate over a string |
+| **Loop body** | The indented block that runs on each iteration | the lines under `for ...:` |
+| **for loop** | A loop that runs its body once for each item of an iterable | `for ch in "abc":` |
+| **Loop variable** | The name that receives the current item on each iteration | `ch` in `for ch in "abc":` |
+| **Iterable** | Any object that can give its items one at a time | a string, a `range`, a list |
+| **range()** | A built-in function that produces a sequence of integers | `range(1, 6)` gives 1 to 5 |
+| **Start / stop / step** | The three arguments of `range()`: first value, end limit (excluded), gap between values | `range(0, 20, 5)` |
+| **Exclusive stop** | The stop value is never included in the result | `range(5)` ends at 4 |
+| **while loop** | A loop that repeats as long as its condition is `True` | `while count <= 3:` |
+| **Loop condition** | The Boolean expression a `while` loop checks before every iteration | `count <= 3` |
+| **Infinite loop** | A loop whose condition never becomes `False`, so it never ends | `while True:` with no `break` |
+| **KeyboardInterrupt** | The exception raised when you press `Ctrl + C` to stop a running program | stopping a stuck loop |
+| **Accumulator pattern** | Start a variable before the loop and add to it on each iteration | `total += price` |
+| **Counter pattern** | Start a variable at 0 and add 1 each time a condition is met | `count += 1` |
+| **break** | A statement that exits the loop immediately | stop after finding a match |
+| **continue** | A statement that skips the rest of the current iteration and moves to the next | skip invalid items |
+| **for-else** | An `else` block after a loop that runs only if the loop ended without `break` | "not found" message |
+| **Sentinel value** | A special input that signals the loop to stop | typing `quit` |
+| **Nested loop** | A loop placed inside the body of another loop | rows and columns of a table |
+| **Format width specifier** | A number after `:` in an f-string that sets the minimum width of the output | `{x:3}`, `{x:>9,}` |
+
+## Recall
+
+1. What is the difference between `=` and `==`?
+2. What does `print(10 > 5 and 3 > 7)` display?
+3. Why is `if answer == "yes" or "y":` incorrect, and how do you fix it?
+
+<details>
+<summary>Answers</summary>
+
+1. `=` is the assignment operator; it binds a name to a value. `==` is the equality operator; it compares two values and returns `True` or `False`.
+2. `False`. The `and` operator returns `True` only when both operands are `True`, and `3 > 7` is `False`.
+3. The right operand `"y"` is a non-empty string, which is always truthy, so the condition is always `True`. Write the comparison in full: `if answer == "yes" or answer == "y":`.
+
 </details>
 
 ---
 
-## 🧠 The Big Idea: Write Once, Run Many Times
+## 1. What a Loop Is
 
-Imagine sending "Happy New Year 🎉" to 500 contacts one by one. 😩
-Now imagine writing **3 lines** that send it to all 500. That's a loop.
+So far, every statement in your scripts has run exactly once, from top to bottom. A **loop** is a statement that runs a block of code repeatedly. You write the instructions once, and Python repeats them as many times as needed.
 
-Loops are everywhere:
-- Instagram showing post after post in your feed
-- Spotify playing song after song in a playlist
-- Your phone asking for the PIN **until** you get it right
-- An AI model training on millions of examples, one batch at a time
+Each single pass through the loop is called an **iteration**. To **iterate** over a collection means to go through its items one at a time.
 
-Python has 2 kinds of loops:
+Loops appear in nearly every real application:
 
-| Loop | Use it when… | Real world |
+- A music app plays each song in a playlist, one after another.
+- A banking app asks for the PIN until the correct one is entered.
+- A payroll system calculates the salary of every employee in a file.
+- A machine learning model processes its training data in many repeated passes.
+
+Python has two kinds of loop:
+
+| Loop | Use it when | Example |
 |---|---|---|
-| `for` | you know **how many times** (or have a collection) | "Send to these 500 contacts" |
-| `while` | you repeat **until something happens** | "Ask for PIN until it's correct" |
+| `for` | you know the items or the number of repetitions in advance | send a message to 500 contacts |
+| `while` | you repeat until a condition changes, and you do not know when that will happen | ask for the PIN until it is correct |
 
 ---
 
-## 1. `for` Loop with `range()`
+## 2. The `for` Loop and `range()`
+
+A **for loop** runs its body once for each item produced by an iterable. The simplest source of items is the built-in function **`range()`**, which produces a sequence of integers.
 
 ```python
 for i in range(5):
-    print("Hello!", i)
+    print("Hello", i)
 ```
 
 Output:
+
 ```
-Hello! 0
-Hello! 1
-Hello! 2
-Hello! 3
-Hello! 4
+Hello 0
+Hello 1
+Hello 2
+Hello 3
+Hello 4
 ```
 
-**How it works:** `range(5)` gives `0, 1, 2, 3, 4`. Each time round, `i` takes the next number, and the indented block runs.
+How it works:
 
-> 🧠 `range(5)` starts at **0** and stops **before** 5. Five numbers, but 5 itself is not included. This "stop before" rule is everywhere in Python.
-
-### range() has 3 forms
-
-| Code | Gives | Read it as |
+| Part | Name | Meaning |
 |---|---|---|
-| `range(5)` | 0 1 2 3 4 | 5 numbers from 0 |
+| `for` | keyword | starts the loop |
+| `i` | **loop variable** | receives the next value on each iteration |
+| `in` | keyword | separates the loop variable from the iterable |
+| `range(5)` | iterable | produces `0, 1, 2, 3, 4` |
+| `:` | colon | marks the start of the loop body |
+| indented lines | **loop body** | the block that runs on every iteration |
+
+On the first iteration `i` is `0`, on the second `i` is `1`, and so on. When `range(5)` has no more values, the loop ends and Python continues with the first statement after the loop body.
+
+### Start, stop and step
+
+`range()` accepts up to three arguments: `range(start, stop, step)`.
+
+- **start** is the first value. It defaults to `0`.
+- **stop** is the limit. It is **exclusive**: the sequence ends before reaching it.
+- **step** is the gap between values. It defaults to `1`. A negative step counts down.
+
+| Code | Values produced | Read it as |
+|---|---|---|
+| `range(5)` | 0 1 2 3 4 | five values, starting at 0 |
 | `range(1, 6)` | 1 2 3 4 5 | from 1, stop before 6 |
-| `range(0, 20, 5)` | 0 5 10 15 | from 0, jump by 5 |
-| `range(10, 0, -1)` | 10 9 8 … 1 | count **down** |
+| `range(0, 20, 5)` | 0 5 10 15 | from 0, in steps of 5 |
+| `range(10, 0, -1)` | 10 9 8 7 6 5 4 3 2 1 | count down from 10, stop before 0 |
+
+The exclusive stop is a rule you will see throughout Python, including in list slicing tomorrow. A useful way to remember it: `range(1, 6)` contains `6 - 1 = 5` values.
+
+`range()` returns a `range` object, not a list. It produces each number only when the loop asks for it, which saves memory. To see all the values at once, convert it with `list()`: `print(list(range(1, 6)))` displays `[1, 2, 3, 4, 5]`.
+
+### Example: a countdown
 
 ```python
-# 🚀 Rocket launch
-for sec in range(5, 0, -1):
-    print(f"{sec}...")
-print("🚀 Liftoff!")
+for second in range(5, 0, -1):
+    print(f"{second}...")
+print("Liftoff")
 ```
+
+Output:
+
+```
+5...
+4...
+3...
+2...
+1...
+Liftoff
+```
+
+The final `print()` is not indented, so it is outside the loop body. It runs once, after the loop has finished.
 
 ---
 
-## 2. `for` Loop Over a String
+## 3. Iterating Over a String
 
-A `for` loop can go through **anything with parts**. A string is made of characters:
+An **iterable** is any object that can give its items one at a time. A `range` is an iterable, and so is a string: it gives its characters in order.
 
 ```python
 for letter in "PYTHON":
     print(letter)
 ```
 
-Output: one letter per line: `P Y T H O N`
+Output:
+
+```
+P
+Y
+T
+H
+O
+N
+```
+
+### Example: counting vowels
 
 ```python
-# Count vowels in a word
 word = "programming"
-vowels = 0
-for ch in word:
-    if ch in "aeiou":
-        vowels += 1
-print(f"'{word}' has {vowels} vowels")   # 'programming' has 3 vowels
+vowel_count = 0
+
+for character in word:
+    if character in "aeiou":
+        vowel_count += 1
+
+print(f"'{word}' has {vowel_count} vowels")
 ```
 
-> 💡 Tomorrow you'll loop over **lists** (playlists, cart items, scores…). Same idea, more power.
+Output:
+
+```
+'programming' has 3 vowels
+```
+
+`character in "aeiou"` uses the **membership operator** `in`, which you met on Day 2. It returns `True` if the character appears in the string `"aeiou"`. Notice that `in` has two roles: in a `for` statement it separates the loop variable from the iterable, and in an expression it tests membership.
+
+Tomorrow you will iterate over lists, such as playlists, shopping carts and exam scores. The `for` loop works in exactly the same way.
 
 ---
 
-## 3. The Two Most Useful Loop Patterns 🏆
+## 4. The Accumulator and Counter Patterns
 
-### Pattern A — Total (add things up)
+Two loop patterns appear in almost every program. Learn them well.
+
+### The accumulator pattern
+
+The **accumulator pattern** builds up a result across iterations. It has three steps:
+
+1. Create the variable **before** the loop, with a starting value.
+2. Update it **inside** the loop.
+3. Use the result **after** the loop.
 
 ```python
-# 💰 Total of 1 + 2 + ... + 100
-total = 0                    # 1. start at 0 BEFORE the loop
-for n in range(1, 101):
-    total += n               # 2. add inside the loop
-print(total)                 # 3. use it AFTER the loop → 5050
+total = 0                       # 1. initialise before the loop
+
+for number in range(1, 101):
+    total += number             # 2. update inside the loop
+
+print(total)                    # 3. use after the loop
 ```
 
-### Pattern B — Counter (count matching things)
+Output:
+
+```
+5050
+```
+
+`total += number` is the augmented assignment you learned on Day 2. It means `total = total + number`.
+
+### The counter pattern
+
+The **counter pattern** is a special case of the accumulator: the variable starts at `0` and increases by `1` each time a condition is met.
 
 ```python
-# How many numbers from 1–50 are divisible by 7?
+# How many numbers from 1 to 50 are divisible by 7?
 count = 0
-for n in range(1, 51):
-    if n % 7 == 0:
+
+for number in range(1, 51):
+    if number % 7 == 0:
         count += 1
-print(count)   # 7
+
+print(count)
 ```
 
-> ⚠️ Classic bug: putting `total = 0` **inside** the loop. Then it resets every round and you always get the last number only.
+Output:
+
+```
+7
+```
+
+### Real-world example: a bill total
+
+A shop's billing software uses the accumulator pattern to add up the price of every item scanned, and the counter pattern to count how many items qualify for a discount. The structure is identical to the examples above; only the data changes.
+
+A common mistake is to place `total = 0` inside the loop. The variable is then reset to `0` on every iteration, and after the loop it holds only the last value added.
 
 ---
 
-## 4. `while` Loop: Repeat Until…
+## 5. The `while` Loop
+
+A **while loop** repeats its body as long as its **loop condition** is `True`. The condition is a Boolean expression that Python evaluates before every iteration.
 
 ```python
 count = 1
+
 while count <= 3:
     print(f"Round {count}")
     count += 1
-print("Done!")
+
+print("Done")
 ```
+
+Output:
 
 ```
 Round 1
 Round 2
 Round 3
-Done!
+Done
 ```
 
-**How it works:** Check the condition → if `True`, run the block → go back and check again → stop when it's `False`.
+How it works:
 
-### 🌍 Real world: PIN check
+1. Python evaluates the condition `count <= 3`.
+2. If it is `True`, Python runs the loop body, then returns to step 1.
+3. If it is `False`, Python skips the body and continues after the loop.
+
+On the fourth check, `count` is `4`, the condition is `False`, and the loop ends.
+
+### Real-world example: PIN entry
+
+A `while` loop is the right choice when you cannot know in advance how many iterations are needed. Here the loop repeats until the user enters the correct PIN.
 
 ```python
 correct_pin = "4321"
 pin = input("Enter PIN: ")
 
 while pin != correct_pin:
-    print("❌ Wrong PIN, try again")
+    print("Incorrect PIN. Try again.")
     pin = input("Enter PIN: ")
 
-print("🔓 Unlocked!")
+print("Unlocked")
 ```
 
-### ⚠️ The infinite loop
+Sample run:
+
+```
+Enter PIN: 1111
+Incorrect PIN. Try again.
+Enter PIN: 2222
+Incorrect PIN. Try again.
+Enter PIN: 4321
+Unlocked
+```
+
+The PIN is stored as a string because `input()` always returns a string.
+
+### The infinite loop
+
+An **infinite loop** is a loop whose condition never becomes `False`. Do not run the following code; it is shown only to illustrate the mistake.
 
 ```python
 count = 1
 while count <= 3:
     print(count)
-    # forgot count += 1 → count is ALWAYS 1 → runs forever!
+    # count is never updated, so count <= 3 is always True
 ```
 
-If your program gets stuck printing forever, press **`Ctrl + C`** in the terminal to stop it.
-Every `while` loop needs something inside that eventually makes the condition `False`.
+This prints `1` forever. If a program gets stuck like this, press **`Ctrl + C`** in the terminal. Python stops the program by raising a **KeyboardInterrupt** exception, and the traceback ends with the line `KeyboardInterrupt`. This is expected and harmless.
+
+Rule: every `while` loop body must contain something that can eventually make the condition `False`, or a `break` statement (Section 6).
 
 ---
 
-## 5. `break` and `continue`
+## 6. `break` and `continue`
 
-| Keyword | What it does | Real world |
+Two statements let you change the normal flow of a loop:
+
+| Statement | Effect | Real-world example |
 |---|---|---|
-| `break` | **stop** the loop completely, right now | Found the item you were searching for → stop searching |
-| `continue` | **skip** the rest of this round, go to the next | Skip ads in a playlist |
+| `break` | exits the loop immediately; no further iterations run | stop searching once the item is found |
+| `continue` | skips the rest of the current iteration and moves to the next one | skip cancelled orders in a report |
+
+### `break`
 
 ```python
-# 🔍 Find the first number divisible by 13 after 100
-for n in range(101, 200):
-    if n % 13 == 0:
-        print(f"Found it: {n}")
-        break          # no need to keep looking
+# Find the first number after 100 that is divisible by 13
+for number in range(101, 200):
+    if number % 13 == 0:
+        print(f"Found: {number}")
+        break
 ```
-Output: `Found it: 104`
+
+Output:
+
+```
+Found: 104
+```
+
+Without `break`, the loop would continue to `199` and print every multiple of 13. `break` stops the search as soon as the answer is known, which also saves work.
+
+### `continue`
 
 ```python
-# ⏭️ Print 1–10 but skip multiples of 3
-for n in range(1, 11):
-    if n % 3 == 0:
-        continue       # skip this one
-    print(n, end=" ")
+# Print 1 to 10, skipping multiples of 3
+for number in range(1, 11):
+    if number % 3 == 0:
+        continue
+    print(number, end=" ")
 ```
-Output: `1 2 4 5 7 8 10`
 
-### The `while True` + `break` pattern (very common for menus!)
+Output:
+
+```
+1 2 4 5 7 8 10
+```
+
+When `number` is `3`, `6` or `9`, `continue` sends Python straight back to the top of the loop, so the `print()` call is skipped for those values.
+
+---
+
+## 7. `while True` with `break`: The Menu Loop
+
+`while True:` creates a loop whose condition is always `True`. On its own it would be an infinite loop. Combined with `break`, it becomes one of the most common structures in Python: a loop that keeps running until a specific input tells it to stop.
+
+That stopping input is called a **sentinel value**. In the example below, the sentinel is the word `quit`.
 
 ```python
 while True:
-    cmd = input("Type a command (or 'quit'): ").strip().lower()
-    if cmd == "quit":
-        print("Bye 👋")
+    command = input("Command (or 'quit'): ").strip().lower()
+    if command == "quit":
+        print("Goodbye")
         break
-    print(f"You typed: {cmd}")
+    print(f"You typed: {command}")
 ```
 
-`while True` runs **forever**… until a `break` happens. Perfect for apps that keep asking until the user quits. You'll use this in almost every mini build from now on.
+Sample run:
 
-### 3 attempts, then lock 🔒
-
-```python
-correct_pin = "4321"
-for attempt in range(1, 4):
-    pin = input(f"Attempt {attempt}/3 — PIN: ")
-    if pin == correct_pin:
-        print("🔓 Unlocked!")
-        break
-    print("❌ Wrong")
-else:
-    print("🔒 Card blocked. Visit your bank.")
+```
+Command (or 'quit'): hello
+You typed: hello
+Command (or 'quit'): QUIT
+Goodbye
 ```
 
-> 🤯 A `for` loop can have an `else`! It runs only if the loop finished **without** a `break`. Here: all 3 tries failed → blocked.
+`.strip().lower()` removes surrounding spaces and converts the text to lowercase, so `QUIT`, `Quit` and ` quit ` are all recognised. This is method chaining, from Day 2: each method is called on the result of the previous one.
+
+You will use this structure for most of the projects in this course: a menu is shown, the user picks an option, and the loop repeats until the user chooses to exit.
 
 ---
 
-## 6. Nested Loops: A Loop Inside a Loop
+## 8. The `for-else` Construct
+
+A `for` loop (and a `while` loop) can have an `else` block. The `else` block runs only if the loop finished normally, meaning it was **not** ended by `break`. This construct is called **for-else**.
+
+### Real-world example: three PIN attempts
+
+An ATM gives three attempts. If all three fail, the card is blocked.
 
 ```python
-# 📐 Multiplication table grid
+correct_pin = "4321"
+
+for attempt in range(1, 4):
+    pin = input(f"Attempt {attempt}/3 - PIN: ")
+    if pin == correct_pin:
+        print("Unlocked")
+        break
+    print("Incorrect PIN")
+else:
+    print("Card blocked. Please contact your bank.")
+```
+
+Sample run with three wrong entries:
+
+```
+Attempt 1/3 - PIN: 1111
+Incorrect PIN
+Attempt 2/3 - PIN: 2222
+Incorrect PIN
+Attempt 3/3 - PIN: 3333
+Incorrect PIN
+Card blocked. Please contact your bank.
+```
+
+Sample run with a correct entry on the second attempt:
+
+```
+Attempt 1/3 - PIN: 1111
+Incorrect PIN
+Attempt 2/3 - PIN: 4321
+Unlocked
+```
+
+In the second run, `break` ends the loop, so the `else` block is skipped. Note that `else` is aligned with `for`, not with `if`. Read it as "if the loop was never broken".
+
+---
+
+## 9. Nested Loops
+
+A **nested loop** is a loop placed inside the body of another loop. For every single iteration of the outer loop, the inner loop runs completely.
+
+```python
+# A 3 x 3 multiplication grid
 for row in range(1, 4):
     for col in range(1, 4):
         print(f"{row * col:3}", end="")
-    print()   # new line after each row
+    print()
 ```
+
+Output:
 
 ```
   1  2  3
@@ -250,28 +479,47 @@ for row in range(1, 4):
   3  6  9
 ```
 
-The inner loop runs **completely** for every single round of the outer loop. 3 × 3 = 9 prints.
+The outer loop runs 3 times and the inner loop runs 3 times for each of those, so the inner body runs 3 x 3 = 9 times. The empty `print()` after the inner loop ends the current line, so each row starts on a new line.
 
-> 💡 `{value:3}` in an f-string means "take up 3 spaces" — it lines up columns neatly.
+### Format width specifiers
+
+`{row * col:3}` contains a **format width specifier**. The number after the colon sets the minimum width of the output in characters. Numbers are right-aligned by default, so `{7:3}` produces `  7` (two spaces, then `7`). This keeps columns aligned regardless of how many digits each number has.
+
+| Specifier | Meaning | Example | Result |
+|---|---|---|---|
+| `{x:3}` | minimum width 3 | `f"{7:3}"` | `  7` |
+| `{x:>5}` | right-align in width 5 | `f"{'ab':>5}"` | `   ab` |
+| `{x:<5}` | left-align in width 5 | `f"{'ab':<5}"` | `ab   ` |
+| `{x:,}` | add thousands separators | `f"{1234567:,}"` | `1,234,567` |
+| `{x:>9,}` | right-align in width 9, with separators | `f"{60000:>9,}"` | `   60,000` |
+| `{x:,.0f}` | separators, zero decimal places | `f"{64047.3:,.0f}"` | `64,047` |
+
+### Example: a triangle pattern
+
+String repetition from Day 1 can replace an inner loop in simple patterns:
 
 ```python
-# ⭐ A star triangle
 for i in range(1, 5):
-    print("⭐" * i)
+    print("*" * i)
 ```
+
+Output:
+
 ```
-⭐
-⭐⭐
-⭐⭐⭐
-⭐⭐⭐⭐
+*
+**
+***
+****
 ```
 
 ---
 
-## 7. Putting It All Together: SIP Investment Growth 📈
+## 10. Combined Example: SIP Investment Growth
+
+A Systematic Investment Plan (SIP) invests a fixed amount every month. Each month, the existing balance and the new deposit both earn interest. This is called **compound growth**. A loop is the natural way to calculate it, because the same calculation repeats every month.
 
 ```python
-# Invest ₹5,000 every month at 12% yearly return. How much after N years?
+# Invest Rs. 5,000 every month at a 12% yearly return
 monthly = 5000
 yearly_rate = 12
 years = int(input("Years: "))
@@ -281,62 +529,80 @@ balance = 0
 
 for month in range(1, years * 12 + 1):
     balance = (balance + monthly) * (1 + monthly_rate)
-    if month % 12 == 0:                       # print once per year
+    if month % 12 == 0:                       # report once per year
         invested = monthly * month
-        print(f"Year {month // 12:2}: invested ₹{invested:>9,} → worth ₹{balance:>12,.0f}")
+        print(f"Year {month // 12:2}: invested Rs.{invested:>9,}  worth Rs.{balance:>12,.0f}")
 ```
+
+Sample run:
 
 ```
 Years: 3
-Year  1: invested ₹   60,000 → worth ₹      64,047
-Year  2: invested ₹  120,000 → worth ₹     136,216
-Year  3: invested ₹  180,000 → worth ₹     217,538
+Year  1: invested Rs.   60,000  worth Rs.      64,047
+Year  2: invested Rs.  120,000  worth Rs.     136,216
+Year  3: invested Rs.  180,000  worth Rs.     217,538
 ```
 
-This is the "power of compounding" every finance reel talks about — in 10 lines of code.
+How it works:
+
+- `range(1, years * 12 + 1)` produces one value per month. The `+ 1` is needed because the stop value is exclusive.
+- `balance` is an accumulator. On each iteration, the deposit is added and the whole amount grows by the monthly rate.
+- `month % 12 == 0` is `True` only for months 12, 24, 36 and so on, so the report prints once per year.
+- `{month // 12:2}`, `{invested:>9,}` and `{balance:>12,.0f}` use format width specifiers to keep the columns aligned.
+
+After three years, Rs. 180,000 invested has grown to about Rs. 217,538. The difference is the effect of compounding.
 
 ---
 
-## ⚠️ Common Mistakes
+## Common Errors
 
-| Mistake | What happens | Fix |
-|---|---|---|
-| `range(1, 10)` expecting 1–10 | stops at 9 | `range(1, 11)` |
-| `total = 0` inside the loop | total resets each round | put it **before** the loop |
-| `while` without updating the variable | infinite loop 😱 | update it inside; `Ctrl+C` to escape |
-| `print(total)` indented inside the loop | prints every round | un-indent it to print once at the end |
-| Forgot `:` after `for` / `while` | `SyntaxError` | add `:` |
-| Changing the loop variable inside `for` | no effect on the next round | use `while` if you need control |
+| Code | Error | Cause | Fix |
+|---|---|---|---|
+| `for i in range(1, 10):` expecting 1 to 10 | no error, but stops at 9 | the stop value is exclusive | `range(1, 11)` |
+| `total = 0` inside the loop | no error, but the total is wrong | the accumulator is reset on every iteration | initialise it before the loop |
+| `while count <= 3:` with no update | infinite loop | the condition never becomes `False` | update the variable in the body; press `Ctrl + C` to stop |
+| `print(total)` indented inside the loop | no error, but prints on every iteration | the statement is part of the loop body | remove the indentation so it runs once after the loop |
+| `for i in range(5)` (no colon) | `SyntaxError: expected ':'` | a loop header must end with a colon | `for i in range(5):` |
+| loop body not indented | `IndentationError: expected an indented block` | the body must be indented under the header | indent the body by 4 spaces |
+| changing `i` inside `for i in range(5):` | no error, but no effect on the next iteration | the loop variable is reassigned from the iterable each time | use a `while` loop if you need manual control |
 
 ---
 
-## 📌 Cheat Sheet
+## Summary
 
 ```python
-for i in range(5):          # 0..4
-for i in range(1, 6):       # 1..5
-for i in range(10, 0, -1):  # 10..1
-for ch in "text":           # each character
+for i in range(5):              # 0, 1, 2, 3, 4
+for i in range(1, 6):           # 1 to 5 (stop is exclusive)
+for i in range(10, 0, -1):      # 10 down to 1
+for character in "text":        # iterate over a string
 
-while condition:            # repeat while True
-while True:                 # forever... until break
+while condition:                # repeat while the condition is True
+while True:                     # repeat until a break statement runs
 
-break                       # exit loop now
-continue                    # skip to next round
-for ... else:               # else runs if no break
+break                           # exit the loop immediately
+continue                        # skip to the next iteration
+for ... else:                   # else runs only if no break occurred
 
-total = 0  → total += x     # sum pattern
-count = 0  → count += 1     # counter pattern
-Ctrl + C                    # stop a stuck program
+total = 0                       # accumulator: initialise before the loop
+total += value                  #   update inside the loop
+count = 0                       # counter: initialise before the loop
+count += 1                      #   add 1 when a condition is met
+
+f"{x:3}"  f"{x:>9,}"            # format width specifiers
 ```
+
+Stop a running program: `Ctrl + C` (raises `KeyboardInterrupt`)
 
 ---
 
-## ✅ Quiz
+## Self-Check
 
-**1.** What numbers does `range(2, 10, 3)` give?
+Answer each question before opening the answers.
 
-**2.** What does this print?
+**1.** What values does `range(2, 10, 3)` produce?
+
+**2.** What does this code print?
+
 ```python
 total = 0
 for n in range(1, 5):
@@ -344,14 +610,16 @@ for n in range(1, 5):
 print(total)
 ```
 
-**3.** What's wrong with this code?
+**3.** What is wrong with this code?
+
 ```python
 x = 10
 while x > 0:
     print(x)
 ```
 
-**4.** What does this print?
+**4.** What does this code print?
+
 ```python
 for n in range(1, 6):
     if n == 3:
@@ -359,17 +627,17 @@ for n in range(1, 6):
     print(n)
 ```
 
-**5.** When does the `else` of a `for` loop run?
+**5.** When does the `else` block of a `for` loop run?
 
 <details>
-<summary>👀 Answers</summary>
+<summary>Answers</summary>
 
-1. `2, 5, 8`
-2. `10` (1+2+3+4)
-3. `x` never changes → infinite loop. Add `x -= 1` inside.
-4. `1` and `2` — the loop stops at 3 before printing it
-5. Only when the loop ends normally, **without** hitting `break`
+1. `2, 5, 8`. The sequence starts at 2 and increases by 3. The next value, 11, would pass the stop value of 10.
+2. `10`. The accumulator adds 1 + 2 + 3 + 4. The stop value 5 is excluded.
+3. It is an infinite loop. `x` is never updated, so the loop condition `x > 0` is always `True`. Add `x -= 1` inside the loop body.
+4. `1` and `2`, each on its own line. When `n` is 3, `break` exits the loop before `print(n)` runs.
+5. Only when the loop finishes normally, without being ended by a `break` statement.
 
 </details>
 
-**Score 4+?** 🎉 Go to → [practice.md](practice.md)
+Pass mark: 4 out of 5. Next: [practice.md](practice.md)

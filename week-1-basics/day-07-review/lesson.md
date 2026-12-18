@@ -1,69 +1,174 @@
-# Day 7 — Review Day + Thinking Like a Debugger 🕵️
+# Day 7: Review, Exceptions and Debugging
 
-> No new syntax today. Instead, two things that separate pros from beginners:
-> **1)** connecting everything you learned, and **2)** fixing broken code calmly.
-> Professional developers spend about **half their time debugging**. Today you get good at it.
+This lesson introduces no new syntax. It has two goals. The first is to connect everything from Week 1 into a single picture, using one program that combines all six topics. The second is to learn how to read error messages and how to find and fix bugs methodically. Professional developers spend a large share of their working time debugging, so a calm, systematic method is one of the most valuable skills you can build early.
 
-**⏱️ Time:** ~3 hours  **🎯 You'll learn:** how all of Week 1 fits together, how to read error messages, a step-by-step way to debug  **🛠️ You'll build:** a quiz game
+**Time:** about 3 hours
+
+## Objectives
+
+By the end of this lesson you will be able to:
+
+- Explain how the topics of Days 1 to 6 combine in a complete program
+- Read a traceback from the bottom up and locate the failing line
+- Distinguish a `SyntaxError` from an exception raised while the program runs
+- Recognise the eight most common exception types and their usual causes
+- Debug a program with a five-step method: read, reproduce, print, reduce, explain
+- Find logic errors that produce wrong results without any error message
+- Pass the Week 1 test
+
+## Key Terms
+
+| Term | Meaning | Example |
+|---|---|---|
+| **Bug** | A mistake in a program that makes it crash or behave incorrectly | a missing `:` |
+| **Exception** | An object Python creates, or raises, when something goes wrong while code runs; if nothing handles it, the program stops | `KeyError` |
+| **Traceback** | The report Python prints when an exception stops a program; it shows where the error happened and why | `Traceback (most recent call last): ...` |
+| **Error type** | The name of the exception class, which tells you the category of the problem | `TypeError` |
+| **Error message** | The text after the error type that describes the specific problem | `list index out of range` |
+| **`SyntaxError`** | An error found while Python reads the code, before any line runs | a missing `)` |
+| **Runtime exception** | An exception raised while the program is running, when a specific line executes | `ZeroDivisionError` on `10 / 0` |
+| **Crash** | A program stopping because of an unhandled exception | any traceback |
+| **Logic error** | A bug that produces a wrong result without raising any exception | an average computed inside the loop |
+| **Debugging** | The process of finding the cause of a bug and fixing it | |
+| **Reproducing a bug** | Finding the exact input or steps that make the bug happen every time | typing `abc` at a number prompt |
+| **Print debugging** | Adding temporary `print()` calls to inspect variable values while the program runs | `print(f"DEBUG: {total!r}")` |
+| **Conversion flag** | A marker after an expression in an f-string that changes how the value is converted to text | `!r` in `{value!r}` |
+| **`repr`** | The unambiguous representation of an object, as you would type it in code; `!r` in an f-string shows it | `'500'` versus `500` |
+| **Minimal reproducible example** | The smallest piece of code that still shows the bug | three lines instead of three hundred |
+| **Rubber duck debugging** | Explaining your code aloud, line by line, to find the flaw in your own reasoning | |
+| **Attribute** | A name attached to an object and accessed with a dot, such as a method | `upper` in `"hi".upper()` |
+| **Parsing** | The stage in which Python reads the whole file and checks its grammar before running anything | a `SyntaxError` is found while parsing |
+| **Infinite loop** | A loop whose condition never becomes false, so it never ends | `while True:` with no `break` |
+
+## Recall
+
+1. What does `range(2, 10, 3)` produce?
+2. What does `"chai" in {"chai": 20}` evaluate to, and what does `20 in {"chai": 20}` evaluate to?
+3. Why is `total = 0` placed before a loop rather than inside it?
+
+<details>
+<summary>Answers</summary>
+
+1. `2, 5, 8`. It starts at 2, steps by 3, and stops before 10.
+2. `True` and `False`. A membership test on a dictionary checks keys only.
+3. Inside the loop, `total` would be reset to `0` on every iteration and would never accumulate.
+
+</details>
 
 ---
 
-## 🗺️ Part 1: Week 1 on One Page
+## 1. Week 1 on One Page
 
-| Day | Concept | One-line memory |
+| Day | Topic | Core idea |
 |---|---|---|
-| 1 | `print`, variables, f-strings | A variable is a labelled box. `f"{x}"` puts it in text. |
-| 2 | types, math, strings, `input` | `input()` is always text → convert with `int()` / `float()` |
-| 3 | `if` / `elif` / `else` | First True branch wins, the rest are skipped |
-| 4 | `for` / `while` | `for` = known count, `while` = until something happens |
-| 5 | lists & tuples | Ordered rows. Index from 0. Tuples can't change. |
-| 6 | dicts & sets | Look up by key. Sets = unique only. |
+| 1 | `print()`, variables, f-strings | Assignment binds a name to a value. An f-string inserts values into text. |
+| 2 | Types, arithmetic, strings, `input()` | `input()` always returns a `str`; convert it with `int()` or `float()`. |
+| 3 | `if` / `elif` / `else` | Conditions are checked in order. The first true branch runs; the rest are skipped. |
+| 4 | `for` and `while` loops | Use `for` to iterate over a known sequence, and `while` to repeat until a condition changes. |
+| 5 | Lists and tuples | Ordered sequences, indexed from 0. Lists are mutable; tuples are immutable. |
+| 6 | Dictionaries and sets | A dictionary maps keys to values. A set stores unique items. |
 
-### Everything in one program 🍔
+---
 
-Read this slowly. You know **every single line** of it now. Point at each line and say which day it's from.
+## 2. Everything in One Program
+
+Read this program slowly. Every line uses something from Week 1. For each line, name the day it comes from before reading the comment.
 
 ```python
-# 🍔 Mini food ordering app — all of Week 1 in one place
+# Mini food ordering app: all of Week 1 in one program
 menu = {"burger": 120, "fries": 80, "coke": 40, "wrap": 150}   # Day 6: dict
 cart = []                                                       # Day 5: list
 
-print("🍔 Welcome to Byte Burger!")                             # Day 1
+print("Welcome to the food counter.")                           # Day 1
 while True:                                                     # Day 4
     print("\nMenu:")
-    for item, price in menu.items():                            # Day 4 + 6
-        print(f"  {item:<7} ₹{price}")
+    for item, price in menu.items():                            # Day 4 + Day 6
+        print(f"  {item:<7} Rs. {price}")
     choice = input("Add item (or 'done'): ").strip().lower()    # Day 2
 
     if choice == "done":                                        # Day 3
         break
     elif choice in menu:
         cart.append(choice)
-        print(f"✅ {choice} added. Cart has {len(cart)} item(s).")
+        print(f"{choice} added. Cart has {len(cart)} item(s).")
     else:
-        print("❌ Not on the menu")
+        print("That item is not on the menu.")
 
-if cart:                                                        # Day 3: truthy
+if cart:                                                        # Day 3: truthiness
     total = 0
     for item in cart:
-        total += menu[item]                                     # Day 4: sum pattern
+        total += menu[item]                                     # Day 4: accumulator
     if total >= 300:
-        total *= 0.9                                            # Day 2: math
-        print("🎉 10% off for orders ₹300+")
-    print(f"🧾 {len(cart)} items → Total: ₹{total:.2f}")
+        total *= 0.9                                            # Day 2: arithmetic
+        print("10% discount applied to orders of Rs. 300 or more.")
+    print(f"{len(cart)} items. Total: Rs. {total:.2f}")
 else:
-    print("Empty cart. See you next time 👋")
+    print("Your cart is empty. Goodbye.")
 ```
 
-> 🧠 **This is the big secret:** real programs aren't made of fancy new tricks. They're the same 6 building blocks, combined. Week 1 = you now own all 6.
+Sample run (the user types `wrap`, then `Wrap`, then `done`):
+
+```
+Welcome to the food counter.
+
+Menu:
+  burger  Rs. 120
+  fries   Rs. 80
+  coke    Rs. 40
+  wrap    Rs. 150
+Add item (or 'done'): wrap
+wrap added. Cart has 1 item(s).
+
+Menu:
+  burger  Rs. 120
+  fries   Rs. 80
+  coke    Rs. 40
+  wrap    Rs. 150
+Add item (or 'done'): Wrap
+wrap added. Cart has 2 item(s).
+
+Menu:
+  burger  Rs. 120
+  fries   Rs. 80
+  coke    Rs. 40
+  wrap    Rs. 150
+Add item (or 'done'): done
+10% discount applied to orders of Rs. 300 or more.
+2 items. Total: Rs. 270.00
+```
+
+How it works:
+
+- `while True:` creates a loop that runs until `break` executes. Without the `break`, it would be an **infinite loop**.
+- `.strip().lower()` normalises the input, so `Wrap` and ` wrap ` both match the key `"wrap"`.
+- `if cart:` relies on truthiness: an empty list is treated as false, and a non-empty list as true.
+- `total *= 0.9` turns the integer `300` into the float `270.0`, which is why the output uses `:.2f`.
+
+Real programs are not built from special tricks. They are built from these same few building blocks, combined carefully. You now know all of them.
 
 ---
 
-## 🐞 Part 2: How to Read an Error Message
+## 3. Exceptions and Tracebacks
 
-Errors look scary. They're actually a **free, detailed bug report**. Here's one:
+When Python cannot carry out an instruction, it **raises an exception**. An **exception** is an object that describes what went wrong. If nothing in the program handles the exception, the program stops. This is called a **crash**, and Python prints a **traceback**: a report of where the error happened and why. (Handling exceptions so the program does not stop is the topic of Day 10.)
+
+A traceback is not a failure on your part. It is a detailed bug report that Python writes for you. Here is a real one. The file `shop.py` contains:
+
+```python
+# Simple shop calculator
+print("Shop calculator")
+
+price = "500"
+qty = "2"
+
+total = price * qty
+print(total)
+```
+
+Output:
 
 ```
+Shop calculator
 Traceback (most recent call last):
   File "C:\...\my-code\shop.py", line 7, in <module>
     total = price * qty
@@ -71,118 +176,282 @@ Traceback (most recent call last):
 TypeError: can't multiply sequence by non-int of type 'str'
 ```
 
-**Read it from the bottom up:**
+Notice that `Shop calculator` was printed. Lines 1 to 6 ran normally; the exception was raised only when line 7 executed.
+
+### Reading a traceback from the bottom up
 
 | Part | Meaning |
 |---|---|
-| `TypeError` | **what kind** of problem (the error type) |
-| `can't multiply sequence by non-int of type 'str'` | **what exactly** went wrong |
-| `line 7` | **where** to look |
-| `total = price * qty` | the actual line that broke |
-| `~~~~~~^~~~~` | Python even points at the spot! |
+| `TypeError` | the **error type**: the category of the problem |
+| `can't multiply sequence by non-int of type 'str'` | the **error message**: the specific problem |
+| `line 7` | the line number where the exception was raised |
+| `total = price * qty` | the source code of that line |
+| `~~~~~~^~~~~` | markers that point at the exact operation that failed (here, `*`) |
+| `in <module>` | the code was at the top level of the file, not inside a function |
+| `Traceback (most recent call last)` | the header; once you use functions, the traceback lists every call that led to the error, with the most recent call at the bottom |
 
-> 💡 **The last line is the most important line.** Read it first, always.
+Always read the **last line first**. It contains the error type and message, and it is often enough to identify the problem. Here, a sequence (the string `"500"`) can only be multiplied by an integer, but `qty` is also a string. The fix is to convert both values with `int()`.
 
-### The 8 errors you'll see 90% of the time
+### `SyntaxError` versus runtime exceptions
 
-| Error | Plain English | Typical cause | Example |
-|---|---|---|---|
-| `SyntaxError` | "I can't even read this" | missing `:`, `)`, or `"` | `if x > 5` |
-| `IndentationError` | "the spaces are wrong" | forgot to indent after `:` | `if x:` ↵ `print(x)` |
-| `NameError` | "I don't know that name" | typo, or used before creating | `pritn("hi")` |
-| `TypeError` | "wrong type for this action" | text + number | `"Age: " + 5` |
-| `ValueError` | "right type, bad value" | `int("hello")` | `int("12.5")` |
-| `IndexError` | "no item at that position" | index too big | `[1, 2][5]` |
-| `KeyError` | "no such key in the dict" | missing/misspelled key | `d["emial"]` |
-| `AttributeError` | "that type has no such method" | wrong method for the type | `[1, 2].upper()` |
+Python processes a script in two stages:
 
-### Quick: what's the error? (cover the answers)
+1. **Parsing.** Python reads the whole file and checks that it follows the language's grammar. If it does not, Python reports a **`SyntaxError`** (or its subtype `IndentationError`) and runs **nothing**, not even the first line.
+2. **Execution.** Python runs the statements one by one. A **runtime exception**, such as `TypeError` or `KeyError`, is raised only when the faulty line actually executes. Every line before it has already run.
+
+This explains why `Shop calculator` appeared in the output above, and why a program with a syntax error produces no output at all.
+
+---
+
+## 4. Common Exception Types
+
+These eight types account for most of the errors you will see in your first months.
+
+| Error type | Meaning | Typical cause | Example | Error message |
+|---|---|---|---|---|
+| `SyntaxError` | the code breaks Python's grammar | missing `:`, `)` or quote | `if x > 5` | `expected ':'` |
+| `IndentationError` | the indentation is wrong | no indented block after a `:` | `if x:` followed by an unindented line | `expected an indented block after 'if' statement on line 2` |
+| `NameError` | the name has not been defined | a typo, or using a variable before assigning it | `pritn("hi")` | `name 'pritn' is not defined. Did you mean: 'print'?` |
+| `TypeError` | the operation does not support this type | combining a string with a number | `"Age: " + 5` | `can only concatenate str (not "int") to str` |
+| `ValueError` | the type is right, but the value is not acceptable | converting text that is not a number | `int("12.5")` | `invalid literal for int() with base 10: '12.5'` |
+| `IndexError` | no item exists at that position | an index equal to or larger than the length | `[1, 2][5]` | `list index out of range` |
+| `KeyError` | the key does not exist in the dictionary | a missing or misspelled key | `d["emial"]` | `'emial'` |
+| `AttributeError` | the object has no attribute or method with that name | calling a method of another type | `[1, 2].upper()` | `'list' object has no attribute 'upper'` |
+
+An **attribute** is a name attached to an object and accessed with a dot, such as the method `upper` in `"text".upper()`. Strings have an `upper` method; lists do not.
+
+Recent Python versions add suggestions to some messages, such as `Did you mean: 'print'?`. Read them; they are usually correct.
+
+---
+
+## 5. Practice: Identify the Error
+
+For each snippet, decide the error type and the cause before opening the answer.
+
+**A.**
 
 ```python
 age = input("Age: ")
 print(age + 1)
 ```
-→ `TypeError` — `input` gives a string; you can't add 1 to a string.
+
+<details>
+<summary>Answer</summary>
+
+`TypeError: can only concatenate str (not "int") to str`. `input()` returns a string, and `+` cannot combine a string with an integer. Fix: `int(age) + 1`.
+
+</details>
+
+**B.**
 
 ```python
 scores = [90, 85, 77]
 print(scores[3])
 ```
-→ `IndexError` — only indexes 0, 1, 2 exist.
+
+<details>
+<summary>Answer</summary>
+
+`IndexError: list index out of range`. A list of three items has the indexes 0, 1 and 2 only.
+
+</details>
+
+**C.**
 
 ```python
 user = {"name": "Riya"}
 print(user["Name"])
 ```
-→ `KeyError: 'Name'` — keys are case-sensitive.
+
+<details>
+<summary>Answer</summary>
+
+`KeyError: 'Name'`. Keys are case-sensitive: `"Name"` and `"name"` are different keys.
+
+</details>
+
+**D.**
 
 ```python
 for i in range(3)
     print(i)
 ```
-→ `SyntaxError: expected ':'`
+
+<details>
+<summary>Answer</summary>
+
+`SyntaxError: expected ':'`. Every line that opens a block (`for`, `while`, `if`, `elif`, `else`) must end with a colon. Because this is a syntax error, no line of the file runs.
+
+</details>
 
 ---
 
-## 🔍 Part 3: The 5-Step Debugging Method
+## 6. A Five-Step Debugging Method
 
-When your code doesn't work, **don't randomly change things.** Be a detective:
+**Debugging** is the process of finding the cause of a bug and fixing it. When code does not work, do not change things at random. Random changes can hide the original bug and introduce new ones. Follow these steps instead.
 
-### 1. 📖 Read the error (bottom line first)
-What type? Which line? Often that's enough.
+### Step 1: Read the error
 
-### 2. 🎯 Reproduce it
-What exact input makes it break? Can you make it break every time?
+Start with the last line of the traceback: the error type and message. Then go to the line number it reports. For crashes, this step alone often reveals the cause.
 
-### 3. 🖨️ Print the truth
-Add `print()` lines to see what your variables **really** contain — not what you *think* they contain.
+### Step 2: Reproduce the bug
+
+**Reproducing a bug** means finding the exact input or sequence of steps that makes it happen every time. A bug you can trigger on demand can be studied and, after the fix, re-tested. A bug that appears "sometimes" usually depends on an input you have not yet identified.
+
+### Step 3: Inspect the values
+
+The most common cause of a bug is a variable that holds a different value, or a different type, than you assume. **Print debugging** means adding temporary `print()` calls to see the actual values while the program runs:
 
 ```python
+prices = [500, "250", 120]
 total = 0
-for p in prices:
-    print(f"DEBUG: p={p!r}, type={type(p)}, total={total}")   # 👈 temporary
-    total += p
+for price in prices:
+    print(f"DEBUG: price={price!r}, type={type(price)}, total={total}")
+    total += price
+print(total)
 ```
 
-> 💡 `{p!r}` shows the "raw" value: `'500'` with quotes if it's a string, `500` without if it's a number. It's a magic tool for spotting type bugs.
+Output:
 
-### 4. ✂️ Shrink it
-Comment out parts until you find the **smallest** piece of code that still breaks.
+```
+DEBUG: price=500, type=<class 'int'>, total=0
+DEBUG: price='250', type=<class 'str'>, total=500
+Traceback (most recent call last):
+  File "C:\...\my-code\debug_demo.py", line 5, in <module>
+    total += price
+TypeError: unsupported operand type(s) for +=: 'int' and 'str'
+```
 
-### 5. 🦆 Explain it to a rubber duck
-Explain your code line by line, out loud, to anything — a duck, a mug, your cat.
-Halfway through you'll say *"…and then it adds… oh. OH."* 😅 This really works, and real engineers do it.
+The second debug line shows the cause immediately: one price is the string `'250'`, not the integer `250`.
 
-### Bugs with no error message (logic bugs) 😈
-
-The scariest bugs don't crash — they just give the **wrong answer**:
+The `!r` inside the braces is a **conversion flag**. It tells the f-string to display the value's **repr**: its unambiguous representation, written the way you would type it in code. Strings are shown with quotes, numbers without:
 
 ```python
-# Goal: average of the marks
+value = "500"
+print(f"{value}")
+print(f"{value!r}")
+print(f"{500!r}")
+```
+
+Output:
+
+```
+500
+'500'
+500
+```
+
+Without `!r`, the string `"500"` and the integer `500` look identical. With `!r`, the difference is visible. The repr also reveals hidden whitespace: `"Riya "` is displayed as `'Riya '`, with the trailing space inside the quotes.
+
+Prefix debug lines with `DEBUG:` so you can find and remove them easily once the bug is fixed.
+
+### Step 4: Reduce the problem
+
+Remove or comment out code until you have the smallest piece that still shows the bug. This is called a **minimal reproducible example**. It separates the cause from everything unrelated. It is also what you include when you ask for help, whether from a colleague, a forum or an AI assistant: a short example that reproduces the bug gets a precise answer.
+
+### Step 5: Explain the code aloud
+
+**Rubber duck debugging** means explaining your code, line by line, out loud, to any listener, even an object such as a rubber duck on your desk. Explaining forces you to state what each line actually does instead of what you intended it to do. The gap between the two is usually where the bug is. The technique is widely used by professional engineers.
+
+---
+
+## 7. Logic Errors
+
+A **logic error** produces a wrong result without raising any exception. It is harder to find than a crash, because Python gives you no traceback to start from.
+
+```python
+# Goal: print the average of the marks
 marks = [80, 90, 70]
 total = 0
 for m in marks:
     total += m
     average = total / len(marks)
-    print(average)        # 🐛 prints 3 times, and the first two are wrong!
+    print(average)
 ```
 
-The fix is indentation: calculate and print **after** the loop. To catch logic bugs, test with small inputs where **you already know the answer**.
+Output:
+
+```
+26.666666666666668
+56.666666666666664
+80.0
+```
+
+The program prints three values, and the first two are wrong. The cause is indentation: the average is calculated and printed **inside** the loop, before all marks have been added. The fix is to move those two lines out of the loop:
+
+```python
+total = 0
+for m in marks:
+    total += m
+average = total / len(marks)
+print(average)
+```
+
+Output:
+
+```
+80.0
+```
+
+To catch logic errors, test with small inputs for which you already know the correct answer. If you know the average of 80, 90 and 70 is 80, any other output reveals a bug immediately.
 
 ---
 
-## 🧠 Part 4: Week 1 Test (10 questions)
+## Common Errors
 
-Write your answers on paper first. Pass = **8/10**.
+These are the Week 1 bugs that beginners make most often.
 
-**1.** What does this print?
+| Code | Error | Cause | Fix |
+|---|---|---|---|
+| `age = input("Age: ")` then `age + 1` | `TypeError: can only concatenate str (not "int") to str` | `input()` always returns a string | `age = int(input("Age: "))` |
+| `total = 0` inside the loop | no error, wrong total | the accumulator is reset on every iteration | assign `total = 0` before the loop |
+| `if marks >= 60:` before `elif marks >= 90:` | no error, wrong branch | the first true condition wins, so the broader condition hides the narrower one | check the most specific condition first |
+| `while cmd != "q":` but the input is stored in `command` | infinite loop | the variable in the condition never changes | assign the input to the same variable the condition checks |
+| `counts[word] = 1` inside a counting loop | no error, every count is 1 | the old count is overwritten instead of increased | `counts[word] = counts.get(word, 0) + 1` |
+| `print(scores[len(scores)])` | `IndexError: list index out of range` | the last index is `len(scores) - 1` | `scores[-1]` |
+| `print(f"{value}")` while debugging a type problem | no error, but misleading output | `"5"` and `5` look identical | `print(f"{value!r}")` |
+
+---
+
+## Summary
+
+```python
+# Reading a traceback
+#   1. Last line: error type and message
+#   2. File and line number: where it happened
+#   3. Source line and ^ markers: which operation failed
+
+# SyntaxError / IndentationError -> nothing runs; fix the grammar
+# Runtime exception              -> earlier lines ran; the reported line failed
+
+# Common types: SyntaxError, IndentationError, NameError, TypeError,
+#               ValueError, IndexError, KeyError, AttributeError
+
+# Debugging method
+#   1. Read the error   2. Reproduce it   3. Print the values
+#   4. Reduce to a minimal reproducible example   5. Explain it aloud
+
+print(f"DEBUG: {value!r} {type(value)}")   # print debugging with repr
+
+# Logic errors: no traceback; test with inputs whose answer you already know
+```
+
+---
+
+## Self-Check: Week 1 Test
+
+This test covers all of Week 1. Write your answers on paper before opening the answers. Pass mark: 8 out of 10.
+
+**1.** What does this code print?
+
 ```python
 x = "3"
 y = 3
 print(x * y)
 ```
 
-**2.** What does this print?
+**2.** What does this code print?
+
 ```python
 n = 17
 if n % 2 == 0:
@@ -193,13 +462,15 @@ else:
     print("small odd")
 ```
 
-**3.** How many times does `"hi"` print?
+**3.** How many times is `"hi"` printed?
+
 ```python
 for i in range(2, 10, 3):
     print("hi")
 ```
 
-**4.** What is `nums` at the end?
+**4.** What is the value of `nums` at the end?
+
 ```python
 nums = [3, 1, 2]
 nums.append(5)
@@ -207,7 +478,8 @@ nums.sort(reverse=True)
 nums.pop()
 ```
 
-**5.** What does this print?
+**5.** What does this code print?
+
 ```python
 a = [1, 2]
 b = a
@@ -215,32 +487,37 @@ a.append(3)
 print(len(b))
 ```
 
-**6.** What's `d` at the end?
+**6.** What is the value of `d` at the end?
+
 ```python
 d = {}
 for ch in "banana":
     d[ch] = d.get(ch, 0) + 1
 ```
 
-**7.** What error, and why?
+**7.** Which exception is raised, and why?
+
 ```python
-price = float(input("Price: "))   # user types: abc
+price = float(input("Price: "))   # the user types: abc
 ```
 
-**8.** What does this print?
+**8.** What does this code print?
+
 ```python
 words = "the quick brown fox".split()
 print(words[-1][::-1].upper())
 ```
 
-**9.** Spot the bug: the program should stop when the user types "q", but it never stops.
+**9.** Find the bug. The program should stop when the user types `q`, but it never stops.
+
 ```python
 cmd = ""
 while cmd != "q":
     command = input("> ")
 ```
 
-**10.** What's printed?
+**10.** What does this code print?
+
 ```python
 s = {1, 2, 3}
 t = {2, 3, 4}
@@ -248,20 +525,21 @@ print(s & t, len(s | t))
 ```
 
 <details>
-<summary>👀 Answers</summary>
+<summary>Answers</summary>
 
-1. `333`
-2. `big odd`
-3. 3 times (i = 2, 5, 8)
-4. `[5, 3, 2]` (sorted `[5, 3, 2, 1]`, then `pop()` removes the last item, `1`)
-5. `3` — same list
-6. `{'b': 1, 'a': 3, 'n': 2}`
-7. `ValueError` — "abc" can't become a number
-8. `XOF`
-9. The input is saved in `command`, but the loop checks `cmd`. `cmd` never changes → infinite loop. Use the same name.
-10. `{2, 3} 4`
+1. `333`. Multiplying a string by an integer repeats the string.
+2. `big odd`. `17 % 2` is `1`, so the first condition is false; `17 > 10` is true, so the `elif` branch runs and the `else` is skipped.
+3. Three times. `range(2, 10, 3)` produces `2`, `5` and `8`.
+4. `[5, 3, 2]`. After `append`, the list is `[3, 1, 2, 5]`; after sorting in reverse it is `[5, 3, 2, 1]`; `pop()` removes the last item, `1`.
+5. `3`. `b = a` binds a second name to the same list, so the change made through `a` is visible through `b`.
+6. `{'b': 1, 'a': 3, 'n': 2}`. The counting pattern; keys appear in the order they were first added.
+7. `ValueError: could not convert string to float: 'abc'`. The argument is a string, which is the right type, but its value is not a number.
+8. `XOF`. `words[-1]` is `"fox"`, `[::-1]` reverses it to `"xof"`, and `.upper()` converts it to uppercase.
+9. The input is assigned to `command`, but the loop condition checks `cmd`. `cmd` never changes, so the condition is always true and the loop is infinite. Use the same variable name in both places.
+10. `{2, 3} 4`. The intersection is `{2, 3}`; the union is `{1, 2, 3, 4}`, which has four items.
 
 </details>
 
-**8+?** 🎉 Week 1 = DONE. Now go build the quiz game → [practice.md](practice.md)
-**Under 8?** Go back to the day of each wrong answer and redo just that part.
+With 8 or more correct answers, you have completed Week 1. Continue with [practice.md](practice.md).
+
+With fewer than 8, return to the lesson for each question you missed and redo that section before continuing.

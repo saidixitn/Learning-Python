@@ -1,217 +1,253 @@
-# Day 3 — Practice 💪
+# Day 3: Practice
 
-**Rules:** Type everything yourself · Try 20 min before opening a hint · No full answers here, only hints
-**Save each exercise** in `my-code/` as `ex1.py`, `ex2.py`, …
+## Instructions
 
-**🧪 Test every branch!** A program with `if/elif/else` isn't tested until you've run it with inputs that hit *every* path.
+- Type every program yourself. Do not copy and paste.
+- Attempt each exercise for at least 20 minutes before you open a hint.
+- No full solutions are provided. The hints point you in the right direction; the code is yours to write.
+- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
+- In the sample runs, the text after a prompt is what the user types.
+
+**Test every branch.** A program with `if`, `elif` and `else` is not tested until you have run it with inputs that reach every branch. For each exercise, choose test inputs for each branch, including the boundary values (for example, exactly `18` in an age check).
 
 ---
 
-## 🟢 Level 1 — Warm Up
+## Level 1: Fundamentals
 
-### Exercise 1: Even or odd 🎲
-Ask for a number. Print whether it's even or odd.
+### Exercise 1: Even or odd
+
+Ask the user for a whole number. Display whether it is even or odd.
 
 ```
 Number: 7
 7 is odd
 ```
 
-<details><summary>💡 Hint</summary>
+<details><summary>Hint</summary>
 
-An even number has remainder `0` when divided by 2. Which operator gives the remainder?
+An even number leaves a remainder of `0` when it is divided by 2. Which arithmetic operator returns the remainder?
 </details>
 
 ---
 
-### Exercise 2: Can I vote? 🗳️
-Ask for age. If 18 or more → "You can vote ✅", else → "Wait X more years ⏳" (show the actual number).
+### Exercise 2: Voting eligibility
+
+Ask the user for their age. If the age is 18 or more, display `You are eligible to vote.` Otherwise, display how many more years they must wait, with the actual number.
 
 ```
 Age: 15
-Wait 3 more years ⏳
+You can vote in 3 years.
 ```
 
-<details><summary>💡 Hint</summary>
+<details><summary>Hint</summary>
 
-The years left = 18 − age.
+The number of years remaining is `18 - age`. Make sure an age of exactly 18 counts as eligible.
 </details>
 
 ---
 
-### Exercise 3: Bigger number
-Ask for two numbers. Print the bigger one. If they're equal, say so.
+### Exercise 3: The larger number
+
+Ask the user for two numbers. Display the larger one. If the two numbers are equal, say so.
 
 ```
 First: 42
 Second: 42
-Both are equal 🤝
+Both numbers are equal.
 ```
 
-<details><summary>💡 Hint</summary>
+<details><summary>Hint</summary>
 
-You need 3 branches: `if`, `elif`, `else`.
+There are three possible outcomes, so you need three branches: `if`, `elif` and `else`.
 </details>
 
 ---
 
-## 🟡 Level 2 — Think
+## Level 2: Application
 
-### Exercise 4: Grade calculator 📝
-Ask for marks (0–100). Print the grade:
+### Exercise 4: Grade calculator
+
+Ask the user for marks between 0 and 100. Display the grade:
 
 | Marks | Grade |
 |---|---|
-| 90+ | A+ 🏆 |
-| 75–89 | A |
-| 60–74 | B |
-| 40–59 | C |
-| below 40 | Fail ❌ |
+| 90 and above | A+ |
+| 75 to 89 | A |
+| 60 to 74 | B |
+| 40 to 59 | C |
+| below 40 | Fail |
 
-Also: if marks are below 0 or above 100, print "Invalid marks 🤨" **instead**.
+If the marks are below 0 or above 100, display `Invalid marks` instead of a grade.
 
-<details><summary>💡 Hint 1</summary>
+```
+Marks: 82
+Grade: A
+```
 
-Check the invalid case **first**.
+<details><summary>Hint 1</summary>
+
+Check for invalid marks in the first branch.
 </details>
 
-<details><summary>💡 Hint 2</summary>
+<details><summary>Hint 2</summary>
 
-Go from the top grade down. Because `elif` stops at the first match, you only need `>=` in each check — not both ends of the range.
-</details>
-
----
-
-### Exercise 5: Login system 🔐
-Store a correct username and password in variables. Ask the user for both.
-- Both right → "Welcome back! 🎉"
-- Username right, password wrong → "Wrong password"
-- Username wrong → "User not found"
-
-The username should work **no matter the case or extra spaces** (`"  RIYA "` = `"riya"`). The password must match **exactly**.
-
-<details><summary>💡 Hint</summary>
-
-Clean the typed username with `.strip().lower()` before comparing. Don't clean the password — passwords are case-sensitive in real life.
+Test the grades from the highest to the lowest. Because only the first true branch runs, each `elif` needs only a `>=` comparison, not both ends of the range.
 </details>
 
 ---
 
-### Exercise 6: Leap year 📆
-Ask for a year. Print if it's a leap year.
+### Exercise 5: Login check
 
-**The real rule:**
-- divisible by 4 → leap year…
-- …**except** if divisible by 100 → not leap…
-- …**except** if divisible by 400 → leap after all!
+Store the correct username and password in variables. Ask the user for both, then display:
 
-Test with: `2024` (leap), `2023` (not), `1900` (not), `2000` (leap)
+- `Welcome back.` when both are correct
+- `Incorrect password` when the username is correct but the password is not
+- `User not found` when the username is incorrect
 
-<details><summary>💡 Hint 1</summary>
+The username check must ignore letter case and extra spaces, so `"  RIYA "` matches `"riya"`. The password must match exactly.
 
-"Divisible by 4" means `year % 4 == 0`.
-</details>
+<details><summary>Hint</summary>
 
-<details><summary>💡 Hint 2</summary>
-
-One way: check 400 first, then 100, then 4. Another way: one line using `and` / `or`. Try both!
+Normalise the typed username with `.strip().lower()` before comparing it. Do not normalise the password: passwords are case-sensitive in real systems.
 </details>
 
 ---
 
-## 🔴 Level 3 — Challenge
+### Exercise 6: Leap year
 
-### Exercise 7: Electricity bill ⚡
-Ask for units used. Calculate the bill using slabs (like real Indian electricity boards):
+Ask the user for a year. Display whether it is a leap year.
+
+The full rule:
+
+- A year divisible by 4 is a leap year,
+- except when it is divisible by 100, then it is not a leap year,
+- except when it is also divisible by 400, then it is a leap year.
+
+Test with: `2024` (leap year), `2023` (not a leap year), `1900` (not a leap year), `2000` (leap year).
+
+```
+Year: 1900
+1900 is not a leap year
+```
+
+<details><summary>Hint 1</summary>
+
+"Divisible by 4" means the remainder is zero: `year % 4 == 0`.
+</details>
+
+<details><summary>Hint 2</summary>
+
+There are two approaches. One uses an `if`/`elif` chain that tests 400 first, then 100, then 4. The other uses a single condition that combines `and` and `or`. Write both versions and check that they agree on all four test years.
+</details>
+
+---
+
+## Level 3: Challenge
+
+### Exercise 7: Electricity bill
+
+Ask the user for the number of units consumed. Calculate the bill using slab rates, as Indian electricity boards do:
 
 | Units | Rate |
 |---|---|
-| first 100 units | ₹3 per unit |
-| next 100 (101–200) | ₹5 per unit |
-| above 200 | ₹8 per unit |
+| first 100 units | Rs. 3 per unit |
+| next 100 units (101 to 200) | Rs. 5 per unit |
+| above 200 units | Rs. 8 per unit |
 
-Example: 250 units = 100×3 + 100×5 + 50×8 = **₹1,200**
+Example: 250 units = 100 x 3 + 100 x 5 + 50 x 8 = Rs. 1,200.
 
 ```
 Units used: 250
-Bill: ₹1,200.00
+Bill: Rs. 1,200.00
 ```
 
-Test with: 80, 100, 150, 250.
+Test with 80, 100, 150 and 250 units. The expected bills are Rs. 240.00, Rs. 300.00, Rs. 550.00 and Rs. 1,200.00.
 
-<details><summary>💡 Hint 1</summary>
+<details><summary>Hint 1</summary>
 
-Each slab only charges for the units *inside that slab*. For 150 units: 100 at ₹3, then 50 at ₹5.
+Each slab charges only for the units that fall inside it. For 150 units: the first 100 units at Rs. 3, then the remaining 50 units at Rs. 5.
 </details>
 
-<details><summary>💡 Hint 2</summary>
+<details><summary>Hint 2</summary>
 
-Handle 3 cases: `units <= 100`, `units <= 200`, and more. For the bigger cases, the lower slabs are always full (100×3 = 300, 100×5 = 500).
+Handle three cases: `units <= 100`, `units <= 200`, and everything above. In the higher cases, the lower slabs are always full, so their cost is fixed: 100 x 3 = 300 and 100 x 5 = 500.
 </details>
 
 ---
 
-### Exercise 8: Rock, Paper, Scissors ✊✋✌️
-Ask player 1 and player 2 for their choice (`rock`, `paper`, `scissors`). Print who wins or if it's a tie.
-If anyone types something else → "Invalid choice".
+### Exercise 8: Rock, Paper, Scissors
 
-<details><summary>💡 Hint 1</summary>
+Ask player 1 and player 2 for their choice: `rock`, `paper` or `scissors`. Display which player wins, or that the game is a tie. If either player types anything else, display `Invalid choice`.
 
-Handle the tie first. Then list the 3 ways player 1 can win. Everything else = player 2 wins.
+```
+Player 1: rock
+Player 2: scissors
+Player 1 wins
+```
+
+<details><summary>Hint 1</summary>
+
+Check for invalid input first, then for a tie. After that, write the three combinations in which player 1 wins. In every remaining case, player 2 wins.
 </details>
 
-<details><summary>💡 Hint 2</summary>
+<details><summary>Hint 2</summary>
 
-To check if a choice is valid: `choice in ("rock", "paper", "scissors")` gives True/False. (You'll learn the round brackets — tuples — on Day 5.)
+To test whether a choice is valid, use the membership operator: `choice in ("rock", "paper", "scissors")` returns `True` or `False`. The values in round brackets form a tuple, which you will study on Day 5.
 </details>
 
 ---
 
-## 🛠️ Mini Build: Movie Ticket Counter 🎬
+## Project: Movie Ticket Counter
 
-Build `my-code/movie_tickets.py` for a cinema.
+Write the program `my-code/movie_tickets.py` for a cinema called CineCity.
 
-**Prices:**
-| Who | Price |
-|---|---|
-| Kids (under 12) | ₹150 |
-| Adults (12–59) | ₹250 |
-| Seniors (60+) | ₹180 |
+**Base prices:**
 
-**Rules:**
-- [ ] Ask for age, show time (`morning` / `evening`), and seat (`normal` / `recliner`)
-- [ ] Morning shows: ₹50 off
-- [ ] Recliner seat: + ₹200
-- [ ] If the age is below 0 or above 120 → "Invalid age" and nothing else
-- [ ] Movie is rated **A** (adults only): anyone under 18 → "Sorry, this movie is 18+ 🔞"
-- [ ] Print a ticket receipt
+| Category | Age | Price |
+|---|---|---|
+| Child | under 12 | Rs. 150 |
+| Adult | 12 to 59 | Rs. 250 |
+| Senior | 60 and above | Rs. 180 |
 
-**Example run:**
+**Requirements:**
+
+- [ ] Ask for the age, the show time (`morning` or `evening`) and the seat type (`normal` or `recliner`)
+- [ ] Morning shows have a discount of Rs. 50
+- [ ] Recliner seats cost an extra Rs. 200
+- [ ] If the age is below 0 or above 120, display `Invalid age` and nothing else
+- [ ] The film is rated A (adults only): for anyone under 18, display `Sorry, this film is for viewers aged 18 and above.` and nothing else
+- [ ] Display a ticket receipt as in the sample run
+
+**Sample run:**
+
 ```
-🎬 CineCity — "Dragon Code" (A)
+CineCity - "Dragon Code" (Rated A)
 Age: 65
 Show (morning/evening): morning
 Seat (normal/recliner): recliner
 ------------------------------
-Base price (Senior) : ₹180
-Morning discount    : -₹50
-Recliner            : +₹200
+Base price (Senior) : Rs. 180
+Morning discount    : -Rs. 50
+Recliner            : +Rs. 200
 ------------------------------
-TOTAL               : ₹330
-🍿 Enjoy the movie!
+TOTAL               : Rs. 330
+Enjoy the film.
 ```
 
-**⭐ Bonus:** If the user types `Morning` or `  EVENING ` it should still work.
+Test at least these inputs: ages `-5`, `15`, `18`, `30`, `60` and `65`, with both show times and both seat types.
+
+**Optional extension:** Accept the show time and seat type in any letter case and with extra spaces, so that `Morning` and `  EVENING ` are both accepted.
 
 ---
 
-## 📝 Before You Finish Today
+## Completion Checklist
 
-- [ ] All 8 exercises done — and **every branch tested**
-- [ ] Movie ticket counter built
-- [ ] Quiz score 4/5 or better
-- [ ] Code pushed to GitHub
+- [ ] All 8 exercises completed, or attempted for 20 minutes each with the hints
+- [ ] Every branch of every exercise tested, including boundary values
+- [ ] Movie ticket counter project completed and tested
+- [ ] Self-Check in the lesson scored 4 out of 5 or better
+- [ ] Code committed and pushed to GitHub
 
-**Want feedback?** Tell Claude `Day 3 review` and paste your code.
+To get feedback, ask Claude for a "Day 3 review" and paste your code.
 
-➡️ **Tomorrow:** [Day 4 — Loops](../day-04-loops/lesson.md)
+Next: [Day 4: Loops](../day-04-loops/lesson.md)

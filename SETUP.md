@@ -1,73 +1,96 @@
-# 🛠️ Setup — Do This Once (15 minutes)
+# Setup
+
+Complete these steps once before Day 1. Total time: about 15 minutes.
 
 ## 1. Install Python
 
-1. Go to **python.org** → Downloads → get **Python 3.12 or newer**.
+1. Go to python.org, open **Downloads**, and download **Python 3.12 or newer**.
 2. Run the installer.
-3. ⚠️ **Tick the box "Add Python to PATH"** at the bottom of the first screen. (Most people miss this. Then nothing works.)
-4. Click **Install Now**.
+3. On the first screen, select **"Add Python to PATH"**. This option makes the `python` command available in the terminal. If you skip it, the command will not be found.
+4. Select **Install Now**.
 
-**Check it worked.** Open PowerShell and type:
+Verify the installation by opening PowerShell and running:
 
 ```powershell
 python --version
 ```
 
-You should see something like `Python 3.13.2`. ✅
+The output should show a version number, for example `Python 3.13.2`.
 
 ---
 
-## 2. Install VS Code (your code editor)
+## 2. Install VS Code
 
-1. Download from **code.visualstudio.com** and install.
-2. Open VS Code → click the **Extensions** icon on the left (4 small squares).
-3. Search **Python** → install the one by **Microsoft**.
+VS Code is a **code editor**: a program for writing and running code.
 
----
-
-## 3. ⚠️ Turn OFF AI autocomplete (very important)
-
-If VS Code has **GitHub Copilot** or any AI suggestion tool:
-
-- Click the Copilot icon at the bottom right → **Disable completions**.
-- Or go to Extensions → find Copilot → **Disable**.
-
-**Why?** If AI finishes your lines, *your brain stops learning*. For 30 days, every character is yours.
-You can turn it back on after Day 30.
+1. Download it from code.visualstudio.com and install it.
+2. Open VS Code and select the **Extensions** icon on the left sidebar.
+3. Search for **Python** and install the extension published by **Microsoft**.
 
 ---
 
-## 4. Open this folder in VS Code
+## 3. Disable AI Code Completion
 
-1. VS Code → **File → Open Folder** → choose `Documents\Learning-Python`.
-2. Open the terminal inside VS Code: **View → Terminal** (or press `` Ctrl + ` ``).
+If VS Code has GitHub Copilot or any other AI completion tool installed, disable it for the duration of this course:
+
+- Select the Copilot icon in the status bar and choose **Disable completions**, or
+- Open Extensions, find Copilot, and select **Disable**.
+
+**Reason:** when a tool completes your code, you skip the thinking that builds skill. You can enable it again after Day 30.
 
 ---
 
-## 5. Run your first file (test)
+## 4. Open the Course Folder
 
-1. In `week-1-basics/day-01-hello-python/my-code/`, make a file called `test.py`.
-2. Type:
+1. In VS Code, select **File > Open Folder** and choose `Documents\Learning-Python`.
+2. Open the integrated terminal with **View > Terminal** (shortcut: `` Ctrl + ` ``).
+
+To read any `.md` file in its formatted form, open it and press `Ctrl + Shift + V`.
+
+---
+
+## 5. Run a Test Script
+
+1. In `week-1-basics/day-01-hello-python/my-code/`, create a file named `test.py`.
+2. Enter:
+
    ```python
-   print("Setup done!")
+   print("Setup complete")
    ```
-3. In the terminal:
+
+3. In the terminal, run:
+
    ```powershell
    cd week-1-basics\day-01-hello-python\my-code
    python test.py
    ```
-4. You should see: `Setup done!` 🎉
+
+4. The terminal should display `Setup complete`.
 
 ---
 
-## 6. Save your work to GitHub (every day)
+## 6. Save Your Work to GitHub Daily
 
-At the end of each day, in the terminal from the main `Learning-Python` folder:
+At the end of each day, run these commands from the main `Learning-Python` folder:
 
 ```powershell
 git add .
-git commit -m "Day 1 done"
+```
+
+```powershell
+git commit -m "Complete Day 1"
+```
+
+```powershell
 git push
 ```
 
-That's it. You're ready → [Read HOW-TO-STUDY.md](HOW-TO-STUDY.md)
+| Command | Purpose |
+|---|---|
+| `git add .` | Stages all changed files, meaning they are selected for the next commit |
+| `git commit -m "..."` | Records a snapshot of the staged files with a message |
+| `git push` | Uploads your commits to GitHub |
+
+Note: this repository is public, so never put passwords or API keys in your code.
+
+Next: [HOW-TO-STUDY.md](HOW-TO-STUDY.md)

@@ -1,46 +1,62 @@
-# Day 6 — Practice 💪
+# Day 6: Practice
 
-**Rules:** Type everything yourself · Try 20 min before opening a hint · No full answers here, only hints
-**Save each exercise** in `my-code/` as `ex1.py`, `ex2.py`, …
+## Instructions
+
+- Type every line yourself. Do not copy and paste.
+- Attempt each exercise for 20 minutes before opening a hint.
+- No full solutions are provided. The hints point you in the right direction only.
+- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each file with `python ex1.py`.
 
 ---
 
-## 🟢 Level 1 — Warm Up
+## Level 1: Fundamentals
 
-### Exercise 1: My profile dict 🙋
-Make a dictionary about yourself with 5 keys (name, city, age, skills, goal). `skills` should be a **list**.
-Then:
-1. Print your name and your **first** skill
-2. Add a new key `"day"` with the value `6`
-3. Add a new skill to the skills list
-4. Print the whole dict, one `key: value` per line
+### Exercise 1: A profile dictionary
 
-<details><summary>💡 Hint</summary>
+Create a dictionary about yourself with five keys: `name`, `city`, `age`, `skills` and `goal`. The value of `skills` must be a **list**. Then:
 
-`me["skills"]` is a list, so you can call `.append()` on it. To print one per line, loop with `.items()`.
+1. Print your name and your **first** skill.
+2. Add a new key `"day"` with the value `6`.
+3. Append a new skill to the skills list.
+4. Print the whole dictionary, one `key: value` pair per line.
+
+<details>
+<summary>Hint</summary>
+
+`me["skills"]` evaluates to a list, so you can call `.append()` on it directly: the lookup returns the list, and the method is applied to that list. To print one pair per line, iterate over `.items()`.
+
 </details>
 
 ---
 
-### Exercise 2: Chai shop menu ☕
+### Exercise 2: Tea stall menu
+
 ```python
 menu = {"chai": 20, "coffee": 40, "samosa": 15, "maggi": 50}
 ```
-Ask the user what they want. If it's on the menu, print the price. If not → "Sorry, we don't have that 😔".
-Bonus: ask for quantity and show the total.
 
-<details><summary>💡 Hint</summary>
+Ask the user what they want. If the item is on the menu, print its price. If it is not, print `Sorry, that item is not on the menu.`
 
-Check with `in` first, or use `.get()` and check if the result is `None`. Clean the input with `.strip().lower()`.
+Extension: ask for a quantity and print the total price.
+
+<details>
+<summary>Hint</summary>
+
+Use a membership test with `in` first, or call `.get()` and check whether the result is `None`. Normalise the input with `.strip().lower()` so that `" Chai "` also matches.
+
 </details>
 
 ---
 
-### Exercise 3: Unique visitors 👥
+### Exercise 3: Unique visitors
+
 ```python
 visits = ["riya", "arjun", "riya", "sana", "arjun", "riya", "dev"]
 ```
-Print the total visits, the number of **unique** visitors, and their names sorted A–Z.
+
+Print the total number of visits, the number of **unique** visitors, and their names in alphabetical order.
+
+Expected output:
 
 ```
 Total visits: 7
@@ -48,17 +64,22 @@ Unique visitors: 4
 Names: ['arjun', 'dev', 'riya', 'sana']
 ```
 
-<details><summary>💡 Hint</summary>
+<details>
+<summary>Hint</summary>
 
-A set removes duplicates. `sorted()` works on sets too and gives you back a list.
+A set removes duplicates. `sorted()` accepts a set and returns a new list in sorted order.
+
 </details>
 
 ---
 
-## 🟡 Level 2 — Think
+## Level 2: Application
 
-### Exercise 4: Letter frequency 🔤
-Ask for a word or sentence. Count how many times each letter appears (ignore spaces, ignore case). Print them sorted from most to least common.
+### Exercise 4: Letter frequency
+
+Ask the user for a word or sentence. Count how many times each letter appears, ignoring spaces and ignoring case. Print the counts from most frequent to least frequent.
+
+Expected output:
 
 ```
 Text: Hello World
@@ -71,19 +92,24 @@ r: 1
 d: 1
 ```
 
-<details><summary>💡 Hint 1</summary>
+<details>
+<summary>Hint 1</summary>
 
-The counting pattern: `counts[ch] = counts.get(ch, 0) + 1`. Skip spaces with `continue`.
+Use the counting pattern: `counts[ch] = counts.get(ch, 0) + 1`. Skip spaces with `continue`. Convert the text to lowercase before counting.
+
 </details>
 
-<details><summary>💡 Hint 2</summary>
+<details>
+<summary>Hint 2</summary>
 
-To sort a dict by value, look at how the expense analyzer did it: `sorted(d.items(), key=lambda pair: pair[1], reverse=True)`.
+To sort a dictionary by its values, use the same approach as the expense analyzer in the lesson: `sorted(d.items(), key=lambda pair: pair[1], reverse=True)`. Letters with equal counts keep the order in which they first appeared, because `sorted()` is **stable**: it never reorders items that compare as equal.
+
 </details>
 
 ---
 
-### Exercise 5: Student report 🎓
+### Exercise 5: Student report
+
 ```python
 students = [
     {"name": "Riya", "marks": [88, 92, 79]},
@@ -91,28 +117,36 @@ students = [
     {"name": "Sana", "marks": [95, 98, 91]},
 ]
 ```
-For each student, print the name, the average (1 decimal), and "PASS" if the average is 60 or more, else "FAIL". Then print who the topper is.
+
+For each student, print the name, the average mark rounded to one decimal place, and `PASS` if the average is 60 or more, otherwise `FAIL`. Then print the name of the student with the highest average.
+
+Expected output:
 
 ```
 Riya   86.3  PASS
 Arjun  64.3  PASS
 Sana   94.7  PASS
-🏆 Topper: Sana
+Topper: Sana
 ```
 
-<details><summary>💡 Hint 1</summary>
+<details>
+<summary>Hint 1</summary>
 
-`student["marks"]` is a list → `sum(...) / len(...)`.
+`student["marks"]` is a list, so the average is `sum(...) / len(...)`. Use the format specifier `:.1f` for one decimal place and `:<6` to align the names.
+
 </details>
 
-<details><summary>💡 Hint 2</summary>
+<details>
+<summary>Hint 2</summary>
 
-To find the topper, keep track of the best average and the best name as you loop (like finding the longest word on Day 5).
+To find the topper, keep two variables, the best average so far and the matching name, and update both whenever you find a higher average. This is the same approach as finding the longest word on Day 5.
+
 </details>
 
 ---
 
-### Exercise 6: Skill gap checker 🧩
+### Exercise 6: Skill-gap checker
+
 ```python
 my_skills = {"python", "excel", "sql", "communication"}
 jobs = {
@@ -121,26 +155,33 @@ jobs = {
     "Backend Dev": {"python", "sql", "fastapi", "docker", "git"},
 }
 ```
-For each job, print how many skills you have, the match %, and what's missing.
+
+For each job, print how many of its required skills you have, the match percentage, and the skills that are missing.
+
+Expected output:
 
 ```
-Data Analyst: 3/4 match (75%) — missing: {'power bi'}
-AI Engineer: 1/5 match (20%) — missing: {'llm', 'rag', 'fastapi', 'docker'}
-Backend Dev: 2/5 match (40%) — missing: {'fastapi', 'docker', 'git'}
+Data Analyst: 3/4 match (75%), missing: {'power bi'}
+AI Engineer: 1/5 match (20%), missing: {'llm', 'rag', 'fastapi', 'docker'}
+Backend Dev: 2/5 match (40%), missing: {'fastapi', 'docker', 'git'}
 ```
-(Set order may differ — that's fine.)
 
-<details><summary>💡 Hint</summary>
+The order of items inside each printed set may differ on your computer. That is expected, because sets are unordered.
 
-Loop with `.items()`. For each job: `&` gives skills you have, `-` gives what's missing. `len()` works on sets.
+<details>
+<summary>Hint</summary>
+
+Iterate over `jobs.items()`. For each job, the intersection (`&`) gives the skills you have and the difference (`-`) gives the skills you lack. `len()` works on sets. The format specifier `:.0%` turns `0.75` into `75%`.
+
 </details>
 
 ---
 
-## 🔴 Level 3 — Challenge
+## Level 3: Challenge
 
-### Exercise 7: Reading an API response 🌦️
-This is what a real weather API sends back (simplified). **Don't change the data**, just read it.
+### Exercise 7: Reading an API response
+
+This is a simplified version of the data a weather API returns. Do not change the data; only read it.
 
 ```python
 weather = {
@@ -154,55 +195,69 @@ weather = {
 }
 ```
 
-Print:
+Expected output:
+
 ```
-📍 Hyderabad: 31.5°C, Sunny (humidity 40%)
-Mon: 22–33°C  ☀️
-Tue: 21–30°C  🌧️ carry an umbrella
-Wed: 20–28°C  🌧️ carry an umbrella
+Hyderabad: 31.5°C, Sunny (humidity 40%)
+Mon: 22-33°C  Dry
+Tue: 21-30°C  Rain likely, carry an umbrella
+Wed: 20-28°C  Rain likely, carry an umbrella
 Hottest day: Mon (33°C)
 ```
-Show 🌧️ + umbrella when rain chance is **50% or more**, otherwise ☀️.
 
-<details><summary>💡 Hint 1</summary>
+Print `Rain likely, carry an umbrella` when the rain chance is **50% or more**. Otherwise print `Dry`.
 
-`weather["current"]["temp_c"]` digs two levels deep. `weather["forecast"]` is a list you can loop over.
+<details>
+<summary>Hint 1</summary>
+
+`weather["current"]["temp_c"]` is a chained lookup two levels deep. `weather["forecast"]` is a list of dictionaries that you can iterate over.
+
 </details>
 
-<details><summary>💡 Hint 2</summary>
+<details>
+<summary>Hint 2</summary>
 
-For the hottest day, keep track of the highest `max` you've seen and which day it was.
+For the hottest day, keep track of the highest `max` value seen so far and the day it belongs to, and update both inside the loop.
+
 </details>
 
 ---
 
-### Exercise 8: Two-way translator 🔁
+### Exercise 8: Two-way translator
+
 ```python
 eng_to_hindi = {"hello": "namaste", "thanks": "dhanyavaad", "water": "paani", "friend": "dost"}
 ```
-1. Build a **reversed** dict (Hindi → English) using a loop.
-2. Ask the user for a sentence. Translate each word if you know it; keep it as-is if you don't. It should work in **both** directions.
+
+1. Build a **reversed** dictionary (Hindi to English) using a loop.
+2. Ask the user for a sentence. Translate each word you know and keep each unknown word unchanged. The translation must work in **both** directions.
+
+Expected output:
 
 ```
 Sentence: hello my dost
 Translated: namaste my friend
 ```
 
-<details><summary>💡 Hint 1</summary>
+<details>
+<summary>Hint 1</summary>
 
-To reverse: loop over `.items()` and do `new_dict[value] = key`.
+To reverse the dictionary, iterate over `.items()` and assign `new_dict[value] = key`. This works here because every value is unique; if two keys shared a value, one pair would be lost.
+
 </details>
 
-<details><summary>💡 Hint 2</summary>
+<details>
+<summary>Hint 2</summary>
 
-For each word: check the first dict, then the second, else keep the word. Collect the results in a list and `" ".join()` them.
+For each word, look it up in the first dictionary, then in the second, and otherwise keep the word as it is. Collect the results in a list and combine them with `" ".join()`.
+
 </details>
 
 ---
 
-## 🛠️ Mini Build: Contact Book App 📇
+## Project: Contact Book
 
-Build `my-code/contact_book.py`. Contacts are stored in a dict: **name → info dict**.
+Build `my-code/contact_book.py`. Store the contacts in a dictionary that maps each **name** to a **dictionary of details**:
 
 ```python
 contacts = {
@@ -210,9 +265,10 @@ contacts = {
 }
 ```
 
-**Menu:**
+The program shows this menu repeatedly until the user quits:
+
 ```
-📇 CONTACT BOOK
+CONTACT BOOK
 1. Add contact
 2. Search contact
 3. Update phone
@@ -222,41 +278,44 @@ contacts = {
 7. Quit
 ```
 
-**Must have:**
-- [ ] Names saved in lowercase, shown in Title Case (`riya` → `Riya`)
-- [ ] **Add:** if the name already exists → "Riya already exists"
-- [ ] **Search:** shows all details, or "Not found 🔍"
-- [ ] **Update / Delete:** handle names that don't exist (no crash!)
-- [ ] **Show all:** sorted A–Z, neatly lined up
-- [ ] **Stats:** total contacts, and how many contacts per city (counting pattern!)
-- [ ] Email is optional — if blank, show "—" (use `.get()`)
+### Requirements
 
-**Example run:**
+- [ ] Names are stored in lowercase and displayed in title case (`riya` is shown as `Riya`)
+- [ ] **Add:** if the name already exists, print `Riya already exists.` and do not overwrite it
+- [ ] **Search:** print all details of the contact, or `Not found.`
+- [ ] **Update phone** and **Delete:** handle names that do not exist without raising an exception
+- [ ] **Show all:** list contacts in alphabetical order, with the columns aligned
+- [ ] **Stats:** print the total number of contacts and the number of contacts per city (use the counting pattern)
+- [ ] Email is optional: if it is missing, display `-` (use `.get()` with a default value)
+
+### Sample run
+
 ```
 Choose: 6
-📊 3 contacts
+3 contacts
    Pune: 2
    Delhi: 1
 Choose: 2
 Name: RIYA
-👤 Riya
-   📞 98765-43210
-   📧 riya@mail.com
-   📍 Pune
+Name : Riya
+Phone: 98765-43210
+Email: riya@mail.com
+City : Pune
 ```
 
-**⭐ Bonus:** Search by **part** of a name: typing `ri` finds both `Riya` and `Rishi`.
-*(Hint: loop over the keys and use `in` on strings.)*
+### Extension
+
+Search by **part** of a name: typing `ri` finds both `Riya` and `Rishi`. Iterate over the keys and use the `in` operator on strings, which tests whether one string is a substring of another.
 
 ---
 
-## 📝 Before You Finish Today
+## Completion Checklist
 
-- [ ] All 8 exercises done (or tried for 20 min + hints)
-- [ ] Contact book built — and you tried to break it
-- [ ] Quiz score 4/5 or better
-- [ ] Code pushed to GitHub
+- [ ] All 8 exercises completed, or attempted for 20 minutes each with hints
+- [ ] Contact book built and tested with unexpected input (empty names, unknown names, repeated names)
+- [ ] Self-Check score of 4 out of 5 or better
+- [ ] Code committed and pushed to GitHub
 
-**Want feedback?** Tell Claude `Day 6 review` and paste your code.
+For a code review, send `Day 6 review` together with your code.
 
-➡️ **Tomorrow:** [Day 7 — Review Day + Quiz Game](../day-07-review/lesson.md)
+Next: [Day 7: Review, Exceptions and Debugging](../day-07-review/lesson.md)

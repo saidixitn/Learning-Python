@@ -1,37 +1,39 @@
-# 📅 Week 1 — Python Basics
+# Week 1: Python Fundamentals
 
-> This week you learn the 6 building blocks that **every** Python program is made of.
-> Instagram, Swiggy, ChatGPT — all of them use these same blocks, just a lot more of them.
+This week covers the fundamental building blocks of every Python program: variables, data types, conditional statements, loops, and the built-in collection types (lists, tuples, dictionaries and sets). Large applications are built from these same constructs, combined in greater number.
 
-## 🎯 By the end of this week you can…
+## Objectives
 
-- Write and run Python files from the terminal
-- Store any info in variables (names, prices, scores)
-- Do math and work with text
-- Make your program choose (`if`) and repeat (`for`, `while`)
-- Store collections of data in **lists** and **dictionaries**
-- Build small interactive terminal apps — on your own
+By the end of this week you will be able to:
 
-## 📚 Days
+- Write and run Python scripts from the terminal
+- Store values in variables and work with numbers and strings
+- Read and convert user input
+- Control the flow of a program with `if`, `elif` and `else`
+- Repeat actions with `for` and `while` loops
+- Store and process collections of data with lists, tuples, dictionaries and sets
+- Read error messages and debug programs methodically
 
-| Day | Topic | Real-world idea | You build |
+## Schedule
+
+| Day | Topic | Real-world context | Project |
 |---|---|---|---|
-| [1](day-01-hello-python/lesson.md) | Hello Python: `print`, variables | Your Instagram profile is just variables | 🪪 Profile card |
-| [2](day-02-numbers-text-input/lesson.md) | Numbers, text, `input` | Splitting a Zomato bill with friends | 🍕 Bill splitter |
-| [3](day-03-decisions/lesson.md) | `if` / `elif` / `else` | Swiggy's "free delivery above ₹199" | 🎬 Movie ticket counter |
-| [4](day-04-loops/lesson.md) | `for` / `while` loops | Your phone retrying the PIN | 🎲 Number guessing game |
-| [5](day-05-lists-tuples/lesson.md) | Lists & tuples | Your Spotify playlist | 🛒 Shopping list app |
-| [6](day-06-dicts-sets/lesson.md) | Dictionaries & sets | Your phone's contact list | 📇 Contact book app |
-| [7](day-07-review/lesson.md) | Review + reading errors | Debugging like a detective | 🧠 Quiz game |
+| [1](day-01-hello-python/lesson.md) | Output, variables, f-strings | A user profile stored as variables | Profile card |
+| [2](day-02-numbers-text-input/lesson.md) | Data types, operators, strings, input | Splitting a restaurant bill | Bill splitter |
+| [3](day-03-decisions/lesson.md) | Conditional statements | Delivery fee rules | Cinema ticket counter |
+| [4](day-04-loops/lesson.md) | `for` and `while` loops | Retrying a PIN entry | Number guessing game |
+| [5](day-05-lists-tuples/lesson.md) | Lists and tuples | A music playlist | Shopping list manager |
+| [6](day-06-dicts-sets/lesson.md) | Dictionaries and sets | A phone contact list | Contact book |
+| [7](day-07-review/lesson.md) | Review, exceptions and debugging | Diagnosing a broken program | Quiz game |
 
-## ✅ Week 1 Finish Line
+## Week 1 Completion Criteria
 
-You're ready for Week 2 when you can — **without help** — write a program that:
+You are ready for Week 2 when you can, without assistance, write a program that:
 
-- [ ] asks the user for input
+- [ ] reads input from the user
 - [ ] stores data in a list or dictionary
-- [ ] uses a loop to show a menu again and again
-- [ ] uses `if` / `elif` / `else` to handle choices
-- [ ] doesn't crash on silly input
+- [ ] uses a loop to display a menu repeatedly
+- [ ] uses `if`, `elif` and `else` to handle each menu choice
+- [ ] handles invalid input without crashing
 
-If all 5 are ✅ → Week 2. If not → redo the weak day (not the whole week!).
+If any item is not yet met, repeat the relevant day rather than the whole week.

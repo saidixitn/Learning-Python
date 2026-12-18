@@ -1,102 +1,148 @@
-# Day 1 — Hello, Python 👋
+# Day 1: Your First Programs, Variables and f-strings
 
-> Today you write your first real programs, and you learn the most-used idea in all of coding: **variables**.
+This lesson covers how Python runs your code, how to display output with `print()`, how to write comments, how to store values in variables, and how to build text from values with f-strings. Variables and output are part of every program you will ever write, so this lesson is the base for everything that follows.
 
-**⏱️ Time:** ~3 hours  **🎯 You'll learn:** what code is, `print()`, comments, variables, f-strings  **🛠️ You'll build:** a profile card
+**Time:** about 3 hours
+
+## Objectives
+
+By the end of this lesson you will be able to:
+
+- Explain what a program, a statement and the Python interpreter are
+- Write and run a Python script from the terminal
+- Use `print()` with multiple arguments and the `sep` and `end` keyword arguments
+- Write useful comments
+- Create and update variables, following Python naming rules
+- Combine text and values with f-strings
+
+## Key Terms
+
+| Term | Meaning | Example |
+|---|---|---|
+| **Program** | A set of instructions that a computer follows in order | a `.py` file |
+| **Script** | A file containing Python code, usually ending in `.py` | `hello.py` |
+| **Interpreter** | The program that reads your Python code and executes it line by line | the `python` command |
+| **Statement** | One complete instruction that Python executes | `print("Hi")` |
+| **Expression** | A piece of code that Python **evaluates** to produce a value | `3 + 4` evaluates to `7` |
+| **Value** | A piece of data | `42`, `"Riya"` |
+| **Literal** | A value written directly in the code | `"Hello"`, `250` |
+| **String** (`str`) | A sequence of characters (text), written in quotes | `"Pune"` |
+| **Function** | A named, reusable block of code that performs a task | `print` |
+| **Function call** | Running a function by writing its name followed by parentheses | `print("Hi")` |
+| **Argument** | A value you pass to a function inside the parentheses | `"Hi"` in `print("Hi")` |
+| **Keyword argument** | An argument passed with a name | `sep="-"` |
+| **Built-in function** | A function that comes with Python, ready to use | `print`, `len` |
+| **Comment** | Text after `#` that Python ignores; written for human readers | `# total includes GST` |
+| **Variable** | A name that refers to a value stored in memory | `age` |
+| **Assignment** | Binding a name to a value using `=` | `age = 24` |
+| **Identifier** | The name you give to a variable (or function, class, etc.) | `total_price` |
+| **Keyword** | A word reserved by Python for its own syntax; cannot be used as a name | `if`, `for`, `class` |
+| **f-string** | A string prefixed with `f` that can embed expressions inside `{ }` | `f"Hi {name}"` |
+| **Syntax** | The grammar rules of the language | a missing `)` is a syntax mistake |
 
 ---
 
-## 🧠 The Big Idea: Code Is a Recipe
+## 1. What a Program Is
 
-A recipe says:
-1. Boil water
-2. Add Maggi
-3. Wait 2 minutes
+A **program** is a list of instructions that a computer follows exactly, from top to bottom. The computer does not guess what you meant. It does precisely what is written.
 
-A computer is like a cook who is **super fast** but **zero smart**. It does *exactly* what you write, top to bottom, line by line. No guessing.
+Each complete instruction is called a **statement**. Python reads a script and executes its statements one after another. The software that does this reading and executing is called the **interpreter**. When you type `python hello.py` in the terminal, you are asking the interpreter to run the file `hello.py`.
 
-**Python** is the language you write the recipe in. It's popular because it reads almost like English. That's also why it's the #1 language for AI.
+Python is widely used in data science and artificial intelligence because its syntax is close to plain English and it has a large collection of libraries for these fields.
 
 ---
 
-## 1. Your First Program: `print()`
+## 2. Displaying Output with `print()`
 
-`print()` shows something on the screen.
+`print()` is a **built-in function**: it comes with Python and is always available. It displays values on the screen.
 
-Make a file `my-code/hello.py`, type this, and save:
+Create the file `my-code/hello.py`, type the following, and save it:
 
 ```python
-print("Hello, world!")
+print("Hello, world.")
 print("I am learning Python.")
-print("In 30 days I'll be dangerous. 😎")
+print("This is my first script.")
 ```
 
-Run it in the terminal (from inside `my-code`):
+Run it from the `my-code` folder:
 
 ```powershell
 python hello.py
 ```
 
 Output:
+
 ```
-Hello, world!
+Hello, world.
 I am learning Python.
-In 30 days I'll be dangerous. 😎
+This is my first script.
 ```
 
-**What just happened?**
+How it works:
 
-| Part | Meaning |
-|---|---|
-| `print` | a **function** — a built-in command that does a job (here: show text) |
-| `( )` | the brackets hold what you give to the function |
-| `"Hello, world!"` | a **string** — text inside quotes |
+| Part | Name | Meaning |
+|---|---|---|
+| `print` | function name | the function being called |
+| `( )` | parentheses | they perform the **function call** and hold the arguments |
+| `"Hello, world."` | string literal | the **argument**: the value given to the function |
 
-> 💡 Quotes can be `"double"` or `'single'`. Both work. Just use the same one at the start and end.
+A **string** is a sequence of characters. You can write a string with double quotes (`"text"`) or single quotes (`'text'`). The opening and closing quote must match.
 
-### print() can do more
+### Passing multiple arguments
+
+`print()` accepts any number of arguments, separated by commas. By default, it places a single space between them and a newline at the end.
 
 ```python
-print("Virat", "Kohli")              # two things → printed with a space between
-print("2026", "12", "18", sep="-")   # sep = what goes BETWEEN things
-print("Loading", end="...")          # end = what goes at the END (normally a new line)
-print("done!")
+print("Virat", "Kohli")
+print("2026", "12", "18", sep="-")
+print("Loading", end="...")
+print("done")
 ```
 
 Output:
+
 ```
 Virat Kohli
 2026-12-18
-Loading...done!
+Loading...done
 ```
 
-> 🤔 **Predict first:** What does `print("A", "B", "C", sep="")` print? Type it and check.
+`sep` and `end` are **keyword arguments**: arguments passed by name.
+
+| Keyword argument | Controls | Default value |
+|---|---|---|
+| `sep` | what is placed **between** the arguments | a single space `" "` |
+| `end` | what is placed **after** the last argument | a newline `"\n"` |
+
+`"\n"` is an **escape sequence** that represents a line break. Because the default `end` is `"\n"`, every `print()` normally starts a new line. Setting `end="..."` replaces that newline, so the next output continues on the same line.
+
+Before running it, predict the output of `print("A", "B", "C", sep="")`. Then run it and check.
 
 ---
 
-## 2. Comments: Notes for Humans
+## 3. Comments
 
-Anything after `#` is ignored by Python. It's a note for *you* (or your future teammate).
-
-```python
-# This program greets the user
-print("Welcome!")   # this line shows a welcome message
-```
-
-**Good comments explain WHY, not WHAT.**
+A **comment** begins with `#`. Python ignores everything from `#` to the end of the line. Comments are written for people who read the code, including you in the future.
 
 ```python
-# ❌ bad:  print the price
-# ✅ good: price includes 18% GST because the client asked for it
+# Calculates the delivery fee for an order
+print("Welcome")  # greeting shown on startup
 ```
 
-> 🔧 **Pro tip:** Comment out a line to "switch it off" while testing: `# print("debug")`
+A good comment explains **why** the code exists, not **what** it does. The code already shows what it does.
+
+```python
+# Poor: multiply price by 1.18
+# Good: prices include 18% GST, as required on customer invoices
+```
+
+You can also place `#` in front of a line to disable it temporarily while testing. This is called **commenting out** a line.
 
 ---
 
-## 3. Variables: Labelled Boxes 📦
+## 4. Variables and Assignment
 
-A **variable** is a box with a name tag. You put a value inside, and use the name to get it back.
+A **variable** is a name that refers to a value stored in the computer's memory. You create one with an **assignment statement**:
 
 ```python
 name = "Riya"
@@ -108,83 +154,106 @@ print(age)
 print(city)
 ```
 
-Read `name = "Riya"` as: **"put "Riya" into a box called `name`"**.
-The `=` sign does **not** mean "equal" like in math. It means **"store"**.
+Output:
 
-### 🌍 Real world: Your Instagram profile is just variables
+```
+Riya
+24
+Hyderabad
+```
+
+Read `name = "Riya"` as: "bind the name `name` to the value `"Riya"`."
+The `=` sign is the **assignment operator**. It does not mean "is equal to" as in mathematics. It means "store the value on the right under the name on the left." Python always evaluates the right-hand side first, then assigns the result to the name on the left.
+
+### Real-world example: a user profile
+
+Every application stores its data in variables. A social media profile could be represented like this:
 
 ```python
 username = "riya.codes"
 followers = 1520
 following = 310
 is_verified = False
-bio = "Learning Python 🐍 | Chai lover ☕"
+bio = "Learning Python. Based in Pune."
 ```
 
-Every app you use is full of variables like these. Instagram has *billions* of them.
+### Reassignment
 
-### Boxes can be changed
+A variable can be given a new value at any time. This is called **reassignment**. The old value is replaced.
 
 ```python
 followers = 1520
 print(followers)
 
-followers = 1521          # someone new followed you!
+followers = 1521
 print(followers)
 
-followers = followers + 1 # take the old value, add 1, store it back
+followers = followers + 1
 print(followers)
 ```
 
 Output:
+
 ```
 1520
 1521
 1522
 ```
 
-> 🧠 `followers = followers + 1` looks weird in math, but in Python it means:
-> **"take what's in the box, add 1, put the result back in the box."**
+The statement `followers = followers + 1` is read from right to left:
 
-### Copying a value
+1. Python evaluates the **expression** `followers + 1`. The current value is `1521`, so the result is `1522`.
+2. Python assigns `1522` to `followers`.
+
+This "read the old value, compute, store the new value" pattern is used constantly in programming.
+
+### Assigning one variable to another
 
 ```python
 a = 10
-b = a      # b gets a copy of the value 10
+b = a
 a = 99
-print(b)   # still 10!
+print(b)
 ```
 
-`b` took the value **at that moment**. Changing `a` later doesn't change `b`.
+Output:
+
+```
+10
+```
+
+`b = a` gives `b` the value that `a` had **at that moment** (`10`). Reassigning `a` afterwards does not change `b`.
 
 ---
 
-## 4. Naming Rules (Python will yell if you break these)
+## 5. Naming Rules and Conventions
 
-| ✅ Allowed | ❌ Not allowed | Why |
+The name of a variable is called an **identifier**. Python enforces these rules:
+
+| Rule | Valid | Invalid |
 |---|---|---|
-| `user_name` | `user name` | no spaces |
-| `price2` | `2price` | can't start with a number |
-| `_total` | `total-cost` | `-` means minus |
-| `city` | `class`, `if`, `for` | these are Python's own words |
+| Letters, digits and underscores only | `user_name` | `user-name`, `user name` |
+| Cannot start with a digit | `price2` | `2price` |
+| Cannot be a keyword | `city` | `class`, `if`, `for` |
+| Case-sensitive | `name` and `Name` are two different variables | |
 
-**Python style (called "snake_case"):** small letters, words joined by `_`
+A **keyword** is a word reserved by Python for its own syntax, such as `if`, `for`, `while`, `class`, `True` and `None`.
+
+Beyond the rules, Python has a style convention described in **PEP 8**, the official Python style guide. Variable names use **snake_case**: lowercase words joined by underscores.
 
 ```python
-total_price = 499      # ✅ Pythonic
-TotalPrice = 499       # works, but not Python style
-tp = 499               # works, but what is "tp"?? Use clear names.
+total_price = 499   # follows PEP 8
+TotalPrice = 499    # valid, but this style is reserved for class names
+tp = 499            # valid, but the meaning is unclear
 ```
 
-> ⚠️ Names are **case-sensitive**: `Name`, `name` and `NAME` are 3 different boxes.
+Choose names that describe the value. `total_price` is easier to understand than `tp` or `x`.
 
 ---
 
-## 5. f-strings: Mixing Text and Variables ✨
+## 6. f-strings: Building Text from Values
 
-You'll use this **every single day** as a programmer.
-
-Put an `f` before the quotes, and put variables inside `{ }`:
+An **f-string** (formatted string literal) is a string with the letter `f` before the opening quote. Inside it, any expression placed in curly braces `{ }` is evaluated and its result is inserted into the text.
 
 ```python
 name = "Riya"
@@ -194,108 +263,119 @@ print(f"{name} has {followers} followers")
 ```
 
 Output:
+
 ```
 Riya has 1520 followers
 ```
 
-You can even do math inside `{ }`:
+The braces can hold any expression, including calculations:
 
 ```python
 price = 250
-qty = 3
-print(f"Total: ₹{price * qty}")
+quantity = 3
+print(f"Total: Rs. {price * quantity}")
 ```
 
 Output:
+
 ```
-Total: ₹750
+Total: Rs. 750
 ```
 
-### Without f-strings (the old, messy way)
+### Comparison with concatenation
+
+Joining strings with `+` is called **concatenation**. It works only between strings, so numbers must first be converted with `str()`:
 
 ```python
-print("Total: ₹" + str(price * qty))   # works, but ugly and easy to break
+print("Total: Rs. " + str(price * quantity))
 ```
 
-f-strings are cleaner. Use them.
+This produces the same output but is harder to read and easier to get wrong. f-strings are the standard approach in modern Python.
 
 ---
 
-## 6. Putting It All Together
+## 7. Combined Example: A Formatted Report
 
 ```python
-# 🎮 Gamer profile card
+# Player summary for a game leaderboard
 player = "ShadowNinja"
 level = 42
 coins = 1500
 rank = "Diamond"
 
-print("=" * 30)                 # repeat "=" 30 times — a cool trick!
-print(f"🎮 Player : {player}")
-print(f"⭐ Level  : {level}")
-print(f"💰 Coins  : {coins}")
-print(f"🏆 Rank   : {rank}")
+print("=" * 30)
+print(f"Player : {player}")
+print(f"Level  : {level}")
+print(f"Coins  : {coins}")
+print(f"Rank   : {rank}")
 print("=" * 30)
 ```
 
 Output:
+
 ```
 ==============================
-🎮 Player : ShadowNinja
-⭐ Level  : 42
-💰 Coins  : 1500
-🏆 Rank   : Diamond
+Player : ShadowNinja
+Level  : 42
+Coins  : 1500
+Rank   : Diamond
 ==============================
 ```
 
-> 🤯 `"=" * 30` repeats the text 30 times. Try `"ha" * 5`.
+`"=" * 30` uses the `*` operator on a string. When a string is multiplied by an integer, Python **repeats** the string that many times. This is called string **repetition**. It is a quick way to draw lines in text output.
 
 ---
 
-## ⚠️ Common Mistakes (everyone makes these on Day 1)
+## Common Errors
 
-| Mistake | Error you'll see | Fix |
-|---|---|---|
-| `Print("hi")` | `NameError: name 'Print' is not defined` | Python is case-sensitive → `print` |
-| `print("hi)` | `SyntaxError: unterminated string literal` | close the quote → `"hi"` |
-| `print(name)` before `name = ...` | `NameError: name 'name' is not defined` | create the box **before** using it |
-| `print "hi"` | `SyntaxError` | brackets needed → `print("hi")` |
-| `print("Hi {name}")` | prints `{name}` literally | forgot the `f` → `f"Hi {name}"` |
-| `print(" hello")` with a space before `print` | `IndentationError` | lines must start at the left edge (for now) |
+These errors are normal on the first day. Learn to recognise them.
 
-> 🔨 **Break it on purpose:** Make each mistake above in a test file. Read the error. Now you'll recognize it forever.
+| Code | Error | Cause | Fix |
+|---|---|---|---|
+| `Print("hi")` | `NameError: name 'Print' is not defined` | Python is case-sensitive; `Print` does not exist | `print("hi")` |
+| `print("hi)` | `SyntaxError: unterminated string literal` | the closing quote is missing | `print("hi")` |
+| `print(name)` before `name = ...` | `NameError: name 'name' is not defined` | the variable is used before it is assigned | assign it first |
+| `print "hi"` | `SyntaxError` | a function call needs parentheses | `print("hi")` |
+| `print("Hi {name}")` | no error, but prints `{name}` literally | the `f` prefix is missing | `print(f"Hi {name}")` |
+| ` print("hi")` (leading space) | `IndentationError: unexpected indent` | a top-level statement must start at the left margin | remove the space |
+
+Practise deliberately: make each of these mistakes in a test file, run it, and read the error message. You will recognise these messages instantly from now on.
 
 ---
 
-## 📌 Cheat Sheet
+## Summary
 
 ```python
-print("text")                    # show text
-print("a", "b", sep="-")         # a-b
-print("no newline", end="")      # stay on same line
-# comment                        # ignored by Python
-name = "Riya"                    # create variable
-count = count + 1                # update variable
-print(f"Hi {name}!")             # f-string
-print("-" * 20)                  # repeat text
+print("text")                  # display a value
+print("a", "b", sep="-")       # a-b
+print("same line", end="")     # no newline at the end
+# comment                      # ignored by the interpreter
+name = "Riya"                  # assignment
+count = count + 1              # reassignment using the old value
+print(f"Hello, {name}")        # f-string
+print("-" * 20)                # string repetition
 ```
 
-Run a file: `python filename.py`
+Run a script: `python filename.py`
 
 ---
 
-## ✅ Quiz (no peeking — answer first, then open)
+## Self-Check
 
-**1.** What does this print?
+Answer each question before opening the answers.
+
+**1.** What does this code print?
+
 ```python
 x = 5
 x = x + 2
 print(x)
 ```
 
-**2.** Which variable name is **valid**? `my score` · `2nd_place` · `top_score` · `for`
+**2.** Which of these is a valid identifier: `my score`, `2nd_place`, `top_score`, `for`?
 
-**3.** What does this print?
+**3.** What does this code print?
+
 ```python
 a = "Hi"
 b = a
@@ -303,19 +383,19 @@ a = "Bye"
 print(b)
 ```
 
-**4.** What's wrong here? `print(f"I live in {City}")` when you wrote `city = "Pune"`
+**4.** The code `city = "Pune"` is followed by `print(f"I live in {City}")`. What happens, and why?
 
-**5.** What does `print("ab" * 3, end="!")` show?
+**5.** What does `print("ab" * 3, end="!")` display?
 
 <details>
-<summary>👀 Answers</summary>
+<summary>Answers</summary>
 
-1. `7`
-2. `top_score` (no spaces, can't start with a number, `for` is a Python word)
-3. `Hi` — `b` got the value before `a` changed
-4. `City` ≠ `city`. Names are case-sensitive → `NameError`
-5. `ababab!`
+1. `7`. The expression `x + 2` is evaluated with the current value `5`, and the result is reassigned to `x`.
+2. `top_score`. Identifiers cannot contain spaces, cannot start with a digit, and cannot be keywords.
+3. `Hi`. `b` received the value of `a` at the time of assignment.
+4. `NameError`. Identifiers are case-sensitive, so `City` and `city` are different names, and `City` was never assigned.
+5. `ababab!`. The string is repeated three times, and `end` replaces the newline with `!`.
 
 </details>
 
-**Score 4+?** 🎉 Go to → [practice.md](practice.md)
+Pass mark: 4 out of 5. Next: [practice.md](practice.md)
