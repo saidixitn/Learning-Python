@@ -158,7 +158,7 @@ def day_page(*, site, day, kind, rendered, prev, nxt):
     )
     meta = f'{ROMAN[week["num"]]}. {e(week["theme"])}'
     if rendered.runnable:
-        meta += f" &middot; {rendered.runnable} runnable examples"
+        meta += f" &middot; {rendered.runnable} runnable example{'' if rendered.runnable == 1 else 's'}"
     notice = ""
     if rendered.runnable:
         notice = (

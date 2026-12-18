@@ -1,5 +1,11 @@
 # Commit History
 
+## 2026-12-18 — Calmer heading sizes and spacing on day pages
+- What changed: The page title is a little smaller and less tightly spaced. Section titles ("Instructions", "5.2 Indexing") are now smaller than the page title and use a medium weight, with less empty space around them. The "Press Run" note uses the interface font instead of the reading font. There is more even spacing between the title, tabs and details line. "1 runnable examples" now reads "1 runnable example".
+- Why: The section titles were bigger than the page title, and the fonts and spacing clashed.
+- Files: site_builder/assets/style.css, site_builder/templates.py
+- Checked: 0 broken links. Checked the Day 1 practice page at desktop and 375px width, with no sideways scroll.
+
 ## 2026-12-18 — Terminal commands in the code panel
 - What changed: Blocks that hold only terminal commands now appear in the dark code panel, with a "Terminal" label and a Copy button. Examples are `pip install ...`, activating `.venv` and `python -c ...`. Comment lines such as "# Windows (PowerShell)" are shown in grey italics. Error messages and program output keep the light box.
 - Why: Commands looked like program output. They should look like code that you copy and run.
