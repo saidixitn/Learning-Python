@@ -1,0 +1,6 @@
+Python is a general-purpose programming language.
+It is widely used in data analysis, automation and artificial intelligence.
+
+Python code is easy to read because it uses indentation instead of braces.
+Many machine learning libraries, such as scikit-learn, are written for Python.
+Learning to read and write files is an essential step for any data project.

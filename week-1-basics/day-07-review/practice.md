@@ -289,4 +289,4 @@ When every item is checked, Week 1 is complete. At the start of the week you cou
 
 For a code review, send `Day 7 review` together with your quiz game.
 
-Next: Week 2, Structured Programs (functions, files, exception handling and classes).
+Next: [Week 2: Structured Programs](../../week-2-structured-programs/README.md), starting with [Day 8: Functions](../../week-2-structured-programs/day-08-functions/lesson.md).

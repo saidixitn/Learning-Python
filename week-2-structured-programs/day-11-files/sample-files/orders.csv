@@ -1,0 +1,9 @@
+order_id,customer,item,category,quantity,price
+1001,Riya,Paneer Tikka,food,2,180
+1002,Arjun,"Notebook, A4",stationery,5,45
+1003,Meera,Masala Dosa,food,3,90
+1004,Kabir,USB Cable,electronics,1,250
+1005,Riya,Gel Pen,stationery,10,12
+1006,Arjun,Veg Biryani,food,1,220
+1007,Meera,Earphones,electronics,1,799
+1008,Kabir,Filter Coffee,food,4,35

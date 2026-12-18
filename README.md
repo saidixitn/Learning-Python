@@ -11,9 +11,9 @@ By Day 30 you should be able to write Python programs on your own, analyse data,
 | Week | Theme | Outcome |
 |---|---|---|
 | [Week 1](week-1-basics/) | Python Fundamentals | Store data, make decisions, repeat actions, and build small command-line programs |
-| Week 2 (in progress) | Structured Programs | Functions, files, exceptions and classes: code that is organised and reusable |
-| Week 3 (in progress) | Professional Practices and Data | APIs, testing, NumPy and pandas |
-| Week 4 (in progress) | Visualisation, Machine Learning and Final Project | Matplotlib, Seaborn, scikit-learn, FastAPI, and a portfolio project |
+| [Week 2](week-2-structured-programs/) | Structured Programs | Functions, files, exceptions and classes: code that is organised and reusable |
+| [Week 3](week-3-professional-practices-data/) | Professional Practices and Data | APIs, testing, NumPy and pandas |
+| [Week 4](week-4-visualisation-ml-project/) | Visualisation, Machine Learning and Final Project | Matplotlib, Seaborn, scikit-learn, FastAPI, and a portfolio project |
 
 ---
 
@@ -28,13 +28,19 @@ Learning-Python/
 ├── commit_history.md    Record of every change to this repository
 ├── docs/
 │   └── STYLE-GUIDE.md   How the lessons are written
-└── week-1-basics/
-    ├── README.md        Week overview
-    └── day-01-hello-python/
-        ├── lesson.md    Notes: explanations, examples, key terms, self-check
-        ├── practice.md  Exercises with hints, and a project
-        └── my-code/     Your own code
+├── datasets/            CSV files used in Weeks 3 and 4
+├── week-1-basics/
+│   ├── README.md        Week overview
+│   └── day-01-hello-python/
+│       ├── lesson.md    Notes: explanations, examples, key terms, self-check
+│       ├── practice.md  Exercises with hints, and a project
+│       └── my-code/     Your own code
+├── week-2-structured-programs/
+├── week-3-professional-practices-data/
+└── week-4-visualisation-ml-project/
 ```
+
+**Libraries:** Week 1 needs only Python. On Day 12 you create a virtual environment and install the libraries used in Weeks 3 and 4 (NumPy, pandas, Matplotlib, Seaborn, scikit-learn, FastAPI and others). The lesson gives every step.
 
 Each day has the same three parts:
 

@@ -1,5 +1,11 @@
 # Commit History
 
+## 2026-12-18 — Weeks 2 to 4 written (Days 8–30)
+- What changed: Wrote all lessons and practice files for Days 8–30 in the same style as Week 1. Week 2: functions, comprehensions, exceptions, files, modules, virtual environment and Git setup, classes. Week 3: APIs, testing, generators and decorators, NumPy, pandas. Week 4: Matplotlib, Seaborn, an EDA project, scikit-learn, FastAPI, interview practice, and a two-day capstone. Added six practice datasets in datasets/ with a README, real chart images for the chart and ML days, and overview pages for Weeks 2–4. GLOSSARY.md was rebuilt and now has 676 terms. The project names in the week overviews match the practice files.
+- Why: Complete the full 30-day course before the learner installs anything. Day 12 teaches the install steps.
+- Files: README.md, GLOSSARY.md, datasets/*, week-1-basics/day-07-review/practice.md, week-2-structured-programs/**, week-3-professional-practices-data/**, week-4-visualisation-ml-project/**
+- Checked: Every lesson example was run (Python 3.13 with the pinned library versions) and the shown outputs match. Practice expected outputs were checked against reference solutions, which are not in the repo. No emojis; all links work.
+
 ## 2026-12-18 — Rewrite notes in a clear, professional style
 - What changed: Removed emojis and playful wording. Added correct Python terms, each defined the first time it appears, and a Key Terms table to each lesson. Added a writing style guide. Rewrote all of Week 1 (Days 1–7, lessons and practice), the main README, SETUP, HOW-TO-STUDY and the Week 1 overview. Added GLOSSARY.md with all 151 terms, each linked to the day it is taught. Currency now shows as "Rs." instead of the rupee symbol.
 - Why: The learner asked for proper technical vocabulary, explained clearly, with no fun-style text.

@@ -1,0 +1,41 @@
+restaurant_id,restaurant_name,city,cuisine,opened_year
+R001,Blue Plate Pizzeria,Bengaluru,Pizza,2012
+R002,Saffron Kitchen,Bengaluru,North Indian,2018
+R003,Green Handi,Bengaluru,Biryani,2021
+R004,Tandoor Idli Corner,Bengaluru,South Indian,2023
+R005,Lotus Bakehouse,Bengaluru,Desserts,2022
+R006,Royal Dragon Kitchen,Bengaluru,Chinese,2021
+R007,Green Burgers,Bengaluru,Fast Food,2014
+R008,Maple Oven,Bengaluru,Pizza,2024
+R009,Golden Rolls,Mumbai,Fast Food,2020
+R010,Red Chilli Pizzeria,Mumbai,Pizza,2019
+R011,Saffron Rasoi,Mumbai,North Indian,2021
+R012,Coastal Handi,Mumbai,Biryani,2016
+R013,Royal Tiffins,Mumbai,South Indian,2014
+R014,Urban Bakehouse,Mumbai,Desserts,2019
+R015,Green Noodle Bar,Mumbai,Chinese,2015
+R016,Saffron Bites,Mumbai,Fast Food,2012
+R017,Coastal Noodle Bar,Delhi,Chinese,2025
+R018,Tandoor Burgers,Delhi,Fast Food,2014
+R019,Street Slice,Delhi,Pizza,2016
+R020,Coastal Kitchen,Delhi,North Indian,2016
+R021,Maple Biryani House,Delhi,Biryani,2025
+R022,Copper Idli Corner,Delhi,South Indian,2023
+R023,Street Creamery,Delhi,Desserts,2014
+R024,Tandoor Noodle Bar,Delhi,Chinese,2025
+R025,Red Chilli Creamery,Hyderabad,Desserts,2020
+R026,Copper Wok,Hyderabad,Chinese,2016
+R027,Coastal Bites,Hyderabad,Fast Food,2017
+R028,Golden Pizzeria,Hyderabad,Pizza,2015
+R029,Green Rasoi,Hyderabad,North Indian,2017
+R030,Urban Handi,Hyderabad,Biryani,2018
+R031,Street Dosa House,Hyderabad,South Indian,2020
+R032,Royal Sweets,Hyderabad,Desserts,2022
+R033,Maple Dosa House,Pune,South Indian,2018
+R034,Saffron Sweets,Pune,Desserts,2017
+R035,Red Chilli Noodle Bar,Pune,Chinese,2023
+R036,Street Burgers,Pune,Fast Food,2021
+R037,Red Chilli Slice,Pune,Pizza,2025
+R038,Coastal Rasoi,Pune,North Indian,2012
+R039,Spice Dum Pot,Pune,Biryani,2024
+R040,Street Idli Corner,Pune,South Indian,2026
