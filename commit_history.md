@@ -8,7 +8,7 @@
 - Why: You asked for the main interview topics, with many pictures and real-world examples.
 - Files: dsa/topic-02-* to dsa/topic-15-* (lesson.md, practice.md, images/), site_builder/diagrams_dsa_02.py to diagrams_dsa_15.py
 - Checked:
-  - All 334 code examples in the 14 new lessons run and print the outputs shown.
+  - All 314 code examples in the 14 new lessons run and print the outputs shown.
   - Every practice "Expected output" was checked against worked solutions, which are not in the repo.
   - Every diagram passed the overlap check and was looked at.
   - The site builds 100 pages with 0 broken links.
