@@ -145,6 +145,8 @@ In practice, report at least one error in the target's unit (MAE or RMSE) and R2
 
 A card company processes 100 payments, of which 5 are fraudulent. The fraud is the **positive class**: the thing you are trying to detect, coded as 1. Normal payments are the **negative class**, coded as 0. When one class is much rarer than the other, the data has **class imbalance**.
 
+![100 card payments drawn as 100 dots: 95 normal and 5 fraudulent. A lazy model that always predicts normal is right for all 95 normal payments, so its accuracy is 0.95, but it misses all 5 frauds, so the share of fraud caught is 0.00.](images/accuracy-imbalance.svg)
+
 Consider a "model" that never flags anything. Continue in `metrics_demo.py`:
 
 ```python
@@ -246,7 +248,7 @@ A student who memorises last year's question paper word for word may score full 
 ![Three models on the same points. Underfitting: a straight line misses the curve. A good fit follows the trend. Overfitting: a wiggly line passes through every point, including the noise.](images/fit-curves.svg)
 
 - **Underfitting**: the model is too simple to capture the pattern. It scores poorly on training and test data alike.
-- **Overfitting**: the model memorises the training data, including its random noise. It scores very well on the training data and poorly on new data.
+- **Overfitting**: the model memorises the training data, including its random noise (chance variation that follows no real pattern, such as one flat that sold cheaply because the seller was in a hurry). It scores very well on the training data and poorly on new data.
 - A good fit: similar, reasonably high scores on both.
 
 To see this, use a **decision tree**: a model that predicts by asking a sequence of yes or no questions, such as "Is the area above 1,150 sq ft? Is the building older than 12 years?". Its `max_depth` setting limits how many questions it may ask in a row. A setting that you choose before training, rather than a value the model learns, is called a **hyperparameter**.
@@ -407,7 +409,7 @@ How it works:
 
 Why not fit the scaler on all 569 rows? Because the mean and standard deviation would then include the test rows. Information from the test set would reach the training process, and the test score would no longer be an honest measurement of unseen data. This is called **data leakage**. It is one of the most common and most serious mistakes in machine learning, because it produces scores that look excellent and then fail in production. The rule: **every `fit()` uses training data only.**
 
-Which models need scaling: models that use distances or gradual numerical steps (logistic regression, k-nearest neighbours, support vector machines, neural networks). Decision trees and random forests do not need it. Linear regression gives the same predictions with or without scaling, although scaling does make its coefficients comparable with each other.
+Which models need scaling: models that use distances or gradual numerical steps (logistic regression, and model types you will meet later such as k-nearest neighbours, support vector machines and neural networks). Decision trees and random forests do not need it. Linear regression gives the same predictions with or without scaling, although scaling does make its coefficients comparable with each other.
 
 ---
 
@@ -682,7 +684,7 @@ The eight original columns became 16 model inputs: 5 scaled numeric columns, 5 c
 
 ## 8. Cross-Validation
 
-In Day 25, Exercise 7, the same model scored anywhere from 0.129 to 0.295 depending on which rows ended up in the test set. One split gives one noisy measurement. There is a second problem: if you try many models and keep the one with the best test score, you have used the test set to make a decision, and its score is no longer an honest measurement.
+In Day 25's practice (Exercise 7), the same linear regression scored anywhere from 0.129 to 0.295 depending on which rows ended up in the test set. One split gives one noisy measurement. There is a second problem: if you try many models and keep the one with the best test score, you have used the test set to make a decision, and its score is no longer an honest measurement.
 
 ![Five-fold cross-validation. The data is cut into five folds. Each round, a different fold is the test set and the other four train the model. The five scores are averaged.](images/cross-val.svg)
 
@@ -747,7 +749,7 @@ Decision tree (depth 6)  mean R2 0.888  std 0.034
 Random forest            mean R2 0.924  std 0.027
 ```
 
-- The random forest has the highest mean R2.
+- The random forest has the highest mean R2. Random forest results can differ in the last digit between computers (for example 0.923 instead of 0.924), because of tiny differences in floating-point arithmetic.
 - The single decision tree has a similar mean to linear regression, but its standard deviation is almost four times larger: its quality depends much more on which rows it sees.
 - `n_estimators=200` is the number of trees. It is a hyperparameter.
 - This comparison used only the training data. The test set is still unseen and can give an honest final score in Section 10.
@@ -914,7 +916,7 @@ Notes:
 |---|---|---|---|
 | `encoder.transform(pd.DataFrame({"city": ["Jaipur"]}))` | `ValueError: Found unknown categories ['Jaipur'] in column 0 during transform` | a category not seen during `fit()` | `OneHotEncoder(handle_unknown="ignore")` |
 | `model.predict(df_without_furnishing)` on a pipeline | `ValueError: columns are missing: {'furnishing'}` | the new data lacks a column used in training | pass a DataFrame with every training column |
-| `Pipeline([StandardScaler(), LinearRegression()])` | `TypeError: cannot unpack non-iterable StandardScaler object` | each step must be a `(name, object)` tuple | `Pipeline([("scaler", StandardScaler()), ("model", LinearRegression())])` |
+| `Pipeline([StandardScaler(), LinearRegression()])`, then `fit()` | `TypeError: cannot unpack non-iterable StandardScaler object` | each step must be a `(name, object)` tuple | `Pipeline([("scaler", StandardScaler()), ("model", LinearRegression())])` |
 | `pipeline.named_steps["model"]` when the step is called `"regressor"` | `KeyError: 'model'` | the step name does not exist | use the exact name given when the pipeline was created |
 | `StandardScaler().transform(X_test)` | `sklearn.exceptions.NotFittedError: This StandardScaler instance is not fitted yet. Call 'fit' with appropriate arguments before using this estimator.` | `transform()` before `fit()` | `fit()` on the training data first, or use a pipeline |
 | `precision_score(y_true, y_pred)` with three classes | `ValueError: Target is multiclass but average='binary'. Please choose another average setting, one of [None, 'micro', 'macro', 'weighted'].` | precision for one positive class needs two classes | add `average="macro"` (or `"weighted"`) |

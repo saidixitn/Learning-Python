@@ -23,7 +23,7 @@ By the end of this week you will be able to:
 | [11](day-11-files/lesson.md) | File input and output (text, CSV, JSON) | Expense Tracker (saved to JSON, exported to CSV) |
 | [12](day-12-modules-venv-git/lesson.md) | Modules, packages, virtual environments and Git | Expense Tracker, Organised (package layout, virtual environment) |
 | [13](day-13-oop-part-1/lesson.md) | Object-oriented programming, part 1 | Bank Account System |
-| [14](day-14-oop-part-2-review/lesson.md) | Object-oriented programming, part 2, and review | Expense Tracker (rebuilt with classes) |
+| [14](day-14-oop-part-2-review/lesson.md) | Object-oriented programming, part 2, and Week 2 review | Expense Tracker (rebuilt with classes) |
 
 **Important:** Day 12 is where you create your virtual environment and install the libraries for Weeks 3 and 4. Complete its setup steps fully before moving on.
 
@@ -37,3 +37,5 @@ You are ready for Week 3 when you can, without assistance:
 - [ ] create and activate a virtual environment and install packages from `requirements.txt`
 - [ ] write a class with attributes, methods and a `__str__` method
 - [ ] commit and push your work with Git
+
+Start with [Day 8: Functions](day-08-functions/lesson.md).

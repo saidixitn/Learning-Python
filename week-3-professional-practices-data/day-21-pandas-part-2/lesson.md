@@ -1,6 +1,6 @@
 # Day 21: pandas, Part 2
 
-On Day 20 you explored the food orders dataset and found real problems: 24 spellings for five cities, 13 spellings for four payment methods, missing ratings and delivery times, duplicate rows, and dates stored as text. This lesson fixes all of them and then turns the clean data into answers. You will handle missing values, clean text with the `.str` accessor, convert data types, count values, summarise groups with `groupby()`, combine two tables with `merge()`, apply custom logic with `apply()`, build pivot tables, and save the result to a new CSV file. Data professionals often say that most of a project's time goes into cleaning. A machine learning model trained on dirty data learns the dirt, so this is the lesson that makes every later model trustworthy.
+On Day 20 you explored the food orders dataset and found real problems: 24 spellings for five cities, 13 spellings for four payment methods, missing ratings and delivery times, and dates stored as text. Today you will also find duplicate rows. This lesson fixes all of these problems and then turns the clean data into answers. You will handle missing values, clean text with the `.str` accessor, convert data types, count values, summarise groups with `groupby()`, combine two tables with `merge()`, apply custom logic with `apply()`, build pivot tables, and save the result to a new CSV file. Data professionals often say that most of a project's time goes into cleaning. A machine learning model trained on dirty data learns the dirt, so this is the lesson that makes every later model trustworthy.
 
 **Time:** about 3 hours
 
@@ -45,7 +45,7 @@ By the end of this lesson you will be able to:
 | **`to_csv()`** | A method that writes a DataFrame to a CSV file | `orders.to_csv(path, index=False)` |
 | **Data pipeline** | A fixed sequence of processing steps that turns raw data into clean, usable data | load, clean, check, save |
 
-Terms used here but taught earlier: *Series*, *DataFrame*, *index*, *`NaN`*, *`loc`*, *boolean indexing* and *Copy-on-Write* (Day 20), *vectorisation* (Day 18), *decorator* and timing code (Day 17), *type hints* and *docstrings* (Day 16), *lambda expression* (Day 9), *group-by aggregation* and the *counting pattern* (Day 6).
+Terms used here but taught earlier: *Series*, *DataFrame*, *index*, *`NaN`*, *`loc`*, *boolean indexing* and *Copy-on-Write* (Day 20), *vectorisation* (Day 18), *decorator* and timing code (Day 17), *type hints* and *docstrings* (Day 16), *lambda expression* (Day 5), *group-by aggregation* and the *counting pattern* (Day 6).
 
 ## Recall
 
@@ -110,6 +110,8 @@ Output:
 ---
 
 ## 2. Finding Missing Values
+
+![Four rows of orders, labels 0, 497, 498 and 499, with the columns delivery_minutes, rating and payment_method. rating is NaN in rows 497 and 498. isna() gives a grid of the same shape that is True exactly where a value is missing. .sum() counts the True values in each column: 0, 2 and 0 for these rows. On all 500 rows the counts are 9, 59 and 7.](images/isna-sum.svg)
 
 **`isna()`** returns a DataFrame of the same shape, with `True` wherever a value is missing. Summing it counts the `True` values in each column:
 
@@ -260,6 +262,8 @@ The first line would throw away 66 orders, including the 59 orders without a rat
 
 A **duplicate row** is identical to another row in every column. Duplicates usually come from an export or a sync job that ran twice. They inflate counts and revenue.
 
+![Rows 108 and 109 are identical: order 100109, 2026-01-23, Biryani, 258. Rows 149 and 150 are identical too: order 100149, 2026-02-01, Desserts, 373. duplicated() is False for the first copy and True for each later copy. drop_duplicates() keeps the first copy, rows 108 and 149, so 500 rows become 496.](images/drop-duplicates.svg)
+
 ```python
 print(orders.duplicated().sum())
 
@@ -336,7 +340,7 @@ pune           3
 Name: count, dtype: int64
 ```
 
-The count reports 24 distinct values. The fix is a chain of three operations:
+`orders["city"].nunique()` still reports 24 distinct values, as on Day 20. The fix is a chain of three operations:
 
 ```python
 orders["city"] = (
@@ -445,6 +449,8 @@ True
 ## 6. Converting Data Types
 
 A column with the wrong dtype causes quiet errors: dates that sort as text, numbers that cannot be added. Fix the types before you analyse.
+
+![The text "2026-01-03" has dtype str. pd.to_datetime() turns it into a real date, dtype datetime64, shown as 2026-01-03 00:00:00. The .dt accessor then reads its parts: .dt.month gives 1, .dt.day_name() gives Saturday, and .dt.day_of_week gives 5, so day_of_week >= 5 marks it as a weekend: True.](images/datetime-parts.svg)
 
 ### Dates with `pd.to_datetime()`
 
@@ -714,6 +720,8 @@ The orders table stores only a `restaurant_id` for each order. The restaurant na
 
 ![merge joins two tables on a shared key column. Orders has order_id and cust_id. Customers has cust_id and name. Matching rows on cust_id gives one table with order_id, cust_id and name.](images/merge.svg)
 
+![Inner join versus left join. orders has restaurant_id values R020, R030, R041 and R042. details lists R020 Coastal Kitchen and R030 Urban Handi but not R041 or R042. how="inner" keeps only matching keys, so the orders for R041 and R042 disappear without a warning: 472 of 496 rows. how="left" keeps every order and fills NaN where no restaurant matches: all 496 rows, 24 without a name.](images/join-types.svg)
+
 ```python
 restaurants = pd.read_csv(DATA_DIR / "restaurants.csv")
 
@@ -853,6 +861,8 @@ Grouping by `restaurant_id` together with `restaurant_name` and `city` keeps the
 
 Some rules are easier to express as a Python function than as a single expression. **`apply()`** calls a function on every value of a Series and collects the results into a new Series:
 
+![Calling apply(rating_label) on the rating column runs the function once for every value. 5.0 becomes Positive, a missing value becomes Not rated, 3.0 becomes Neutral and 2.0 becomes Negative. The results form the new column sentiment.](images/apply-each.svg)
+
 ```python
 def rating_label(rating: float) -> str:
     """Convert a 1-5 rating into a sentiment label."""
@@ -882,10 +892,10 @@ Name: count, dtype: int64
 
 How it works:
 
-- `apply(rating_label)` passes the function itself, without parentheses, as you did with `key=` functions on Day 6. pandas calls it once per value.
+- `apply(rating_label)` passes the function itself, without parentheses, as you did with `key=` functions on Day 5. pandas calls it once per value.
 - `pd.isna()` is the single-value version of `isna()`. The missing-value check comes first, because `NaN >= 4` would simply be `False` and the rating would be labelled `Negative` by mistake.
 
-For simple one-line rules, a lambda expression (Day 9) is enough:
+For simple one-line rules, a lambda expression (Day 5) is enough:
 
 ```python
 orders["value_band"] = orders["order_value"].apply(lambda value: "High" if value >= 500 else "Standard")
@@ -1022,6 +1032,8 @@ A pivot table is a group-by on two columns, laid out as a grid. `orders.groupby(
 
 ## 12. Saving Results with `to_csv()`
 
+![Top: orders.to_csv(path) also writes the index, so the file starts with an empty header cell and the numbers 0, 1 and so on, and reading it back adds an extra column called Unnamed: 0. Bottom: orders.to_csv(path, index=False) writes only the real columns, and reading it back gives the same columns as before.](images/csv-index.svg)
+
 **`to_csv()`** writes a DataFrame to a CSV file. Save generated files in an `output` folder next to your script, and create the folder if it does not exist:
 
 ```python
@@ -1145,7 +1157,7 @@ Bengaluru      70   Rs. 27,869   40.2 min    4.17
 How it works:
 
 1. `clean_orders()` takes the raw DataFrame and returns a new, cleaned one. Because of Copy-on-Write (Day 20), `raw` is never changed, so the function has no hidden side effects.
-2. `check_orders()` uses `assert` statements (Day 16) as data checks. If a future file contains a sixth city spelling, the script stops with a clear message instead of producing a wrong report.
+2. `check_orders()` uses `assert` statements (Day 16) as data checks. If a future file contains a sixth city spelling, the script stops with a clear message instead of producing a wrong report. Day 16 warned that `python -O` removes `assert` statements, so a production pipeline would use `if ...: raise ValueError(...)` instead; `assert` keeps this example short.
 3. `main()` connects the steps: load, clean, check, report. The `__name__` guard means that another script can run `from pipeline import clean_orders` without running the report.
 4. `format(row['revenue'], ',.0f')` formats the number with thousands separators, so that the whole text `Rs. 48,596` can then be right-aligned in a 12-character field.
 

@@ -34,8 +34,12 @@ By the end of this topic you will be able to:
 | **Bottom-up DP (tabulation)** | Filling a table from the smallest states up to the big one with loops | `for i in range(2, n + 1):` |
 | **DP table** | The list (or list of lists) that holds the answer for every state | `dp = [0] * (n + 1)` |
 | **`functools.lru_cache`** | A decorator from the standard library that memoises a function for you | `@lru_cache(maxsize=None)` |
+| **Cache hit, cache miss** | A hit is a call answered from the saved answers; a miss is one that must be computed | `CacheInfo(hits=88, misses=91, ...)` |
 | **Space optimisation** | Keeping only the last row or last few values of the table, because older ones are never read again | two variables instead of a list |
 | **Subsequence** | Items taken from a sequence in their original order, not necessarily next to each other | `"ace"` is a subsequence of `"abcde"` |
+| **Longest common subsequence (LCS)** | The longest subsequence that two sequences share | `"HOSE"` for `"HOUSE"` and `"HORSE"` |
+| **Diff** | A list of the items kept, removed and added between two versions | `git diff` |
+| **Longest increasing subsequence (LIS)** | The longest subsequence whose items get strictly bigger | `2, 3, 7, 18` |
 | **Edit distance** | The fewest single-letter inserts, deletes and replaces that turn one word into another | `"horse"` to `"ros"` is 3 |
 | **0/1 knapsack** | Choosing items, each taken whole or not at all, to get the most value within a weight limit | packing a backpack for a trip |
 | **Reconstruction** | Walking back through a filled table to find which choices gave the best answer | which coins make 6 |
@@ -98,7 +102,7 @@ Output:
 [(0, 9), (1, 6), (2, 4), (3, 2), (4, 1), (5, 1), (6, 1)]
 ```
 
-The answer is 2 coins (3 + 3). But amount 0 was worked out 9 times and amount 1 six times, for a target of only 6. For a target of 60 the repeats run into the billions. DP removes them: each amount is solved once and saved.
+The answer is 2 coins (3 + 3). But amount 0 was worked out 9 times and amount 1 six times, for a target of only 6. For a target of 60 the repeats run into the trillions. DP removes them: each amount is solved once and saved.
 
 DP is not a data structure. It is a way of organising work so that each subproblem is solved once. The rest of this topic shows the two ways to organise it, top-down and bottom-up, and then uses them on the classic interview problems.
 
@@ -275,7 +279,7 @@ Time: O(n). Space: **O(1)**. This trick works in many DP problems: when the recu
 
 ## 5. The 5-Step DP Recipe
 
-Every DP problem in this topic is solved with the same five questions. Answer them in order, in comments, before writing any code. Interviewers love hearing them aloud.
+Every DP problem in this topic is solved with the same five questions. Answer them in order, in comments, before writing any code. Saying them aloud in an interview shows the interviewer how you think.
 
 ![The five steps of the DP recipe, with climbing stairs as the example. 1 State: dp[i] is the number of ways to reach stair i. 2 Choice: the last move was 1 step or 2 steps. 3 Recurrence: dp[i] = dp[i-1] + dp[i-2]. 4 Base cases: dp[0] = 1 and dp[1] = 1. 5 Order: i from 2 up to n, and the answer is dp[n].](images/dp-recipe.svg)
 
@@ -826,7 +830,7 @@ One pallet in the middle cuts the routes from 10 to 4. This is the same grid you
 
 ## 13. Longest Increasing Subsequence
 
-A runner logs her 5 km times each week. A coach wants the longest stretch of weeks, not necessarily one after the other, in which each chosen run was better than the one before. In numbers: find the length of the **longest strictly increasing subsequence** (LIS) of a list. For `[10, 9, 2, 5, 3, 7, 101, 18]` one answer is `2, 3, 7, 18`, length 4.
+A runner logs the length of her longest run each week, in kilometres. A coach wants the longest stretch of weeks, not necessarily one after the other, in which each chosen run was longer than the one before. In numbers: find the length of the **longest strictly increasing subsequence** (LIS) of a list. For `[10, 9, 2, 5, 3, 7, 101, 18]` one answer is `2, 3, 7, 18`, length 4.
 
 ![The list 10, 9, 2, 5, 3, 7, 101, 18 with its dp values below: 1, 1, 1, 2, 2, 3, 4, 4. dp[i] is the longest increasing run that ends at item i. Arrows link 2, 5, 7 and 101, an increasing subsequence of length 4. For item 7 the function looks back at the smaller earlier items 2, 5 and 3 and takes 1 plus the best, 2, to get 3.](images/dp-lis.svg)
 
@@ -1059,12 +1063,13 @@ dp = [[0] * (m + 1) for _ in range(n + 1)]   # 2-D table: one fresh list per row
 dp[i] = dp[i-1] + dp[i-2]                          # stairs, Fibonacci        O(n)
 dp[i] = max(dp[i-1], dp[i-2] + money[i])           # house robber             O(n)
 dp[a] = min(dp[a-c] + 1 for c in coins if c <= a)  # fewest coins             O(amount x k)
-for c in coins: for a in range(c, A+1): ways[a] += ways[a-c]   # count ways (coins outside!)
+for c in coins:                                   # count ways: coins in the OUTER loop
+    for a in range(c, A + 1): ways[a] += ways[a-c] # O(amount x k)
 dp[i][w] = max(dp[i-1][w], v + dp[i-1][w-wt])      # 0/1 knapsack             O(n x W)
 dp[i][j] = dp[i-1][j-1] + 1 if match else max(up, left)        # LCS        O(m x n)
 dp[i][j] = dp[i-1][j-1] if match else 1 + min(diag, up, left)  # edit dist  O(m x n)
 dp[r][c] = dp[r-1][c] + dp[r][c-1]                 # grid paths               O(r x c)
-dp[i] = 1 + max(dp[j] for j < i if a[j] < a[i])    # LIS, answer is max(dp)   O(n^2)
+dp[i] = 1 + max((dp[j] for j in range(i) if a[j] < a[i]), default=0)   # LIS: answer max(dp), O(n^2)
 
 # Time = states x work per state. Only last row needed? Keep one row: less space.
 ```

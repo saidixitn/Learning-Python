@@ -308,6 +308,8 @@ Read the shape `(2, 2, 3)` from left to right: 2 weeks, each containing 2 shops,
 
 A NumPy array is **homogeneous**: every element has the same type. This is what makes it fast, because NumPy never has to check the type of each element.
 
+![Every element of an array gets one dtype. An array made from 1, 2 and 3.5 mixes integers and a float, so all become float64: 1., 2. and 3.5. An array made from 4, the string "5" and 3 contains one string, so all become strings '4', '5' and '3' with dtype <U21. amounts.astype(int) on 99.9, 149.5 and 10.2 cuts off the decimals, giving 99, 149 and 10; calling np.round first gives 100, 150 and 10.](images/dtype-upcast.svg)
+
 ```python
 whole = np.array([1, 2, 3])
 mixed = np.array([1, 2, 3.5])
@@ -411,6 +413,8 @@ Common dtypes:
 
 Typing every value is impractical for large arrays. **Creation functions** build arrays from a description.
 
+![Four creation functions drawn as grids. np.zeros(5) is one row of five 0. values. np.ones((2, 3)) is 2 rows and 3 columns of 1. values. np.full((2, 4), 7) is 2 rows and 4 columns of 7. np.eye(3) is a 3 by 3 identity matrix: 1. on the diagonal and 0. everywhere else.](images/creation-functions.svg)
+
 ```python
 print(np.zeros(5))
 print(np.ones((2, 3)))
@@ -434,7 +438,7 @@ Output:
 - `np.zeros(5)` creates five zeros. Zeros are `float64` by default.
 - For two or more dimensions, the shape is passed as **one tuple**: `np.ones((2, 3))`, not `np.ones(2, 3)`.
 - `np.full(shape, value)` fills an array with any value.
-- `np.eye(3)` creates an identity matrix: ones on the diagonal and zeros elsewhere. It appears in linear algebra and in machine learning code.
+- `np.eye(3)` creates an identity matrix (a matrix is a 2-D grid of numbers): ones on the diagonal and zeros elsewhere. It appears in linear algebra and in machine learning code.
 
 ### Number ranges: `np.arange()` and `np.linspace()`
 
@@ -577,7 +581,7 @@ Output:
 
 `np.log()` is the natural logarithm. `np.round(array, 2)` rounds every element to two decimal places.
 
-Real-world AI example: many classification models end with the **sigmoid function**, `1 / (1 + e^(-z))`, which turns any number into a value between 0 and 1 that can be read as a probability. With NumPy, the formula works on many scores at once:
+Real-world AI example: many classification models end with the **sigmoid function**, `1 / (1 + e^(-z))`, where `e` is the mathematical constant 2.718... and `z` is the model's raw score. The function turns any number into a value between 0 and 1 that can be read as a probability. With NumPy, the formula works on many scores at once:
 
 ```python
 scores = np.array([-2.0, 0.0, 2.0, 5.0])
@@ -629,6 +633,8 @@ Output:
 ## 7. Indexing and Slicing 1-D Arrays
 
 Indexing and slicing work as they do for lists (Day 5).
+
+![Top: weekend, a slice of week from position 5 onwards, is a view. It looks at the last two cells of week, so setting the first element of weekend to 0 also changes week at position 5 from 12000 to 0. Bottom: the same slice followed by .copy() gets its own two cells, so setting its first element to 0 changes only the copy, and week still holds 12000.](images/view-vs-copy.svg)
 
 Real-world example: daily step counts from a fitness tracker for one week, Monday to Sunday.
 
@@ -734,6 +740,8 @@ Rule: slicing creates a view; fancy indexing and boolean masks (section 9) creat
 In a 2-D array, you give one index per axis, separated by a comma: `array[row, column]`.
 
 ![The marks array as a grid of 4 rows and 3 columns. marks[0, 2] is row 0, column 2, the value 92, shown shaded. marks[1] is the whole of row 1: 64, 70 and 58, shown with a dashed outline.](images/index-2d.svg)
+
+![Two selections from the 4 by 3 marks array. With a colon for the rows and 0 for the column, marks gives all rows of column 0: the Maths column 78, 64, 88 and 55. With the slices 1:3 for the rows and 0:2 for the columns, it gives rows 1 and 2 and columns 0 and 1: the 2 by 2 block 64, 70, 88 and 91. A colon on its own means everything along that axis.](images/slice-2d.svg)
 
 ```python
 marks = np.array([
@@ -945,6 +953,8 @@ This pattern, "select the rows where a column meets a condition", is the most co
 
 The program below computes the sum of the squares of the numbers 0 to 999,999 in three ways and times each with `time.perf_counter()`.
 
+![Why NumPy is faster. A list stores references to separate Python objects scattered across memory, and Python checks the type of each one. A NumPy array stores the numbers side by side in one block with one dtype, int64, and loops over them in compiled C. Sample times for the sum of squares of one million numbers: for loop 89.41 ms, list comprehension 70.58 ms, NumPy 2.56 ms.](images/contiguous-memory.svg)
+
 ```python
 import time
 
@@ -998,6 +1008,8 @@ Rule for the rest of the course: if you are about to write a `for` loop over the
 ## 11. Combined Example: Delivery Time Report
 
 A food delivery company records the delivery time (minutes) and distance (km) for twelve orders. A time of `-1` means the tracking device failed. The program cleans the data and reports on it without a single loop over the data.
+
+![Three parallel arrays, order_ids, minutes and distance_km, where each position is one order. The mask valid = minutes > 0 is False only for order 106, whose time is -1. Applying the same mask to all three arrays removes position 5 from each, so the arrays stay aligned and 11 of 12 orders are kept.](images/parallel-mask.svg)
 
 ```python
 order_ids = np.arange(101, 113)

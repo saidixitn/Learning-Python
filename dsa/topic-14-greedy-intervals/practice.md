@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `DSA topic 14 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 14 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
 - Treat every exercise as an interview question. Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
 - For every greedy exercise, also write the greedy choice in one sentence, and try to break it with a small input before you code it.
@@ -274,7 +274,7 @@ Build the core of a meeting-room booking tool for one office day. Create `my-cod
 - [ ] `rooms_needed(bookings)` uses a sweep line and returns the fewest rooms for a list of `(name, start, end)` bookings with `"HH:MM"` times. A booking ending at 10:00 frees its room for one starting at 10:00.
 - [ ] `assign_rooms(bookings)` handles bookings by start time and gives each the **lowest-numbered free room**, opening room `k + 1` when rooms 1 to `k` are all busy. It returns a dictionary from room number to the bookings in that room, in time order.
 - [ ] `common_free(calendars, day_start, day_end, length)` takes a dictionary of people's busy times and returns every slot of at least `length` minutes when **everyone** is free
-- [ ] A report prints the rooms needed, each room's schedule, and the free slots for 45 and 90 minutes
+- [ ] A report prints the rooms needed, each room's schedule, and the free slots for 45 and 90 minutes in a working day from `"09:00"` to `"17:00"`
 - [ ] A comment gives the time complexity of each function
 
 Use this data:

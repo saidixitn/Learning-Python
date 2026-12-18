@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `Day 17 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 17 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
 - Every function you write today must have type hints and a docstring (Day 16). Every decorator must use `@wraps`.
 - Times measured with `time.perf_counter()` will differ on your computer.
@@ -61,7 +61,7 @@ Keep a counter `n` that starts at 1. Use a `while` loop whose condition checks `
 orders = [("Pune", 450), ("Delhi", 1200), ("Pune", 300), ("Mumbai", 800), ("Delhi", 150)]
 ```
 
-Produce each line below with a single expression that uses a generator expression. Do not create any list, and do not write a `for` statement on its own line.
+Produce each line below with a single expression that uses a generator expression. Do not create any list, and do not write a `for` statement on its own line. "Big orders" are orders above 500; the last line lists their cities in the order they appear.
 
 Expected output:
 
@@ -238,7 +238,7 @@ def fetch_quote(symbol: str) -> float:
 print("Quote:", fetch_quote("ACME"))
 ```
 
-Then decorate a second function, `bad_input(symbol)`, that always raises `ValueError("symbol must not be empty")`. Call it inside `try`/`except ValueError` and print the error.
+Then decorate a second function, `bad_input(symbol)`, with the same `@retry(...)` line. It always raises `ValueError("symbol must not be empty")`. Call it inside `try`/`except ValueError as error:` and print `f"ValueError: {error}"`. Because `ValueError` is not in the `exceptions` tuple, it must not be retried, so no retry message appears.
 
 Expected output:
 

@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `DSA topic 10 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 10 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
 - Treat every exercise as an interview question. Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
 - Draw the tree on paper first. Circles for nodes, lines for edges, and write what each recursive call returns next to its node.

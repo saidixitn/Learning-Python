@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `Day 16 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 16 review`.
 - Save each exercise in `my-code/`. From Exercise 3 onward, each exercise has two files: the module (for example `temperature.py`) and its test file (`test_temperature.py`).
 - Activate your virtual environment and install pytest if you have not already: `pip install pytest==9.2.0`.
 - Run tests from inside `my-code/` with `python -m pytest`. To run one file only: `python -m pytest -q test_temperature.py`.
@@ -282,12 +282,12 @@ FAILED test_bill.py::test_even - assert 1200.0 == 300.0
 FAILED test_bill.py::test_tip - assert 1025.0 == 275.0
 FAILED test_bill.py::test_three - assert 999.0 == 333.0
 FAILED test_bill.py::test_round - assert 100.0 == 33.33
-FAILED test_bill.py::test_zero_people - ZeroDivisionError: float division by ...
+FAILED test_bill.py::test_zero_people - ZeroDivisionError: division by zero
 FAILED test_bill.py::test_negative_total - Failed: DID NOT RAISE ValueError
 6 failed in 0.02s
 ```
 
-(Your test names may differ.) Now use the failure messages to find and fix every bug, add type hints, and run the tests until all six pass.
+(Your test names may differ. On Python 3.13 or older the zero-people line says `float division by zero`; Python 3.14 and the website's Run button say `division by zero`.) Now use the failure messages to find and fix every bug, add type hints, and run the tests until all six pass.
 
 <details><summary>Hint 1</summary>
 

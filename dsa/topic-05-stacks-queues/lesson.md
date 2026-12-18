@@ -39,11 +39,12 @@ By the end of this topic you will be able to:
 | **Monotonic stack** | A stack kept in increasing or decreasing order by popping items that break the order | next greater element |
 | **Monotonic deque** | A deque kept in order, with old items also leaving from the front | sliding window maximum |
 | **Breadth-first search (BFS)** | Exploring a network level by level with a queue | friends, then friends of friends |
+| **Depth-first search (DFS)** | Exploring a network by following one path as deep as it goes before trying the next, with a stack | one friend, then their friend, and so on |
 | **Call stack** | The stack of function calls that have started but not finished | `main` calls `load` calls `read` |
 | **Stack frame** | One entry on the call stack: a call's local variables and where to return | the frame of `load()` |
 | **Amortized O(1)** | Usually O(1), with a rare slow step that averages out | moving items between two stacks |
 
-Terms used from earlier topics: Big O, amortized time, call stack and `RecursionError` (Topic 1); sliding window (Topic 4); dictionary and set (Topic 3); classes, `__len__` and `__repr__` (Days 13 and 14); `try` and `except` (Day 10).
+Terms used from earlier topics: Big O, amortized time, call stack and `RecursionError` (Topic 1); sliding window (Topic 4); dictionary and set (Topic 3); classes and `__repr__` (Day 13), `__len__` (Day 14); `try` and `except` (Day 10).
 
 ## Recall
 
@@ -56,7 +57,7 @@ Terms used from earlier topics: Big O, amortized time, call stack and `Recursion
 
 1. `insert(0, x)` must shift every item one slot to the right to make room at the front. `append()` writes into a spare slot at the end and only rarely copies the list (Topic 1).
 2. Add the item that enters on the right and remove the item that leaves on the left (Topic 4).
-3. The text Python shows for an object, for example when you print it in a list or type its name in the shell (Day 14).
+3. The text Python shows for an object, for example when you print it in a list or type its name in the shell (Day 13).
 
 </details>
 
@@ -352,7 +353,7 @@ Asha
 Queue(['Ben', 'Chen']) False
 ```
 
-Every method is O(1). The space is O(n) for `n` stored items.
+Every method is O(1) (`push` is O(1) amortized, like `append()`). The space is O(n) for `n` stored items.
 
 ---
 
@@ -591,7 +592,7 @@ People stand in a line, all facing right. Each person wants to know: who is the 
 
 ![Six people of heights 2, 1, 5, 3, 4 and 6 stand in a line facing right. An arrow goes from each person to the first taller person on their right: 2 and 1 both see 5, 5 sees 6, 3 sees 4, and 4 sees 6. The person of height 6 sees nobody taller, so the answer is -1.](images/people-line.svg)
 
-A **monotonic stack** answers it in one pass. Walk left to right and keep a stack of people who are **still waiting** for a taller person. Their heights on the stack always go down from bottom to top (that is what "monotonic" means). When a new person arrives, everyone on the stack who is shorter has found their answer: pop them all and record the new person. Then push the new person, who now waits too.
+A **monotonic stack** answers it in one pass. Walk left to right and keep a stack of people who are **still waiting** for a taller person. Their heights on the stack never go up from bottom to top (that is what "monotonic" means: always moving in one direction). When a new person arrives, everyone on the stack who is shorter has found their answer: pop them all and record the new person. Then push the new person, who now waits too.
 
 ```python
 def next_greater(nums):
@@ -754,7 +755,7 @@ Output:
 {'Asha': 0, 'Ben': 1, 'Chen': 1, 'Dev': 2, 'Eva': 2, 'Farah': 3}
 ```
 
-Each person enters the queue once and each friendship is looked at once or twice, so BFS is O(people + friendships). The `distance` dictionary doubles as the "seen" set, which stops the search from going round in circles. Swap the queue for a stack and you get **depth-first search**, which dives down one path before trying the next.
+Each person enters the queue once and each friendship is looked at twice, once from each side, so BFS is O(people + friendships). The `distance` dictionary doubles as the "seen" set, which stops the search from going round in circles. Swap the queue for a stack and you get **depth-first search** (DFS), which dives down one path as deep as it goes before trying the next.
 
 ---
 
@@ -824,7 +825,7 @@ Output:
 21 21
 ```
 
-Both are O(n) time for `n` numbers in total. Both use space for the depth of nesting: one on Python's call stack, one in your list. Topic 7 builds on this when it teaches recursion and backtracking.
+Both are O(n) time for `n` numbers in total. The recursive version uses call-stack space for the depth of nesting. The loop version keeps the lists it has not opened yet in its own `stack` list, which never holds more than the number of inner lists. Topic 7 builds on this when it teaches recursion and backtracking.
 
 ---
 
@@ -864,7 +865,7 @@ And the patterns in this topic:
 | Browser Back and Forward | two stacks | each visit pushes the old page |
 | Running any program | call stack | every function call pushes a frame |
 | Checking code, JSON or HTML | stack | opening brackets and tags wait for their match |
-| Calculators and compilers | stack | expressions are evaluated in postfix order |
+| Calculators and compilers | stack | expressions are evaluated in reverse Polish (postfix) order |
 | Printer and download queues | queue | jobs are handled in the order they arrive |
 | Web servers and message brokers | queue | requests wait in line for a free worker |
 | Food delivery and taxi apps | queue | orders wait for the next driver |

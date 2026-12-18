@@ -39,9 +39,10 @@ By the end of this topic you will be able to:
 | **Timsort** | The algorithm behind Python's `sorted()` and `sort()` | finds sorted runs and merges them |
 | **Run** | A stretch of items that is already in order | `3, 5, 9` inside `[3, 5, 9, 2, 4]` |
 | **Counting sort** | A sort that counts how many times each value appears instead of comparing | exam marks from 0 to 10 |
+| **Bucket** | A list that collects all the items with one key value, in input order | `buckets[5]` holds every 5-star review |
 | **Quickselect** | Quick sort's partition used to find the kth smallest item without sorting everything | median of a list |
 
-Terms used from earlier days and topics: tuple comparison and `key=len` (Day 5); `lambda` and keyword arguments (Day 9); O(n log n) and in place (Topic 1); two pointers (Topic 4); recursion and the call stack (Topic 7).
+Terms used from earlier days and topics: keyword arguments (Day 1); tuple comparison, `key=len` and `lambda` (Day 5); `nonlocal` (Day 9); O(n log n) and in place (Topic 1); two pointers (Topic 4); recursion and the call stack (Topic 7).
 
 ## Recall
 
@@ -110,7 +111,7 @@ An idea to remember for interviews: **sort first, then solve in O(n), gives O(n 
 
 ## 2. Bubble Sort
 
-Bubble sort walks along the list and compares each pair of neighbours. If they are in the wrong order, it swaps them. After the first pass the largest item has "bubbled" to the end, like a bubble rising in water. After the second pass the second largest is in place, and so on.
+Bubble sort walks along the list and compares each pair of neighbours. If they are in the wrong order, it swaps them. One trip along the list is called a **pass**. After the first pass the largest item has "bubbled" to the end, like a bubble rising in water. After the second pass the second largest is in place, and so on.
 
 ![Bubble sort on 5, 1, 4, 2, 8. In pass 1 the pair being compared moves right: 5 and 1 swap, 5 and 4 swap, 5 and 2 swap, 5 and 8 stay. After pass 1 the 8 is in its final place. After pass 2 the list is 1, 2, 4, 5, 8. Pass 3 makes no swaps, so the sort stops early.](images/bubble-passes.svg)
 
@@ -363,7 +364,7 @@ Output:
 
 ### Partition in place
 
-Interviewers usually want the in-place version. The **Lomuto partition** keeps a boundary `b`. Everything left of `b` is smaller than the pivot. A second pointer `j` scans the list. When `a[j]` is smaller than the pivot, swap it to the boundary and move the boundary right. At the end, swap the pivot into the boundary position.
+Interviewers usually want the in-place version. The **Lomuto partition**, the most common in-place partition method, keeps a boundary `b`. Everything left of `b` is smaller than the pivot. A second pointer `j` scans the list. When `a[j]` is smaller than the pivot, swap it to the boundary and move the boundary right. At the end, swap the pivot into the boundary position.
 
 ![Lomuto partition of 7, 2, 9, 4, 3, 8 with pivot 5 at the end. Each row shows the list before one step. Pointer j scans left to right and b marks the end of the smaller zone. 7 is skipped. 2 is smaller, so it swaps with a[b] and b moves right. 9 is skipped. 4 and then 3 are swapped into the smaller zone. 8 is skipped. Finally the pivot swaps into position b, index 3, giving 2, 4, 3, 5, 9, 8, 7.](images/lomuto-partition.svg)
 
@@ -458,7 +459,7 @@ Output:
 1153
 ```
 
-The sorted list needs `200 * 199 / 2 = 19,900` comparisons. Choosing the middle item as the pivot fixes the sorted case. Real libraries choose a **random** pivot or the **median of three** items, which makes the worst case extremely unlikely.
+The sorted list needs `200 * 199 / 2 = 19,900` comparisons. Choosing the middle item as the pivot fixes the sorted case. Real libraries choose a **random** pivot or the **median of three**: the middle value of the first, middle and last items. Both make the worst case extremely unlikely.
 
 - Time: O(n log n) on average, O(n^2) in the worst case.
 - Space: O(log n) on average for the recursion, O(n) in the worst case. No extra list.
@@ -491,7 +492,7 @@ Output:
 
 Inside grade A, Ben is still before Dev. Inside grade B, Asha is still before Chen. Python's `sorted()` and `list.sort()` are **always stable**.
 
-This gives a useful trick: to sort by two keys, sort by the **second** key first, then by the **first** key. The second sort keeps the order of the first inside each group.
+This gives a useful trick: to sort by two keys, sort by the **less important** key first, then by the **more important** key. The second sort keeps the order of the first inside each group.
 
 Selection sort is not stable. Watch the two 4s swap their order:
 
@@ -642,7 +643,7 @@ Output:
 
 ## 10. Counting Sort for Small Ranges
 
-Every comparison sort needs about `n log n` comparisons in the worst case. That is a proven limit. But if the values are whole numbers from a **small range**, you do not need to compare at all. Count how many times each value appears, then write the values out in order.
+A **comparison sort** learns the order only by comparing two items at a time. Every comparison sort needs about `n log n` comparisons in the worst case. That is a proven limit. But if the values are whole numbers from a **small range**, you do not need to compare at all. Count how many times each value appears, then write the values out in order.
 
 ![Counting sort on the marks 7, 3, 10, 3, 7, 0, 9, 7, which range from 0 to 10. One counter per mark: mark 0 appears once, 3 twice, 7 three times, 9 once, 10 once, the rest zero. Writing each mark as many times as its count gives 0, 3, 3, 7, 7, 7, 9, 10. No comparisons are needed.](images/counting-sort.svg)
 
@@ -694,7 +695,7 @@ Output:
 1 ['Dev']
 ```
 
-Topic 11 and Topic 14 use the same bucket idea for "top k frequent" problems.
+The same idea solves "top k most frequent" in O(n): use each item's count as its bucket number, then read the buckets from the highest count down. Topic 11 solves top k problems with a heap instead.
 
 ---
 
@@ -731,7 +732,7 @@ How to use this table in an interview:
 
 Real-world example: a warehouse robot sorts parcels on a belt into three zones: urgent at the front, normal in the middle, slow at the back, walking the belt only once.
 
-This is the **Dutch national flag** problem. Use **three pointers**:
+This is the **Dutch national flag** problem, named after the three colour bands of that flag. Use **three pointers**:
 
 - `low`: the next place for a 0. Everything before it is 0.
 - `mid`: the item being looked at now.
@@ -866,7 +867,7 @@ A third idea uses a heap of size `k`, O(n log k) time (Topic 11).
 
 ## 15. Custom Comparators: Largest Number
 
-Sometimes the order is not "smaller value first" but a rule that compares **two items together**. Python 3's `sorted()` takes only a key function, so you wrap a two-item compare function with `functools.cmp_to_key`. The compare function returns a negative number if `a` should come first, a positive number if `b` should come first, and 0 if they are equal.
+Sometimes the order is not "smaller value first" but a rule that compares **two items together**. Python 3's `sorted()` takes only a key function, so you wrap a two-item compare function, called a **comparator**, with `functools.cmp_to_key`. The compare function returns a negative number if `a` should come first, a positive number if `b` should come first, and 0 if they are equal.
 
 ![Comparing 3 and 30 by joining them both ways: 3 then 30 gives 330, and 30 then 3 gives 303. 330 is bigger, so 3 goes first. Sorting as plain numbers, biggest first, gives 34, 30, 9, 5, 3 and the number 3430953, which is wrong. Sorting with the pair rule gives 9, 5, 34, 3, 30 and the number 9534330, the largest.](images/largest-number.svg)
 
@@ -932,10 +933,10 @@ The pattern to remember: real systems rarely write a new sort. They choose **wha
 | `sorted(words, len)` | `TypeError: sorted expected 1 argument, got 2` | `key` is keyword-only | `sorted(words, key=len)` |
 | `sorted([3, "a", 1])` | `TypeError: '<' not supported between instances of 'str' and 'int'` | Python cannot compare text with numbers | convert first, or use `key=str` |
 | `sorted(names, key=lambda n: -n)` | `TypeError: bad operand type for unary -: 'str'` | the minus trick only works for numbers | two stable sorts, or `reverse=True` on that sort |
-| `sorted(nums, cmp=compare)` | `TypeError: 'cmp' is an invalid keyword argument` | Python 3 removed `cmp=` | `key=cmp_to_key(compare)` |
+| `sorted(nums, cmp=compare)` | `TypeError: 'cmp' is an invalid keyword argument for sort()` | Python 3 removed `cmp=` | `key=cmp_to_key(compare)` |
 | quick sort on sorted data with the last item as pivot | slow, or `RecursionError` on a large list | every partition is lopsided: `n` levels | random pivot or middle pivot |
 | `merge` with `<` instead of `<=` | equal items swap order | the right item wins ties | use `left[i] <= right[j]` |
-| `sort_colours` moves `mid` after swapping with `high` | wrong order, such as `[0, 2, 1]` | the item from `high` was never checked | after a swap with `high`, leave `mid` where it is |
+| `sort_colours` moves `mid` after swapping with `high` | wrong order: `[1, 2, 0]` becomes `[1, 0, 2]` | the item from `high` was never checked | after a swap with `high`, leave `mid` where it is |
 
 ---
 

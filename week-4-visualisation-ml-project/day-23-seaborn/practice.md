@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `Day 23 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 23 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py` from inside your activated virtual environment.
 - Every exercise uses `student_performance.csv`. Load it with the path pattern from Day 22: `Path(__file__).resolve().parents[3] / "datasets" / "student_performance.csv"`.
 - Call `sns.set_theme(style="whitegrid")` at the top of every script.
@@ -205,7 +205,7 @@ A grid has `set_axis_labels(x_label, y_label)` and `set_titles("{col_name}")`. C
 
 ### Exercise 8: Outlier hunt
 
-Use the 1.5 x IQR rule to find outliers in `study_hours_per_week`. Print the limits, the number of outliers and the outlier rows sorted by study hours. Draw a box plot of the column and check that the number of separate points matches your count.
+Use the 1.5 x IQR rule to find outliers in `study_hours_per_week`. Print the limits, the number of outliers and the outlier rows sorted by study hours. Draw a box plot of the column and check the separate points against your count. Two students both study 35.0 hours, so their points are drawn on top of each other and you see 9 points for 10 outliers.
 
 Expected output:
 

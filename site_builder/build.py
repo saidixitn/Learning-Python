@@ -12,7 +12,9 @@ from __future__ import annotations
 
 import hashlib
 import html
+import fnmatch
 import json
+import os
 import posixpath
 import re
 import shutil
@@ -21,8 +23,12 @@ import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+from dataclasses import replace
+
 from . import templates as T
 from .render import render_markdown
+from .terms import Glossary
+from .xref import Xref
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = Path(__file__).resolve().parent / "assets"
@@ -76,6 +82,20 @@ average = sum(scores) / len(scores)
 
 print(f"Top three: {top_three}")
 print(f"Class average: {average:.1f}")"""
+
+
+def auth_config() -> dict | None:
+    """Supabase project URL and public (anon / publishable) key, from auth_config.json or the
+    SUPABASE_URL and SUPABASE_KEY environment variables. Empty means accounts are switched off."""
+    cfg = {}
+    path = Path(__file__).resolve().parent / "auth_config.json"
+    if path.is_file():
+        cfg = json.loads(path.read_text(encoding="utf-8"))
+    url = (os.environ.get("SUPABASE_URL") or cfg.get("supabase_url") or "").strip().rstrip("/")
+    key = (os.environ.get("SUPABASE_KEY") or cfg.get("supabase_key") or "").strip()
+    if key.startswith("sb_secret_") or '"role":"service_role"' in key:
+        raise SystemExit("auth_config: that is a SECRET key. Use the anon or publishable key; the site ships it to every browser.")
+    return {"url": url, "key": key} if url and key else None
 
 
 def slug(text: str) -> str:
@@ -144,13 +164,14 @@ def _render_job(job):
 class Site:
     def __init__(self, base: str):
         self.base = base if base.endswith("/") else base + "/"
-        self.cfg = {"base": self.base, "url": SITE_URL, "repo": REPO, "v": ""}
+        self.cfg = {"base": self.base, "url": SITE_URL, "repo": REPO, "v": "", "auth": auth_config(), "days": {}}
         self.weeks: list[dict] = []
         self.days: list[dict] = []
         self.topics: list[dict] = []  # DSA track
         self.routes: dict[str, str] = {}  # repo-relative source path -> site path
         self.search: list[dict] = []
         self.pages_written = 0
+        self.xref = None
 
     # ---------- discovery ----------
     def discover(self) -> None:
@@ -177,8 +198,10 @@ class Site:
                 self.routes[rel] = day["path"]
             self.weeks.append(week)
         self.discover_dsa()
+        self.cfg["days"] = {d["id"]: self.base + d["path"] for d in self.days}
         self.routes.update({"README.md": "", "SETUP.md": "setup/", "HOW-TO-STUDY.md": "how-to-study/",
-                            "GLOSSARY.md": "glossary/", "datasets/README.md": "datasets/", "datasets": "datasets/"})
+                            "GLOSSARY.md": "glossary/", "datasets/README.md": "datasets/", "datasets": "datasets/",
+                            "start-here/lesson.md": "start/", "start-here": "start/"})
 
     def discover_dsa(self) -> None:
         """The DSA track: dsa/README.md is its index, dsa/topic-NN-*/ hold lesson.md and practice.md."""
@@ -206,8 +229,13 @@ class Site:
         target.write_text(T.layout(site=self.cfg, title=title, description=description, path="/" + path.removesuffix("index.html"), body=body, **kw), encoding="utf-8")
         self.pages_written += 1
 
-    def render(self, rel: str):
-        return self.rendered[rel]
+    def render(self, rel: str, link_terms: bool = True, own_lesson: str = ""):
+        """The rendered page, with glossary terms turned into hover explanations."""
+        r = self.rendered[rel]
+        html_text = self.xref.link(r.html, rel, self.routes.get(rel, "")) if self.xref else r.html
+        if not link_terms:
+            return replace(r, html=html_text)
+        return replace(r, html=self.glossary.link(html_text, self.base, exclude_src=own_lesson))
 
     def render_all(self) -> None:
         """Render every Markdown file once, in parallel (highlighting is CPU-heavy)."""
@@ -215,6 +243,7 @@ class Site:
         rels += ["dsa/README.md"] if self.topics else []
         rels += [f"{w['dir'].name}/README.md" for w in self.weeks]
         rels += ["SETUP.md", "HOW-TO-STUDY.md", "datasets/README.md", "GLOSSARY.md"]
+        rels += ["start-here/lesson.md"] if (ROOT / "start-here" / "lesson.md").is_file() else []
         jobs = [(r, self.routes, self.base) for r in rels]
         with ProcessPoolExecutor() as pool:
             self.rendered = dict(pool.map(_render_job, jobs, chunksize=4))
@@ -242,7 +271,7 @@ class Site:
         # The kind is stored, not guessed from the URL: Day 28's folder name itself ends in "practice".
         for i, (_, path, d, kind) in enumerate(order):
             rel = d["dir"].relative_to(ROOT).as_posix() + f"/{kind}.md"
-            r = self.render(rel)
+            r = self.render(rel, own_lesson=rel if kind == "lesson" else "")
             runnable += r.runnable
             prev = order[i - 1][:2] if i else None
             nxt = order[i + 1][:2] if i + 1 < len(order) else None
@@ -282,7 +311,8 @@ class Site:
             self.add_search(w["title"], self.base + w["path"], "Week")
 
     def build_simple(self) -> None:
-        pages = [("SETUP.md", "setup/", "Setup", "Guide"), ("HOW-TO-STUDY.md", "how-to-study/", "How to study", "Guide"),
+        pages = [("start-here/lesson.md", "start/", "Start here", "Guide")] if (ROOT / "start-here" / "lesson.md").is_file() else []
+        pages += [("SETUP.md", "setup/", "Setup", "Guide"), ("HOW-TO-STUDY.md", "how-to-study/", "How to study", "Guide"),
                  ("datasets/README.md", "datasets/", "Datasets", "Reference")]
         for rel, path, crumb, kind in pages:
             r = self.render(rel)
@@ -290,7 +320,7 @@ class Site:
             self.add_search(r.title, self.base + path, kind, r)
 
     def build_glossary(self) -> int:
-        r = self.render("GLOSSARY.md")
+        r = self.render("GLOSSARY.md", link_terms=False)
         count = 0
 
         def row(m: re.Match) -> str:
@@ -303,7 +333,7 @@ class Site:
 
         r.html = re.sub(r"<tr>(\s*<td[^>]*>)(.*?)</td>", lambda m: row(m) + "</td>", r.html, flags=re.S)
         filt = f'<div class="gl-filter"><input type="search" placeholder="Filter {count} terms" aria-label="Filter glossary terms" data-gl-filter><span class="mono muted" data-gl-count></span></div>'
-        body = T.simple_page(site=self.cfg, rendered=r, crumb="Glossary", extra_top=filt)
+        body = T.simple_page(site=self.cfg, rendered=r, crumb="Glossary", extra_top=filt, lead="Every term from the course in plain English. In the lessons, words with a dotted underline show their meaning from this page when you hover or tap them.")
         self.write("glossary/", f"Python Glossary: {count} Terms Explained | Learning Python", f"Every Python, data and machine learning term from the 30-day course, {count} in all, each with a plain definition and an example.", body, page="glossary")
         return count
 
@@ -318,6 +348,11 @@ class Site:
     def build_extra(self) -> None:
         self.write("playground/", "Python Playground: Run Python in Your Browser | Learning Python", "Write and run Python in your browser with NumPy, pandas, Matplotlib and scikit-learn. No install needed. Course datasets included.", T.playground(site=self.cfg), page="playground", attrs=' data-cwd=""', runner=True)
         self.search.append({"t": "Playground", "u": self.base + "playground/", "k": "Tool", "x": "Run any Python"})
+        units = {u["id"]: {"label": u["label"], "title": u["title"], "path": u["path"]} for u in self.days + self.topics}
+        self.write("login/", "Sign in | Learning Python", "Sign in or create an account to save your progress and join the People board.", T.login_page(site=self.cfg), page="login")
+        self.write("people/", "People board | Learning Python", "Everyone taking the course, how far they have got, and where they are now.", T.people_page(site=self.cfg, units=units), page="people")
+        self.search.append({"t": "People board", "u": self.base + "people/", "k": "Tool", "x": "Everyone's progress"})
+        self.search.append({"t": "Sign in", "u": self.base + "login/", "k": "Tool", "x": "Your account"})
         nf = f'<section class="page-hd wrap nf"><span class="ch-num">404</span><h1>This page does not exist.</h1><p class="lead">The link may be old, or the address has a typo.</p><div class="cta-row"><a class="btn btn-pri" href="{self.base}">Go to the course</a><button class="btn btn-sec" type="button" data-search-open>Search</button></div></section>'
         self.write("404.html", "Page not found | Learning Python", "This page does not exist.", nf, page="nf")
 
@@ -340,14 +375,51 @@ class Site:
         self.cfg["v"] = digest
         return data_files
 
+    def pyref(self) -> dict:
+        """Hover help for code: built-ins, methods, keywords, operators, modules and errors.
+        Each "where" (a day or topic folder glob) becomes a link and a label such as "Day 5"."""
+        try:
+            from . import pyref as P
+        except ImportError:
+            return {}
+        units = {d["dir"].name: (d["label"], self.base + d["path"]) for d in self.days}
+        units.update({t["dir"].name: (f"DSA {t['label']}", self.base + t["path"]) for t in self.topics})
+
+        def where(glob: str) -> list:
+            if not glob:
+                return []
+            for name, (label, url) in units.items():
+                if fnmatch.fnmatch(name, glob):
+                    return [label, url]
+            return []
+
+        out = {"b": {}, "m": {}, "mod": {}, "k": {}, "o": {}, "e": {}, "i": {}}
+        for k, (m, e, w) in getattr(P, "IMPORTED", {}).items():
+            out["i"][k] = [m, e, *where(w)]
+        for k, (m, e, w) in P.BUILTINS.items():
+            out["b"][k] = [m, e, *where(w)]
+        for k, senses in P.METHODS.items():
+            out["m"][k] = [[kind, m, e, *where(w)] for kind, m, e, w in senses]
+        for k, (m, e, w) in P.MODULES.items():
+            out["mod"][k] = [m, e, *where(w)]
+        for k, (m, e, w) in P.KEYWORDS.items():
+            out["k"][k] = [m, e, *where(w)]
+        for k, (m, e, w) in P.OPERATORS.items():
+            out["o"][k] = [m, e, *where(w)]
+        for k, (m, fix, e, w) in P.ERRORS.items():
+            out["e"][k] = [m, fix, e, *where(w)]
+        return out
+
     def build(self) -> None:
         t0 = time.perf_counter()
         if OUT.exists():
             shutil.rmtree(OUT)
         OUT.mkdir()
         self.discover()
+        self.glossary = Glossary(ROOT / "GLOSSARY.md", lambda src: self.base + self.routes[src] if src in self.routes else None)
         data_files = self.copy_assets()
         self.render_all()
+        self.xref = Xref(self.base, self.days, self.topics, self.rendered, self.routes)
         (OUT / "assets" / "data-files.json").write_text(json.dumps(data_files, separators=(",", ":")), encoding="utf-8")
         runnable = self.build_days()
         runnable_dsa = self.build_topics()
@@ -358,13 +430,16 @@ class Site:
         exercises = sum(len(re.findall(r"^### Exercise", (d["dir"] / "practice.md").read_text(encoding="utf-8"), re.M)) for d in self.days)
         self.build_home({"exercises": exercises, "runnable": runnable, "terms": terms})
         self.build_extra()
+        (OUT / "assets" / "previews.json").write_text(json.dumps(self.xref.previews, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+        (OUT / "assets" / "pyref.json").write_text(json.dumps(self.pyref(), separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+        (OUT / "assets" / "terms.json").write_text(json.dumps(self.glossary.terms, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
         (OUT / "assets" / "search.json").write_text(json.dumps(self.search, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
-        urls = [""] + [w["path"] for w in self.weeks] + [p for d in self.days for p in (d["path"], d["path"] + "practice/")] + ["setup/", "how-to-study/", "glossary/", "datasets/", "playground/"]
+        urls = [""] + [w["path"] for w in self.weeks] + [p for d in self.days for p in (d["path"], d["path"] + "practice/")] + ["start/", "setup/", "how-to-study/", "glossary/", "datasets/", "playground/"]
         if self.topics:
             urls += ["dsa/"] + [p for t in self.topics for p in (t["path"], t["path"] + "practice/")]
         sitemap = "".join(f"<url><loc>{SITE_URL}/{u}</loc></url>" for u in urls)
         (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sitemap}</urlset>', encoding="utf-8")
-        (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
+        (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: {self.base}login/\nDisallow: {self.base}people/\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
         ms = (time.perf_counter() - t0) * 1000
         print(f"Built {self.pages_written} pages, {runnable} runnable examples (+{runnable_dsa} in {len(self.topics)} DSA topics), {terms} terms, {len(self.search)} search entries in {ms:.0f} ms -> {OUT.name}/")
 

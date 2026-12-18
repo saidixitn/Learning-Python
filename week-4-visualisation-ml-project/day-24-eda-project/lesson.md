@@ -185,6 +185,8 @@ Also read `datasets/README.md`, which describes every column. Reading the docume
 
 A **data quality check** is a systematic test of a dataset for missing, duplicated, invalid or inconsistent values. Run all four checks every time, even when the data looks clean.
 
+![The four data quality checks and what each found in the student data. Missing values with isna().sum(): 7 in sleep_hours, which is 1.7 percent. Duplicates with duplicated().sum(): 3 extra rows. Valid ranges with between(): 0 violations. Category consistency with value_counts(): every spelling consistent.](images/quality-checks.svg)
+
 ### Check 1: Missing values
 
 ```python
@@ -204,6 +206,8 @@ Missing sleep_hours: 1.7%
 `missing[missing > 0]` keeps only the columns that have missing values, which keeps the report short for wide datasets. Report missing values as a percentage as well as a count: 7 missing values matter little in 403 rows, but a great deal in 20.
 
 ### Check 2: Duplicates
+
+![The six duplicated rows, sorted by student_id. Each student appears twice: S243 at index 242 and 400, S246 at 245 and 402, S312 at 311 and 401. duplicated() marks only the later copy True, so its sum is 3. duplicated(keep=False) marks every copy True, so you can see both copies side by side.](images/duplicated-keep.svg)
 
 ```python
 print(f"Duplicate rows: {students.duplicated().sum()}")
@@ -331,6 +335,8 @@ Output:
 ### Decide how to handle missing values
 
 Seven students have no `sleep_hours` value. There are three options:
+
+![Students with exactly 7.2 hours of sleep: 17 before filling, 24 after filling the 7 missing values with the median 7.2. The 7 invented values form an artificial spike, so the decision is to keep them missing.](images/impute-spike.svg)
 
 | Option | Code | Effect | Risk |
 |---|---|---|---|
@@ -532,6 +538,8 @@ Answer to question 2: previous score (0.63) and study hours (0.56) have the stro
 
 A **confounding variable** is a third variable that influences both variables being compared. It can create a relationship that is not real, or hide one that is. Question 3 found that students without internet access score about 6 points lower. A possible explanation: perhaps they simply study less, and study hours, not internet access, explain the gap. Check it:
 
+![A possible confounding variable. Internet access is linked to the final score: students without it average 58.6, students with it 64.7. Study hours could sit behind both: students without internet study 11.0 hours a week on average and those with it 12.2 hours, and more study goes with higher scores. To test it, compare students with similar study hours.](images/confounder.svg)
+
 ```python
 print(students.groupby("internet_access")["study_hours_per_week"].mean().round(1))
 ```
@@ -548,6 +556,8 @@ Name: study_hours_per_week, dtype: float64
 Students without internet access do study about 1.2 hours less per week. Is that enough to explain a 6-point gap? To find out, compare students with **similar** study hours.
 
 ### Binning into segments
+
+![pd.cut turns study hours into five bands using the edges 0, 5, 10, 15, 20 and 40. Each band includes its right edge: 5.0 hours falls in 0-5 and 5.1 in 5-10. The bands hold 33, 132, 135, 59 and 41 students, with mean final scores 53.0, 60.0, 64.4, 69.6 and 74.8. The last edge, 40, is above the maximum of 35 hours.](images/cut-bins.svg)
 
 **Binning** converts a numeric column into ranges, so that it can be used as a category. Each range defines a **segment**: a subset of rows that share a property. `pd.cut()` does the binning:
 
@@ -700,6 +710,8 @@ This file is what turns an analysis into something useful. In a job, it is what 
 ## 11. Organising the EDA Script
 
 As an EDA grows, a single long script becomes hard to read. Organise it with one function per step, as you learned in Week 2, and a `main()` function that runs the steps in order:
+
+![main() runs the EDA steps in order: load_data() reads the raw CSV file, check_quality(raw), clean(raw), check_quality(students) again to prove the cleaning worked with 0 duplicates, and analyse(students), which saves the charts. The raw file is only read, never edited.](images/eda-script.svg)
 
 ```python
 from pathlib import Path

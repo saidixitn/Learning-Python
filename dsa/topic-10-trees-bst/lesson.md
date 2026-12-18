@@ -28,6 +28,7 @@ By the end of this topic you will be able to:
 | **Edge** | The link between a parent and a child | "Priya manages Ravi" |
 | **Root** | The single node at the top, with no parent | the CEO |
 | **Parent and child** | A node directly above another is its parent; the one below is its child | `Documents` is the parent of `Photos` |
+| **Siblings** | Nodes that share the same parent | `B` and `C` under `A` |
 | **Leaf** | A node with no children | a file, not a folder |
 | **Subtree** | A node together with everything below it | one manager's whole team |
 | **Depth of a node** | The number of edges from the root down to that node | the root has depth 0 |
@@ -38,13 +39,18 @@ By the end of this topic you will be able to:
 | **Depth-first search (DFS)** | A traversal that goes all the way down one branch before trying the next | preorder, inorder, postorder |
 | **Breadth-first search (BFS)** | A traversal that visits the tree level by level, using a queue | level order |
 | **Balanced tree** | A tree where, at every node, the left and right heights differ by at most 1 | height about log2 n |
+| **Self-balancing tree** | A BST that reshapes itself after inserts and deletes so its height stays near log2 n | red-black tree, B-tree |
 | **Skewed tree** | A tree where every node has only one child, so it looks like a linked list | height n |
 | **Binary search tree (BST)** | A binary tree where everything in a node's left subtree is smaller and everything in its right subtree is bigger | a sorted phone book as a tree |
 | **Inorder successor** | The next bigger value in a BST: the smallest value in the right subtree | the successor of 3 is 4 |
+| **Inorder predecessor** | The next smaller value in a BST: the largest value in the left subtree | the predecessor of 8 is 7 |
+| **Mirror (invert)** | Swap the left and right child of every node | the org chart seen in a mirror |
+| **Root-to-leaf path** | A path that starts at the root and ends at a leaf | `5, 4, 11, 2` |
 | **Lowest common ancestor (LCA)** | The deepest node that has both given nodes in its subtree | the closest shared manager |
 | **Serialise** | Turn a structure into a flat form, such as a list or text, so it can be saved or sent | `["A", "B", None]` |
+| **Deserialise** | Build the structure back from its flat form | `build_tree(saved)` |
 
-Terms used from earlier: class and `__init__` (Day 13); recursion and the call stack (Day 9, Topic 1, Topic 7); queue and `collections.deque` (Topic 5); node and link (Topic 6); halving the search space (Topic 9); JSON (Day 11).
+Terms used from earlier: class and `__init__` (Day 13); the call stack (Day 10, Topic 1); recursion (Topic 7); queue and `collections.deque` (Topic 5); node and link (Topic 6); halving the search space (Topic 9); JSON and `json.dumps` (Day 6, Day 11).
 
 ## Recall
 
@@ -638,7 +644,7 @@ Output:
 7
 ```
 
-Same seven values, height 3 or height 7. Real databases use **self-balancing** trees, such as red-black trees and B-trees, that rotate nodes after each insert to keep the height near log n. You will not be asked to code those in an interview, but you should know they exist and why.
+Same seven values, height 3 or height 7. Real databases use **self-balancing trees**, such as red-black trees and B-trees, that rearrange their nodes after each insert or delete to keep the height near log n. You will not be asked to code those in an interview, but you should know they exist and why.
 
 ---
 

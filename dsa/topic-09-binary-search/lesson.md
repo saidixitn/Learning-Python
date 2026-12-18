@@ -72,7 +72,7 @@ def guess_number(secret, low=1, high=100):
         guess = (low + high) // 2
         guesses += 1
         if guess == secret:
-            print(f"guess {guess}: correct!")
+            print(f"guess {guess}: correct")
             return guesses
         if guess < secret:
             print(f"guess {guess}: higher")
@@ -92,11 +92,11 @@ guess 75: lower
 guess 62: higher
 guess 68: higher
 guess 71: higher
-guess 73: correct!
+guess 73: correct
 6 guesses
 ```
 
-Each answer cuts the range of possible numbers in half: 100, 50, 25, 12, 6, 3, 1. That halving is the whole idea of binary search.
+Each answer cuts the range of possible numbers roughly in half: 100, 50, 24, 12, 6, 3. That halving is the whole idea of binary search.
 
 ### Finding a word in a dictionary
 
@@ -113,7 +113,7 @@ The guessing game and the dictionary share two things, and binary search needs b
 
 ## 2. The Classic Loop
 
-Binary search on a sorted list keeps two positions, `low` and `high`. The target, if it is in the list at all, is always somewhere between them. Each step looks at the middle position `mid`:
+Binary search on a sorted list keeps two positions, `low` and `high`. The target, if it is in the list at all, is always somewhere between them. That fact is the loop's **invariant**: something that stays true on every step. Each step looks at the middle position `mid`:
 
 ![The three cases of the classic loop. Look at items[mid]. If it equals the target, return mid. If it is smaller than the target, the whole left half including mid is ruled out and low moves to mid plus 1. If it is bigger, the right half including mid is ruled out and high moves to mid minus 1.](images/three-cases.svg)
 
@@ -208,7 +208,7 @@ low=4 high=3: low passed high, stop
 
 ## 3. The Precondition: Sorted Data
 
-Binary search only works on **sorted** data. The rule "if the middle is too small, the target is to the right" is only true when everything to the right is bigger. On unsorted data, binary search throws away the half that holds the answer and reports "not found".
+Binary search only works on **sorted** data. Sorted data is its **precondition**: something that must be true before the algorithm can work. The rule "if the middle is too small, the target is to the right" is only true when everything to the right is bigger. On unsorted data, binary search throws away the half that holds the answer and reports "not found".
 
 ![Top: binary search on the unsorted list 31, 8, 52, 17, 3, 45, 23, 12, 38 looks at 3, then 23, then 45, and reports not found, although 12 is at index 7: the step at 23 cut it away. Bottom: on the sorted list it looks at 23, then 8, then 12 and finds it at index 2.](images/needs-sorted.svg)
 
@@ -227,7 +227,7 @@ Output:
 2
 ```
 
-The first search looked at 3 in the middle and went right, which was lucky. Then it saw 23, decided that 12 must be to the left, and cut away index 7, where 12 really is. No error was raised: the answer was simply wrong. That makes this bug dangerous.
+The first search looked at 3 in the middle and went right, which was lucky. Then it saw 23, decided that 12 must be to the left, and cut away index 7, where 12 really is. No error was raised: the answer was simply wrong. That makes this bug hard to notice.
 
 Should you sort first just to search once? No. Sorting costs O(n log n), and a plain linear scan finds one item in O(n). Sorting pays off when you will search **many times**: sort once for O(n log n), then each search is O(log n).
 
@@ -746,7 +746,7 @@ Output:
 
 ## 12. Binary Search on the Answer
 
-This is the most powerful binary search idea, and interviewers love it. Sometimes you are not searching a list at all. You are searching the **range of possible answers** for the smallest one that works.
+This is the most powerful binary search idea, and it comes up often in interviews. Sometimes you are not searching a list at all. You are searching the **range of possible answers** for the smallest one that works.
 
 ![A delivery truck with an unknown capacity. Capacities 10 to 14 need more than 5 days and fail, shown red; 15 and above finish in 5 days or fewer, shown green. Binary search between 10 and 55 tries 32 yes, 21 yes, 15 yes, 12 no and 14 no, and answers 15, the first capacity that works.](images/truck-capacity.svg)
 
@@ -761,7 +761,7 @@ And the question "can a truck of capacity `c` finish in `d` days?" is **monotoni
 
 ### Checking one capacity
 
-First write the **feasibility check**: given a capacity, count the days a truck needs by loading parcels greedily, in order. This takes O(n).
+First write the **feasibility check**: given a capacity, count the days a truck needs by loading parcels greedily, in order: put each parcel on today's truck if it fits, otherwise start a new day. This takes O(n).
 
 ![Loading parcels 1 to 10 in order onto a truck of capacity 15. Day 1 carries 1, 2, 3, 4 and 5, exactly 15. Day 2 carries 6 and 7, 13, because 8 would go over. Day 3 carries 8, day 4 carries 9 and day 5 carries 10. Five days in total, so capacity 15 meets a 5-day deadline.](images/truck-loading.svg)
 

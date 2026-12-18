@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `DSA topic 12 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 12 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
 - Treat every exercise as an interview question. Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
 - Draw the input on paper first. Circles for vertices, lines or arrows for edges, and the queue or stack after every step.
@@ -300,7 +300,7 @@ LINES = {
 
 **Requirements**
 
-- [ ] `build(lines)` returns a weighted, undirected adjacency list `{station: {neighbour: minutes}}`. Each pair of stations next to each other on a line is one track. If two lines share a track, keep the smaller time.
+- [ ] `build(lines)` returns a weighted, undirected adjacency list `{station: {neighbour: minutes}}`. Each pair of stations next to each other on a line is one track. If two lines share a track, keep the smaller time. Add the tracks line by line in the order given, so that your neighbour lists, and therefore the routes BFS picks when two routes tie, match the example report.
 - [ ] `fewest_stops(graph, a, b)` returns the route with the fewest stops as a list, using BFS and a parent dictionary, or `None` if there is no route
 - [ ] `fastest(graph, a, b)` returns `(route, minutes)` using Dijkstra's algorithm and `heapq`
 - [ ] `within(graph, a, k)` returns the sorted list of stations at most `k` stops from `a`, not counting `a`

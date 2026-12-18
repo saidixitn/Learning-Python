@@ -9,11 +9,11 @@ from site_builder.diagrams import D, diagram
 
 @diagram("day-01-*", "## 1. What a Program Is")
 def program_flow():
-    d = D("program-flow", 720, 250, "A program runs in three steps: your code file, the Python interpreter reading it line by line, and the output it prints.")
+    d = D("program-flow", 720, 250, "A program runs in three steps: your code file hello.py, the Python interpreter reading it line by line, and the output it prints, starting with Hello, world.")
     d.title("How a program runs")
     d.box(30, 80, 190, 100, "Source code\n`hello.py`", tone="blue")
     d.box(265, 80, 190, 100, "Python\ninterpreter", tone="orange")
-    d.box(500, 80, 190, 100, "Output\n`Namaste, Asha`", tone="green")
+    d.box(500, 80, 190, 100, "Output\n`Hello, world.`", tone="green")
     d.arrow((222, 130), (262, 130))
     d.arrow((457, 130), (497, 130))
     d.hbracket(265, 455, 196, "Reads top to bottom, one line at a time")
@@ -56,9 +56,9 @@ def comments():
 
 @diagram("day-01-*", "## 4. Variables and Assignment")
 def variables():
-    d = D("variables", 720, 300, "Three variables. The names city, price and in_stock each point to a value: the text Pune, the whole number 250 and the boolean True.")
+    d = D("variables", 720, 300, "Three variables from the lesson. The names name, age and city each point to a value: the text Riya, the whole number 24 and the text Hyderabad.")
     d.title("A variable is a name for a value")
-    rows = [("`city`", '`"Pune"`', "str"), ("`price`", "`250`", "int"), ("`in_stock`", "`True`", "bool")]
+    rows = [("`name`", '`"Riya"`', "str"), ("`age`", "`24`", "int"), ("`city`", '`"Hyderabad"`', "str")]
     for i, (name, val, kind) in enumerate(rows):
         y = 80 + i * 70
         d.box(110, y, 150, 46, name, r=23, tone="blue")
@@ -89,11 +89,11 @@ def naming_rules():
 
 @diagram("day-02-*", "## 1. Data Types")
 def data_types():
-    d = D("data-types", 720, 280, "The four basic data types: int for whole numbers like 42, float for decimals like 3.14, str for text like chai, and bool for True or False.")
+    d = D("data-types", 720, 280, "The four basic data types: int for whole numbers like 42, float for decimals like 3.14, str for text like Riya, and bool for True or False.")
     d.title("Four basic data types")
     d.box(55, 85, 100, 100, "`42`", tone="purple", size=17)
     d.circle(275, 135, 52, "`3.14`", tone="purple", size=17)
-    d.box(395, 100, 150, 70, '`"chai"`', tone="purple", size=17)
+    d.box(395, 100, 150, 70, '`"Riya"`', tone="purple", size=17)
     d.diamond(625, 135, 120, 100, "`True`", tone="purple", size=16)
     for x, s in ((105, "int\nwhole number"), (275, "float\ndecimal"), (470, "str\ntext"), (625, "bool\ntrue or false")):
         d.text(x, 236, s, size=14)
@@ -102,19 +102,16 @@ def data_types():
 
 @diagram("day-02-*", "## 6. Type Conversion")
 def type_conversion():
-    d = D("type-conversion", 720, 250, "input() always returns text. The text 42 must be converted with int() before you can do maths with it, giving the number 42 and then 84.")
-    d.title("input() always gives you text")
-    d.box(20, 90, 120, 60, "`input()`", tone="orange")
-    d.box(180, 90, 110, 60, '`"42"`', tone="yellow")
-    d.box(330, 90, 110, 60, "`int()`", tone="orange")
-    d.box(480, 90, 90, 60, "`42`")
-    d.box(610, 90, 90, 60, "`84`", tone="green")
-    for a, b in ((142, 177), (292, 327), (442, 477), (572, 607)):
-        d.arrow((a, 120), (b, 120))
-    d.text(235, 172, "str", size=14)
-    d.text(525, 172, "int", size=14)
-    d.text(589, 100, "`* 2`", size=13)
-    d.hbracket(180, 290, 196, "Text, not a number", size=13)
+    d = D("type-conversion", 720, 300, 'The four conversion functions from the lesson table: int("42") gives the integer 42, float("99.5") gives the float 99.5, str(42) gives the string "42", and bool(0) gives False.')
+    d.title("Each type has a conversion function")
+    rows = [('`int("42")`', "`42`", "Text to whole number"), ('`float("99.5")`', "`99.5`", "Text to decimal"),
+            ("`str(42)`", '`"42"`', "Number to text"), ("`bool(0)`", "`False`", "Zero counts as False")]
+    for i, (code, res, note) in enumerate(rows):
+        y = 64 + i * 56
+        d.box(70, y, 190, 42, code, tone="blue", size=15)
+        d.arrow((264, y + 21), (314, y + 21))
+        d.box(318, y, 120, 42, res, tone="green", size=15)
+        d.text(460, y + 21, note, size=14, anchor="start")
     return d
 
 
@@ -139,28 +136,29 @@ def if_else_fork():
 
 @diagram("day-03-*", "## 5. `elif`: More Than Two Branches")
 def elif_flow():
-    d = D("elif-flow", 720, 600, "An if, elif, else chain checked from top to bottom with score equal to 72. 72 is not 90 or more, not 75 or more, but is 60 or more, so grade C runs and the rest are skipped.")
+    d = D("elif-flow", 720, 600, "The weather if, elif, else chain checked from top to bottom with temperature equal to 38. 38 is not 40 or more, but it is 30 or more, so the Hot day branch runs. The rest are skipped, even though 38 is also 20 or more.")
     d.title("Python checks each condition in order")
-    d.box(150, 62, 160, 42, "`score = 72`", r=21, tone="blue")
-    conds = [("`score >= 90`", "Grade A"), ("`score >= 75`", "Grade B"), ("`score >= 60`", "Grade C")]
+    d.box(130, 62, 200, 42, "`temperature = 38`", r=21, tone="blue", size=14)
+    conds = [("`temperature >= 40`", "Extreme heat"), ("`temperature >= 30`", "Hot day"), ("`temperature >= 20`", "Pleasant weather")]
     y = 165
     d.arrow((230, 106), (230, y - 38))
-    for i, (cond, grade) in enumerate(conds):
-        taken = grade == "Grade C"
-        d.diamond(230, y, 210, 74, cond, tone="yellow" if taken else None)
-        d.arrow((336, y), (436, y))
-        d.text(386, y - 14, "yes", size=13)
-        d.box(440, y - 22, 150, 44, grade, tone="green" if taken else None)
-        d.line((590, y), (650, y))
+    for i, (cond, out) in enumerate(conds):
+        taken = i == 1
+        d.diamond(230, y, 240, 74, cond, tone="yellow" if taken else None, size=13)
+        d.arrow((352, y), (436, y))
+        d.text(394, y - 14, "yes", size=13)
+        d.box(440, y - 22, 180, 44, out, tone="green" if taken else None, size=13)
+        d.line((620, y), (660, y))
         d.arrow((230, y + 38), (230, y + 72))
         d.text(250, y + 55, "no", size=13, anchor="start")
         y += 110
-    d.box(150, y - 36, 160, 44, "else: Grade D")
-    d.line((650, 165), (650, 568))
-    d.arrow((650, 568), (312, 568))
+    d.box(140, y - 36, 180, 44, "else: Cool day", size=13)
+    d.line((660, 165), (660, 568))
+    d.arrow((660, 568), (322, 568))
     d.arrow((230, y + 9), (230, 546))
-    d.box(150, 548, 160, 40, "Continue", r=20)
-    d.text(515, 424, "72 takes this branch", size=13)
+    d.box(140, 548, 180, 40, "Continue", r=20)
+    d.text(530, 316, "38 takes this branch", size=13)
+    d.text(530, 426, "Also true, but skipped", size=13)
     return d
 
 
@@ -279,34 +277,30 @@ def while_check():
 
 @diagram("day-04-*", "## 6. `break` and `continue`")
 def break_continue():
-    d = D("break-continue", 720, 340, "Two loops over items 1 to 5. With continue, item 3 is skipped and the loop goes on to 4 and 5. With break, items 1 to 3 run, the loop stops after 3, and items 4 and 5 never run.")
+    d = D("break-continue", 720, 320, "Top, continue: the loop over 1 to 10 skips 3, 6 and 9, so it prints 1 2 4 5 7 8 10. Bottom, break: the search checks 101, 102 and 103, finds that 104 divides by 13, prints Found: 104 and stops, so 105 to 199 are never checked.")
     d.title("`continue` skips one, `break` stops all")
-    xs = [170 + i * 100 for i in range(5)]
-    # continue row
-    d.text(30, 108, "`continue`", size=16, anchor="start")
-    d.text(30, 132, "Skips one", size=13, anchor="start")
-    for i, x in enumerate(xs):
-        if i == 2:
-            d.box(x, 98, 70, 46, f"`{i + 1}`", dashed=True, size=16)
+    # continue row: range(1, 11), skipping multiples of 3
+    d.text(24, 96, "`continue`", size=16, anchor="start")
+    d.text(24, 120, "Skips a pass", size=13, anchor="start")
+    for i in range(10):
+        n, x = i + 1, 170 + i * 52
+        if n % 3 == 0:
+            d.box(x, 86, 46, 44, f"`{n}`", dashed=True, size=15)
         else:
-            d.box(x, 98, 70, 46, f"`{i + 1}`", tone="green", size=16)
-    d.arrow((xs[0] + 72, 121), (xs[1] - 2, 121))
-    d.arrow((xs[3] + 72, 121), (xs[4] - 2, 121))
-    d.arrow((xs[1] + 35, 95), (xs[1] + 35, 74), (xs[3] + 35, 74), (xs[3] + 35, 95))
-    d.text(xs[2] + 35, 164, "Skipped", size=13)
-    # break row
-    d.text(30, 238, "`break`", size=16, anchor="start")
-    d.text(30, 262, "Stops the loop", size=13, anchor="start")
-    for i, x in enumerate(xs):
-        if i >= 3:
-            d.box(x, 228, 70, 46, f"`{i + 1}`", dashed=True, size=16)
-        else:
-            d.box(x, 228, 70, 46, f"`{i + 1}`", tone="green", size=16)
-    d.arrow((xs[0] + 72, 251), (xs[1] - 2, 251))
-    d.arrow((xs[1] + 72, 251), (xs[2] - 2, 251))
-    d.box(451, 212, 8, 78, None, tone="red", r=0)
-    d.text(455, 192, "Exit here", size=13)
-    d.hbracket(xs[3], xs[4] + 70, 284, "Never run", size=13)
+            d.box(x, 86, 46, 44, f"`{n}`", tone="green", size=15)
+    d.text(427, 152, "Skips `3`, `6`, `9`. Prints `1 2 4 5 7 8 10`", size=13)
+    # break row: range(101, 200), stop at the first multiple of 13
+    d.text(24, 220, "`break`", size=16, anchor="start")
+    d.text(24, 244, "Ends the loop", size=13, anchor="start")
+    for i, n in enumerate((101, 102, 103)):
+        d.box(170 + i * 66, 210, 60, 44, f"`{n}`", size=15)
+    d.box(368, 210, 60, 44, "`104`", tone="green", size=15)
+    d.box(440, 194, 8, 76, None, tone="red", r=0)
+    d.text(444, 180, "Exit here", size=13)
+    d.box(462, 210, 220, 44, "`105` to `199`", dashed=True, size=14)
+    d.text(398, 274, "Found", size=13)
+    d.text(572, 274, "Never checked", size=13)
+    d.text(427, 302, "Prints `Found: 104`, then stops", size=13)
     return d
 
 
@@ -332,18 +326,22 @@ def for_else():
 
 @diagram("day-05-*", "## 2. Indexing")
 def list_index():
-    d = D("list-index", 720, 300, "The list scores holds 87, 45, 92, 60 and 71. Positive indexes count from 0 on the left. Negative indexes count from -1 on the right. The slice scores[1:4] takes positions 1, 2 and 3.")
+    d = D("list-index", 720, 290, "The list playlist holds Kesariya, Believer, Naatu Naatu and Blinding Lights. Indexes count from 0 on the left, so the last index is 3. Negative indexes count from -1 on the right. playlist[2] and playlist[-2] are the same element, Naatu Naatu.")
     d.title("Indexing a list")
-    vals = [87, 45, 92, 60, 71]
-    x0, cw = 135, 90
-    d.text(x0 - 18, 140, "`scores`", anchor="end")
-    for i, v in enumerate(vals):
-        d.box(x0 + i * cw, 110, cw, 60, f"`{v}`", tone="yellow" if 1 <= i <= 3 else None, r=0, size=17)
-        d.text(x0 + i * cw + cw / 2, 90, f"`{i}`", size=14)
-        d.text(x0 + i * cw + cw / 2, 190, f"`{i - 5}`", size=14)
-    d.text(x0 + 5 * cw + 18, 90, "From left", size=13, anchor="start")
-    d.text(x0 + 5 * cw + 18, 190, "From right", size=13, anchor="start")
-    d.hbracket(x0 + cw, x0 + 4 * cw, 212, "`scores[1:4]` stops before index 4", size=14)
+    songs = ["Kesariya", "Believer", "Naatu Naatu", "Blinding Lights"]
+    x0, cw = 140, 135
+    d.text(x0 - 16, 140, "`playlist`", anchor="end", size=15)
+    d.text(x0 - 16, 90, "From left", size=13, anchor="end")
+    d.text(x0 - 16, 192, "From right", size=13, anchor="end")
+    d.circle(x0 + 2.5 * cw, 90, 15, tone="yellow")
+    d.circle(x0 + 2.5 * cw, 192, 17, tone="yellow")
+    for i, s in enumerate(songs):
+        cx = x0 + i * cw + cw / 2
+        d.box(x0 + i * cw, 112, cw, 56, f'`"{s}"`', tone="yellow" if i == 2 else None, r=0, size=12)
+        d.text(cx, 90, f"`{i}`", size=15)
+        d.text(cx, 192, f"`{i - 4}`", size=15)
+    d.text(360, 234, '`playlist[2]` and `playlist[-2]` both give `"Naatu Naatu"`', size=14)
+    d.text(360, 262, "The last index is `len(playlist) - 1`, which is `3`", size=14)
     return d
 
 
@@ -373,10 +371,10 @@ def list_methods():
 
 @diagram("day-05-*", "## 6. Sorting: In-Place versus a New List")
 def sort_vs_sorted():
-    d = D("sort-vs-sorted", 720, 320, "Left: scores.sort() reorders the same list in place and returns None. Right: sorted(scores) builds a new sorted list and the original scores list stays the same.")
+    d = D("sort-vs-sorted", 720, 320, "Left: scores.sort() reorders the scores list itself, from [72, 95, 58, 88, 95] to [58, 72, 88, 95, 95], and returns None. Right: sorted(names) builds a new list, sorted_names, holding arjun, meera and zara, while names stays zara, arjun, meera.")
     old, new = "`[72, 95, 58, 88, 95]`", "`[58, 72, 88, 95, 95]`"
     d.text(180, 36, "`scores.sort()`", size=18)
-    d.text(540, 36, "`sorted(scores)`", size=18)
+    d.text(540, 36, "`sorted(names)`", size=18)
     d.line((360, 60), (360, 300), dashed=True)
     # left: in place
     d.box(70, 72, 220, 44, old, tone="blue")
@@ -386,54 +384,58 @@ def sort_vs_sorted():
     d.text(180, 248, "The list itself changes", size=14)
     d.text(180, 280, "Returns `None`", size=14)
     # right: new list
-    d.box(430, 72, 220, 44, old, tone="blue")
+    d.box(410, 72, 260, 44, '`["zara", "arjun", "meera"]`', tone="blue", size=14)
     d.arrow((540, 118), (540, 172))
     d.text(554, 145, "Copy, then sort", size=13, anchor="start")
-    d.box(430, 176, 220, 44, new, tone="green")
-    d.text(540, 248, "Returns a new list", size=14)
-    d.text(540, 280, "`scores` stays the same", size=14)
+    d.box(410, 176, 260, 44, '`["arjun", "meera", "zara"]`', tone="green", size=14)
+    d.text(540, 248, "New list: `sorted_names`", size=14)
+    d.text(540, 280, "`names` stays the same", size=14)
     return d
 
 
 @diagram("day-05-*", "## 7. Strings and Lists: `split()` and `join()`")
 def split_join():
-    d = D("split-join", 720, 360, 'The text "milk,eggs,bread" is split on commas into a list of three strings: milk, eggs and bread. Joining that list with ", " gives back one string: "milk, eggs, bread".')
+    d = D("split-join", 720, 300, 'Top: "milk,eggs,bread".split(",") breaks the text at each comma into a list of three strings: milk, eggs and bread. Bottom: ", ".join(tags) glues the list python, ai, coding into one string, "python, ai, coding". join() is called on the separator.')
     d.title("`split()` breaks text, `join()` glues it")
-    d.text(170, 92, "`text`", size=15, anchor="end")
-    d.box(250, 70, 220, 44, '`"milk,eggs,bread"`', tone="blue")
-    d.arrow((360, 116), (360, 168))
-    d.text(376, 142, '`text.split(",")`', size=15, anchor="start")
-    d.text(170, 194, "`items`", size=15, anchor="end")
-    for i, w in enumerate(['`"milk"`', '`"eggs"`', '`"bread"`']):
-        d.box(195 + i * 115, 172, 100, 44, w, tone="yellow")
-    d.arrow((360, 218), (360, 270))
-    d.text(376, 236, '`", ".join(items)`', size=15, anchor="start")
-    d.text(376, 258, "Called on the separator", size=13, anchor="start")
-    d.text(170, 296, "Result", size=14, anchor="end")
-    d.box(240, 274, 240, 44, '`"milk, eggs, bread"`', tone="green")
-    d.text(360, 340, "A list of 3 strings in the middle", size=13)
+    d.text(30, 74, "Split", size=15, anchor="start")
+    d.box(30, 90, 200, 44, '`"milk,eggs,bread"`', tone="blue", size=14)
+    d.arrow((234, 112), (318, 112))
+    d.text(276, 98, '`.split(",")`', size=13)
+    for i, w in enumerate(['"milk"', '"eggs"', '"bread"']):
+        d.box(322 + i * 120, 90, 120, 44, f"`{w}`", tone="yellow", r=0, size=14)
+    d.text(502, 152, "A list of 3 strings", size=13)
+    d.text(30, 190, "Join", size=15, anchor="start")
+    for i, w in enumerate(['"python"', '"ai"', '"coding"']):
+        d.box(30 + i * 100, 206, 100, 44, f"`{w}`", tone="yellow", r=0, size=14)
+    d.text(180, 268, "`tags`", size=13)
+    d.arrow((334, 228), (458, 228))
+    d.text(396, 214, '`", ".join(tags)`', size=13)
+    d.text(396, 262, "Called on\nthe separator", size=12)
+    d.box(462, 206, 230, 44, '`"python, ai, coding"`', tone="green", size=14)
     return d
 
 
 @diagram("day-05-*", "## 9. Aliasing and Copying")
 def aliasing():
-    d = D("aliasing", 720, 300, "Left: after b = a, both names point to the same list, so a change through b shows in a. Right: after b = a.copy(), b points to a separate list.")
-    d.text(180, 34, "`b = a`", size=18)
-    d.text(540, 34, "`b = a.copy()`", size=18)
+    d = D("aliasing", 720, 310, "Left: after b = a, both names point to the same list, so b.append(4) changes it and a shows [1, 2, 3, 4]. Right: c = a.copy() makes a separate list, so c.append(5) changes only c: a stays [1, 2, 3] and c is [1, 2, 3, 5].")
+    d.text(180, 34, "`b = a`, then `b.append(4)`", size=16)
+    d.text(540, 34, "`c = a.copy()`, then `c.append(5)`", size=16)
     d.box(40, 80, 70, 40, "`a`", r=20, tone="blue")
     d.box(40, 170, 70, 40, "`b`", r=20, tone="blue")
-    d.box(190, 120, 140, 50, "`[1, 2, 3]`", tone="yellow")
-    d.arrow((112, 100), (188, 135))
-    d.arrow((112, 190), (188, 155))
-    d.text(180, 245, "One list, two names", size=14)
-    d.line((360, 60), (360, 270), dashed=True)
+    d.box(180, 117, 150, 56, "`[1, 2, 3, 4]`", tone="yellow")
+    d.arrow((112, 100), (178, 133))
+    d.arrow((112, 190), (178, 157))
+    d.text(180, 248, "One list, two names", size=14)
+    d.text(180, 280, "`print(a)` shows `[1, 2, 3, 4]`", size=13)
+    d.line((360, 60), (360, 296), dashed=True)
     d.box(400, 80, 70, 40, "`a`", r=20, tone="blue")
-    d.box(400, 170, 70, 40, "`b`", r=20, tone="blue")
-    d.box(540, 75, 140, 50, "`[1, 2, 3]`")
-    d.box(540, 165, 140, 50, "`[1, 2, 3]`", tone="green")
-    d.arrow((472, 100), (537, 100))
-    d.arrow((472, 190), (537, 190))
-    d.text(540, 245, "Two separate lists", size=14)
+    d.box(400, 170, 70, 40, "`c`", r=20, tone="blue")
+    d.box(520, 75, 150, 50, "`[1, 2, 3]`")
+    d.box(520, 165, 170, 50, "`[1, 2, 3, 5]`", tone="green")
+    d.arrow((472, 100), (517, 100))
+    d.arrow((472, 190), (517, 190))
+    d.text(540, 248, "Two separate lists", size=14)
+    d.text(540, 280, "`a` is unchanged: `[1, 2, 3]`", size=13)
     return d
 
 
@@ -460,19 +462,19 @@ def tuple_locked():
 
 @diagram("day-06-*", "## 1. What a Dictionary Is")
 def dict_diagram():
-    d = D("dict", 720, 320, "A dictionary named student. Each key points to its value: name to Asha, age to 21 and city to Pune. You look values up by key, not by position.")
+    d = D("dict", 720, 345, "The dictionary contact. Each key points to its value: name to Riya Sharma, phone to 98765-43210, city to Pune and age to 24. You look values up by key, not by position.")
     d.title("A dictionary maps keys to values")
-    d.box(140, 62, 440, 226, None, dashed=True)
-    d.text(160, 80, "`student`", anchor="start", size=15)
-    rows = [('`"name"`', '`"Asha"`'), ('`"age"`', "`21`"), ('`"city"`', '`"Pune"`')]
+    d.box(120, 56, 480, 254, None, dashed=True)
+    d.text(140, 76, "`contact`", anchor="start", size=15)
+    rows = [('`"name"`', '`"Riya Sharma"`'), ('`"phone"`', '`"98765-43210"`'), ('`"city"`', '`"Pune"`'), ('`"age"`', "`24`")]
     for i, (k, v) in enumerate(rows):
-        y = 105 + i * 60
-        d.box(175, y, 140, 42, k, tone="blue")
-        d.arrow((317, y + 21), (397, y + 21))
-        d.box(400, y, 145, 42, v, tone="yellow")
-    d.text(245, 300, "Keys: unique", size=13)
-    d.text(472, 300, "Values: anything", size=13)
-    d.bracket(592, 105, 267, label="Look up\nby key", size=13)
+        y = 96 + i * 52
+        d.box(150, y, 140, 40, k, tone="blue")
+        d.arrow((292, y + 20), (352, y + 20))
+        d.box(356, y, 190, 40, v, tone="yellow")
+    d.text(220, 328, "Keys: unique", size=13)
+    d.text(451, 328, "Values: anything", size=13)
+    d.bracket(612, 96, 292, label="Look up\nby key", size=13)
     return d
 
 
@@ -496,22 +498,24 @@ def dict_changes():
     return d
 
 
-@diagram("day-06-*", "## 7. Sets")
+@diagram("day-06-*", "### Set operations")
 def sets_venn():
-    d = D("sets-venn", 720, 320, "Two overlapping sets. a holds python, sql and excel. b holds sql, excel and tableau. The shaded overlap, sql and excel, is the intersection a & b. Both circles together are the union a | b.")
+    d = D("sets-venn", 720, 330, "Two overlapping sets from the skill-gap example. my_skills holds python, sql, excel and git. job_needs holds python, sql, docker and fastapi. The shaded overlap, python and sql, is my_skills & job_needs. docker and fastapi, only in job_needs, are job_needs - my_skills. Both circles together are the union my_skills | job_needs.")
     d.title("Set operations")
     n = d.name
     d.shapes.append(f'<clipPath id="cp-{n}"><circle cx="290" cy="175" r="110"/></clipPath>')
     d.shapes.append('<circle cx="290" cy="175" r="110" class="dg-gray"/><circle cx="430" cy="175" r="110" class="dg-gray"/>')
     d.shapes.append(f'<circle cx="430" cy="175" r="110" class="dg-yellow" clip-path="url(#cp-{n})"/>')
     d.shapes.append('<circle cx="290" cy="175" r="110" class="dg-s"/><circle cx="430" cy="175" r="110" class="dg-s"/>')
-    d.text(235, 175, '`"python"`')
-    d.text(360, 160, '`"sql"`')
-    d.text(360, 190, '`"excel"`')
-    d.text(488, 175, '`"tableau"`')
-    d.text(195, 70, "`a`", size=18)
-    d.text(525, 70, "`b`", size=18)
-    d.text(360, 306, "`a & b`  overlap      `a | b`  everything      `a - b`  only in a", size=14)
+    d.text(244, 160, '`"excel"`', size=14)
+    d.text(244, 190, '`"git"`', size=14)
+    d.text(360, 160, '`"python"`', size=14)
+    d.text(360, 190, '`"sql"`', size=14)
+    d.text(474, 160, '`"docker"`', size=14)
+    d.text(474, 190, '`"fastapi"`', size=14)
+    d.text(180, 66, "`my_skills`", size=17)
+    d.text(540, 66, "`job_needs`", size=17)
+    d.text(360, 306, "`&` in both      `-` in the first only      `|` in either", size=14)
     return d
 
 
@@ -660,15 +664,15 @@ def logic_error():
 
 @diagram("day-01-*", "## 6. f-strings: Building Text from Values")
 def f_string():
-    d = D("f-string", 720, 330, "An f-string template with the variables name and age. Python replaces each pair of braces with the value, giving the text Hi Asha, you are 24.")
+    d = D("f-string", 720, 330, "An f-string template with the variables name and followers. Python replaces each pair of braces with the value, giving the text Riya has 1520 followers.")
     d.title("An f-string fills in the gaps")
-    d.box(70, 70, 230, 46, '`name = "Asha"`', r=23, tone="blue")
-    d.box(420, 70, 230, 46, "`age = 24`", r=23, tone="blue")
-    d.box(110, 160, 500, 54, '`f"Hi {name}, you are {age}"`', tone="yellow")
-    d.arrow((185, 118), (250, 156))
-    d.arrow((535, 118), (470, 156))
+    d.box(70, 70, 230, 46, '`name = "Riya"`', r=23, tone="blue")
+    d.box(420, 70, 230, 46, "`followers = 1520`", r=23, tone="blue")
+    d.box(90, 160, 540, 54, '`f"{name} has {followers} followers"`', tone="yellow")
+    d.arrow((185, 118), (175, 156))
+    d.arrow((535, 118), (390, 156))
     d.arrow((360, 216), (360, 252))
-    d.box(180, 256, 360, 50, "`Hi Asha, you are 24`", tone="green")
+    d.box(180, 256, 360, 50, "`Riya has 1520 followers`", tone="green")
     return d
 
 

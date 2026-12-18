@@ -43,8 +43,11 @@ By the end of this topic you will be able to:
 | **Subarray** | A run of neighbouring items inside a list | `[3, 8]` in `[2, 3, 8, 1]` |
 | **Anagram** | A word made from exactly the same letters in another order | `"cab"` and `"abc"` |
 | **Brute force** | The simple solution that tries every possibility | checking every pair |
+| **Floyd's cycle detection** | Finding a loop by moving one pointer one step and another two steps; they meet only if there is a loop | the tortoise and the hare |
+| **Stable** | Keeps equal items in the order they had before | a merge that takes from `a` first on a tie |
+| **Moving average** | The average of each window of `k` items, recomputed as the window slides | a 7-day step average |
 
-Terms used from earlier topics: Big O, in place, worst case (Topic 1); index, slice and prefix sum (Topic 2); dictionary, set and `Counter` (Topic 3).
+Terms used from earlier topics: Big O, in place, worst case (Topic 1); index, slice, prefix sum, and in-place reverse, rotate and move zeroes (Topic 2); dictionary, set and `Counter` (Topic 3).
 
 ## Recall
 
@@ -167,7 +170,7 @@ False
 
 ### Reversing and rotating in place
 
-The same two pointers can reverse part of a list: swap the two ends, step inward, repeat. A helper that reverses the slice from `left` to `right` is useful far beyond reversing. Three reversals rotate a list: to move the last `k` songs of a playlist to the front, reverse the whole list, then reverse the first `k`, then reverse the rest.
+You met this in Topic 2, Section 9; here it is again as an opposite-end pointer pattern. The same two pointers can reverse part of a list: swap the two ends, step inward, repeat. A helper that reverses the slice from `left` to `right` is useful far beyond reversing. Three reversals rotate a list: to move the last `k` songs of a playlist to the front, reverse the whole list, then reverse the first `k`, then reverse the rest.
 
 ![Rotating the list 1 to 7 right by 3 with three reversals. Reverse the whole list to get 7 6 5 4 3 2 1. Reverse the first 3 to get 5 6 7 4 3 2 1. Reverse the rest to get 5 6 7 1 2 3 4, the rotated list.](images/rotate-reversals.svg)
 
@@ -184,6 +187,8 @@ print(letters)
 
 def rotate_right(items, k):
     n = len(items)
+    if n == 0:
+        return                           # nothing to rotate
     k %= n                               # rotating by n changes nothing
     reverse_range(items, 0, n - 1)
     reverse_range(items, 0, k - 1)
@@ -353,7 +358,7 @@ The first `k` slots hold the answer. The rest is left-over junk that the problem
 
 ### Move zeroes to the end
 
-A shopping app shows a row of product counts, and products with a count of 0 must move to the end while the others keep their order. The writer marks where the next non-zero count goes. Each time the reader finds a non-zero count, it swaps it into the writer's slot.
+Topic 2, Section 9 solved this with the same pointers; here is the short version. A shopping app shows a row of product counts, and products with a count of 0 must move to the end while the others keep their order. The writer marks where the next non-zero count goes. Each time the reader finds a non-zero count, it swaps it into the writer's slot.
 
 ![Moving zeroes to the end of 0, 3, 0, 0, 7, 2. Each non-zero item found by the reader is swapped into the write slot: 3 into slot 0, then 7 into slot 1, then 2 into slot 2. The result is 3, 7, 2, 0, 0, 0, with the non-zero items in their old order.](images/zero-frames.svg)
 
@@ -405,7 +410,7 @@ c
 40
 ```
 
-On a Python list you could just use `items[len(items) // 2]`. The trick matters for **linked lists** (Topic 6), where you cannot jump to an index or ask for the length without walking the whole chain. For an even count this version returns the second of the two middle items, which is the usual interview rule.
+On a Python list you could just use `items[len(items) // 2]`. The trick matters for linked lists (Topic 6), chains of items in which each item only knows where the next one is, so you cannot jump to an index or ask for the length without walking the whole chain. For an even count this version returns the second of the two middle items, which is the usual interview rule.
 
 ### Detecting a loop
 
@@ -620,7 +625,7 @@ Output:
 '' 0
 ```
 
-There is a `while` inside a `for`, but this is **not** O(n^2). Each character is added to the window once and removed at most once, so `left` and `right` each move at most `n` steps in total: O(n) time. The set holds at most one copy of each character, so space is O(k), where `k` is the number of different characters.
+There is a `while` inside a `for`, but this is **not** O(n^2). Each character is added to the window once and removed at most once, so `left` and `right` each move at most `n` steps in total: O(n) time. The set holds at most one copy of each character, so space is O(m), where `m` is the number of different characters.
 
 A small upgrade stores the last index of each character in a dictionary. When a repeat appears, `left` jumps straight past the earlier copy instead of stepping:
 
@@ -757,11 +762,11 @@ Ask yourself three questions in order: **Is the input sorted, or may I sort it?*
 | Merge two sorted lists | O((a + b) log(a + b)) with `sorted` | O(a + b) | O(a + b) for the result |
 | Three-sum | O(n^3) | O(n^2) | O(1) besides the sort |
 | Best total of `k` in a row | O(n x k) | O(n) | O(1) |
-| Longest substring without repeats | O(n^2) or worse | O(n) | O(k) for `k` different characters |
+| Longest substring without repeats | O(n^2) or worse | O(n) | O(m) for `m` different characters |
 | Shortest subarray with sum at least target | O(n^2) | O(n) | O(1) |
 | Anagram positions | O(n x k log k) | O(n) | O(1) for a fixed alphabet |
 
-Two facts explain every O(n) in this table. Each pointer only moves forward, and it can move at most `n` times. So even a `while` inside a `for` adds up to at most `2n` steps.
+Two facts explain every O(n) in this table. Each pointer only moves in one direction, never back, and it can move at most `n` times. So even a `while` inside a `for` adds up to at most `2n` steps.
 
 ---
 
@@ -787,7 +792,7 @@ Two facts explain every O(n) in this table. Each pointer only moves forward, and
 | `while left <= right:` in a pair sum | wrong answer: an item is paired with itself | the pointers met on the same index | use `while left < right` |
 | pair sum with pointers on an unsorted list | wrong answer: a real pair is missed | the "too big, move right" rule needs sorted data | sort first, or use a hash set |
 | `right = len(nums)` | `IndexError: list index out of range` | the last index is `len(nums) - 1` | `right = len(nums) - 1` |
-| forgetting `left += 1` in the shrink loop | the program never stops | the window never becomes valid again | every loop pass must move a pointer |
+| forgetting `left += 1` in the shrink loop | wrong answer, `KeyError`, or a loop that never ends | `left` never moves, so the same item is removed again and again | every pass of the shrink loop must move `left` |
 | `for x in nums: nums.remove(0)` | wrong answer: some zeroes stay | removing while looping skips the next item, and each `remove` is O(n) | read and write pointers |
 | shortest window used with negative numbers | wrong answer | shrinking may make the total larger again | prefix sums and a hash map |
 | `best = max(best, right - left)` | answer one too small | a window from `left` to `right` holds `right - left + 1` items | add 1 |

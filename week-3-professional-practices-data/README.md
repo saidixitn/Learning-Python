@@ -24,7 +24,7 @@ By the end of this week you will be able to:
 | [20](day-20-pandas-part-1/lesson.md) | pandas, part 1 | Cuisine Snapshot Tool |
 | [21](day-21-pandas-part-2/lesson.md) | pandas, part 2 | Restaurant Scorecard |
 
-**Setup:** activate the virtual environment you created on Day 12 before each session. The datasets used this week are in the [`datasets/`](../datasets/) folder.
+**Setup:** before each session, open the `Learning-Python` folder in VS Code and activate the virtual environment you created on Day 12: `.venv\Scripts\Activate.ps1` on Windows, `source .venv/bin/activate` on macOS. The terminal prompt then starts with `(.venv)`. The datasets used this week are in the [`datasets/`](../datasets/) folder.
 
 ## Week 3 Completion Criteria
 
@@ -35,3 +35,5 @@ You are ready for Week 4 when you can, without assistance:
 - [ ] replace a Python loop with a vectorised NumPy operation
 - [ ] load a CSV into a DataFrame, filter rows and select columns
 - [ ] handle missing values and produce a group-by summary
+
+Start with [Day 15: Working with APIs](day-15-apis/lesson.md).

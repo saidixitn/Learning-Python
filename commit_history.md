@@ -1,5 +1,53 @@
 # Commit History
 
+## 2026-12-18 — Hover help everywhere, 157 new diagrams, and a full text review
+- What changed:
+  - **Start here: Python from zero** (`/start/`, first in the menu, and the home page's second button): what a program is, what Python is, how code runs, where to write it, values, variables, decisions, loops, functions, methods, objects, `import` and modules, libraries and pip, errors, one complete program read line by line, and the words you will hear. Each idea has a picture and a runnable example.
+  - **Hover help in code.** Hovering a built-in, method, keyword, module, operator, error or imported name inside any example (or your own code in an editor) explains it in plain English, with an example and a link to the day that teaches it (59 built-ins, 310 methods, 53 modules, 39 keywords, 31 operators, 51 errors, 50 imported names). Names the lessons define themselves, such as `self.head` in a linked list, are left alone. Slices (`[::-1]`, `[1:4]`), 2-D indexing (`marks[1:3, 0:2]`, `df.loc[...]`), colons, `=` in calls, numbers like `1_000_000`, and f-string format codes (`{price:>8.2f}`, `{name!r}`, `{total=}`, `%5.2f`) are explained piece by piece. On phones, tap instead of hover.
+  - **Output linked to code.** After Run, hovering a line of output lights up the line of code that printed it, and the reverse. In an error, "line 3" lights up line 3.
+  - **Values after Run.** Hovering a variable after running shows its value, and every value it took in a loop or function (for example `song`: 'Kesariya' → 'Believer' → 'Naatu Naatu'). Timing examples are left alone so their numbers stay honest.
+  - **Error names explain themselves** in printed output and tracebacks: what the error means and the usual fix.
+  - **References are links with previews.** Plain "Day 7", "Topic 3", "Section 5", "Day 9, Section 4" in the text are now links (465 in the course), and hovering any link to another page or section shows its title and first paragraph.
+  - **Diagrams talk to code.** Hovering a part of a diagram highlights the same code in the examples of that section, and hovering code highlights it in the diagram.
+  - **157 new diagrams** (Week 1: 42, Week 2: 40, Week 3: 45, Week 4: 30), and 13 Week 1 diagrams corrected to match the lesson code. The lessons now have 293 diagrams.
+  - **Full text review** of every lesson, practice page and guide (Weeks 1-4, DSA Topics 1-15, README, SETUP, HOW-TO-STUDY, GLOSSARY): wrong day references, terms used before they were taught, undefined words, unclear exercises, a few wrong outputs and code bugs. SETUP.md now covers macOS as well as Windows. The glossary has 21 new terms and meanings that cover both senses of words like Regression and Index.
+  - The header's "Start Day 1" button is gone from every page; a progress ring (days done out of 30) takes its place. Navigation order is now Course, DSA, Playground, How to study, Setup, People, Glossary. The home page has a "How each day works" section.
+  - Practice pages now link "Claude" to the guide that explains it, every DSA topic has its `my-code/` folder, and `.env.example` is no longer hidden by `.gitignore`.
+  - Guide pages (Setup, How to study, Datasets, Start here) had an empty browser-tab title; they now show their name. The header no longer overflows by a few pixels on wide screens now that the menu has one more link.
+  - The diagram script places several diagrams under one heading in a fixed order (it used to swap them on every run) and copes with `]` in alt text.
+- Why: You asked for hover explanations like the glossary everywhere they help, for more pictures, and for every page to be reviewed from a beginner's point of view.
+- Files: start-here/ (new), site_builder/diagrams_extra_start.py (new), site_builder/assets/explain.js (new), site_builder/xref.py (new), site_builder/pyref.py (new), site_builder/diagrams_extra_w1.py ... _w4.py (new), site_builder/render.py, site_builder/build.py, site_builder/diagrams.py, site_builder/diagrams_w1.py, site_builder/assets/runner.js, site_builder/assets/style.css, site_builder/templates.py, every lesson.md and practice.md, README.md, SETUP.md, HOW-TO-STUDY.md, GLOSSARY.md, .gitignore
+- Checked:
+  - The site builds 103 pages with 0 broken links (also with the deploy's /Learning-Python/ base); every lesson image link points to a file and none is duplicated; redrawing every diagram twice gives identical lessons.
+  - In the browser: slice, index, colon, keyword-argument, number and format-code tooltips; values after Run (lesson blocks and the editor); output-to-line and traceback-to-line highlights; error-name tooltips; day and section previews; diagram-to-code highlights; no console errors.
+
+## 2026-12-18 — Accounts, the People board, and button and layout fixes
+- What changed:
+  - **Accounts.** New Sign in page (`/login/`) with Create account and Forgot password, using email and password through Supabase. The header shows a Sign in button, or once signed in, your initial with a menu: People board, My progress, Sign out.
+  - **Saved progress.** "Mark day complete" now also saves to your account, so progress follows you to any device. Days ticked before signing in are merged in. Signing out clears this browser.
+  - **People board** (`/people/`): every learner's name, the page they are on now, days done out of 30 with a progress bar, DSA topics done, and when they were last active. It also shows totals (learners, active today and this week, finished), your own card with a Continue button, search by name, sort, and Refresh. It updates every minute. Only signed-in learners can see it, and emails are never shown.
+  - Accounts run on a Supabase project (`learning-python`) created with the Supabase CLI. Its public URL and publishable key are in `site_builder/auth_config.json`; without them the site works as before, with no accounts. The table and security rules are in `supabase/migrations/`, the auth settings in `supabase/config.toml`, and the steps in `supabase/README.md`.
+  - **Fixes:**
+    - On phones, the home page sections and every page title touched the screen edge, and the home page scrolled sideways.
+    - After un-marking every day, the header button kept saying "Continue Day 2". On lesson pages, "Continue Day N" linked back to Day 1.
+    - The phone menu now closes when you tap outside it, shows a close icon, and includes the Start/Continue button, which was hidden on phones.
+    - Between 860px and 1100px wide, the header no longer overflows: the links move into the menu and Search becomes an icon.
+    - A lesson example's "Edit" button turned into a dead "Editing" label. It is now "Restore", which puts the original example back.
+    - The Playground's Clear button wiped your code with no undo. It now shows "Undo" for 6 seconds.
+- Why: You asked for user login, saved progress and a dashboard of everyone's progress and where they are now, and for broken buttons and layout to be found and fixed.
+- Files: site_builder/assets/account.js (new), site_builder/auth_config.json (new), supabase/migrations/ (new), supabase/config.toml (new), supabase/README.md (new), .gitignore, site_builder/assets/app.js, site_builder/assets/runner.js, site_builder/assets/style.css, site_builder/templates.py, site_builder/build.py, README.md
+- Checked:
+  - The site builds 102 pages with 0 broken links.
+  - Using a stand-in for Supabase in the browser, these all worked:
+    - Create account (including the "passwords differ" message) and a wrong password.
+    - Forgot password with an empty email.
+    - Signing in returns you to the page you came from.
+    - Progress merges at sign-in, saves when you mark a day, and comes back after signing out and in again.
+    - "Where they are now" updates on lesson pages.
+    - The board's search, sort and "My progress" work. Names with HTML in them show as text, and a `javascript:` link is not made clickable.
+    - Phone width (375px), 1024px, and dark mode, with no sideways scroll on any page type.
+  - Not yet tested against a real Supabase project: that needs the URL and key from step 3 of `supabase/README.md`.
+
 ## 2026-12-18 — DSA Topics 2-15 finished
 - What changed:
   - Added the other 14 DSA topics, so the track now has all 15. The new ones are arrays and strings, hash maps, two pointers and sliding window, stacks and queues, linked lists, recursion and backtracking, sorting, binary search, trees, heaps, graphs, dynamic programming, greedy and intervals, and tries and union-find.

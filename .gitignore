@@ -16,3 +16,9 @@ credentials.json
 Thumbs.db
 _site/
 node_modules/
+
+# Supabase: local secrets and CLI state
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/

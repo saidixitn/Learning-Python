@@ -21,7 +21,7 @@ Being able to explain a bug in one sentence is as important as fixing it.
 
 ## Level 1: Crash Bugs
 
-In this level, every bug raises an exception, so Python tells you where to look. Read the last line of each traceback first.
+In this level, almost every bug raises an exception, so Python tells you where to look. Read the last line of each traceback first.
 
 ### Exercise 1: Greeting (3 bugs)
 
@@ -30,7 +30,13 @@ name = input("Name: ")
 if name == ""
     print("You didn't type a name")
 else:
-print(f"Hello {Name}!")
+print(f"Hello {Name}.")
+```
+
+Expected output for the input `Riya`:
+
+```
+Hello Riya.
 ```
 
 <details>
@@ -72,6 +78,13 @@ queue = ["Asha", "Ben", "Chirag"]
 print("Last person:", queue[3])
 queue.remove("Dev")
 print(queue)
+```
+
+Expected output:
+
+```
+Last person: Chirag
+['Asha', 'Ben', 'Chirag']
 ```
 
 <details>

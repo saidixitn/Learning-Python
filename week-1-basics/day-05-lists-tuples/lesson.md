@@ -30,6 +30,7 @@ By the end of this lesson you will be able to:
 | **Negative index** | An index counted from the end; `-1` is the last element | `scores[-1]` |
 | **IndexError** | The exception raised when an index is outside the valid range | `scores[10]` on a 4-element list |
 | **Slicing** | Extracting a part of a sequence with `[start:stop:step]` | `scores[1:3]` |
+| **Palindrome** | A word that reads the same forwards and backwards | `"racecar"` |
 | **Mutable** | Can be changed after it is created | lists |
 | **Immutable** | Cannot be changed after it is created | strings, tuples, integers |
 | **Method** | A function that belongs to an object, called with a dot | `cart.append("milk")` |
@@ -46,10 +47,12 @@ By the end of this lesson you will be able to:
 | **Packing** | Grouping several values into one tuple | `point = 3, 4` |
 | **Unpacking** | Assigning the elements of a sequence to several names at once | `x, y = point` |
 | **Key function** | A function that tells `sorted()` or `sort()` what value to sort by | `key=len` |
-| **lambda** | A short, unnamed function written in one expression | `lambda player: player[1]` |
+| **Lambda expression** | A short, unnamed function written in one expression | `lambda player: player[1]` |
 | **Conditional expression** | A one-line expression that chooses between two values | `"Pass" if marks >= 40 else "Fail"` |
 
 ## Recall
+
+Answer these questions from Day 4 before you continue.
 
 1. What values does `range(1, 4)` produce?
 2. In the accumulator pattern, should `total = 0` be placed inside the loop or before it?
@@ -102,7 +105,7 @@ Lists are used everywhere: items in a shopping cart, messages in a chat, rows in
 
 To read one element, write the list name followed by the index in square brackets.
 
-![The list scores holds 87, 45, 92, 60 and 71. Positive indexes count from 0 on the left. Negative indexes count from -1 on the right. The slice scores[1:4] takes positions 1, 2 and 3.](images/list-index.svg)
+![The list playlist holds Kesariya, Believer, Naatu Naatu and Blinding Lights. Indexes count from 0 on the left, so the last index is 3. Negative indexes count from -1 on the right. playlist[2] and playlist[-2] are the same element, Naatu Naatu.](images/list-index.svg)
 
 ```python
 playlist = ["Kesariya", "Believer", "Naatu Naatu", "Blinding Lights"]
@@ -139,6 +142,8 @@ IndexError: list index out of range
 ### Changing an element
 
 Assigning to an index replaces the element at that position:
+
+![Before: playlist holds Kesariya, Believer, Naatu Naatu and Blinding Lights. playlist[1] = "Thunder" replaces the element at index 1. After: Kesariya, Thunder, Naatu Naatu, Blinding Lights. It is the same list with one element changed.](images/list-change.svg)
 
 ```python
 playlist[1] = "Thunder"
@@ -183,6 +188,8 @@ This is the difference between mutable and immutable objects. An object is **mut
 ---
 
 ## 3. Slicing
+
+![The list numbers holds 10, 20, 30, 40, 50 and 60 at indexes 0 to 5. numbers[1:4] takes indexes 1, 2 and 3: [20, 30, 40]. numbers[:3] gives [10, 20, 30]. numbers[3:] gives [40, 50, 60]. numbers[-2:] gives [50, 60]. numbers[::2] takes every second element: [10, 30, 50].](images/slicing.svg)
 
 **Slicing** extracts a part of a sequence and returns it as a new list (or a new string). The syntax is `sequence[start:stop:step]`. As with `range()`, the stop position is exclusive.
 
@@ -348,7 +355,7 @@ True
 
 Python offers two ways to sort, and the difference between them is important.
 
-![Left: scores.sort() reorders the same list in place and returns None. Right: sorted(scores) builds a new sorted list and the original scores list stays the same.](images/sort-vs-sorted.svg)
+![Left: scores.sort() reorders the scores list itself, from [72, 95, 58, 88, 95] to [58, 72, 88, 95, 95], and returns None. Right: sorted(names) builds a new list, sorted_names, holding arjun, meera and zara, while names stays zara, arjun, meera.](images/sort-vs-sorted.svg)
 
 The **method** `sort()` sorts the list **in place**. An **in-place operation** changes the original object rather than creating a new one.
 
@@ -414,7 +421,7 @@ Never write `scores = scores.sort()`. It sorts the list and then replaces it wit
 
 Converting between strings and lists is a very frequent task, especially when processing text.
 
-![The text "milk,eggs,bread" is split on commas into a list of three strings: milk, eggs and bread. Joining that list with ", " gives back one string: "milk, eggs, bread".](images/split-join.svg)
+![Top: "milk,eggs,bread".split(",") breaks the text at each comma into a list of three strings: milk, eggs and bread. Bottom: ", ".join(tags) glues the list python, ai, coding into one string, "python, ai, coding". join() is called on the separator.](images/split-join.svg)
 
 The string method `split()` breaks a string into a list of strings. With no argument, it splits on whitespace. With an argument, it splits on that separator.
 
@@ -450,7 +457,7 @@ python #ai #coding
 python, ai, coding
 ```
 
-`join()` accepts only strings. If the list contains numbers, convert them first, or Python raises a `TypeError`.
+`join()` accepts only strings. If the list contains numbers, convert each one with `str()` first, or Python raises a `TypeError`.
 
 ---
 
@@ -477,6 +484,8 @@ Now playing: Naatu Naatu
 
 When you need each element **and** its position, use the built-in function **`enumerate()`**. On each iteration it provides two values: a counter and the element. The `start` keyword argument sets the first counter value; the default is `0`.
 
+![enumerate(playlist, start=1) pairs each song with a counter that starts at 1: 1 with Kesariya, 2 with Believer, 3 with Naatu Naatu. The loop unpacks each pair into position and song and prints 1. Kesariya, 2. Believer and 3. Naatu Naatu.](images/enumerate-pairs.svg)
+
 ```python
 for position, song in enumerate(playlist, start=1):
     print(f"{position}. {song}")
@@ -495,6 +504,8 @@ The loop header has two loop variables, `position` and `song`. This uses tuple u
 ### The filter pattern
 
 The **filter pattern** builds a new list that contains only the elements that meet a condition. It follows the same shape as the accumulator pattern from Day 4: start with an empty list, then `append()` inside the loop.
+
+![The filter pattern. Each price is checked with price < 1000. 499, 199 and 799 pass and are appended to under_1000. 1299 and 2499 fail and are left out. print(under_1000) shows [499, 199, 799].](images/filter-pattern.svg)
 
 ```python
 prices = [499, 1299, 199, 2499, 799]
@@ -521,7 +532,7 @@ Output:
 
 This section explains a behaviour that causes real bugs in professional code. Read it carefully.
 
-![Left: after b = a, both names point to the same list, so a change through b shows in a. Right: after b = a.copy(), b points to a separate list.](images/aliasing.svg)
+![Left: after b = a, both names point to the same list, so b.append(4) changes it and a shows [1, 2, 3, 4]. Right: c = a.copy() makes a separate list, so c.append(5) changes only c: a stays [1, 2, 3] and c is [1, 2, 3, 5].](images/aliasing.svg)
 
 ```python
 a = [1, 2, 3]
@@ -578,6 +589,8 @@ On Day 1, you saw that after `b = a` and `a = 99`, `b` kept its old value. That 
 ## 10. Nested Lists
 
 A **nested list** is a list whose elements are themselves lists. It is the natural way to represent a table: the outer list holds the rows, and each inner list holds the values of one row.
+
+![students is a list of three rows: Riya 91, Arjun 78 and Sana 85. students[1] picks the row at index 1, the list ['Arjun', 78]. students[1][0] then picks column 0 of that row, 'Arjun'.](images/nested-list.svg)
 
 ```python
 # Each row: [name, marks]
@@ -671,7 +684,9 @@ The number of names on the left must equal the number of elements on the right. 
 
 ### Swapping two variables
 
-On Day 1, swapping two values required a third, temporary variable. Packing and unpacking let you swap in one statement:
+In Day 1's practice (Exercise 7), swapping two values required a third, temporary variable. Packing and unpacking let you swap in one statement:
+
+![Swapping with a, b = b, a. Before: a is 1 and b is 2. Step 1: Python works out the right side b, a and packs the values into the tuple (2, 1). Step 2: it unpacks that tuple, so a gets 2 and b gets 1. print(a, b) shows 2 1.](images/swap-unpack.svg)
 
 ```python
 a, b = 1, 2
@@ -715,11 +730,11 @@ ORANGE CAP STANDINGS
   4. Rohit   512 runs
 ```
 
-This example introduces three ideas. Each is covered in full later; for now, understand what each one does here.
+This example uses three ideas. The first two are new and are covered in full later; for now, understand what each one does here. The third you met on Day 3.
 
 - **Key function.** By default, `sorted()` compares tuples by their first element, which here is the name. The `key` argument accepts a **key function**: a function that `sorted()` calls on each element to get the value to sort by. A simple case is `sorted(words, key=len)`, which sorts strings by length.
-- **lambda.** `lambda player: player[1]` is a **lambda**: a short, unnamed function written as a single expression. It takes one argument, `player`, and returns `player[1]`, the runs. You will study functions on Day 8 and lambda on Day 9.
-- **Conditional expression.** `"*" if rank == 1 else " "` is a **conditional expression**: a one-line expression that evaluates to the first value if the condition is `True`, and to the second value otherwise. It is a compact form of an `if` / `else` statement, used when you only need to choose a value.
+- **Lambda expression.** `lambda player: player[1]` is a **lambda expression**: a short, unnamed function written as a single expression. It takes one argument, `player`, and returns `player[1]`, the runs. You will study functions on Day 8 and lambda expressions on Day 9.
+- **Conditional expression.** `"*" if rank == 1 else " "` is a conditional expression (Day 3): a one-line expression that evaluates to the first value if the condition is `True`, and to the second value otherwise. It is a compact form of an `if` / `else` statement, used when you only need to choose a value.
 
 Also note `for rank, (name, score) in enumerate(...)`. Each item from `enumerate()` is a pair such as `(1, ("Gill", 890))`, and the parentheses unpack the inner tuple into `name` and `score`. In the f-string, `{name:<6}` left-aligns the name in a width of 6, and `{score:>4}` right-aligns the score in a width of 4.
 

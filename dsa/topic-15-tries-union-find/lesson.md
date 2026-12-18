@@ -39,6 +39,8 @@ By the end of this topic you will be able to:
 | **`union`** | Join two groups by pointing one root at the other | Asha meets Dev |
 | **Path compression** | During `find`, point every item on the path straight at the root | a chain becomes a star |
 | **Union by size** | Always attach the smaller group under the bigger one, to keep trees short | a group of 2 joins a group of 5 |
+| **Union by rank** | Like union by size, but compares an estimate of each tree's height instead of its size | the shorter tree goes under the taller one |
+| **Inverse Ackermann function, a(n)** | A function that grows so slowly it is at most 4 for any realistic n; the cost of one union-find operation with both fixes | "amortized O(a(n))" |
 | **Spanning tree** | A set of edges that connects every vertex with no cycle; it has V - 1 edges | cables reaching every office |
 | **Minimum spanning tree (MST)** | The spanning tree with the lowest total edge weight | the cheapest cable network |
 | **Kruskal's algorithm** | Build an MST by taking the cheapest edges first and skipping any that would make a cycle | sort cables by cost |
@@ -768,7 +770,7 @@ A trie's cost depends on the length of the word, not on how many words are store
 | Count groups or find the redundant edge from E edges | O(n + E x a(n)) | O(n) |
 | Kruskal's minimum spanning tree | O(E log E) for the sort | O(V + E) |
 
-What is a(n)? It is the **inverse Ackermann function**, a function that grows so slowly that it is at most 4 for any n you could ever store in a computer. So with path compression and union by size, every `find` and `union` costs a small constant on average over many operations: "amortized nearly O(1)" in the sense of Topic 1. In an interview, say exactly that: "each operation is amortized O(alpha of n), which is effectively constant".
+What is a(n)? Books write it with the Greek letter alpha and read it "alpha of n". It is the **inverse Ackermann function**, a function that grows so slowly that it is at most 4 for any n you could ever store in a computer. So with path compression and union by size, every `find` and `union` costs a small constant on average over many operations: "amortized nearly O(1)" in the sense of Topic 1. In an interview, say exactly that: "each operation is amortized O(alpha of n), which is effectively constant".
 
 ### Choosing the right tool
 

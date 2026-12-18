@@ -259,6 +259,6 @@ Note: if you always guess the middle of the remaining range (50, then 25 or 75, 
 - [ ] Self-Check score of 4 out of 5 or better
 - [ ] Code committed and pushed to GitHub
 
-For a code review, send Claude the message `Day 4 review` followed by your code.
+For a code review, send [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) the message `Day 4 review` followed by your code.
 
 Next: [Day 5: Lists and Tuples](../day-05-lists-tuples/lesson.md)

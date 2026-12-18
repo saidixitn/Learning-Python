@@ -69,6 +69,8 @@ Functions, parameters, return values and default parameter values were covered o
 
 Consider an online store whose code calculates discounts and GST (Goods and Services Tax, 18% on many products). A developer changes the GST function to support a new tax rate. The change looks correct, the developer runs the program once with one product, and the output looks fine. Two weeks later, customers report that refund amounts are wrong: the change had also affected a calculation the developer did not check. This kind of bug, where something that used to work stops working after a change, is called a **regression**.
 
+![What an automated test does. The test line assert apply_discount(1000, 10) == 900.0 first calls your function with 1000 and 10. The function returns 900.0. The test compares it with the expected 900.0: if they match the test passes, otherwise it fails and reports the wrong value. It runs in milliseconds, after every change.](images/test-checks-code.svg)
+
 Checking by hand has three problems:
 
 - It is slow, so it is skipped when time is short.
@@ -84,6 +86,8 @@ Tests also act as documentation. A test named `test_apply_discount_rejects_negat
 ## 2. Type Hints
 
 A **type hint** (also called a type annotation) states the type a value is expected to have. Hints are written with a colon after a parameter name, and the **return annotation** is written with `->` before the colon that ends the `def` line:
+
+![The signature def apply_discount(price: float, percent: float) -> float: with labels. price: float and percent: float are parameters with type hints, and -> float is the return annotation. Below: the hints are read by you, by your editor, by a static type checker such as mypy, and by Pydantic and FastAPI. Python itself does not check them when the code runs.](images/type-hint-anatomy.svg)
 
 ```python
 def apply_discount(price: float, percent: float) -> float:
@@ -287,13 +291,15 @@ apply_discount(price: float, percent: float) -> float
 | Explains | what it does, what it takes, what it returns | why a line is written a particular way |
 | Available at runtime | yes, via `help()` and `__doc__` | no, Python discards comments |
 
-Every library you will use (pandas, scikit-learn, FastAPI) documents its functions with docstrings. Running `help(pd.read_csv)` on Day 20 will show you exactly this format.
+Every library you will use (pandas, scikit-learn, FastAPI) documents its functions with docstrings. Once pandas is installed on Day 20, running `help(pd.read_csv)` shows a long docstring of this kind. pandas uses a slightly different layout called NumPy style, with headings such as `Parameters` and `Returns`, but the idea is the same.
 
 ---
 
 ## 4. The assert Statement
 
 The **`assert` statement** checks a condition. If the condition is true, nothing happens. If it is false, Python raises an **`AssertionError`**, with an optional message after a comma:
+
+![assert condition, message. If the condition is True, nothing happens and the next line runs: assert balance >= 0 passes, so Check passed is printed. If it is False, Python raises AssertionError with the message: assert withdrawal <= balance fails because 800 is not at most 500, giving AssertionError: cannot withdraw 800, balance is 500.](images/assert-flow.svg)
 
 ```python
 balance = 500
@@ -348,6 +354,8 @@ A non-empty tuple is truthy (Day 3), so the assertion always passes, even though
 ## 5. Installing and Running pytest
 
 You could write tests as a script full of `assert` statements, but the first failure would stop the script and hide every result after it. A test framework solves this. **pytest** is the standard choice: it finds your tests, runs each one separately, and reports which passed and which failed, with the values involved.
+
+![python -m pytest searches the my-code folder. It skips pricing.py and helpdemo.py because their names do not start with test_. It opens test_pricing.py and collects the three functions whose names start with test_: test_apply_discount_ten_percent, test_apply_discount_zero_percent and test_add_gst_default_rate. Each runs on its own and prints a dot when it passes: 3 passed.](images/test-discovery.svg)
 
 Install it in your virtual environment (Day 12), and add it to `requirements.txt`:
 
@@ -455,6 +463,8 @@ With `-q`:
 
 A test is only useful if it fails when the code is wrong. Introduce a bug on purpose: in `pricing.py`, change the last line of `add_gst` to `return round(price * rate / 100, 2)`. This returns only the tax, not the price plus tax. Run the tests again:
 
+![The important lines of a pytest failure report, numbered. 1: test_pricing.py ..F means the third test failed. 2: the heading names the test, test_add_gst_default_rate. 3: the line marked > is the assert that failed. 4: the E line assert 18.0 == 118.0 shows the actual value 18.0 against the expected 118.0, where 18.0 = add_gst(100). 5: test_pricing.py:13 gives the file and line number.](images/failure-report.svg)
+
 ```
 ============================= test session starts =============================
 platform win32 -- Python 3.13.2, pytest-9.2.0, pluggy-1.7.0
@@ -494,6 +504,8 @@ When a test fails, first decide which one is wrong: the code or the test. Never 
 ## 7. Testing Exceptions with pytest.raises
 
 `apply_discount` must reject invalid input by raising `ValueError`. That behaviour needs tests too. **`pytest.raises`** is a context manager (the object used by a `with` statement, Day 11) that passes only if the code inside the block raises the given exception.
+
+![with pytest.raises(ValueError): wraps the call apply_discount(-50, 10). Left: the function raises ValueError, pytest.raises catches it, and the test passes. Right: if the function forgot its check and returned normally, no exception reaches pytest.raises and the test fails with Failed: DID NOT RAISE ValueError.](images/pytest-raises.svg)
 
 Add these tests to `test_pricing.py`. Add `import pytest` at the top of the file:
 
@@ -722,6 +734,8 @@ This test is a round trip: whatever is saved must load back unchanged. The comme
 ## 11. Writing Code That Is Easy to Test
 
 Look back at the Day 15 weather project. A function that calls the API, formats the text and prints it is hard to test: the test would need the internet, and the temperature changes every hour.
+
+![Split code into two kinds. A pure function such as format_report(place, forecast) -> str takes data and returns data, with no network, files or printing, so a test passes a small dictionary and checks the returned text. An input/output function such as get_forecast(latitude, longitude) -> dict talks to the outside world, here a weather API over the internet, so its answer changes every hour: keep it small.](images/pure-vs-io.svg)
 
 Split such code into two kinds of functions:
 

@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `Day 26 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 26 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`, with your virtual environment active.
 - Load the house dataset with `Path(__file__).resolve().parents[3] / "datasets" / "house_prices.csv"`.
 - Use exactly the `test_size` and `random_state` values given in each task, so your numbers match the expected output.
@@ -189,7 +189,7 @@ depth None: mean R2 0.868
 Best depth: 6 (mean R2 0.888)
 ```
 
-The score rises (less underfitting), peaks and then falls (more overfitting). You have selected a hyperparameter without touching the test set.
+The score rises (less underfitting), peaks at depth 6 and then falls, not perfectly smoothly (more overfitting). You have selected a hyperparameter without touching the test set.
 
 <details><summary>Hint 1</summary>
 

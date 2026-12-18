@@ -588,7 +588,7 @@ A delivery van drives a ring road with petrol stations. At station `i` it can fi
 
 Two greedy facts make this one pass:
 
-1. If the total gas is less than the total cost, no start works. Otherwise exactly one start works (for this problem).
+1. If the total gas is less than the total cost, no start works. Otherwise a start always exists, and this problem promises that only one does.
 2. If you start at station `s` and run out of petrol just after station `i`, then **no station between `s` and `i`** can be the start either: each of them would arrive at `i` with even less petrol. So jump the start to `i + 1` and reset the tank.
 
 ```python
@@ -619,7 +619,7 @@ start at 3
 start at -1
 ```
 
-Starting at station 3, the van leaves with 4 - 1 = 3, then 3 + 5 - 2 = 6, then it gains 1 - 3 = -2 at station 0 (tank 4), 2 - 4 = -2 at station 1 (tank 2) and 3 - 5 = -2 at station 2 (tank 0): exactly enough. Time: O(n). Space: O(1). Trying every start would be O(n^2).
+Starting at station 3, the van leaves with 4 - 1 = 3 litres, then has 3 + 5 - 2 = 6 after station 4. Each of the last three legs loses 2 litres: 1 - 3 at station 0 (tank 4), 2 - 4 at station 1 (tank 2) and 3 - 5 at station 2 (tank 0). It arrives back with exactly enough. Time: O(n). Space: O(1). Trying every start would be O(n^2).
 
 ---
 
@@ -936,7 +936,7 @@ Output:
 | CPU scheduling in an operating system | which program runs next | shortest job first, round robin with time slices |
 | File compression (zip, PNG, JPEG) | short codes for common symbols | Huffman coding: always join the two rarest symbols |
 | Maps and network routing | shortest route | Dijkstra: always settle the closest unvisited place (Topic 12) |
-| Laying cables or roads | connect every town with the least cable | Kruskal and Prim: always add the cheapest safe link |
+| Laying cables or roads | connect every town with the least cable | Kruskal (Topic 15) and Prim: always add the cheapest safe link |
 | Delivery routes | an order for many stops | nearest stop next: fast, good, but not always the best |
 | Shops and ATMs | notes and coins for change | biggest note first, safe because real currency is canonical |
 
@@ -978,12 +978,12 @@ for s, e in sorted(iv, key=lambda m: m[1]):       # most meetings: sort by END
     if s >= free_at: count += 1; free_at = e      # removals = n - count; arrows: s > shot
 
 events = sorted([(s, 1) for s, e in iv] + [(e, -1) for s, e in iv])   # rooms: peak of running sum
-heap of end times: if busy[0] <= s: reuse room  else: open new room
+# heap of end times: if busy[0] <= s, reuse that room; otherwise open a new room
 
-farthest = max(farthest, i + jump); if i > farthest: stuck            # jump game
-tank < 0 at i  ->  start = i + 1, tank = 0  (after checking totals)   # gas station
+# jump game: if i > farthest: stuck; else farthest = max(farthest, i + jump)
+# gas station: check sum(gas) >= sum(cost); if tank < 0 at i: start = i + 1, tank = 0
 slots = max(len(tasks), (top - 1) * (n + 1) + tied)                   # task cooldown
-sort by value / weight: right for fractional, wrong for 0/1 knapsack (use DP)
+# sort by value / weight: right for fractional knapsack, wrong for 0/1 knapsack (use DP)
 
 # Cost: usually a sort O(n log n) + one pass O(n).
 ```

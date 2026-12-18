@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `Day 25 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 25 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`, with your virtual environment active.
 - Load the dataset with the same path as in the lesson: `Path(__file__).resolve().parents[3] / "datasets" / "house_prices.csv"`.
 - Use exactly the `test_size` and `random_state` values given in each task, so your numbers match the expected output.
@@ -285,4 +285,4 @@ Goodbye.
 - [ ] You can explain features, target, training set, test set and baseline in your own words
 - [ ] Code committed and pushed to GitHub
 
-Next: [Day 26: scikit-learn, Part 2](../day-26-scikit-learn-part-2/lesson.md)
+Next: [Day 26: Machine Learning with scikit-learn, Part 2](../day-26-scikit-learn-part-2/lesson.md)

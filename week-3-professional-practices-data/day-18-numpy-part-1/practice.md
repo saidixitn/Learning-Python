@@ -5,7 +5,7 @@
 - Activate your virtual environment before you start (see section 1 of the lesson). Every script begins with `import numpy as np`.
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `Day 18 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 18 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
 - Do not use a `for` loop in any exercise unless the exercise asks for one. The goal today is to think in whole arrays.
 
@@ -312,8 +312,8 @@ readings = np.array([62, 58, 55, 51, 49, 53, 71, 98, 135, 160, 148, 122,
 - [ ] Create an array of hours with `np.arange()` that runs parallel to `readings`
 - [ ] Find the missing readings with a mask and report how many there are and at which hours
 - [ ] Create a cleaned copy of the data in which each missing reading is replaced with the mean of the valid readings, rounded to the nearest whole number; the original `readings` array must stay unchanged
-- [ ] Report the average, lowest and highest AQI, and the hour at which the lowest and highest occurred
-- [ ] Count the hours in each category with masks: Good (0 to 50), Satisfactory (51 to 100), Moderate (101 to 200)
+- [ ] Using the cleaned copy, report the average, lowest and highest AQI, and the hour at which the lowest and highest occurred
+- [ ] Using the cleaned copy, count the hours in each category with masks: Good (0 to 50), Satisfactory (51 to 100), Moderate (101 to 200)
 - [ ] List the alert hours (AQI above 150) and the share of the day spent on alert
 - [ ] No `for` loops over the readings
 

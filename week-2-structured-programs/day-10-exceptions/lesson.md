@@ -12,7 +12,7 @@ By the end of this lesson you will be able to:
 - Handle exceptions with `try` and `except`, catching only the types you expect
 - Handle several exception types, and read the exception object with `as`
 - Use `else` and `finally`, and state exactly when each one runs
-- Read the exception hierarchy, and explain why a bare `except:` is dangerous
+- Read the exception hierarchy, and explain why a bare `except:` hides problems
 - Explain how an exception travels up through function calls, and read a traceback that spans several functions
 - Raise exceptions with `raise` to reject invalid data, re-raise them and chain them
 - Define custom exception classes for your own programs
@@ -100,6 +100,8 @@ Real-world example: when a payment fails in a banking app, the app does not clos
 
 The **`try` statement** runs a block of code and specifies what to do if that block raises an exception:
 
+![The same try statement run with two inputs. With text = "twenty": age = int(text) fails, so print(f"Age: {age}") is skipped, the except ValueError block runs, and the output is Enter the age as a number, for example 24. then Program continues. With text = "24": the whole try block runs, the except block is skipped, and the output is Age: 24 then Program continues.](images/try-skip.svg)
+
 ```python
 text = "twenty"
 
@@ -149,7 +151,7 @@ Program continues.
 
 ### Only the named type is caught
 
-An `except` clause catches only the type it names (and its subtypes, explained in section 5). Any other exception still crashes the program:
+An `except` clause catches only the type it names (and its subclasses, explained in section 5). Any other exception still crashes the program:
 
 ```python
 try:
@@ -171,6 +173,8 @@ A **`ZeroDivisionError`** is raised when a number is divided by zero. It is not 
 ## 3. Handling Several Exception Types
 
 A `try` statement can have several `except` clauses. Python checks them from top to bottom and runs **only the first one** that matches.
+
+![The loop runs three entries through the same try statement. ("1200", "4") raises nothing and prints Average: 300.0. ("1200", "zero") raises ValueError, which the first except clause matches, printing Not a number: 'zero'. ("1200", "0") raises ZeroDivisionError, which skips the first clause and matches the second, printing The item count cannot be zero.](images/except-order.svg)
 
 Real-world example: a shop form calculates the average price per item from two text fields.
 
@@ -195,7 +199,7 @@ Not a number: 'zero'
 The item count cannot be zero.
 ```
 
-When two exception types need the same response, list them in a tuple. The parentheses are required:
+When two exception types need the same response, list them in a tuple (Day 5). Always write the parentheses: Python 3.12 and 3.13 reject the line without them, and every version rejects it when `as error` follows:
 
 ```python
 for count_text in ["zero", "0"]:
@@ -347,7 +351,7 @@ On Day 11, the `with` statement will close files for you automatically, using th
 
 ## 5. The Exception Hierarchy
 
-Exception types are classes, and they are organised as a tree. A general class sits above more specific ones. This is a simplified part of the **exception hierarchy**:
+Exception types are classes. A class is a type of object, in the same way that `int` and `str` are types; Day 13 explains classes in detail. Exception classes are organised as a tree. A general class sits above more specific ones. This is a simplified part of the **exception hierarchy**:
 
 ![Part of the exception family tree. BaseException is at the top. Exception sits under it, with ValueError, TypeError, LookupError and OSError below. KeyError and IndexError are kinds of LookupError. FileNotFoundError is a kind of OSError.](images/exception-tree.svg)
 
@@ -406,7 +410,7 @@ True
 False
 ```
 
-### Why broad catches are dangerous
+### Why broad catches cause problems
 
 Almost every exception is a subclass of `Exception`. Catching `Exception` therefore catches your **bugs** as well:
 
@@ -446,7 +450,9 @@ When one function calls another, which calls another, the chain of active calls 
 
 ![The call stack for checkout.py: module calls checkout, which calls order_total, which calls parse_quantity. int("three") fails there, and the ValueError travels back down through each caller. With no try anywhere, the program stops with a traceback.](images/call-stack.svg)
 
-The file `checkout.py` contains:
+![The fixed version of checkout. The loop calls order_total(80, "three"), which calls parse_quantity("three"), where int(text) raises ValueError. The exception travels back down to the loop, where try and except ValueError catch it. The output is 240, then Skipped item: quantity 'three' is not a number, then 45: the loop moves on to the next item.](images/caught-in-loop.svg)
+
+Save this as `my-code/checkout.py` and run it:
 
 ```python
 def parse_quantity(text):
@@ -468,7 +474,7 @@ def checkout(cart):
 print(checkout([(120, "2"), (80, "three")]))
 ```
 
-Output:
+Output (on Windows; on macOS the file paths start with `/Users/` instead):
 
 ```
 Traceback (most recent call last):
@@ -537,7 +543,7 @@ print(withdraw(1000, 300))
 print(withdraw(1000, 5000))
 ```
 
-Output:
+Output (the printed line, then the last line of the error):
 
 ```
 700
@@ -593,6 +599,8 @@ Caller handled the missing key: 'coffee'
 
 Built-in exception types describe general problems. Your programs have specific ones: insufficient funds, a seat already booked, an invalid phone number. A **custom exception** is an exception class you define for such a problem.
 
+![The payment exception family. PaymentError is a subclass of Exception, and InsufficientFundsError and DailyLimitError are subclasses of PaymentError. ValueError is a built-in subclass of Exception. With a balance of 5000: pay(5000, 500) raises nothing; pay(5000, 8000) raises InsufficientFundsError and prints Declined; pay(5000, 250000) raises DailyLimitError, caught by except PaymentError, and prints Blocked; pay(5000, -20) raises ValueError and prints Invalid.](images/custom-hierarchy.svg)
+
 ```python
 class InsufficientFundsError(Exception):
     """Raised when the balance is lower than the requested amount."""
@@ -601,7 +609,7 @@ class InsufficientFundsError(Exception):
 This is the complete definition:
 
 - `class` defines a new class (a new type). Days 13 and 14 cover classes in depth; this two-line pattern is all you need for exceptions.
-- `(Exception)` makes the new class a subclass of `Exception`. It inherits everything an exception needs, including its message. A class that does not derive from `BaseException` cannot be raised: Python reports `TypeError: exceptions must derive from BaseException`.
+- `(Exception)` makes the new class a subclass of `Exception`. It inherits everything an exception needs, including its message. A class that is not a subclass of `BaseException` cannot be raised: Python reports `TypeError: exceptions must derive from BaseException`.
 - The docstring is the body of the class, so no `pass` is needed.
 - By convention, the name ends in `Error`.
 
@@ -671,7 +679,7 @@ Libraries follow the same design. On Day 15, the `requests` library raises `Time
 
 A function often catches a low-level exception and raises a more meaningful one in its place. Writing `raise ... from error` performs **exception chaining**: the new exception records the original one as its cause, so no information is lost.
 
-The file `chain.py` contains:
+Save this as `my-code/chain.py` and run it:
 
 ```python
 class ConfigError(Exception):
@@ -688,7 +696,7 @@ def read_port(settings):
 read_port({"port": "eighty"})
 ```
 
-Output:
+Output (on Windows; on macOS the file paths start with `/Users/` instead):
 
 ```
 Traceback (most recent call last):
@@ -712,6 +720,8 @@ The traceback shows both exceptions: the original `ValueError` (the technical ca
 ---
 
 ## 9. Validating User Input
+
+![How read_int keeps asking. Each pass reads text = input(prompt).strip(). If int(text) fails, the except ValueError block prints a message and continue goes back to ask again: this happens for twenty. If the number is outside minimum <= value <= maximum, a range message is printed and the loop asks again: this happens for 150. When both checks pass, return value ends the loop: this happens for 24.](images/retry-loop.svg)
 
 **Input validation** means checking that data meets the program's rules before using it. For keyboard input, the standard pattern is a loop that repeats until the input is valid:
 
@@ -817,7 +827,7 @@ An `isdigit()` check would wrongly reject `-5` and ` 7`, which `int()` accepts. 
 
 ### Exiting cleanly on `Ctrl + C` and end of input
 
-A program that "never crashes" must also handle the user stopping it. `Ctrl + C` raises `KeyboardInterrupt` (Day 4). Closing the input stream (`Ctrl + Z` followed by `Enter` on Windows, `Ctrl + D` on macOS and Linux) makes `input()` raise **`EOFError`**. Catch both once, at the top level of the program:
+A program that "never crashes" must also handle the user stopping it. `Ctrl + C` raises `KeyboardInterrupt` (Day 4). Ending the input, which tells the program that no more typing will come (`Ctrl + Z` followed by `Enter` on Windows, `Ctrl + D` on macOS and Linux), makes `input()` raise **`EOFError`**. Catch both once, at the top level of the program:
 
 ```python
 def run_menu():
@@ -943,6 +953,8 @@ How it works:
 
 ## 11. Exception Handling Guidelines
 
+![except LookupError: catches LookupError and its subclasses KeyError and IndexError. ValueError and ZeroDivisionError are not subclasses of LookupError, so they pass through uncaught. In the lesson, stock[orders[1]] raises KeyError 'sugar', which is caught and printed as Lookup failed: KeyError 'sugar'.](images/catch-family.svg)
+
 | Do | Avoid |
 |---|---|
 | Catch the specific exception types you expect | a bare `except:`, or `except Exception:` deep inside the code |
@@ -960,7 +972,7 @@ How it works:
 | Code | Error | Cause | Fix |
 |---|---|---|---|
 | `try:` followed by code, with no `except` or `finally` | `SyntaxError: expected 'except' or 'finally' block` | a `try` block needs at least one `except` or a `finally` | add an `except` clause |
-| `except ValueError, TypeError:` | `SyntaxError: multiple exception types must be parenthesized` | several types must be written as a tuple | `except (ValueError, TypeError):` |
+| `except ValueError, TypeError as error:` | `SyntaxError: multiple exception types must be parenthesized` (Python 3.14 adds `when using 'as'`) | several types must be written as a tuple | `except (ValueError, TypeError) as error:` |
 | `except ValueError e:` | `SyntaxError: invalid syntax` | the keyword `as` is missing | `except ValueError as e:` |
 | `except:` placed before `except ValueError:` | `SyntaxError: default 'except:' must be last` | a bare `except` must come last | catch specific types only |
 | `raise "Invalid amount"` | `TypeError: exceptions must derive from BaseException` | only exception objects can be raised | `raise ValueError("Invalid amount")` |

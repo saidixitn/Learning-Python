@@ -33,6 +33,7 @@ By the end of these two days you will be able to:
 | **Training-serving skew** | A difference between how data is prepared in training and in the live service, which causes wrong predictions | the API forgets to compute `car_age` |
 | **Ensemble** | A model that combines the predictions of several models | a random forest |
 | **`SimpleImputer`** | A scikit-learn transformer that fills missing values with a statistic learned from the training data | `SimpleImputer(strategy="median")` |
+| **Project root** | The top folder of a project, from which every command is run | `used-car-price-estimator/` |
 | **Model artifact** | The saved file of a trained model and the information needed to use it | `car_price_model.joblib` |
 | **Reproducibility** | The property that someone else can run your project and get the same results | fixed `random_state`, pinned versions |
 | **`Literal` type** | A type hint that allows only specific listed values | `Literal["Manual", "Automatic"]` |
@@ -109,6 +110,8 @@ One lakh is Rs. 1,00,000, so a `price_lakh` of `4.5` means Rs. 4,50,000.
 Build the capstone as a **separate project in its own folder and its own GitHub repository**, outside the course repository. An employer should be able to open it without scrolling past 28 days of exercises.
 
 ![How the capstone fits together. used_cars.csv feeds train.py, which cleans the data, builds features and trains a pipeline. It saves model.joblib. app.py loads that file and serves predictions at POST /predict. Tests check both the model and the API.](images/capstone.svg)
+
+![The capstone folders by role. data/ holds used_cars.csv. src/ holds the code you write: cleaning.py, train.py, eda.py and api.py. tests/ holds test_cleaning.py and test_api.py. Generated files live apart: train.py writes car_price_model.joblib and metrics.json into models/, and eda.py writes PNG charts into reports/figures/. The root holds .gitignore, requirements.txt and README.md.](images/folder-roles.svg)
 
 ```
 used-car-price-estimator/
@@ -222,6 +225,8 @@ The practice file gives checkpoint numbers so you can confirm your inspection fo
 
 Cleaning is a sequence of **decisions**, and each one should have a reason that you can state in one sentence. Write the reasons as comments in `clean_data()` and in your README. Interviewers ask about these decisions more than about the model.
 
+![Two ways to fill missing values. Wrong: take the median of the whole file before splitting, so the test rows help choose the fill value and the test score is too optimistic. Right: split first, then a SimpleImputer inside the pipeline learns the median from the training rows during fit() and applies it to the test rows during predict(), so the test rows stay unseen.](images/imputer-leakage.svg)
+
 | Problem found | Decision | Reason |
 |---|---|---|
 | exact duplicate rows | remove them | a duplicate counts one listing twice and can appear in both the training and the test set, which inflates the test score |
@@ -250,6 +255,8 @@ Returning a new DataFrame, instead of changing the one passed in, makes the func
 ## 7. Milestone 4: Feature Engineering and EDA
 
 ### Feature engineering
+
+![Training and serving share one function. train.py and api.py both call add_features() from cleaning.py, which computes car_age = 2025 - model_year. A car from 2019 gets car_age 6 in both places, so the model always receives the feature it was trained on. Two separate copies of this code could drift apart, which is called training-serving skew.](images/shared-features.svg)
 
 **Feature engineering** means creating new input columns that make a pattern easier for the model to learn. The clearest example in this dataset: price depends on how **old** a car is, not on the calendar year itself. Create:
 
@@ -297,6 +304,8 @@ Its R2 on the test set will be close to 0, by definition. If your real model doe
 
 The same preprocessing goes in front of every model, as a `ColumnTransformer` inside a `Pipeline` (Day 26):
 
+![The capstone pipeline. A ColumnTransformer sends the numeric columns car_age, km_driven, engine_cc and owners through SimpleImputer with the median and then StandardScaler, and the categorical columns brand, fuel_type, transmission and city through SimpleImputer with the most frequent value and then OneHotEncoder with handle_unknown set to ignore. The joined result goes into one model: DummyRegressor, LinearRegression or RandomForestRegressor.](images/capstone-pipeline.svg)
+
 | Columns | Steps | Why |
 |---|---|---|
 | numeric: `car_age`, `km_driven`, `engine_cc`, `owners` | `SimpleImputer(strategy="median")`, then `StandardScaler()` | the median is robust to extreme values; scaling helps linear models |
@@ -342,6 +351,8 @@ Report MAE, RMSE and R2 for all three models in one table, both in the terminal 
 
 A reference solution built exactly as described in Sections 6 to 9 (duplicates removed, text standardised, impossible mileage set to missing, `car_age` added, imputers inside the pipeline, 80/20 split with `random_state=42`) achieved these test scores:
 
+![Test MAE of the three models against the targets. The baseline DummyRegressor has an MAE of 2.85 lakh and R2 -0.03. LinearRegression has 1.27 lakh and R2 0.76, just inside the minimum target of 1.3 lakh. RandomForestRegressor has 0.69 lakh and R2 0.91, inside the strong target of 0.8 lakh.](images/results-mae.svg)
+
 | Model | MAE (lakh) | RMSE (lakh) | R2 |
 |---|---|---|---|
 | Baseline (`DummyRegressor`) | 2.85 | 4.40 | -0.03 |
@@ -350,7 +361,7 @@ A reference solution built exactly as described in Sections 6 to 9 (duplicates r
 
 Five-fold cross-validation of the random forest on the training set gave a mean R2 of 0.91.
 
-Your numbers may differ slightly if your cleaning decisions differ. If your random forest's R2 is below 0.85, or your linear regression is below 0.70, check your cleaning against the checkpoints in the practice file before changing the models.
+Your numbers may differ slightly if your cleaning decisions differ. Random forest results can also differ by about 0.01 between computers (for example an RMSE of 1.33 instead of 1.32), because of tiny differences in floating-point arithmetic. If your random forest's R2 is below 0.85, or your linear regression is below 0.70, check your cleaning against the checkpoints in the practice file before changing the models.
 
 ---
 
@@ -374,6 +385,8 @@ A random forest of 300 trees is large: saved normally, this bundle is about 18 M
 ## 12. Milestone 8: Serve the Model
 
 Write `src/api.py` with two endpoints, following the structure of Day 27.
+
+![The steps inside POST /predict. The JSON body is validated by Pydantic, which returns 422 for bad input. Then the API builds a one-row DataFrame, calls the same add_features() used in training, selects the feature columns in the saved order, predicts and converts the result to a plain float. The reference response is an estimate of 4.5 lakh with a range from 3.81 to 5.18 lakh: the estimate minus and plus the test MAE.](images/predict-steps.svg)
 
 **`GET /health`** returns `{"status": "ok"}`.
 

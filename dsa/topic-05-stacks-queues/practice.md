@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `DSA topic 5 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 5 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
 - Treat every exercise as an interview question. Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
 - Draw the input on paper first. Boxes for list items, arrows for the steps.
@@ -45,7 +45,7 @@ Collect the popped characters in a list and join them once at the end with `"".j
 
 ### Exercise 2: Pass the parcel
 
-Children sit in a circle and pass a parcel. Every `k`-th child to receive it leaves the circle, and counting starts again from the next child. Write `last_player(names, k)` that returns a tuple: the list of names in the order they leave, and the name of the last child left. Use a `deque`.
+Children sit in a circle and pass a parcel. The first child in the list holds the parcel and counts as 1, the next child counts as 2, and so on round the circle. The child who reaches count `k` leaves the circle, and counting starts again at 1 from the next child. Write `last_player(names, k)` that returns a tuple: the list of names in the order they leave, and the name of the last child left. Use a `deque`.
 
 ```python
 print(last_player(["Asha", "Ben", "Chen", "Dev", "Eva"], 3))
@@ -274,8 +274,8 @@ Build the core of a text editor whose undo and redo buttons work like a real app
 - [ ] Every `type` and `delete` is pushed onto an undo stack, with enough information to reverse it. A delete must remember the characters it removed.
 - [ ] `undo()` reverses the most recent action and pushes it onto a redo stack; `redo()` does it again. Both return `False` when there is nothing to undo or redo.
 - [ ] A new `type` or `delete` clears the redo stack
-- [ ] A `deque(maxlen=3)` keeps the names of the last 3 successful actions, such as `"type !"` or `"undo"`
-- [ ] `run(editor, commands)` puts the command strings in a `deque` and processes them in FIFO order with `popleft()`. Everything after the first space of a command is its argument, so `"type  world"` types `" world"` with its leading space.
+- [ ] An attribute `recent`, a `deque(maxlen=3)`, keeps the last 3 successful commands, such as `"type !"` or `"undo"`
+- [ ] `run(editor, commands)` puts the command strings in a `deque` and processes them in FIFO order with `popleft()`. Everything after the first space of a command is its argument, so `"type  world"` types `" world"` with its leading space. For each command it prints one line: the command and the new text, or `nothing to undo` / `nothing to redo` when `undo()` or `redo()` returns `False`.
 - [ ] Every editor operation is O(1) apart from the string work itself. Write the complexity above each method.
 
 Example run:

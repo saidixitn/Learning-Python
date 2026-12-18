@@ -43,7 +43,7 @@ By the end of this lesson you will be able to:
 | **Copy-on-Write** | The pandas 3 rule that any selection behaves as an independent copy, so changing it never changes the original | changing a filtered subset |
 | **Chained assignment** | Assigning through two indexing steps in a row, such as `df[mask]["col"] = x`; it never updates the original | use `df.loc[mask, "col"] = x` |
 
-Terms used here but taught earlier: *array*, *dtype*, *shape*, *vectorisation* and *boolean mask* (Day 18), *mean*, *median* and *standard deviation* (Day 19), *CSV* and *pathlib* (Day 11), *virtual environment*, *pip* and *requirements.txt* (Day 12), *method chaining* (Day 2), *lambda expression* (Day 9).
+Terms used here but taught earlier: *array*, *dtype*, *shape*, *vectorisation* and *boolean mask* (Day 18), *mean*, *median* and *standard deviation* (Day 19), *CSV* and *pathlib* (Day 11), *virtual environment*, *pip* and *requirements.txt* (Day 12), *method chaining* (Day 2), *lambda expression* (Day 5).
 
 ## Recall
 
@@ -56,7 +56,7 @@ Terms used here but taught earlier: *array*, *dtype*, *shape*, *vectorisation* a
 
 1. `[120 300]`. The comparison `prices > 100` creates a boolean mask, and indexing with the mask keeps only the elements where the mask is `True`.
 2. Every value is a string. You must convert each amount with `int()` or `float()` before doing arithmetic.
-3. The accumulator (counting) pattern: `totals[category] = totals.get(category, 0) + amount`.
+3. Group-by aggregation: one accumulator per category, updated with `totals[category] = totals.get(category, 0) + amount`.
 
 </details>
 
@@ -65,6 +65,8 @@ Terms used here but taught earlier: *array*, *dtype*, *shape*, *vectorisation* a
 ## 1. Why pandas
 
 Consider what you would need to analyse 500 food delivery orders with the tools you already know:
+
+![The same two orders held three ways. A list of dicts from the csv module stores every value as a string, such as "2" and "340", and every calculation needs a loop. A NumPy array holds 100001, 2, 340 and 100002, 3, 547 with one dtype and no column names. A pandas DataFrame has named columns city, items and order_value, each with its own dtype: str, int64 and int64.](images/why-dataframe.svg)
 
 | Tool | Strength | Limitation for tabular data |
 |---|---|---|
@@ -360,6 +362,8 @@ On Day 6 you needed a loop with an accumulator to total these prices. In pandas,
 
 The repository contains a dataset of 500 food delivery orders from the first quarter of 2026, in five cities. It is stored in the `datasets` folder at the root of the repository:
 
+![How Path(__file__).resolve().parents climbs from the script to the data. explore_orders.py is __file__. Parent 0 is my-code, parent 1 is day-20-pandas-part-1, parent 2 is week-3-professional-practices-data and parent 3 is Learning-Python, the repository root. From there, / "datasets" / "food_orders.csv" goes down to the data file.](images/path-parents.svg)
+
 ```
 Learning-Python/
     datasets/
@@ -437,6 +441,8 @@ How it works:
 ## 6. First Look: `head`, `tail`, `info` and `describe`
 
 The first thing to do with any new dataset is to look at it. Never start calculating before you know what the data contains.
+
+![Four ways to look at a new DataFrame. head() shows the first 5 rows and tail() the last rows. info() lists every column with its non-null count and dtype, for example rating 441 non-null float64. describe() gives summary statistics for numeric columns, for example order_value has mean 385.65 and median 320.50.](images/first-look.svg)
 
 ### `head()` and `tail()`
 
@@ -775,6 +781,10 @@ After sorting, the row with label 0 is no longer at position 0. Whenever the mea
 
 Filtering means keeping only the rows that satisfy a condition. A comparison on a column produces a boolean Series, one `True` or `False` per row:
 
+![Combining two row conditions, A: cuisine equals Biryani, and B: rating is 3 or less, drawn as two overlapping circles. (A) & (B) keeps only rows in both: the 13 low-rated Biryani orders. (A) | (B) keeps rows in either. ~(A) keeps every row that is not in A. Each condition needs its own parentheses.](images/and-or-not.svg)
+
+![Boolean indexing. The condition order_value > 1000 gives one True or False per row: False for rows 0, 1 and 2 with values 340, 547 and 273, True for row 67 with 1166 and row 74 with 1656. Putting the condition inside orders and its brackets keeps only the True rows, 11 in total, and keeps their original index labels 67 and 74 so you can see where each row came from.](images/filter-rows.svg)
+
 ```python
 is_large = orders["order_value"] > 1000
 print(is_large.head())
@@ -962,6 +972,8 @@ An exact comparison misses every Pune order that was written with extra spaces o
 
 `sort_values()` sorts rows by one or more columns. It returns a new DataFrame; the original order is unchanged unless you assign the result.
 
+![sort_values("order_value", ascending=False) on the first five orders. Before: labels 0 to 4 with Chinese 340, North Indian 547, Desserts 273, Desserts 417 and Fast Food 420. After: the whole rows move into the order 547, 420, 417, 340, 273, and each keeps its index label, so the labels now read 1, 4, 3, 0, 2. sort_index() puts them back.](images/sort-rows.svg)
+
 ```python
 top_orders = orders.sort_values("order_value", ascending=False)
 print(top_orders[["order_id", "cuisine", "items", "order_value"]].head())
@@ -1019,6 +1031,8 @@ Output:
 ## 11. Creating, Renaming and Dropping Columns
 
 Assigning to a new column name creates a **derived column**: a column calculated from existing columns. The calculation is vectorised, so it runs on all 500 rows at once.
+
+![Top, the wrong way: selecting the Pizza rows of orders and then setting their amount to 0 in a second indexing step first makes a filtered copy, then changes that copy, which is thrown away; the original orders is unchanged and pandas warns with ChainedAssignmentError. Bottom, the right way: orders.loc with the rows and the column in one step, assigned a value, changes the original orders.](images/chained-vs-loc.svg)
 
 ```python
 orders["value_per_item"] = (orders["order_value"] / orders["items"]).round(1)

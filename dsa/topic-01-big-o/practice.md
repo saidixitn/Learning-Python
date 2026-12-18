@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `DSA topic 1 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 1 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
 - Treat every exercise as an interview question. Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
 - Draw the input on paper first. Boxes for list items, arrows for the steps.
@@ -45,7 +45,7 @@ def e(words):
     return sorted(set(words))
 ```
 
-Expected output (your comments are the real answer; the calls just prove the code runs):
+Test calls (your comments are the real answer; the calls just prove the code runs):
 
 ```python
 print(a([4, 8, 15, 16, 23]))
@@ -54,6 +54,8 @@ print(c(81))
 print(d([2, 9, 4]))
 print(e(["b", "a", "b"]))
 ```
+
+Expected output:
 
 ```
 15
@@ -169,7 +171,7 @@ To avoid repeats in the result, keep a second set of items already added. Two se
 
 ### Exercise 5: Measure the growth
 
-Write `measure(func, sizes)` that, for each size `n` in `sizes`, builds `data = list(range(n))`, times `func(data)` with `time.perf_counter()`, and prints `n`, the time in milliseconds and the ratio to the previous time. Use it on `sum` and on `has_duplicate_slow` from Exercise 3, with sizes that double: `[500, 1000, 2000, 4000]`.
+Write `measure(func, sizes)` that, for each size `n` in `sizes`, builds `data = list(range(n))`, times `func(data)` with `time.perf_counter()`, and prints `n`, the time in milliseconds and the ratio to the previous time. Print the function's name, `func.__name__`, on a line before its rows. Use it on `sum` and on `has_duplicate_slow` from Exercise 3, with sizes that double: `[500, 1000, 2000, 4000]`.
 
 Expected output (your times will differ; look at the ratios):
 
@@ -267,7 +269,7 @@ Counting both `x + k` and `x - k` for every `x` counts each pair twice. Check on
 
 ### Exercise 8: From O(n^3) to O(n^2)
 
-The function below counts the triples of positions `i < j < l` whose values add up to zero. It is O(n^3). Write `count_zero_triples_fast(nums)` that returns the same answer in O(n^2) time.
+The function below counts the triples of positions `i < j < k` whose values add up to zero. It is O(n^3). Write `count_zero_triples_fast(nums)` that returns the same answer in O(n^2) time.
 
 ```python
 def count_zero_triples_slow(nums):
@@ -275,8 +277,8 @@ def count_zero_triples_slow(nums):
     count = 0
     for i in range(n):
         for j in range(i + 1, n):
-            for l in range(j + 1, n):
-                if nums[i] + nums[j] + nums[l] == 0:
+            for k in range(j + 1, n):
+                if nums[i] + nums[j] + nums[k] == 0:
                     count += 1
     return count
 
@@ -297,7 +299,7 @@ Fix the first two positions `i < j` with two loops. The third value must be `-(n
 
 <details><summary>Hint 2</summary>
 
-Fix the first position `i`. Then walk `l` from `i + 1` to the end, keeping a `Counter` of the values you have passed since `i`. Those are exactly the possible middle values `j`. Before adding `nums[l]` to the counter, add `counter[-(nums[i] + nums[l])]` to the answer. Two loops, O(1) work inside: O(n^2).
+Fix the first position `i`. Then walk `k` from `i + 1` to the end, keeping a `Counter` (Day 12) of the values you have passed since `i`. Those are exactly the possible middle values `j`. For each `k`, which middle value would complete a zero sum, and how does the counter tell you how many of them you have passed? Be careful to look it up before you add `nums[k]` itself. Two loops, O(1) work inside: O(n^2).
 </details>
 
 ---
@@ -333,7 +335,7 @@ has_duplicate_slow 21.400   86.120  344.800 1391.700   O(n^2)
 
 <details><summary>Hint 2</summary>
 
-Very fast functions finish in less time than the clock can measure well. Run the function many times inside one timing, for example 100 times, and divide. Notice that `sorted` on already sorted data looks O(n): Python's sort detects sorted runs. Try `random.sample(range(n), n)` as the input.
+Very fast functions finish in less time than the clock can measure well, and a time of 0 would make the ratio divide by zero. Run the function many times inside one timing, for example 100 times, and divide. Notice that `sorted` on already sorted data looks O(n): Python's sort detects sorted runs. Try `random.sample(range(n), n)` as the input.
 </details>
 
 **Extensions**

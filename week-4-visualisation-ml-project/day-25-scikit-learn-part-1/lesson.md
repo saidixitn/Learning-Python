@@ -21,6 +21,7 @@ By the end of this lesson you will be able to:
 
 | Term | Meaning | Example |
 |---|---|---|
+| **Traditional programming** | A person writes the rules and the computer applies them to input data | `area_sqft * 9000` |
 | **Machine learning** (ML) | Building programs that learn patterns from examples instead of following hand-written rules | a price estimator trained on past sales |
 | **Model** | The object that holds the learned pattern and produces predictions | `LinearRegression()` after training |
 | **Training** (fitting) | The process in which a model learns its pattern from example data | `model.fit(X_train, y_train)` |
@@ -35,7 +36,7 @@ By the end of this lesson you will be able to:
 | **Class** | One of the possible categories in a classification task | `setosa` |
 | **Unsupervised learning** | Machine learning from examples without answers, to find structure such as groups | grouping customers by behaviour |
 | **scikit-learn** | The standard Python library for classical machine learning; imported as `sklearn` | `import sklearn` |
-| **Estimator** | Any scikit-learn object that learns from data with `fit()` | `LinearRegression()` |
+| **Estimator** | Any scikit-learn object that learns from data with `fit()`; not the same as seaborn's `estimator=` argument (Day 23) | `LinearRegression()` |
 | **Feature matrix** (`X`) | A two-dimensional table of features, one row per sample | `houses[["area_sqft"]]` |
 | **Target vector** (`y`) | A one-dimensional column of target values, one per sample | `houses["price_lakh"]` |
 | **Training set** | The part of the data the model learns from | 400 of 500 houses |
@@ -286,6 +287,8 @@ The rule to remember: **the model must never learn from the test set.** You fit 
 
 ## 5. Your First Model: Linear Regression with One Feature
 
+![The trained model is a straight line: price = -7.02 + 0.0983 times area. The intercept, -7.02 lakh, is where the line meets an area of 0. The slope, 0.0983 lakh per square foot, is how much the price rises for each extra square foot. Reading the line at 1,200 square feet gives 110.9 lakh; at 800 it gives 71.6 and at 1,600 it gives 150.2.](images/line-model.svg)
+
 **Linear regression** fits a straight line through the data. With one feature, the line is:
 
 ```
@@ -297,7 +300,7 @@ predicted price = intercept + slope * area
 
 Training means finding the slope and intercept that make the line pass as close as possible to all the training points. You do not need to know the formula; scikit-learn finds the best line for you.
 
-Every scikit-learn model follows the **estimator** pattern: create the object, call `fit()` to train it, then call `predict()` to use it.
+Every scikit-learn model follows the **estimator** pattern (in scikit-learn, an estimator is any object that learns from data with `fit()`; this is a different meaning from the seaborn `estimator=` argument of Day 23): create the object, call `fit()` to train it, then call `predict()` to use it.
 
 ```python
 from sklearn.linear_model import LinearRegression
@@ -325,6 +328,8 @@ How it works:
 - The intercept is negative. A flat of zero square feet does not exist, so the intercept has no real-world meaning here; it only positions the line.
 
 ### Making predictions
+
+![The estimator pattern. LinearRegression() creates an untrained model that knows nothing. fit() learns from the 400 training flats and stores the fitted attributes coef_ 0.0983 and intercept_ -7.02. predict() applies them to new areas of 800, 1,200 and 1,600 square feet and returns 71.6, 110.9 and 150.2 lakh.](images/fit-predict.svg)
 
 ```python
 new_houses = pd.DataFrame({"area_sqft": [800, 1200, 1600]})
@@ -453,6 +458,8 @@ Some predictions are close (Chennai: 61.0 actual, 64.0 predicted). The two Mumba
 
 The **error** (also called the residual) of one prediction is `actual - predicted`. To summarise all errors in one number, take their absolute values (so that positive and negative errors do not cancel out) and average them. This is the **mean absolute error** (MAE). It is measured in the same unit as the target, here lakh.
 
+![The first five test flats: Hyderabad actual 36.6, predicted 56.2, error -19.6; Mumbai 172.1 and 101.1, error 71.0; Hyderabad 74.9 and 92.0, error -17.1; Chennai 61.0 and 64.0, error -3.0; Mumbai 173.3 and 101.2, error 72.1. Taking the absolute value of each error and averaging over all 100 test flats gives the model MAE of 36.0 lakh, against 44.2 lakh for the baseline that always predicts the training mean.](images/errors-mae.svg)
+
 An MAE is only meaningful when compared with something. The simplest comparison is a **baseline**: a "model" that ignores the features and always predicts the average training price. Any real model must beat the baseline; otherwise it has learned nothing useful.
 
 ```python
@@ -484,6 +491,8 @@ How it works:
 
 The **R2 score** (read "R squared") answers the question: what share of the variation in prices does the model explain?
 
+![The R2 scale. Below 0 is worse than the baseline. 0 is the baseline that always predicts the average. 1.0 is perfect, and 0.8 or more is usually strong. The one-feature model scores 0.232 and the five-feature model 0.245, both far from strong. On Day 26, adding the city lifts R2 above 0.8.](images/r2-scale.svg)
+
 | R2 | Meaning |
 |---|---|
 | 1.0 | perfect predictions |
@@ -510,6 +519,8 @@ Both models explain only about a quarter of the variation. Adding four more feat
 ### Finding what is missing
 
 The comparison in Section 6 showed that the largest errors were Mumbai flats. Check the average price per city (Day 21):
+
+![Mean price by city: Hyderabad 74.2 lakh, Chennai 75.8, Pune 79.4, Bengaluru 90.3 and Mumbai 189.2, more than twice any other city. The model receives only the five numeric columns, so it cannot see the city and gives a Mumbai flat and a Hyderabad flat of the same size the same estimate.](images/city-gap.svg)
 
 ```python
 print(houses.groupby("city")["price_lakh"].mean().round(1).sort_values())
@@ -608,6 +619,8 @@ How it works:
 ### Measuring accuracy
 
 For classification, the basic measure is **accuracy**: the fraction of predictions that are correct.
+
+![Accuracy compares predictions with the true classes position by position. The first ten predictions, 0 1 1 1 0 1 2 2 2 2, equal the first ten true classes, so the comparison gives True ten times. Over all 38 test flowers, 36 comparisons are True and 2 are False, and the mean of the Booleans is 36 / 38 = 0.947.](images/accuracy-compare.svg)
 
 ```python
 accuracy = (iris_predictions == yi_test).mean()

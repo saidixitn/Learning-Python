@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `Day 14 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 14 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
 - Levels 1 and 2 practise today's lesson. Level 3 and the project combine everything from Week 2.
 
@@ -19,7 +19,7 @@ A highway toll plaza charges different vehicles different amounts. Write a base 
 - `toll()` returns `100`
 - `describe()` returns a line such as `Car MH12AB1234: toll Rs. 100`, using the actual class name
 
-Then write three subclasses: `Car` (pays the default toll), `Truck` (pays 350) and `Bike` (pays 0). Each subclass may contain **only** what is different from the base class. Process one vehicle of each kind in a loop.
+Then write three subclasses: `Car` (pays the default toll), `Truck` (pays 350) and `Bike` (pays 0). Each subclass may contain **only** what is different from the base class. Process one vehicle of each kind in a loop, printing each description and then the total toll collected.
 
 Expected output:
 
@@ -44,7 +44,7 @@ Total collected: Rs. 450
 
 ### Exercise 2: Employees and managers
 
-Write a class `Employee` with `name` and `monthly_salary`, a method `annual_cost()` that returns twelve months of salary, and a `__str__` that returns `Name: annual cost Rs. X`.
+Write a class `Employee` with `name` and `monthly_salary`, a method `annual_cost()` that returns twelve months of salary, and a `__str__` that returns `Name: annual cost Rs. X`, with thousands separators in `X`.
 
 Write a subclass `Manager` that also takes a `bonus` and a list of team members. Its `annual_cost()` adds the bonus to the employee cost, and its `__str__` adds the team size. Use `super()` in all three methods of `Manager`: `__init__`, `annual_cost()` and `__str__`.
 
@@ -71,7 +71,8 @@ If `team` has a default value, do not write `team=[]` in the parameter list: a d
 
 Write a class `Temperature`:
 
-- a property `celsius` whose setter stores the value as a `float` and raises `ValueError` if it is below absolute zero, -273.15
+- an `__init__(self, celsius)` that sets the starting temperature
+- a property `celsius` whose setter stores the value as a `float` and raises `ValueError(f"Temperature cannot be below -273.15 C, got {value}")` if the value is below absolute zero, -273.15
 - a read-only computed property `fahrenheit` (`celsius * 9 / 5 + 32`)
 
 Expected output:
@@ -83,7 +84,7 @@ Rejected: Temperature cannot be below -273.15 C, got -300
 Rejected: property 'fahrenheit' of 'Temperature' object has no setter
 ```
 
-The last two lines come from trying to set `celsius` to `-300` and trying to set `fahrenheit` to `100`, each inside `try`/`except`.
+The first two lines print `celsius` and `fahrenheit` for temperatures of 25 and -40. The last two lines come from trying to set `celsius` to `-300` and trying to set `fahrenheit` to `100`, each inside `try`/`except`, printing `Rejected:` followed by the error.
 
 <details><summary>Hint 1</summary>
 
@@ -101,7 +102,7 @@ Setting a property that has no setter raises `AttributeError`, not `ValueError`.
 
 ### Exercise 4: Shapes
 
-Write a base class `Shape` whose `area()` raises `NotImplementedError("Subclasses must implement area()")` and whose `describe()` returns the class name and the area. Then write `Circle(radius)`, `Rectangle(width, height)` and `Triangle(base, height)`.
+Write a base class `Shape` whose `area()` raises `NotImplementedError("Subclasses must implement area()")` and whose `describe()` returns the class name and the area, aligned as in the expected output (the area to two decimal places). Then write `Circle(radius)`, `Rectangle(width, height)` and `Triangle(base, height)`.
 
 Create a circle with radius 5, a 4 x 6 rectangle and a triangle with base 5 and height 6. Print each description, the total area and the name of the largest shape. Finally, call `area()` on a plain `Shape()` inside `try`/`except`.
 
@@ -169,7 +170,7 @@ On Day 18 you will see that NumPy arrays work exactly like this, for vectors wit
 
 ### Exercise 6: Movie collection
 
-Write a dataclass `Movie` with the fields `title`, `year`, `rating` and `genres` (a list of strings, empty by default). Validate in `__post_init__` that the rating is between 0 and 10.
+Write a dataclass `Movie` with the fields `title`, `year`, `rating` and `genres` (a list of strings, empty by default). Validate in `__post_init__` that the rating is between 0 and 10; otherwise raise `ValueError(f"Rating must be between 0 and 10, got {self.rating}")`.
 
 Create three movies: Monsoon Signals (2023, 8.4, drama), The Last Ferry (2021, 7.9, thriller and drama) and Byte Club (2024, 6.8, comedy). Then:
 
@@ -271,7 +272,7 @@ Write a base class `Exporter` with:
 
 - a class attribute `EXTENSION`
 - a method `export(rows, path)` that raises `NotImplementedError`
-- a method `run(rows, folder)` that creates the folder if needed, builds the path `folder / ("report" + EXTENSION)`, calls `self.export(rows, path)` and returns the path
+- a method `run(rows, folder)` that creates the folder if needed, builds the path `folder / ("report" + self.EXTENSION)`, calls `self.export(rows, path)` and returns the path
 
 Write three subclasses that override only `EXTENSION` and `export()`: `CSVExporter` (uses the `csv` module), `JSONExporter` (uses the `json` module) and `TextExporter` (writes an aligned text table). Loop over one instance of each, run it with the folder `Path("exports")`, and print the file name. Then print the contents of `report.txt`.
 

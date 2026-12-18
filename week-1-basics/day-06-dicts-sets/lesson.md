@@ -51,6 +51,8 @@ By the end of this lesson you will be able to:
 
 ## Recall
 
+Answer these questions from Day 5 before you continue.
+
 1. `nums = [4, 8, 15, 16]`. What are `nums[-1]` and `nums[1:3]`?
 2. Why does `b = a` not create a copy of the list `a`?
 3. What does `"a,b,c".split(",")` return?
@@ -70,7 +72,7 @@ By the end of this lesson you will be able to:
 
 A **dictionary** (type `dict`) stores data as **key-value pairs**. Each **key** is a name, and each **value** is the data stored under that name. A printed dictionary works the same way: you look up a word (the key) to find its meaning (the value).
 
-![A dictionary named student. Each key points to its value: name to Asha, age to 21 and city to Pune. You look values up by key, not by position.](images/dict.svg)
+![The dictionary contact. Each key points to its value: name to Riya Sharma, phone to 98765-43210, city to Pune and age to 24. You look values up by key, not by position.](images/dict.svg)
 
 You write a dictionary literal with curly braces. Each pair is written as `key: value`, and pairs are separated by commas:
 
@@ -143,6 +145,8 @@ KeyError: 'email'
 ### Safe lookup with `get()`
 
 The `get()` method looks up a key but does not raise an error when the key is missing. Instead, it returns `None`, or a **default value** that you supply as the second argument:
+
+![Looking up a key that contact does not have. contact["email"] crashes with a KeyError. contact.get("email") gives None. contact.get("email", "not added yet") gives the default, not added yet. contact.get("city", "unknown") finds the key and gives Pune, ignoring the default.](images/get-default.svg)
 
 ```python
 print(contact.get("email"))
@@ -258,11 +262,15 @@ Hyderabad
 TypeError: unhashable type: 'list'
 ```
 
+Python 3.14 and newer word this message slightly differently (`cannot use 'list' as a dict key (unhashable type: 'list')`), but it always contains `unhashable type: 'list'`.
+
 **Values have no restrictions.** A value can be any object, including a list or another dictionary: `"skills": ["python", "sql"]`.
 
 ---
 
 ## 4. Membership Tests and Iteration
+
+![The dictionary prices maps chai to 20, samosa to 15 and vada pav to 25. "chai" in prices is True because chai is a key. 20 in prices is False because 20 is a value, not a key. 20 in prices.values() is True because it searches the values.](images/dict-in-keys.svg)
 
 ```python
 prices = {"chai": 20, "samosa": 15, "vada pav": 25}
@@ -287,6 +295,8 @@ A **membership test** with `in` on a dictionary checks the **keys**, not the val
 ### View objects: `keys()`, `values()` and `items()`
 
 These three methods return **view objects**: live, read-only windows onto the dictionary. If the dictionary changes, the view reflects the change.
+
+![The dictionary prices with keys chai, samosa and vada pav and values 20, 15 and 25. prices.keys() gives the keys, prices.values() gives the values 20, 15 and 25, and prices.items() gives each pair as a tuple: (chai, 20), (samosa, 15) and (vada pav, 25).](images/dict-views.svg)
 
 ```python
 print(prices.keys())
@@ -422,7 +432,7 @@ Most popular: chai (3 times)
 How it works:
 
 - `max(counts)` alone iterates over the keys and compares them alphabetically. It would return `tea`.
-- The `key=` argument takes a **key function**. Python calls this function on each item and compares the results instead of the items themselves.
+- The `key=` argument takes a **key function** (you met one on Day 5). Python calls this function on each item and compares the results instead of the items themselves.
 - `counts.get` is written **without** parentheses. You are passing the method itself, not calling it. `max()` calls `counts.get("chai")`, `counts.get("coffee")` and `counts.get("tea")`, gets `3`, `2` and `1`, and returns the key with the largest result.
 
 ---
@@ -461,12 +471,14 @@ Total spent: Rs. 890
 How it works:
 
 - The loop variable `order` refers to one dictionary on each iteration.
-- `"Delivered" if order["delivered"] else "On the way"` is a **conditional expression**: it evaluates to the first value when the condition is true and to the second value otherwise.
+- `"Delivered" if order["delivered"] else "On the way"` is a conditional expression (Day 3): it evaluates to the first value when the condition is true and to the second value otherwise.
 - Inside the f-string, the keys use single quotes (`order['id']`) because the f-string itself uses double quotes. Before Python 3.12, reusing the same quote type inside an f-string was a `SyntaxError`. Newer versions allow it, but alternating quote types remains the clearer and more portable style.
 
 ### Dictionaries inside dictionaries: reading an API response
 
 An **API** (Application Programming Interface) is a way for one program to request data from another. A weather app requests the forecast from a weather service; your Python code will request answers from an AI model. The service replies with structured data.
+
+![The response dictionary holds model, content and usage. content is a list whose item [0] is a dictionary with type and text. usage is a dictionary with input_tokens 12 and output_tokens 8. response["content"][0]["text"] goes step by step: ["content"] gives the list, [0] gives the first dictionary, and ["text"] gives the string Hello. How can I help you today?](images/api-response-path.svg)
 
 This is a simplified version of the response an AI model API returns:
 
@@ -500,6 +512,8 @@ On Day 15 you will request data from real APIs and read the responses in exactly
 
 ### JSON
 
+![raw is one string of JSON text. json.loads(raw) parses it into a Python dictionary: city is Pune, temp_c is 29.5, is_raining is False and alerts is None. The JSON false became the Python False and null became None. data["temp_c"] gives 29.5.](images/json-loads.svg)
+
 **JSON** (JavaScript Object Notation) is a text format for exchanging data between programs. Almost every web API sends and receives JSON. Its structure maps directly to Python types:
 
 | JSON | Python |
@@ -511,7 +525,7 @@ On Day 15 you will request data from real APIs and read the responses in exactly
 | `true` / `false` | `True` / `False` |
 | `null` | `None` |
 
-JSON arrives as text. Python's built-in `json` module converts it into dictionaries and lists. The `import` statement, which loads a module, is covered in Week 2; for now, note how the result is an ordinary dictionary:
+JSON arrives as text. Python's built-in `json` module converts it into dictionaries and lists. A module is a file of ready-made Python code that you load with an `import` statement before using it. Modules and `import` are covered on Day 12; for now, note how the result is an ordinary dictionary:
 
 ```python
 import json
@@ -540,7 +554,7 @@ Output:
 
 A **set** is a mutable collection of **unique** items. It has two defining properties:
 
-![Two overlapping sets. a holds python, sql and excel. b holds sql, excel and tableau. The shaded overlap, sql and excel, is the intersection a & b. Both circles together are the union a | b.](images/sets-venn.svg)
+![tags is written with five items: python, ai, python, coding and ai. The second python and the second ai are duplicates and are dropped, so the set holds three items, python, ai and coding, and len(tags) is 3.](images/set-unique.svg)
 
 - **No duplicates.** Adding an item that is already present has no effect.
 - **Unordered.** Items have no fixed position, so there is no indexing and no slicing.
@@ -636,6 +650,8 @@ To remove an item, use `remove(item)`, which raises a `KeyError` if the item is 
 
 Sets support the operations from mathematics, often drawn as overlapping circles (Venn diagrams).
 
+![Two overlapping sets from the skill-gap example. my_skills holds python, sql, excel and git. job_needs holds python, sql, docker and fastapi. The shaded overlap, python and sql, is my_skills & job_needs. docker and fastapi, only in job_needs, are job_needs - my_skills. Both circles together are the union my_skills | job_needs.](images/sets-venn.svg)
+
 | Operation | Operator | Method | Result |
 |---|---|---|---|
 | **Intersection** | `a & b` | `a.intersection(b)` | items in both `a` and `b` |
@@ -685,6 +701,8 @@ A useful rule: use a list for an ordered series of similar items, a dictionary w
 
 This program totals expenses per category. Real-world records look like this when exported from a banking or budgeting app.
 
+![The five expenses: Zomato food 450, Uber travel 230, Swiggy food 380, Netflix fun 199 and Metro travel 60. Each amount is added to the total for its category: food 450 + 380 = 830, travel 230 + 60 = 290 and fun 199. by_category ends as food 830, travel 290 and fun 199.](images/group-by-category.svg)
+
 ```python
 expenses = [
     {"item": "Zomato", "category": "food", "amount": 450},
@@ -719,7 +737,7 @@ How it works:
 
 1. The first loop is the counting pattern, except that it adds amounts instead of `1`. After it runs, `by_category` is `{'food': 830, 'travel': 290, 'fun': 199}`.
 2. `sorted(by_category.items(), ...)` sorts the `(category, amount)` pairs.
-3. `key=lambda pair: pair[1]` is a key function written as a **lambda expression**: a small, unnamed function. It receives one pair and returns `pair[1]`, the amount. The pairs are therefore sorted by amount. Lambda expressions are covered fully in Week 2.
+3. `key=lambda pair: pair[1]` is a key function written as a lambda expression (Day 5): a small, unnamed function. It receives one pair and returns `pair[1]`, the amount. The pairs are therefore sorted by amount. Lambda expressions are covered fully on Day 9.
 4. `reverse=True` sorts from largest to smallest.
 5. `amount // 50` uses floor division to decide the bar length: one `#` per Rs. 50.
 6. The format specifier `:.0%` multiplies the fraction by 100 and shows it as a percentage with no decimal places.
@@ -735,7 +753,7 @@ Combining records that share a category into one total per category is called **
 | `d["missing"]` | `KeyError: 'missing'` | the key does not exist | `d.get("missing", default)`, or check `if "missing" in d` first |
 | `empty = {}` intended as a set | no error, but it is a `dict` | `{}` creates an empty dictionary | `empty = set()` |
 | `20 in prices` to search values | no error, but returns `False` | `in` checks keys only | `20 in prices.values()` |
-| `for k, v in d:` | `ValueError: too many values to unpack (expected 2)` | looping over a dict yields keys only | `for k, v in d.items():` |
+| `for k, v in d:` | `ValueError: too many values to unpack (expected 2)` | looping over a dict yields keys only, and Python tries to unpack each key string into two names | `for k, v in d.items():` |
 | `{[1, 2]: "x"}` | `TypeError: unhashable type: 'list'` | a list is mutable, so it cannot be a key | use a tuple: `{(1, 2): "x"}` |
 | `my_set[0]` | `TypeError: 'set' object is not subscriptable` | sets are unordered | convert first: `sorted(my_set)[0]` |
 | `del d[k]` inside `for k in d:` | `RuntimeError: dictionary changed size during iteration` | the dict changed while being iterated | iterate over a copy: `for k in list(d):` |
@@ -787,10 +805,10 @@ print(d)
 
 **3.** What is the value of `len({"apple", "mango", "apple"})`?
 
-**4.** Write the expression that retrieves `"Hi!"` from this data:
+**4.** Write the expression that retrieves `"Hi"` from this data:
 
 ```python
-data = {"messages": [{"text": "Hi!"}, {"text": "Bye"}]}
+data = {"messages": [{"text": "Hi"}, {"text": "Bye"}]}
 ```
 
 **5.** Does `{}` create an empty set or an empty dictionary?

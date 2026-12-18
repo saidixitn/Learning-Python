@@ -46,7 +46,7 @@ By the end of this lesson you will be able to:
 | **Invariant** | A rule about an object's state that must always hold true | "the balance is never negative" |
 | **Composition** | Building an object from other objects that it stores as attributes; a "has-a" relationship | a `Cart` has `CartLine` objects |
 
-Terms you already know and will use today: **method** and **dot notation** (Day 2), **attribute** and **`repr`** (Day 7). Functions, parameters, default values and scope come from Days 8 and 9, and `raise` and `try`/`except` from Day 10.
+Terms you already know and will use today: **method** and **dot notation** (Day 2), **attribute** and **`repr`** (Day 7), and the **`is`** operator (Day 9). Functions, parameters, default values and scope come from Days 8 and 9, and `raise` and `try`/`except` from Day 10.
 
 ## Recall
 
@@ -70,6 +70,8 @@ Terms you already know and will use today: **method** and **dot notation** (Day 
 Consider a metro smart card. It has an owner and a balance. You can recharge it, and the balance falls each time you tap it at a gate. With the tools from Weeks 1 and 2, you would store the card in a dictionary and write functions that receive it:
 
 ![A class is a blueprint. The BankAccount class describes owner, balance and deposit. Three objects made from it each hold their own data: Asha with 5000, Ravi with 1200 and Meera with 800.](images/class-objects.svg)
+
+![Left: a dictionary card = {"owner": "Riya", "balance": 200} with separate functions recharge(card, amount) and tap(card, fare). Nothing stops card["balance"] = -5000, and the typo card["balnce"] = 300 silently adds a new key. Right: a MetroCard object keeps owner and balance together with its methods recharge() and tap(), and the methods can refuse invalid changes.](images/dict-vs-object.svg)
 
 ```python
 card = {"owner": "Riya", "balance": 200}
@@ -167,10 +169,10 @@ How it works:
 - Class names use **CapWords** (also called PascalCase): each word starts with a capital letter and there are no underscores. This is the PEP 8 convention mentioned on Day 1. It lets a reader tell `MetroCard` (a class) apart from `metro_card` (a variable) at a glance.
 - `MetroCard()` calls the class. Calling a class creates a new instance of it. This is called **instantiation**.
 - `__main__.MetroCard` means "the class `MetroCard` defined in the module `__main__`". `__main__` is the name Python gives to the file you run directly (Day 12).
-- `isinstance(card_a, MetroCard)` returns `True` because `card_a` was created from `MetroCard`.
-- `card_a is card_b` is `False`. The `is` operator tests **identity**: whether two names refer to the same object. Each call to `MetroCard()` creates a separate object, just as two cards issued at a station are two separate cards.
+- **`isinstance()`** is a built-in function that checks whether an object is an instance of a given class. `isinstance(card_a, MetroCard)` returns `True` because `card_a` was created from `MetroCard`.
+- `card_a is card_b` is `False`. The `is` operator (Day 9) tests **identity**: whether two names refer to the same object. Each call to `MetroCard()` creates a separate object, just as two cards issued at a station are two separate cards.
 
-The difference between `==` and `is` matters later in this lesson. `==` asks "do these have equal values?", while `is` asks "are these the same object?".
+Keep the difference between `==` and `is` in mind: `==` asks "do these have equal values?", while `is` asks "are these the same object?". For objects of your own classes, `==` behaves like `is` until you teach the class how to compare values, which Day 14 shows.
 
 ---
 
@@ -179,6 +181,8 @@ The difference between `==` and `is` matters later in this lesson. `==` asks "do
 An empty card is not useful. Each card needs an owner and a balance from the moment it is created. You provide them with the **initialiser**, a method named `__init__`:
 
 ![The MetroCard class builds two objects: MetroCard("Riya", 200) gives riya_card with owner Riya and balance 200, and MetroCard("Arjun", 50) gives arjun_card with owner Arjun and balance 50. Inside __init__, self is the object being built.](images/metro-card.svg)
+
+![What MetroCard("Riya", 200) does, in four steps. 1: Python creates a new, empty MetroCard object. 2: it runs __init__ with self set to that object, owner set to "Riya" and balance set to 200. 3: self.owner = owner and self.balance = balance store the values on the object. 4: Python returns the object and the name riya_card refers to it. The parameters owner and balance disappear when __init__ ends; the attributes self.owner and self.balance stay on the object.](images/init-steps.svg)
 
 ```python
 class MetroCard:
@@ -262,6 +266,10 @@ The built-in function `vars()` returns an object's instance attributes as a dict
 ## 4. Methods: Giving Objects Behaviour
 
 An **instance method** is a function defined inside a class. It receives the instance as its first parameter, `self`, so it can read and change that instance's attributes.
+
+![The state of card after each call. card = MetroCard("Riya", 100) starts with balance 100 and trips 0. card.recharge(200) makes the balance 300. card.tap(45) makes it 255 with 1 trip. card.tap(30) makes it 225 with 2 trips. card.tap(500) raises ValueError before changing anything, so the card still has 225 and 2 trips, and summary() returns Riya: Rs. 225 after 2 trip(s).](images/method-state.svg)
+
+![In card.recharge(50), the object before the dot, card, becomes the parameter self, and 50 becomes amount in def recharge(self, amount):. Python fills in self for you, so the call is the same as MetroCard.recharge(card, 50).](images/self-binding.svg)
 
 ```python
 class MetroCard:
@@ -370,6 +378,8 @@ Some values are the same for every card: the name of the metro network or the mi
 
 ![The MetroCard class holds NETWORK = "City Metro" and cards_issued, shared by every card. card_a and card_b each hold their own owner and card_number. card_a.NETWORK is not on the card, so Python finds it in the class.](images/class-vs-instance.svg)
 
+![Left, the bug: songs = [] is written in the Playlist class, so there is one list on the class. gym.add("Power Run") and study.add("Calm Piano") both append to it through self.songs, and both playlists show ['Power Run', 'Calm Piano']. Right, the fix: self.songs = [] in __init__ gives each object its own list, so gym.songs is ['Power Run'] and study.songs is ['Calm Piano'].](images/playlist-bug.svg)
+
 ```python
 class MetroCard:
     NETWORK = "City Metro"      # class attributes: shared by every card
@@ -399,7 +409,7 @@ City Metro | City Metro
 2
 ```
 
-Names such as `NETWORK` and `MINIMUM_FARE` are written in UPPER_CASE because, by PEP 8 convention, that marks a **constant**: a value that the program reads but never changes. `cards_issued` changes, so it uses lowercase.
+Names such as `NETWORK` and `MINIMUM_FARE` are written in UPPER_CASE because, by PEP 8 convention, that marks a **constant** (Day 8): a value that the program reads but never changes. `cards_issued` changes, so it uses lowercase.
 
 ### How Python finds an attribute
 
@@ -561,6 +571,8 @@ Real-world note: when a production system logs an error, it often logs the `repr
 
 Methods such as `recharge()` and `tap()` enforce rules, but the version in Section 4 still allows any code to bypass them with `card.balance = -5000`. **Encapsulation** means keeping an object's data together with the rules that protect it, so that other code changes the data only through the object's methods.
 
+![Encapsulation. card keeps its balance in _balance, and outside code changes it only through methods. card.tap(40) passes the checks and takes the balance from 100 to 60. card.recharge(-50) is rejected by the check in recharge(), so nothing changes. card.current_balance() reads the balance and returns 60.](images/encapsulation.svg)
+
 Python has no truly private attributes. Instead it relies on a convention: an attribute whose name begins with **one underscore** is a **non-public attribute**. It means "this is internal to the class; code outside the class should not read or change it directly". Python does not enforce the rule, but every Python developer, code reviewer and editor recognises it.
 
 ```python
@@ -618,7 +630,7 @@ How it works:
 - The balance is stored as `self._balance`. Code outside the class reads it through `current_balance()`, a query method.
 - Every path that changes `_balance` passes through a method that checks the rules. Together these guarantee an **invariant**: a rule about the object's state that always holds. Here the invariant is "the balance is never negative".
 - `self.MINIMUM_FARE` reads the class attribute through the instance, using the lookup order from Section 5.
-- The loop runs three `lambda` functions (Day 9), each of which makes one invalid call, so that one `try`/`except` block can test all three.
+- The loop runs three `lambda` functions (Day 9). Each `lambda:` has no parameters and wraps one invalid call, so nothing runs until `bad_call()` calls it inside the `try` block. This lets one `try`/`except` block test all three.
 
 When you think about a class, ask: "What must always be true about this object?" Then make sure `__init__` establishes it and every method preserves it. This single habit prevents a large class of bugs.
 

@@ -19,12 +19,12 @@ By the end of this week you will be able to:
 | Day | Topic | Real-world context | Project |
 |---|---|---|---|
 | [1](day-01-hello-python/lesson.md) | Output, variables, f-strings | A user profile stored as variables | Profile card |
-| [2](day-02-numbers-text-input/lesson.md) | Data types, operators, strings, input | Splitting a restaurant bill | Bill splitter |
-| [3](day-03-decisions/lesson.md) | Conditional statements | Delivery fee rules | Cinema ticket counter |
+| [2](day-02-numbers-text-input/lesson.md) | Data types, operators, strings, input | Cleaning user input, a fuel cost calculator | Bill splitter |
+| [3](day-03-decisions/lesson.md) | Conditional statements | Delivery fee rules | Movie ticket counter |
 | [4](day-04-loops/lesson.md) | `for` and `while` loops | Retrying a PIN entry | Number guessing game |
 | [5](day-05-lists-tuples/lesson.md) | Lists and tuples | A music playlist | Shopping list manager |
 | [6](day-06-dicts-sets/lesson.md) | Dictionaries and sets | A phone contact list | Contact book |
-| [7](day-07-review/lesson.md) | Review, exceptions and debugging | Diagnosing a broken program | Quiz game |
+| [7](day-07-review/lesson.md) | Review, exceptions and debugging | Diagnosing a broken program | Python quiz game |
 
 ## Week 1 Completion Criteria
 
@@ -37,3 +37,5 @@ You are ready for Week 2 when you can, without assistance, write a program that:
 - [ ] handles invalid input without crashing
 
 If any item is not yet met, repeat the relevant day rather than the whole week.
+
+Start with [Day 1: Your First Programs, Variables and f-strings](day-01-hello-python/lesson.md). If you have not installed Python yet, complete [SETUP.md](../SETUP.md) first.

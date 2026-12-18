@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `Day 9 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 9 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
 - Every function has a one-line docstring, as on Day 8.
 
@@ -143,7 +143,7 @@ batters = [("Riya", 54, 38), ("Arjun", 72, 60), ("Meera", 54, 30),
            ("Kabir", 18, 20), ("Zoya", 72, 48)]
 ```
 
-1. Print the top three batters by runs, highest first. When runs are equal, order the names alphabetically.
+1. Print the top three batters by runs, highest first, in the format shown below (position, name left-aligned in a width of 6, runs). When runs are equal, order the names alphabetically.
 2. Find the batter with the best strike rate (runs divided by balls, multiplied by 100) with `max()` and a key function, and print the name and strike rate to one decimal place.
 
 Expected output:
@@ -180,7 +180,7 @@ marks_text = ["88", "AB", "35", "72"]
 
 1. a list of `(name, mark_text)` pairs for the students who were present
 2. a dictionary mapping each present student to their mark as an integer
-3. a sorted list of the students who passed (40 or more)
+3. a list of the students who passed (40 or more), sorted alphabetically
 
 Expected output (printed once per version):
 
@@ -343,7 +343,7 @@ Top customers:
 Delhi orders of Rs. 1000 or more: [102]
 ```
 
-The last line comes from `clean_orders(raw_orders, min_amount=1000, cities={"Delhi"})`.
+The columns are aligned with format specifiers such as `{customer:<13}` and `{amount:>5}`. The last line comes from `clean_orders(raw_orders, min_amount=1000, cities={"Delhi"})`.
 
 <details><summary>Hint 1</summary>
 

@@ -1,6 +1,12 @@
 # Datasets
 
-The CSV files in this folder are used by the lessons and practice exercises. They were generated for this course with a fixed random seed, so every learner sees the same values. They contain no real people or businesses. Load them from a script in a `my-code` folder with a path built from `Path(__file__).resolve().parents[3] / "datasets"`.
+The CSV files in this folder are used by the lessons and practice exercises. They were generated for this course with a fixed random seed, so every learner sees the same values. They contain no real people or businesses. You do not need to download anything: the files are already in your copy of the course.
+
+To open a file from a script in a day's `my-code` folder, start the script with `from pathlib import Path` and `DATA_DIR = Path(__file__).resolve().parents[3] / "datasets"`, then use `DATA_DIR / "food_orders.csv"` as the path. Day 20 explains this step by step.
+
+`Path(__file__).resolve()` is the full path of your script. `.parents[3]` is the folder four levels above it (`my-code`, the day folder, the week folder, then `Learning-Python`), so the path works on any computer.
+
+Each table below lists a file's columns: the column name, its type, and what it means.
 
 ## food_orders.csv (Days 20 and 21)
 

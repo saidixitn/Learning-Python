@@ -1,6 +1,7 @@
 """HTML templates for every page type. Plain f-strings, no template engine."""
 from __future__ import annotations
 
+import json
 import re
 from functools import lru_cache
 from html import escape as e
@@ -19,7 +20,7 @@ ICON_LOGO = '<svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect widt
 ICON_SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
 ICON_MOON = '<svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'
 ICON_SUN = '<svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
-ICON_MENU = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
+ICON_MENU = '<svg class="i-menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><svg class="i-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
 ICON_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 ICON_LIST = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>'
 ICON_PREV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -60,6 +61,9 @@ def layout(*, site, title: str, description: str, path: str, body: str, page: st
     base = site["base"]
     url = site["url"] + path
     runner_js = f'<script src="{base}assets/runner.js?v={site["v"]}" defer></script>' if runner else ""
+    auth_on = bool(site.get("auth"))
+    lp_cfg = json.dumps({**(site.get("auth") or {}), "days": site.get("days", {})}, separators=(",", ":")).replace("</", "<\\/")
+    people_nav = f'<a href="{base}people/" data-nav="people">People</a>' if auth_on else ""
     return f"""<!doctype html>
 <html lang="en" data-theme="light">
 <head>
@@ -75,24 +79,28 @@ def layout(*, site, title: str, description: str, path: str, body: str, page: st
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Instrument+Sans:wght@400..700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="{base}assets/style.css?v={site['v']}">
-<script src="{base}assets/app.js?v={site['v']}" defer></script>{runner_js}
+<script>window.LP_CFG={lp_cfg}</script>
+<script src="{base}assets/app.js?v={site['v']}" defer></script><script src="{base}assets/account.js?v={site['v']}" defer></script><script src="{base}assets/explain.js?v={site['v']}" defer></script>{runner_js}
 </head>
 <body data-page="{page}" data-base="{base}"{attrs}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="hd"><div class="wrap hd-in">
 <a class="brand" href="{base}" aria-label="learningpython home">{ICON_LOGO}<span>learningpython</span></a>
 <nav class="nav" id="nav" aria-label="Main">
+<a href="{base}start/" data-nav="start">Start here</a>
 <a href="{base}#parts" data-nav="course">Course</a>
 <a href="{base}dsa/" data-nav="dsa">DSA</a>
 <a href="{base}playground/" data-nav="playground">Playground</a>
-<a href="{base}glossary/" data-nav="glossary">Glossary</a>
-<a href="{base}setup/" data-nav="setup">Setup</a>
 <a href="{base}how-to-study/" data-nav="how-to-study">How to study</a>
+<a href="{base}setup/" data-nav="setup">Setup</a>
+{people_nav}
+<a href="{base}glossary/" data-nav="glossary">Glossary</a>
 </nav>
 <div class="hd-act">
 <button class="ibtn sbtn" type="button" data-search-open aria-label="Search the course">{ICON_SEARCH}<span>Search</span><kbd>Ctrl K</kbd></button>
 <button class="ibtn" type="button" data-theme-toggle aria-label="Switch between light and dark theme">{ICON_MOON}{ICON_SUN}</button>
-<a class="btn btn-pri hd-cta" href="{base}week-1-basics/day-01-hello-python/" data-continue>Start Day 1</a>
+<a class="prog-pill" href="{base}#tracker" data-progress-pill title="Your course progress"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="4"/><circle class="prog-ring" cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 18 18)"/></svg><span class="prog-txt"><span data-progress-count>0</span><span class="prog-of">/30<span class="prog-days"> days</span></span></span><span class="sr"> done. Open the course tracker</span></a>
+<div class="acct" data-acct hidden></div>
 <button class="ibtn menu-btn" type="button" aria-controls="nav" aria-expanded="false" data-menu aria-label="Open menu">{ICON_MENU}</button>
 </div>
 </div></header>
@@ -104,8 +112,8 @@ def layout(*, site, title: str, description: str, path: str, body: str, page: st
 <p>A 30-day Python course for future AI engineers. Written lessons, hint-only practice, and Python that runs in your browser.</p></div>
 <div class="ft-cols">
 <div><span class="lbl">Course</span><a href="{base}week-1-basics/">I. Python Fundamentals</a><a href="{base}week-2-structured-programs/">II. Structured Programs</a><a href="{base}week-3-professional-practices-data/">III. Practices and Data</a><a href="{base}week-4-visualisation-ml-project/">IV. ML and Project</a></div>
-<div><span class="lbl">Tools</span><a href="{base}dsa/">DSA for interviews</a><a href="{base}playground/">Playground</a><a href="{base}glossary/">Glossary</a><a href="{base}datasets/">Datasets</a></div>
-<div><span class="lbl">Guides</span><a href="{base}setup/">Setup</a><a href="{base}how-to-study/">How to study</a><a href="{site['repo']}">Source on GitHub</a></div>
+<div><span class="lbl">Tools</span><a href="{base}dsa/">DSA for interviews</a><a href="{base}playground/">Playground</a><a href="{base}glossary/">Glossary</a><a href="{base}datasets/">Datasets</a>{f'<a href="{base}people/">People board</a>' if auth_on else ""}</div>
+<div><span class="lbl">Guides</span><a href="{base}start/">Start here: Python from zero</a><a href="{base}setup/">Setup</a><a href="{base}how-to-study/">How to study</a><a href="{site['repo']}">Source on GitHub</a></div>
 </div>
 </div></footer>
 {extra}
@@ -173,7 +181,7 @@ def day_page(*, site, day, kind, rendered, prev, nxt):
     notice = ""
     if rendered.runnable:
         notice = (
-            f'<div class="notice">{ICON_INFO}<span>Press Run under any example to try it. '
+            f'<div class="notice">{ICON_INFO}<span>Press Run under any example to try it. Words with a dotted underline explain themselves: hover or tap them. '
             f'Examples on this page share variables, like a notebook, so run them in order.</span>'
             f'<button class="cb" type="button" data-reset>Reset</button></div>'
         )
@@ -298,8 +306,8 @@ def home(*, site, weeks, stats, sample_code, topics=()) -> str:
     quick = [
         (ICON_BOOK, "Lessons", base + "week-1-basics/day-01-hello-python/"),
         (ICON_TERM, "Playground", base + "playground/"),
+        (FEATURE_ICONS[2], "How to study", base + "how-to-study/"),
         (ICON_GLOSS, "Glossary", base + "glossary/"),
-        (ICON_GEAR, "Setup", base + "setup/"),
     ]
     quick_html = "".join(f'<a class="qcard" href="{h}">{i}<span>{t}</span></a>' for i, t, h in quick)
 
@@ -336,7 +344,7 @@ def home(*, site, weeks, stats, sample_code, topics=()) -> str:
 <div class="hero-txt">
 <h1>Learn Python, from zero to AI-ready.</h1>
 <p class="lead">A free 30-day course in written lessons. Every example runs right here in your browser, from <code>print()</code> to pandas and scikit-learn.</p>
-<div class="cta-row"><a class="btn btn-pri btn-lg" href="{base}week-1-basics/day-01-hello-python/" data-continue>Start Day 1</a><a class="btn btn-sec btn-lg" href="{base}playground/">Open the Playground</a></div>
+<div class="cta-row"><a class="btn btn-pri btn-lg" href="{base}week-1-basics/day-01-hello-python/" data-continue>Start the course</a><a class="btn btn-sec btn-lg" href="{base}start/">New to coding? Start here</a></div>
 </div>
 <div class="hero-art">{art("hero")}</div>
 </section>
@@ -345,6 +353,17 @@ def home(*, site, weeks, stats, sample_code, topics=()) -> str:
 <p class="strip-t">What is inside</p>
 <div class="nums">{nums_html}</div>
 <div class="quick">{quick_html}</div>
+</section>
+
+<section class="sec wrap how" id="how">
+<div class="sec-hd"><h2>New to programming? Here is how each day works</h2><p>No experience needed. Until Day 12 you only need this website: no installs, no setup.</p></div>
+<ol class="steps">
+<li><span class="step-n">1</span><h3>Read the lesson</h3><p>About three hours of plain-English notes. Press <strong>Run</strong> under any example to see what it does, then change it and run it again. Words with a dotted underline explain themselves when you hover or tap them.</p></li>
+<li><span class="step-n">2</span><h3>Do the practice</h3><p>Eight exercises and a small project, each with an editor right below it. Try for 20 minutes before opening a hint. There are no answers to copy: the code is yours.</p></li>
+<li><span class="step-n">3</span><h3>Check yourself</h3><p>Every lesson ends with five self-check questions. Score 4 or more, then press <strong>Mark day complete</strong>. If you score less, reread the sections you missed.</p></li>
+<li><span class="step-n">4</span><h3>Keep your progress</h3><p>Progress saves in this browser. {"Sign in to keep it on every device and see where everyone else is on the People board." if site.get("auth") else "Use the same browser each day."}</p></li>
+</ol>
+<p class="how-more">Stuck or unsure how to study? Read <a href="{base}how-to-study/">How to study</a>. Reached Day 12? <a href="{base}setup/">Set up your computer</a>.</p>
 </section>
 
 <section class="sec wrap" id="parts">
@@ -367,7 +386,7 @@ def home(*, site, weeks, stats, sample_code, topics=()) -> str:
 </section>
 
 <section class="sec wrap" id="tracker">
-<div class="sec-hd"><h2>Course tracker</h2><p>Every project you will build, with the tools it uses. Mark a day complete and it updates here. Progress saves in this browser.</p></div>
+<div class="sec-hd"><h2>Course tracker</h2><p>Every project you will build, with the tools it uses. Mark a day complete and it updates here. Progress saves in this browser{" and, once you sign in, to your account" if site.get("auth") else ""}.</p></div>
 <div class="db">
 <div class="db-bar"><span class="db-view">{ICON_TABLE}All projects</span><span class="db-count"><span data-progress-count>0</span> of 30 days done</span></div>
 <div class="db-scroll"><table>
@@ -436,4 +455,91 @@ def playground(*, site) -> str:
 <div class="pg-card"><span class="lbl">Needs your computer</span>
 <p class="muted">Web servers (FastAPI), <code>.env</code> files, <code>pip</code> and <code>git</code>. You set these up on Day 12.</p></div>
 </aside>
+</section>"""
+
+
+AUTH_OFF = ('<div class="auth-off" data-auth-off hidden><strong>Accounts are not switched on for this copy of the site.</strong>'
+            '<p>Add your Supabase project URL and key to <code>site_builder/auth_config.json</code>, then rebuild. '
+            'The steps are in <code>supabase/README.md</code>.</p></div>')
+
+
+def login_page(*, site) -> str:
+    base = site["base"]
+    return f"""
+<section class="auth wrap" data-login>
+<div class="auth-card">
+<a class="brand auth-brand" href="{base}">{ICON_LOGO}<span>learningpython</span></a>
+<h1>Your account</h1>
+<p class="muted auth-sub">Save your progress, pick up on any device, and see where everyone is on the People board.</p>
+{AUTH_OFF}
+<p class="auth-msg" data-auth-msg role="alert" hidden></p>
+<div data-auth-forms data-auth-on>
+<div class="seg auth-tabs" role="tablist" data-auth-tabs>
+<button type="button" role="tab" aria-selected="true" data-auth-tab="signin">Sign in</button>
+<button type="button" role="tab" aria-selected="false" data-auth-tab="signup">Create account</button>
+</div>
+<form id="signin-form" class="auth-form" data-auth-panel="signin" novalidate>
+<label>Email<input type="email" name="email" autocomplete="email" required></label>
+<label>Password<input type="password" name="password" autocomplete="current-password" required minlength="8"></label>
+<button class="btn btn-pri btn-lg" type="submit">Sign in</button>
+<button class="link-btn" type="button" data-forgot>Forgot password?</button>
+</form>
+<form id="signup-form" class="auth-form" data-auth-panel="signup" hidden>
+<label><span>Your name <span class="muted small">(shown on the People board)</span></span><input type="text" name="display_name" autocomplete="nickname" required maxlength="40"></label>
+<label>Email<input type="email" name="email" autocomplete="email" required></label>
+<label><span>Password <span class="muted small">(8 or more characters)</span></span><input type="password" name="password" autocomplete="new-password" required minlength="8"></label>
+<label>Type the password again<input type="password" name="password2" autocomplete="new-password" required minlength="8"></label>
+<button class="btn btn-pri btn-lg" type="submit">Create account</button>
+<p class="muted small">Your email stays private. Other learners only see your name and progress.</p>
+</form>
+<form id="reset-form" class="auth-form" data-auth-panel="reset" hidden>
+<label><span>New password <span class="muted small">(8 or more characters)</span></span><input type="password" name="password" autocomplete="new-password" required minlength="8"></label>
+<label>Type it again<input type="password" name="password2" autocomplete="new-password" required minlength="8"></label>
+<button class="btn btn-pri btn-lg" type="submit">Save new password</button>
+</form>
+</div>
+<div class="auth-done" data-auth-done hidden>
+<p>You are signed in as <strong data-auth-name></strong>.</p>
+<div class="cta-row"><a class="btn btn-pri" href="{base}people/" data-auth-next>Continue</a><button class="btn btn-sec" type="button" data-signout>Sign out</button></div>
+</div>
+</div>
+</section>"""
+
+
+def people_page(*, site, units: dict) -> str:
+    base = site["base"]
+    data = json.dumps(units, separators=(",", ":")).replace("</", "<\\/")
+    return f"""
+<header class="page-hd wrap">
+{crumbs([("Home", base), ("People", None)])}
+<h1>People board</h1>
+<p class="lead">Everyone taking the course, how far they have got, and the page they are on right now.</p>
+</header>
+<section class="wrap people" data-people>
+<script type="application/json" id="lp-units">{data}</script>
+{AUTH_OFF}
+<p class="muted people-loading" data-people-loading data-auth-on>Loading the board&hellip;</p>
+<div class="people-out" data-people-out hidden>
+<p><strong>Sign in to see the board.</strong> Only learners with an account can see each other's progress.</p>
+<div class="cta-row"><a class="btn btn-pri" href="{base}login/?next={base}people/">Sign in</a><a class="btn btn-sec" href="{base}login/?next={base}people/#create">Create account</a></div>
+</div>
+<div data-people-in hidden>
+<div class="me-card" data-people-me hidden></div>
+<div class="nums people-nums" data-people-stats></div>
+<div class="db">
+<div class="db-bar">
+<span class="db-view">{ICON_TABLE}<span data-people-count>Loading</span></span>
+<input class="people-filter" type="search" placeholder="Find a name" aria-label="Find a learner by name" data-people-filter>
+<label class="sr" for="people-sort">Sort by</label>
+<select id="people-sort" class="people-sort" data-people-sort><option value="progress">Most progress</option><option value="recent">Recently active</option><option value="name">Name</option></select>
+<span class="db-count muted small" data-people-updated></span>
+<button class="btn btn-sec btn-sm" type="button" data-people-refresh>Refresh</button>
+</div>
+<p class="auth-msg err" data-people-err hidden></p>
+<div class="db-scroll"><table class="people-table">
+<thead><tr><th>#</th><th>{ICON_TEXT}Name</th><th>{ICON_LIST}Where they are now</th><th>{ICON_STATUS}Course</th><th>{ICON_TAGS}DSA</th><th>{ICON_STATUS}Last active</th></tr></thead>
+<tbody data-people-body><tr><td colspan="6" class="muted empty">Loading the board&hellip;</td></tr></tbody>
+</table></div>
+</div>
+</div>
 </section>"""

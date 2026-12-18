@@ -215,6 +215,8 @@ They are the right tool when the number of values is genuinely open-ended, or wh
 
 The `*` and `**` symbols also work in the opposite direction. In a **call**, `*` spreads a sequence into separate positional arguments, and `**` spreads a dictionary into separate keyword arguments. This is **argument unpacking**.
 
+![Argument unpacking in a call. With size = (4, 5), rectangle_area(*size) spreads the tuple so width = 4 and height = 5, and the result is 20: the same call as rectangle_area(4, 5). With settings = {"width": 3, "height": 7}, rectangle_area(**settings) matches each key to the parameter of the same name, so width = 3 and height = 7, and the result is 21.](images/unpack-call.svg)
+
 ```python
 def rectangle_area(width, height):
     return width * height
@@ -269,11 +271,13 @@ Output:
 {'theme': 'dark', 'language': 'en', 'notifications': True}
 ```
 
-Real-world example: an app stores its default settings and the user's choices separately, and merges them when it starts. Machine learning code uses the same idea: a model's settings are kept in a dictionary and passed with `**`, as in `Model(**params)`. You will do this on Day 26.
+Real-world example: an app stores its default settings and the user's choices separately, and merges them when it starts. Machine learning code uses the same idea: a model's settings can be kept in a dictionary and passed with `**`, as in `Model(**params)`. You will use the merge pattern again on Day 27.
 
 ---
 
 ## 4. Keyword-Only and Positional-Only Parameters
+
+![The parameter list def function(positional_only, /, normal, *, keyword_only): has three zones. Parameters before / can only be passed by position, parameters between / and * can be passed either way, and parameters after * must be passed by name. So square(4) gives 16 but square(n=4) raises TypeError, and transfer(500, to="Riya") works but transfer(500, "Riya") raises TypeError.](images/param-zones.svg)
 
 ### Keyword-only parameters
 
@@ -342,6 +346,8 @@ def function(positional_only, /, normal, *, keyword_only):
 
 This bug is a well-known Python interview question, and it has caused real production failures.
 
+![With def add_to_cart(item, cart=[]), Python makes one default list when the def line runs. add_to_cart("rice"), add_to_cart("dal") and add_to_cart("ghee") all append to that same list, which grows to ['rice', 'dal', 'ghee']. The fix uses cart=None and creates cart = [] inside the body, so add_to_cart("rice") gives ['rice'] and add_to_cart("dal") gives ['dal'].](images/mutable-default.svg)
+
 ```python
 def add_to_cart(item, cart=[]):
     cart.append(item)
@@ -365,7 +371,7 @@ Each call was meant to start a new, empty cart. Instead, the items accumulate.
 
 The cause: **a default value is evaluated once, when the `def` statement runs, not each time the function is called.** Python creates one list object at definition time and stores it with the function. Every call that does not pass `cart` receives that same list, and `append()` mutates it. A list, dictionary or set used as a default in this way is called a **mutable default argument**.
 
-You can see the stored default directly:
+Python keeps a function's default values in a tuple stored on the function, in the attribute `__defaults__`. You can print it to see the shared list:
 
 ```python
 print(add_to_cart.__defaults__)
@@ -565,13 +571,15 @@ Output:
 2
 ```
 
-Without `nonlocal`, `valid += 1` would raise `UnboundLocalError`, for the same reason as on Day 8. `nonlocal` is less risky than `global`, because the variable is visible only inside one function. On Day 17 it becomes essential for writing decorators.
+Without `nonlocal`, `valid += 1` would raise `UnboundLocalError`, for the same reason as on Day 8. `nonlocal` is less risky than `global`, because the variable is visible only inside one function. On Day 17 you will meet nested functions again, when you write closures and decorators.
 
 ---
 
 ## 7. Functions Are Objects
 
 In Python, a function is an object, like a number or a list. It can be assigned to a variable, stored in a collection, passed to another function and returned from one. Functions with these abilities are called **first-class functions**.
+
+![Functions are objects. The names add and operation both refer to the same function object, which returns a + b. The name subtract refers to a second function object, which returns a - b. The dictionary operations maps the key "+" to the add function and "-" to the subtract function. So operation(10, 4) gives 14 and operations["-"](10, 4) gives 6.](images/func-objects.svg)
 
 ```python
 def add(a, b):
@@ -601,6 +609,7 @@ add
 How it works:
 
 - `operation = add` binds a second name to the same function object. There are no parentheses, so nothing is called.
+- Every function stores its original name in the attribute `__name__`, so `operation.__name__` is `'add'`.
 - `operations["-"]` looks up the function stored under the key `"-"`, and `(10, 4)` calls it.
 
 A dictionary that maps keys to functions is called a **dispatch table**. It replaces a long `if`/`elif` chain: adding an operation means adding one dictionary entry. Real-world example: a chatbot maps commands such as `/help` and `/reset` to the functions that handle them. Your Day 10 project, a calculator, can use this pattern.
@@ -687,7 +696,7 @@ Output:
 
 ## 9. Sorting and Ranking with Key Functions
 
-Real data is usually a list of dictionaries. Sorting it requires a key function, because Python cannot compare two dictionaries:
+Real data is usually a list of dictionaries. Sorting it requires a key function, because Python cannot decide which of two dictionaries comes first:
 
 ![sorted(players, key=lambda player: player["score"], reverse=True) compares only the scores 88, 95, 88 and 72, giving Arjun 95, Riya 88, Meera 88, Kabir 72. Riya stays before Meera because equal keys keep their order.](images/sort-key.svg)
 
@@ -965,6 +974,8 @@ Readability is the deciding factor. A comprehension that needs a minute to under
 
 ## 12. Dictionary and Set Comprehensions
 
+![Reading the dict comprehension {item: price * 0.9 for item, price in menu.items()}. item is the key, price * 0.9 is the value, and for item, price in menu.items() takes each pair from menu. It turns chai 20, samosa 15, thali 180 and lassi 60 into chai 18.0, samosa 13.5, thali 162.0 and lassi 54.0.](images/dict-comp.svg)
+
 ### Dictionary comprehensions
 
 A **dict comprehension** uses curly braces and a `key: value` pair:
@@ -1032,7 +1043,7 @@ Output:
 
 ### There is no tuple comprehension
 
-Parentheses do not create a tuple comprehension. They create a **generator expression**, a lazy object covered on Day 17:
+Parentheses do not create a tuple comprehension. They create a generator expression, a lazy object (like a `map` object) that is covered on Day 17:
 
 ```python
 doubled = (n * 2 for n in [1, 2, 3])
@@ -1122,7 +1133,8 @@ How it works:
 3. `cities=None` follows the rule from section 5: a set is never used as a default. `cities is None` means "no city filter".
 4. The first comprehension filters the jobs. It spans several lines inside its brackets, which Python allows and which keeps a long condition readable.
 5. `sorted()` with a key function ranks the candidates. ML Engineer and BI Developer both score 33%; the stable sort keeps ML Engineer first, and `ranked[:top]` keeps only the top three.
-6. The last two lines show a dict comprehension (salaries in lakh) and a set comprehension with two `for` clauses (every distinct skill across all jobs).
+6. The last two lines show a dict comprehension (salaries in lakh; 1 lakh is 100,000) and a set comprehension with two `for` clauses (every distinct skill across all jobs).
+7. In the f-string, `{score:.0%}` multiplies the fraction by 100 and shows it as a percentage with no decimal places, so `0.6666666666666666` is shown as `67%`.
 
 Job platforms compute match percentages with the same logic, on far more data.
 
@@ -1137,14 +1149,14 @@ Job platforms compute match percentages with the same logic, on far more data.
 | `transfer(500)` | `TypeError: transfer() missing 1 required keyword-only argument: 'to'` | a required keyword-only argument is missing | pass `to=...` |
 | `square(n=4)` with `def square(n, /):` | `TypeError: square() got some positional-only arguments passed as keyword arguments: 'n'` | `n` is positional-only | `square(4)` |
 | `def add(item, cart=[]):` | no error, but items accumulate across calls | the default list is created once and shared | `cart=None`, then `if cart is None: cart = []` |
-| `list = [...]`, later `list("abc")` | `TypeError: 'list' object is not callable` | a variable shadows the built-in function | rename the variable; `del list` in an open session |
+| `list = [...]`, later `list("abc")` | `TypeError: 'list' object is not callable` | a variable shadows the built-in function | rename the variable, or run `del list` |
 | `count += 1` in a nested function | `UnboundLocalError: cannot access local variable 'count' where it is not associated with a value` | assignment makes `count` local to the nested function | declare `nonlocal count`, or return the new value |
 | `lambda x: return x * 2` | `SyntaxError: invalid syntax` | a lambda body is an expression, not a statement | `lambda x: x * 2` |
 | `sorted(players)` for a list of dicts | `TypeError: '<' not supported between instances of 'dict' and 'dict'` | dictionaries cannot be compared | `sorted(players, key=lambda p: p["score"])` |
 | `sorted(names, len)` | `TypeError: sorted expected 1 argument, got 2` | `key` is keyword-only | `sorted(names, key=len)` |
 | `print(map(int, texts))` | no error, but prints `<map object at 0x...>` | `map()` is lazy | `list(map(int, texts))` |
 | `[x for x in nums if x > 0 else 0]` | `SyntaxError: invalid syntax` | a filtering `if` cannot have `else` | `[x if x > 0 else 0 for x in nums]` |
-| `f(**{"a": 1}, a=2)` | `TypeError: f() got multiple values for keyword argument 'a'` | the same keyword is passed twice | pass each keyword once |
+| `f(**{"a": 1}, a=2)` | `TypeError: __main__.f() got multiple values for keyword argument 'a'` (`__main__` is the name of the file being run) | the same keyword is passed twice | pass each keyword once |
 
 ---
 

@@ -37,10 +37,11 @@ By the end of this topic you will be able to:
 | **`heapq`** | Python's standard library module of min-heap functions that work on a plain list | `import heapq` |
 | **Tie-breaker** | An extra value in a tuple that decides the order when priorities are equal | an arrival counter |
 | **Top k** | The k largest (or smallest) items of a collection | the 10 most played songs |
+| **Median** | The middle value of sorted data; with an even count, the average of the two middle values | the median of 1, 3, 5, 15 is 4.0 |
 | **Two heaps** | A max-heap for the smaller half of the data and a min-heap for the bigger half | running median |
 | **Heap sort** | A sort that builds a heap and then removes the top item repeatedly | O(n log n), in place |
 
-Terms used from earlier: queue and `deque` (Topic 5); complete, balanced and level order (Topic 10); tuple comparison (Day 5); `sorted()` and O(n log n) sorting (Topic 1, Topic 8); `itertools` (Day 17); class (Day 13).
+Terms used from earlier: queue and `deque` (Topic 5); binary tree, balanced tree and level order (Topic 10); tuple comparison (Day 5); `sorted()`, O(n log n) sorting, stable sorts and quickselect (Topic 1, Topic 8); `itertools` (Day 17); class (Day 13).
 
 ## Recall
 
@@ -569,7 +570,7 @@ Output:
 80 -> 70
 ```
 
-Each `add` is O(log k), and the class uses O(k) memory however many scores arrive. For a one-time list, you can also use `heapq.nlargest(k, nums)[-1]`. (A method called quickselect finds the kth largest in O(n) average time, but the heap answer is simpler to write correctly in an interview.)
+Each `add` is O(log k), and the class uses O(k) memory however many scores arrive. For a one-time list, you can also use `heapq.nlargest(k, nums)[-1]`. (Quickselect from Topic 8 finds the kth largest in O(n) average time, but the heap answer is simpler to write correctly in an interview.)
 
 ---
 
@@ -765,7 +766,7 @@ max-heap: [10, 5, 3, 4, 1]
 [1, 3, 4, 5, 10]
 ```
 
-Heap sort is **O(n log n)** in every case and uses **O(1)** extra space. It is not **stable**: equal items can change their order. In practice Python's `sorted()` is faster and stable, so heap sort is mostly an interview topic. Know how it works and its complexity.
+Heap sort is **O(n log n)** in every case and uses **O(1)** extra space. It is not **stable** (Topic 8): equal items can change their order. In practice Python's `sorted()` is faster and stable, so heap sort is mostly an interview topic. Know how it works and its complexity.
 
 ---
 

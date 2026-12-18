@@ -149,6 +149,8 @@ Add the new packages to your `requirements.txt` with the same pinned versions, a
 
 Create the folder `my-code/demo_api/` and, inside it, the file `main.py`:
 
+![How a request finds its endpoint. GET / matches the endpoint registered with @app.get("/"), so FastAPI calls read_root(), converts the returned dictionary to JSON and sends 200 with {"message": "API is running"}. GET /menu matches no endpoint, so FastAPI sends 404 with {"detail": "Not Found"}.](images/routing.svg)
+
 ```python
 from fastapi import FastAPI
 
@@ -286,6 +288,8 @@ How it works:
 
 A **path parameter** is a variable part of the URL path. You write it in curly braces in the route and add a function parameter with the same name.
 
+![Everything in a URL is text. For /orders/101 FastAPI extracts the text "101", the type hint order_id: int converts it to the integer 101, and get_order runs and returns status 200. For /orders/abc the text "abc" cannot be converted, so FastAPI returns 422 and get_order never runs.](images/path-convert.svg)
+
 Real-world example: an order-tracking endpoint for a food delivery service. Replace the contents of `main.py` with:
 
 ```python
@@ -311,7 +315,7 @@ def get_order(order_id: int):
     return {"order_id": order_id, **ORDERS[order_id]}
 ```
 
-Test it with `TestClient`:
+Test it with `TestClient`, in a new file `try_orders.py` in the same folder:
 
 ```python
 from fastapi.testclient import TestClient
@@ -354,6 +358,8 @@ How it works:
 ### Reading a validation error
 
 Every 422 response has the same structure: a `detail` list with one dictionary per problem.
+
+![The parts of a 422 response body. detail is a list with one dictionary per problem. type is a short code, int_parsing. loc, the part to read first, gives where the bad value came from and its name: path, order_id. msg is a readable description, Input should be a valid integer. input is the value received, abc.](images/error-422.svg)
 
 | Key | Meaning | Value above |
 |---|---|---|
@@ -404,7 +410,7 @@ def list_restaurants(city: str, min_rating: float = 0.0, veg_only: bool = False,
     return {"city": city, "count": len(results[:limit]), "restaurants": results[:limit]}
 ```
 
-Add these lines to the end of your test script and run it again:
+Add these lines to the end of `try_orders.py` and run it again:
 
 ```python
 print(client.get("/restaurants", params={"city": "Pune"}).json())
@@ -564,6 +570,8 @@ Why this matters: without validation, the text `"twenty"` would travel into your
 
 Types alone are often not enough. An order cannot contain `0` items, and a delivery distance of `450` km is not realistic. A **field constraint** is a rule on one field, declared with `Field()`:
 
+![The three field constraints in OrderRequest. customer_name with min_length=2: "R" has 1 character and is rejected, "Riya" is accepted. items with gt=0 and le=20: 0 is rejected because it is not greater than 0, while 3 is accepted. distance_km with gt=0 and le=30: 45 is rejected for being above 30, while 4.5 is accepted. Pydantic reports all three problems at once.](images/field-constraints.svg)
+
 ```python
 from pydantic import BaseModel, Field, ValidationError
 
@@ -617,6 +625,8 @@ Points to note:
 ## 12. Request Bodies with POST
 
 When a client needs to send an object, it places JSON in the **request body**, usually with a POST request. In FastAPI you declare a function parameter whose type is a Pydantic model. FastAPI then reads the body, validates it against the model, and passes your function a ready-made object.
+
+![Where FastAPI reads each parameter. A name that appears in the route, such as order_id in /orders/{order_id}, comes from the path. A simple type that is not in the route, such as city: str, comes from the query string, as in ?city=Pune. A Pydantic model type, such as request: DeliveryRequest, comes from the JSON body. The same word, path, query or body, starts the loc of a 422 error.](images/param-sources.svg)
 
 Real-world example: a delivery-fee calculator. Orders of Rs. 499 or more are delivered free. Otherwise the fee is Rs. 20 plus Rs. 8 per km. Rain adds a Rs. 25 surcharge in all cases. Create `fee_api.py`:
 
@@ -729,6 +739,8 @@ An alternative syntax, which you will see in older code and documentation, place
 ## 14. Serving a Trained Model
 
 Everything is now in place to serve a machine learning model. The work is split into two scripts with separate jobs:
+
+![train_model.py runs once, or whenever you retrain, and saves iris_model.joblib. main.py loads that file once, when the server starts, which took 1269.7 milliseconds in the sample run. Every request then reuses the model in memory, and one prediction took 7.4 milliseconds.](images/load-once.svg)
 
 | Script | Job | When it runs |
 |---|---|---|
@@ -1061,7 +1073,7 @@ This structure is the base of almost every AI service you will build. In the AI 
 | `import fastapi` | `ModuleNotFoundError: No module named 'fastapi'` | the virtual environment is not active, or the package is not installed | activate `.venv`, then `pip install fastapi==0.168.3` |
 | `uvicorn main:app` | `ERROR:    Error loading ASGI app. Could not import module "main".` | the terminal is not in the folder that contains `main.py`, or the file has another name | `cd` into the folder; the name before `:` must match the file name |
 | `uvicorn main:api` | `ERROR:    Error loading ASGI app. Attribute "api" not found in module "main".` | the name after `:` does not match the variable that holds `FastAPI()` | use the variable name: `uvicorn main:app` |
-| `uvicorn main:app` while another server runs | `ERROR:    [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions` | port 8000 is in use or blocked | stop the other server with `Ctrl + C`, or use another port: `--port 8001` |
+| `uvicorn main:app` while another server runs | `ERROR:    [WinError 10013] An attempt was made to access a socket in a way forbidden by its access permissions` | port 8000 is in use or blocked (on macOS and Linux the message is `[Errno 48] Address already in use` or `[Errno 98] Address already in use`) | stop the other server with `Ctrl + C`, or use another port: `--port 8001` |
 | `joblib.load("iris_model.joblib")` | `FileNotFoundError: [Errno 2] No such file or directory: 'iris_model.joblib'` | a relative path is resolved from the current folder, not from the script's folder | `Path(__file__).parent / "iris_model.joblib"`; run `train_model.py` first |
 | `return {"label": np.int64(2)}` | `ValueError: [TypeError("'numpy.int64' object is not iterable"), TypeError('vars() argument must have __dict__ attribute')]` | FastAPI cannot serialise NumPy number types | convert with `int(...)` or `float(...)`, or declare a response model |
 | route `/items/{item_id}` with `def get_item(id: int)` | `422`, `'loc': ['query', 'id'], 'msg': 'Field required'` | the parameter name does not match the name in braces, so FastAPI expects a query parameter | use the same name in both places |

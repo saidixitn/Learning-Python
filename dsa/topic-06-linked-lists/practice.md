@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `DSA topic 6 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 6 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
 - Put the `Node` class and the `build` and `show` helpers from lesson Sections 2 and 3 at the top of every file. The tests use them.
 - Treat every exercise as an interview question. Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
@@ -146,7 +146,7 @@ Compare while the reversed second half still has nodes. With an odd length the m
 
 ### Exercise 5: Add two big numbers
 
-A number is stored as a linked list of digits, **in reverse order**: 342 is `2 -> 4 -> 3`. Banks and cryptography libraries store huge numbers as chains of digits like this. Write `add_numbers(a, b)` that returns the sum as a new list in the same format.
+A number is stored as a linked list of digits, **in reverse order**: 342 is `2 -> 4 -> 3`. Programs that handle numbers too long for a fixed-size integer can store them as chains of digits like this. Write `add_numbers(a, b)` that returns the sum as a new list in the same format.
 
 ```python
 print(show(add_numbers(build([2, 4, 3]), build([5, 6, 4]))))
@@ -282,7 +282,7 @@ Build the play queue of a music app, with previous and next buttons, "play next"
 - [ ] `next()` and `prev()` move the current song and return its title, or return `None` and stay put when there is no song in that direction
 - [ ] `remove(title)` removes a song. If it was the current song, the song after it becomes current (or the one before it, if it was the last)
 - [ ] `show()` returns the queue as text with the current song in square brackets
-- [ ] `recently_played()` returns the last 3 different songs that became current, newest first, using an `OrderedDict` as an LRU (lesson Section 14)
+- [ ] `recently_played()` returns the last 3 different songs that became current (through `add`, `next()` or `prev()`), newest first, using an `OrderedDict` as an LRU (lesson Section 14)
 - [ ] A comment at the top states the time complexity of every method
 
 Example script and output:

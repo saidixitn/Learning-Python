@@ -1,6 +1,6 @@
 # Day 8: Functions
 
-In Week 1 you wrote programs as one long sequence of statements. That approach works for 30 lines, but not for 3,000. As a program grows, the same logic appears in several places, every change must be repeated in each copy, and the code becomes hard to read and to test. A **function** solves this problem: it packages a block of code under a name, so that you can run it whenever you need it by writing that name. You have been calling functions since Day 1 (`print()`, `len()`, `input()`). Today you will write your own. Every library in this course is built from functions: when you call `pd.read_csv()` in pandas or `model.fit()` in scikit-learn, you are calling code that someone defined with the same `def` statement you learn today.
+In Week 1 you wrote programs as one long sequence of statements. That approach works for 30 lines, but not for 3,000. As a program grows, the same logic appears in several places, every change must be repeated in each copy, and the code becomes hard to read and to test. A **function** solves this problem: it packages a block of code under a name, so that you can run it whenever you need it by writing that name. You have been calling functions since Day 1 (`print()`, `len()`, `input()`). Today you will write your own. Every library in this course is built from functions: when you call `pd.read_csv()` in pandas or `model.fit()` in scikit-learn (two libraries you will use in Weeks 3 and 4), you are calling code that someone defined with the same `def` statement you learn today.
 
 **Time:** about 3 hours
 
@@ -77,6 +77,8 @@ print(nums)
 
 Consider a shop that displays three prices including 18% GST:
 
+![Left, without a function: the GST rule is copied three times, as laptop + laptop * 0.18, phone + phone * 0.18 and earbuds + earbuds * 0.18, so a new rate means editing three lines. Right, with a function: the rule is written once in def price_with_gst(price): return price + price * 0.18, and the calls price_with_gst(50000), price_with_gst(18000) and price_with_gst(2500) give Rs. 59000.00, Rs. 21240.00 and Rs. 2950.00, so a new rate means editing one line.](images/dry-gst.svg)
+
 ```python
 laptop = 50000
 laptop_total = laptop + laptop * 0.18
@@ -138,7 +140,7 @@ Real-world example: a payment app checks that an amount is valid (greater than z
 
 ## 2. Defining and Calling a Function
 
-The general form of a **function definition** is:
+A **function definition** is a statement that creates a function and binds it to a name. Its general form is:
 
 ![A function takes input, does work and gives output. Calling area(3, 4) sends 3 and 4 into the function, which returns 3 times 4, which is 12.](images/function.svg)
 
@@ -237,7 +239,7 @@ Output:
 <function greet at 0x000001F4A2B3C4D0>
 ```
 
-The hexadecimal number is the object's memory address and will differ on your computer. Writing `greet` alone on a line runs nothing. The parentheses are what make Python execute the body.
+The number starting with `0x` is the object's memory address, written in hexadecimal (base 16, using the digits 0 to 9 and the letters a to f). It will differ on your computer. Writing `greet` alone on a line runs nothing. The parentheses are what make Python execute the body.
 
 ### Placeholder functions with `pass`
 
@@ -245,7 +247,7 @@ A function body cannot be empty. When you plan a program, you can write the func
 
 ```python
 def send_report():
-    pass  # to be written on Day 15
+    pass  # body to be written later
 ```
 
 Without `pass`, Python raises `IndentationError: expected an indented block after function definition on line 1`.
@@ -338,6 +340,10 @@ Both messages name the function and say exactly what is wrong. Read them before 
 ## 4. Returning Values
 
 The functions so far print their result. Most useful functions **compute** a value and give it back to the caller instead. The **`return` statement** does this.
+
+![The path through delivery_fee(order_total, distance_km). First check: order_total >= 499. If yes, return 0, as for delivery_fee(650, 10). If no, second check: distance_km <= 3. If yes, return 30, as for delivery_fee(200, 2). If no, return 30 + (distance_km - 3) * 8, which gives 62 for delivery_fee(200, 7). Each return ends the function at once.](images/early-return.svg)
+
+![What happens in room = rectangle_area(4, 5). 1: the call jumps into the function body with width = 4 and height = 5. 2: return width * height sends 20 back to the line that made the call, and the call is replaced by its value, so the line becomes room = 20. Then print(room) prints 20.](images/call-return.svg)
 
 ```python
 def rectangle_area(width, height):
@@ -613,6 +619,7 @@ Kabir to Jaipur, AC 2-tier, with meal
 How it works:
 
 - `passenger` and `destination` are required parameters. `seat_class` and `meal` are optional, because they have defaults.
+- `"with meal" if meal else "no meal"` is a conditional expression (Day 3): it picks the first string when `meal` is `True` and the second when it is `False`.
 - The third call skips `seat_class` and sets only `meal`. This is possible only with a keyword argument; by position, `True` would have been assigned to `seat_class`.
 
 You have already used default values: `print()` has the parameters `sep=" "` and `end="\n"`, which is why it normally separates values with a space and ends with a newline.
@@ -642,6 +649,10 @@ Real-world note: library functions often have dozens of parameters with defaults
 
 ![Global scope holds rate equal to 8. Inside it, the local scope of calc holds total. Code inside calc can read rate, but code outside cannot see total.](images/scope.svg)
 
+![Two variables with the same name. The global scope holds balance = 500. Inside show_balance(), the line balance = 0 creates a separate local variable, so the function prints Inside: 0 while the global balance is untouched and the last line prints Outside: 500.](images/shadow-local.svg)
+
+![Three moments of cart_total([120, 80, 40]). Before the call, the names prices and total do not exist. During the call, a fresh local scope holds prices = [120, 80, 40] and total = 240. After the call returns, the local names are gone: the result 240 came out through return, and print(total) outside raises NameError.](images/local-lifetime.svg)
+
 **Scope** is the region of a program in which a name can be used. Every function creates its own scope.
 
 ### Local variables
@@ -660,7 +671,7 @@ print(cart_total([120, 80, 40]))
 print(total)
 ```
 
-Output:
+Output (the printed value, then the last line of the error):
 
 ```
 240
@@ -858,7 +869,7 @@ Output:
 ['rice']
 ```
 
-`cart = []` rebinds the local name `cart` to a new, empty list. The caller's `items` still refers to the original list. Only **mutation** of the shared object (`append()`, `remove()`, `cart[0] = ...`) is visible to the caller.
+`cart = []` rebinds the local name `cart` to a new, empty list. The caller's `items` still refers to the original list. Only changes made to the shared object itself (`append()`, `remove()`, `cart[0] = ...`) are visible to the caller. Changing an object in place like this is called mutation.
 
 ---
 
@@ -894,7 +905,7 @@ Conventions for a one-line docstring (from PEP 257, Python's docstring guide):
 - Describe what the function does as a command: "Return the monthly instalment", not "Returns" or "This function returns".
 - End with a period.
 
-Python stores the docstring on the function object, in the attribute `__doc__`. Editors display it when you hover over a function call, and `help(emi)` in the interactive interpreter shows it. Longer docstrings that describe each parameter are covered on Day 16.
+Python stores the docstring on the function object, in the attribute `__doc__`. Editors display it when you hover over a function call, and calling `help(emi)` displays it together with the function's signature. Longer docstrings that describe each parameter are covered on Day 16.
 
 | Comment | Docstring |
 |---|---|
@@ -1011,7 +1022,7 @@ How it works:
 
 1. `energy_charge()` is a pure function with early returns, one per slab. For 410 units it returns `300 + 1000 + 110 * 7.5 = 2125.0`.
 2. `bill_amount()` calls `energy_charge()` and returns three values as a tuple. Functions calling other functions is normal: each one stays small.
-3. `print_bill()` is the only function that prints. It unpacks the tuple returned by `bill_amount()`.
+3. `print_bill()` is the only function that prints. It unpacks the tuple returned by `bill_amount()`. The format specifier `:>8.2f` right-aligns each amount in a width of 8 characters with two decimal places (Days 2 and 5), so the amounts line up in a column.
 4. `main()` holds the program flow and is called once, on the last line.
 5. The two constants sit at the top of the file. If the duty rate changes, one line changes.
 

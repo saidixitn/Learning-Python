@@ -34,6 +34,7 @@ By the end of this lesson you will be able to:
 | **Figure-level function** | A seaborn function that creates its own whole figure, possibly with several axes | `sns.displot()` |
 | **Facet** | One of several small charts that show the same plot for different subsets of the data | one histogram per gender |
 | **Kernel density estimate (KDE)** | A smooth curve that estimates the shape of a distribution | `kde=True` |
+| **Density** | A y-axis scale for a histogram in which the total area of the bars is 1, so groups of different sizes can be compared | `stat="density"` |
 | **Count plot** | A bar chart of how many rows fall into each category | `sns.countplot()` |
 | **Estimator** | The function that summarises each group into one number, the mean by default | `estimator="median"` |
 | **Error bar** | A line on a bar or point that shows the uncertainty of the estimate | the black line on a bar |
@@ -465,13 +466,15 @@ Output:
 
 - `inner="quart"` draws dashed lines at the three quartiles inside each violin.
 - Two seaborn calls with the same `ax=` draw on the same axes, one on top of the other.
-- The strip plot shows something the box plot hides: the `No` group contains far fewer students. Conclusions about small groups are less certain, which is exactly what the wider confidence intervals express.
+- The strip plot shows something the box plot hides: the `No` group contains far fewer students. Conclusions about small groups are less certain, which is why the confidence interval of a small group is wider than that of a large one.
 
 ---
 
 ## 6. Relational Plots: How Two Numbers Relate
 
 ### Scatter plot with semantic mapping
+
+![Semantic mapping links columns to visual properties. study_hours_per_week goes to x, the horizontal position. final_score goes to y, the vertical position. internet_access goes to hue and style, so each group gets its own colour and marker shape, and seaborn adds the legend.](images/semantic-mapping.svg)
 
 ```python
 fig, ax = plt.subplots(figsize=(8, 4.5))

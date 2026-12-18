@@ -4,8 +4,8 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `Day 12 review`.
-- Save Python exercises in `my-code/` as `ex1.py`, `ex2.py`, and so on. Exercises 3, 4 and 8 use several files; create a subfolder for each (`my-code/ex3/`, `my-code/ex4/`, `my-code/ex8/`) and run the main file from there.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 12 review`.
+- Save Python exercises in `my-code/` as `ex1.py`, `ex2.py`, and so on. Exercises 3, 4 and 8 use several files; create a subfolder for each (`my-code/ex3/`, `my-code/ex4/`, `my-code/ex8/`) and run the main file from there, for example `cd my-code\ex3` then `python use_converters.py` (on macOS, `cd my-code/ex3`).
 - Exercises 5 and 7 are terminal exercises. Do them in folders **outside** the course repository, as described, so that they do not interfere with it.
 - Complete Section 13 of the lesson (the setup for Weeks 3 and 4) before the project.
 - Never name a file after a module you import (`random.py`, `statistics.py`, `json.py`).
@@ -122,7 +122,7 @@ ex4/
 - `stats.py`: a function `top_words(words, n)` that returns the `n` most common words as `(word, count)` tuples, and a function `average_word_length(words)` rounded to 2 decimal places.
 - `analyse.py`: reads `day-11-files/sample-files/article.txt` (build the path from `Path(__file__)`) and prints the report below.
 
-Expected output:
+Expected output (when two words have the same count, they appear in the order they first occur in the text, which is what `Counter` gives you):
 
 ```
 Words: 55
@@ -146,22 +146,22 @@ The `string` module has a constant `string.punctuation` that contains every punc
 
 <details><summary>Hint 3</summary>
 
-From `ex4/analyse.py`, the `day-11-files` folder is reached by going up three levels: `ex4` to `my-code` to `day-12-modules-venv-git` to `week-2-structured-programs`. Each `.parent` goes up one level.
+`Path(__file__).parent` is the `ex4` folder itself. From there, go up three more levels to reach `week-2-structured-programs`, the folder that contains `day-11-files`: `ex4` to `my-code` to `day-12-modules-venv-git` to `week-2-structured-programs`. Each `.parent` goes up one level.
 </details>
 
 ---
 
 ### Exercise 5: Virtual environment drill
 
-This exercise is done in the terminal, in a practice folder outside the course repository. Perform each step and check the expected result before moving on. Write the commands you used in `my-code/ex5_notes.txt`.
+This exercise is done in the terminal, in a practice folder outside the course repository. Perform each step and check the expected result before moving on. Write the commands you used in `my-code/ex5_notes.txt`. The paths below are for Windows; the macOS version is in brackets.
 
-1. Create the folder `Documents\venv-practice` and move into it with `cd`.
-2. Create a virtual environment named `.venv`. Confirm that the folder `.venv\Scripts` contains `python.exe` and `Activate.ps1`.
+1. Create the folder `Documents\venv-practice` (macOS: `Documents/venv-practice`) and move into it with `cd`.
+2. Create a virtual environment named `.venv`. Confirm that the folder `.venv\Scripts` contains `python.exe` and `Activate.ps1` (macOS: `.venv/bin` contains `python` and `activate`).
 3. Activate it. The prompt must start with `(.venv)`.
-4. Run `python -c "import sys; print(sys.prefix)"`. The path must end in `venv-practice\.venv`.
+4. Run `python -c "import sys; print(sys.prefix)"`. The path must end in `venv-practice\.venv` (macOS: `venv-practice/.venv`).
 5. Install `requests` version `2.34.2`. The last line must start with `Successfully installed`.
 6. Run `python -m pip list`. You should see `requests` and its four dependencies, plus `pip`.
-7. Save the installed packages to `requirements.txt` with `pip freeze`, using the UTF-8 form from the lesson. Open the file and confirm that it contains a line `requests==2.34.2`.
+7. Save the installed packages to `requirements.txt` with `pip freeze`, using the UTF-8 form from the lesson (on macOS, the `>` form is fine). Open the file and confirm that it contains a line `requests==2.34.2`.
 8. Deactivate. Run `python -c "import requests"` and note what happens (the result depends on whether `requests` is installed globally on your computer).
 9. Delete the `.venv` folder, create a new environment, activate it, and install everything from `requirements.txt` with one command. Confirm with `python -m pip list` that the same packages are back.
 
@@ -174,14 +174,14 @@ All the commands are in Sections 8, 9 and 10 of the lesson. Use `python -m pip`,
 
 <details><summary>Hint 2</summary>
 
-To delete a folder in PowerShell: `Remove-Item -Recurse -Force .venv`. Deactivate first, otherwise Windows may refuse to delete files that are in use.
+To delete a folder in PowerShell: `Remove-Item -Recurse -Force .venv`. On macOS: `rm -rf .venv` (this deletes immediately, without the Trash, so check the folder name before pressing Enter). Deactivate first, otherwise Windows may refuse to delete files that are in use.
 </details>
 
 ---
 
 ### Exercise 6: Settings from a `.env` file
 
-Make sure the course environment is active (the project needs `python-dotenv`). In the **root of the course repository**, create a `.env` file:
+Make sure the course environment is active (this exercise needs `python-dotenv`). In the **root of the course repository** (the `Learning-Python` folder), create a `.env` file:
 
 ```
 STUDENT_NAME=Arjun
@@ -222,7 +222,7 @@ Slicing gives the first 4 characters: `token[:4]`. String repetition gives the s
 
 ### Exercise 7: Git from the beginning
 
-Create the folder `Documents\git-practice`, outside the course repository. Never run `git init` inside `Learning-Python` or any of its subfolders: that would create a repository inside a repository.
+Create the folder `Documents\git-practice` (macOS: `Documents/git-practice`), outside the course repository, and open a terminal in it. Never run `git init` inside `Learning-Python` or any of its subfolders: that would create a repository inside a repository.
 
 1. Run `git init`.
 2. Create `.gitignore` first, containing `.venv/`, `__pycache__/` and `.env`.
@@ -241,7 +241,7 @@ b7d03f5 Change greeting to welcome returning users
 e19a6c8 Add greet function and gitignore
 ```
 
-Optional: create an empty repository on GitHub and push this practice repository to it with the three commands from the lesson.
+Optional: create an empty repository on GitHub and push this practice repository to it with the three commands from "Connecting to GitHub" in Section 12.
 
 <details><summary>Hint 1</summary>
 
@@ -448,7 +448,7 @@ Start by copying your Day 11 functions into the new files, then fix the imports.
 - [ ] `check_setup.py` prints `All libraries imported successfully`
 - [ ] I can explain the difference between a module and a package, and between the standard library and a third-party package
 - [ ] I can explain why `.venv` and `.env` are never committed
-- [ ] Self-check score of 4/5 or higher
+- [ ] Self-Check score of 4 out of 5 or better
 - [ ] Code committed and pushed to GitHub
 
 Next: [Day 13: Object-Oriented Programming, Part 1](../day-13-oop-part-1/lesson.md)

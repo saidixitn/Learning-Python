@@ -1,6 +1,6 @@
 # Day 11: File Input and Output (Text, CSV, JSON)
 
-Every program you have written so far forgets everything when it stops. The contact book from Day 8 loses its contacts, and the scores from Day 10 disappear when you close the terminal. This lesson teaches you to store data in files and to read it back, so that your programs remember. You will work with the three file formats that appear in almost every data and AI project: plain text, CSV (tables, such as datasets) and JSON (structured records, such as settings and API responses). You will also learn how Python finds files on disk, which is the cause of the most common beginner error in this topic.
+Every program you have written so far forgets everything when it stops. The contact book from Day 8 loses its contacts, and the calculator history from Day 10 disappears when you close the terminal. This lesson teaches you to store data in files and to read it back, so that your programs remember. You will work with the three file formats that appear in almost every data and AI project: plain text, CSV (tables, such as datasets) and JSON (structured records, such as settings and API responses). You will also learn how Python finds files on disk, which is the cause of the most common beginner error in this topic.
 
 **Time:** about 3 hours
 
@@ -19,8 +19,11 @@ By the end of this lesson you will be able to:
 
 ## Key Terms
 
+Terms from earlier days used today: escape sequence (Day 1), truthy and falsy (Day 3), parse and group-by aggregation (Day 6), `repr` (Day 7), constant and docstring (Day 8), list comprehension (Day 9), exception handling and `finally` (Day 10).
+
 | Term | Meaning | Example |
 |---|---|---|
+| **Memory** | The fast, temporary storage (RAM) in which a running program keeps its variables; it is cleared when the program ends | the list `tasks` while the program runs |
 | **File** | A named collection of data stored on a disk | `orders.csv` |
 | **Persistence** | Keeping data after a program ends by storing it outside memory, usually in a file or database | a to-do list saved to `todo.txt` |
 | **Path** | The location of a file or folder, written as folder names separated by slashes | `sample-files/orders.csv` |
@@ -30,7 +33,6 @@ By the end of this lesson you will be able to:
 | **`pathlib`** | The standard module for working with file system paths as objects | `from pathlib import Path` |
 | **`Path` object** | An object that represents a file system path and provides attributes and methods for it | `Path("data") / "orders.csv"` |
 | **`__file__`** | A special variable that holds the path of the script that is currently running | `Path(__file__).parent` |
-| **Constant** | A name that is assigned once and never changed; written in capital letters by convention | `HERE`, `GST_RATE` |
 | **File object** | The object returned by `open()`, used to read from or write to a file | `file` in `with open(p) as file:` |
 | **File mode** | A short string that tells `open()` whether to read, write, append or create | `"r"`, `"w"`, `"a"`, `"x"` |
 | **Truncate** | To empty a file completely; mode `"w"` truncates an existing file before writing | opening `todo.txt` with `"w"` |
@@ -62,9 +64,9 @@ By the end of this lesson you will be able to:
 <details>
 <summary>Answers</summary>
 
-1. `None`.
-2. `[0, 4, 16, 36, 64]`. It squares only the even numbers from 0 to 9.
-3. Always: whether the `try` block succeeded, raised an exception that was handled, or raised one that was not handled.
+1. `None` (Day 8).
+2. `[0, 4, 16, 36, 64]`. It squares only the even numbers from 0 to 9 (Day 9).
+3. Always: whether the `try` block succeeded, raised an exception that was handled, or raised one that was not handled (Day 10).
 
 </details>
 
@@ -72,7 +74,9 @@ By the end of this lesson you will be able to:
 
 ## 1. Why Programs Need Files
 
-While a program runs, its variables live in **memory** (RAM). Memory is fast, but it is temporary: when the program ends, the operating system frees that memory and every value in it is lost.
+While a program runs, its variables live in **memory** (RAM): fast, temporary storage inside the computer. When the program ends, the operating system frees that memory and every value in it is lost.
+
+![Memory and disk. While the program runs, its variables live in memory (RAM), which is very fast but is wiped when the program ends. Files such as todo.txt, orders.csv and tasks.json live on the disk, which is slower but keeps them after the program ends and after a restart. The program writes data to a file to save it and reads it back later.](images/memory-vs-disk.svg)
 
 A **file** is a named collection of data stored on a disk. Data on disk survives when the program ends and when the computer restarts. Keeping data beyond the life of a program is called **persistence**.
 
@@ -112,10 +116,17 @@ C:\Users\Arjun\Documents\Learning-Python\week-2-structured-programs\day-11-files
 
 This is the source of the most common file error. The same script can find a file when you run it from one folder and fail when you run it from another, because the relative path is interpreted from a different starting point.
 
+To see the current working directory, look at the terminal prompt, or type `pwd` ("print working directory") and press Enter. `pwd` works in the VS Code terminal on Windows (PowerShell) and on macOS. Two facts catch many beginners:
+
+- The VS Code terminal starts in the folder you opened in VS Code, usually `Learning-Python`, not in the folder of the file you are editing.
+- The **Run Python File** button (the triangle at the top right of the editor) also runs the script from that opened folder, not from `my-code`.
+
 | Terminal is in | You run | `open("orders.csv")` looks for |
 |---|---|---|
 | `...\day-11-files\my-code` | `python report.py` | `...\day-11-files\my-code\orders.csv` |
 | `...\Learning-Python` | `python week-2-structured-programs\day-11-files\my-code\report.py` | `...\Learning-Python\orders.csv` |
+
+On macOS and Linux the rule is identical. Only the paths look different: they use forward slashes (`.../day-11-files/my-code/orders.csv`), and you type `python3` instead of `python`.
 
 ### The `pathlib` module and `Path` objects
 
@@ -143,6 +154,8 @@ december
 reports\2026
 ```
 
+On macOS and Linux, the first and last lines use forward slashes instead: `reports/2026/december.csv` and `reports/2026`.
+
 How it works:
 
 - `Path("reports")` creates a **`Path` object**: an object that represents a path and provides useful attributes and methods.
@@ -168,9 +181,11 @@ Output (your path will differ):
 C:\Users\Arjun\Documents\Learning-Python\week-2-structured-programs\day-11-files\my-code
 ```
 
+On macOS the same folder looks like `/Users/arjun/Documents/Learning-Python/week-2-structured-programs/day-11-files/my-code`. An absolute path on macOS and Linux starts at `/`, the root of the disk, instead of at a drive letter.
+
 ### The reliable pattern: paths relative to the script
 
-**`__file__`** is a special variable that Python sets in every script. It holds the path of the script file itself. The script's location never changes, no matter where the terminal is, so building paths from `__file__` always works.
+**`__file__`** is a special variable that Python sets in every script. It holds the path of the script file itself. The script's location never changes, no matter where the terminal is, so building paths from `__file__` always works. `__file__` exists only when Python runs a saved `.py` file; typed at the interactive `>>>` prompt, it raises `NameError`. Save each example in this lesson as a file in `my-code/` and run it.
 
 Save this as `my-code/paths_demo.py` and run it:
 
@@ -198,13 +213,13 @@ True
 False
 ```
 
-`HERE` and `SAMPLES` are written in capital letters because they are **constants**: names that are assigned once and never changed. This is a naming convention from PEP 8, not a rule that Python enforces.
+`HERE` and `SAMPLES` are written in capital letters because they are constants (Day 8): names that are assigned once and never changed. This is a naming convention from PEP 8, not a rule that Python enforces.
 
 From now on, every example in this lesson builds its paths from `HERE` or `SAMPLES`. Files that the examples create are saved in `my-code/`, and the provided data files are read from `sample-files/`.
 
 ### Backslashes in Windows paths
 
-Inside a normal string, a backslash starts an **escape sequence**: a backslash followed by a character, which together stand for one special character. You have already used `\n`, the **newline character**, which marks the end of a line. Other examples are `\t` (a tab) and `\\` (one literal backslash).
+Inside a normal string, a backslash starts an **escape sequence** (Day 1): a backslash followed by a character, which together stand for one special character. You have already used `\n`, the **newline character**, which marks the end of a line. Other examples are `\t` (a tab) and `\\` (one literal backslash).
 
 This causes a problem when you write a Windows path as a string:
 
@@ -213,7 +228,7 @@ path = "C:\new\data.csv"
 print(path)
 ```
 
-Output (the first two lines are a warning; the file path at the start is shortened here):
+Output with Python 3.12 or 3.13 (the first two lines are a warning; the file path at the start is shortened here). Python 3.14 words the warning differently, but it also points at `\d`:
 
 ```
 ...: SyntaxWarning: invalid escape sequence '\d'
@@ -231,7 +246,7 @@ print(Path("C:/Users/Arjun/data.csv"))     # forward slashes work on Windows too
 print(Path(r"C:\Users\Arjun\data.csv"))    # raw string
 ```
 
-Output:
+Output (on Windows):
 
 ```
 C:\Users\Arjun\data.csv
@@ -247,6 +262,8 @@ A **raw string** is a string literal prefixed with `r`. Inside it, a backslash i
 The built-in function `open()` opens a file and returns a **file object**, which has methods for reading and writing.
 
 ![The with statement opens a file, lets you read or write it, then closes it automatically, even if an error happens in the middle.](images/with-open.svg)
+
+![The same line, open("orders.csv"), looks in different places depending on the folder the terminal is in. With the terminal in ...\day-11-files\my-code it looks for ...\day-11-files\my-code\orders.csv. With the terminal in ...\Learning-Python it looks for ...\Learning-Python\orders.csv. Path(__file__).parent is always the folder of the script itself, wherever the terminal is.](images/cwd-relative.svg)
 
 ```python
 open(path, mode, encoding="utf-8")
@@ -287,6 +304,8 @@ File written
 True
 ```
 
+Because `todo_path` is built from `HERE`, the file `todo.txt` is created in the `my-code` folder, next to your script, whichever folder the terminal is in. Look for it in the VS Code Explorer. Had you written only `open("todo.txt", "w", encoding="utf-8")`, the file would be created in the current working directory instead.
+
 How it works:
 
 - The **`with` statement** calls `open()`, binds the returned file object to the name `file`, and runs the indented block.
@@ -301,7 +320,11 @@ Why closing matters: when you write to a file, the data is first collected in me
 
 ## 4. Reading Text Files
 
+![todo.txt holds three lines, each ending in the newline character \n. file.read() returns one string: 'Buy vegetables\nPay electricity bill\nRevise Day 10\n'. A for loop over the file gives one line at a time instead, each still ending in \n, and line.strip() removes it, giving 'Buy vegetables', 'Pay electricity bill' and 'Revise Day 10'.](images/read-ways.svg)
+
 ### Reading the whole file with `read()`
+
+The examples in this section read the `todo.txt` file created in section 3.
 
 ```python
 from pathlib import Path
@@ -511,6 +534,8 @@ The string method `splitlines()` splits text into lines and removes the line end
 
 A disk cannot store letters. It stores **bytes**: numbers from 0 to 255. A **character encoding** is the set of rules that converts each text character into bytes when writing, and converts the bytes back into characters when reading.
 
+![Encoding turns characters into bytes. The string Price: ₹250 has 11 characters. price_tag.encode("utf-8") gives 13 bytes, because the rupee sign becomes three bytes, \xe2\x82\xb9. Reading UTF-8 bytes back with encoding="utf-8" gives Chai ₹20, but reading them with encoding="cp1252" gives the garbled text Chai â‚¹20.](images/encoding-bytes.svg)
+
 **UTF-8** is the standard encoding today. It can represent every character in every language: English letters, Hindi, Tamil, Chinese, mathematical symbols and currency signs. English letters take one byte each; other characters take two to four bytes.
 
 ```python
@@ -542,7 +567,7 @@ How it works:
 
 ### Why you must always pass `encoding="utf-8"`
 
-When you call `open()` without an `encoding` argument, Python uses a default encoding that depends on the computer. On macOS and Linux it is UTF-8. On most Windows computers running Python 3.14 or older, it is an older encoding called **cp1252**, which supports only about 250 characters. Python 3.15 changed the default to UTF-8 on every system, but code is often run on older versions. You can check yours:
+When you call `open()` without an `encoding` argument, Python uses a default encoding that depends on the computer. On macOS and Linux it is UTF-8. On most Windows computers running Python 3.14 or older, it is an older encoding called cp1252, which supports only about 250 characters. Python 3.15 changed the default to UTF-8 on every system, but code is often run on older versions. You can check yours:
 
 ```python
 import locale
@@ -817,7 +842,7 @@ Spreadsheet programs show this as an empty row between every data row. No except
 
 ## 8. JSON Files
 
-On Day 6 you used `json.loads()` to **parse** JSON text into a dictionary. JSON is also the standard format for saving structured data such as settings, user profiles and API responses, because it keeps the structure of nested dictionaries and lists, and it keeps types: numbers stay numbers, and `True` stays `true`.
+On Day 6 you used `json.loads()` to parse JSON text, that is, to read it and build the matching dictionary. JSON is also the standard format for saving structured data such as settings, user profiles and API responses, because it keeps the structure of nested dictionaries and lists, and it keeps types: numbers stay numbers, and `True` is saved as JSON's `true` and loads back as `True`.
 
 ![json.dump() turns the Python dict for Riya Sharma into JSON text, where False becomes false and None becomes null. json.load() reads the text back into the same dict.](images/json-roundtrip.svg)
 
@@ -1021,6 +1046,7 @@ def load_tasks(path):
 
 
 def save_tasks(path, tasks):
+    """Save the list of tasks to the file as JSON."""
     with open(path, "w", encoding="utf-8") as file:
         json.dump(tasks, file, indent=2)
 
@@ -1063,6 +1089,8 @@ You could check `path.exists()` before opening instead. The `try` version is pre
 
 This program combines the whole lesson. It reads the orders CSV, converts the numeric fields, calculates totals, writes a JSON summary for other programs and a CSV report for a spreadsheet, and prints the key figures.
 
+![The sales report pipeline. orders.csv is read by read_orders(), which converts quantity and price to int and adds amount. summarise() adds up revenue per category and per customer. The results are written to summary.json and category_report.csv, and the program prints 8 orders, total revenue Rs. 2384 and top customer Meera.](images/sales-pipeline.svg)
+
 ```python
 import csv
 import json
@@ -1095,6 +1123,7 @@ def summarise(orders):
 
 
 def write_category_report(path, by_category):
+    """Write the revenue per category to a CSV file, sorted by category."""
     with open(path, "w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file)
         writer.writerow(["category", "revenue"])
@@ -1186,13 +1215,13 @@ A practical guide: if the data fits naturally in a spreadsheet, use CSV. If it i
 | Code | Error | Cause | Fix |
 |---|---|---|---|
 | `open("data.csv", encoding="utf-8")` | `FileNotFoundError: [Errno 2] No such file or directory: 'data.csv'` | the path is wrong, or it is relative and the terminal is in a different folder | build the path from `Path(__file__).parent`; check it with `path.exists()` |
-| `path = "C:\new\data.csv"` | `SyntaxWarning: invalid escape sequence '\d'`, then `OSError: [Errno 22] Invalid argument` | `\n` in the string became a newline character | use forward slashes, a raw string `r"C:\new\data.csv"`, or `pathlib` |
+| `path = "C:\new\data.csv"` | `SyntaxWarning: invalid escape sequence '\d'`, then, on Windows, `OSError: [Errno 22] Invalid argument` when the path is opened | `\n` in the string became a newline character | use forward slashes, a raw string `r"C:\new\data.csv"`, or `pathlib` |
 | `open(p, "w")` on a file you meant to extend | no error, but the old content is gone | mode `"w"` truncates the file | use mode `"a"` to append |
 | `open("out.txt", "x")` when the file exists | `FileExistsError: [Errno 17] File exists: 'out.txt'` | mode `"x"` only creates new files | choose another name, or use `"w"` if replacing it is intended |
 | `file.write(42)` | `TypeError: write() argument must be str, not int` | `write()` accepts only strings | `file.write(f"{42}\n")` or `str(42)` |
 | `file.write("b")` after the `with` block | `ValueError: I/O operation on closed file.` | the `with` statement already closed the file | move the line inside the `with` block |
 | `open(p, encoding="utf-8")` then `json.dump(data, file)` | `io.UnsupportedOperation: not writable` | the file was opened in the default read mode | `open(p, "w", encoding="utf-8")` |
-| writing `"\u20b9"` with `open(p, "w")` on Windows | `UnicodeEncodeError: 'charmap' codec can't encode character '\u20b9' in position 5: character maps to <undefined>` | the default Windows encoding (cp1252) has no rupee sign | always pass `encoding="utf-8"` |
+| writing `"Chai \u20b920"` with `open(p, "w")` on Windows | `UnicodeEncodeError: 'charmap' codec can't encode character '\u20b9' in position 5: character maps to <undefined>` | the default Windows encoding (cp1252) has no rupee sign | always pass `encoding="utf-8"` |
 | `row["quantity"] + 1` with a `DictReader` row | `TypeError: can only concatenate str (not "int") to str` | CSV values are always strings | `int(row["quantity"]) + 1` |
 | CSV opened for writing without `newline=""` | no error, but an empty row appears between rows on Windows | line endings are converted twice (`\r\r\n`) | `open(p, "w", encoding="utf-8", newline="")` |
 | `writer.writerow({"name": "A", "grade": "B"})` with `fieldnames=["name"]` | `ValueError: dict contains fields not in fieldnames: 'grade'` | the dict has a key that is not a column | add the key to `fieldnames`, or remove it from the dict |
@@ -1212,7 +1241,7 @@ import json
 
 HERE = Path(__file__).parent              # folder of the running script
 SAMPLES = HERE.parent / "sample-files"    # join paths with /
-path.name  path.stem  path.suffix  path.parent  path.exists()
+path.name, path.stem, path.suffix, path.parent, path.exists()
 Path.cwd()                                # current working directory
 
 # Text: always use with, always pass encoding
@@ -1240,7 +1269,7 @@ with open(path, "w", encoding="utf-8") as file:
     json.dump(data, file, indent=2)       # dump/load: files
 with open(path, encoding="utf-8") as file:
     data = json.load(file)
-json.dumps(data)  json.loads(text)        # dumps/loads: strings
+json.dumps(data), json.loads(text)        # dumps/loads: strings
 
 # Load-or-default
 try:

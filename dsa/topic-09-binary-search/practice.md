@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `DSA topic 9 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 9 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
 - Treat every exercise as an interview question. Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
 - Draw the input on paper first. Boxes for list items, and `low`, `mid` and `high` written under them for every step.
@@ -116,7 +116,7 @@ The function returns an index from 0 to `len(times)`. The value `len(times)` mea
 
 ### Exercise 4: The first bad build
 
-A team ships app builds numbered 1 to `n`. At some build a bug crept in, and every later build has it too. Checking one build takes several minutes, so you must check as few builds as possible. Write `first_bad_version(n, is_bad)` that returns a tuple: the first bad build and how many times it called `is_bad`. Use Template B with `low = 1` and `high = n`.
+A team ships app builds numbered 1 to `n`. At some build a bug crept in, and every later build has it too. Checking one build takes several minutes, so you must check as few builds as possible. Write `first_bad_version(n, is_bad)` that returns a tuple: the first bad build and how many times it called `is_bad`. Use Template B with `low = 1` and `high = n` (build `n` is known to be bad, so it is a valid answer and you do not need `n + 1`).
 
 ```python
 print(first_bad_version(100, lambda v: v >= 37))

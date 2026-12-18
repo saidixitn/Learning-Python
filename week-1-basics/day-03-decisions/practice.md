@@ -51,6 +51,12 @@ The number of years remaining is `18 - age`. Make sure an age of exactly 18 coun
 Ask the user for two numbers. Display the larger one. If the two numbers are equal, say so.
 
 ```
+First: 7
+Second: 12
+The larger number is 12.
+```
+
+```
 First: 42
 Second: 42
 Both numbers are equal.
@@ -105,6 +111,12 @@ Store the correct username and password in variables. Ask the user for both, the
 - `User not found` when the username is incorrect
 
 The username check must ignore letter case and extra spaces, so `"  RIYA "` matches `"riya"`. The password must match exactly.
+
+```
+Username:   RIYA 
+Password: chai@123
+Welcome back.
+```
 
 <details><summary>Hint</summary>
 
@@ -215,13 +227,13 @@ Write the program `my-code/movie_tickets.py` for a cinema called CineCity.
 - [ ] Morning shows have a discount of Rs. 50
 - [ ] Recliner seats cost an extra Rs. 200
 - [ ] If the age is below 0 or above 120, display `Invalid age` and nothing else
-- [ ] The film is rated A (adults only): for anyone under 18, display `Sorry, this film is for viewers aged 18 and above.` and nothing else
+- [ ] Children under 3 are not admitted: for anyone under 3, display `Sorry, children under 3 are not admitted.` and nothing else
 - [ ] Display a ticket receipt as in the sample run
 
 **Sample run:**
 
 ```
-CineCity - "Dragon Code" (Rated A)
+CineCity - "Dragon Code"
 Age: 65
 Show (morning/evening): morning
 Seat (normal/recliner): recliner
@@ -234,7 +246,7 @@ TOTAL               : Rs. 330
 Enjoy the film.
 ```
 
-Test at least these inputs: ages `-5`, `15`, `18`, `30`, `60` and `65`, with both show times and both seat types.
+Test at least these inputs: ages `-5`, `2`, `3`, `11`, `12`, `59`, `60` and `65`, with both show times and both seat types.
 
 **Optional extension:** Accept the show time and seat type in any letter case and with extra spaces, so that `Morning` and `  EVENING ` are both accepted.
 
@@ -248,6 +260,6 @@ Test at least these inputs: ages `-5`, `15`, `18`, `30`, `60` and `65`, with bot
 - [ ] Self-Check in the lesson scored 4 out of 5 or better
 - [ ] Code committed and pushed to GitHub
 
-To get feedback, ask Claude for a "Day 3 review" and paste your code.
+To get feedback, ask [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) for a "Day 3 review" and paste your code.
 
 Next: [Day 4: Loops](../day-04-loops/lesson.md)

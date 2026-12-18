@@ -10,6 +10,7 @@ Take this track after Week 2 of the Python course, when you know functions, list
 - Plan about 3 hours per topic: 90 minutes for the lesson, 90 minutes for practice.
 - Draw each structure on paper before you code it. Interviewers expect you to sketch boxes and arrows on a whiteboard.
 - Say the time and space complexity of every solution aloud. This is asked in almost every interview.
+- Save your code in a `my-code` folder inside each topic folder, for example `dsa/topic-01-big-o/my-code/ex1.py`. Create the folder the first time (in VS Code, right-click the topic folder and select **New Folder**).
 - Only hints are given, never full solutions. For a code review, send your code to Claude with `DSA topic 3 review`.
 
 ## Topics

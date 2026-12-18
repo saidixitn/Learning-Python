@@ -33,11 +33,17 @@ By the end of this lesson you will be able to:
 | **Keyword argument** | An argument passed with a name | `sep="-"` |
 | **Built-in function** | A function that comes with Python, ready to use | `print`, `len` |
 | **Comment** | Text after `#` that Python ignores; written for human readers | `# total includes GST` |
+| **Commenting out** | Putting `#` in front of a line of code so that Python skips it | `# print(total)` |
 | **Variable** | A name that refers to a value stored in memory | `age` |
-| **Assignment** | Binding a name to a value using `=` | `age = 24` |
+| **Assignment** | Binding a name to a value using `=`, the assignment operator | `age = 24` |
+| **Reassignment** | Giving an existing variable a new value; the old value is replaced | `followers = 1521` |
 | **Identifier** | The name you give to a variable (or function, class, etc.) | `total_price` |
 | **Keyword** | A word reserved by Python for its own syntax; cannot be used as a name | `if`, `for`, `class` |
+| **Escape sequence** | A backslash followed by a character; together they stand for one special character | `"\n"` is a line break |
+| **snake_case** | The PEP 8 naming style for variables: lowercase words joined by underscores | `total_price` |
 | **f-string** | A string prefixed with `f` that can embed expressions inside `{ }` | `f"Hi {name}"` |
+| **Concatenation** | Joining strings end to end with `+` | `"Hi " + name` |
+| **Repetition** | Multiplying a string by a whole number to repeat it | `"=" * 3` gives `===` |
 | **Syntax** | The grammar rules of the language | a missing `)` is a syntax mistake |
 
 ---
@@ -46,11 +52,11 @@ By the end of this lesson you will be able to:
 
 A **program** is a list of instructions that a computer follows exactly, from top to bottom. The computer does not guess what you meant. It does precisely what is written.
 
-![A program runs in three steps: your code file, the Python interpreter reading it line by line, and the output it prints.](images/program-flow.svg)
+![A program runs in three steps: your code file hello.py, the Python interpreter reading it line by line, and the output it prints, starting with Hello, world.](images/program-flow.svg)
 
 Each complete instruction is called a **statement**. Python reads a script and executes its statements one after another. The software that does this reading and executing is called the **interpreter**. When you type `python hello.py` in the terminal, you are asking the interpreter to run the file `hello.py`.
 
-Python is widely used in data science and artificial intelligence because its syntax is close to plain English and it has a large collection of libraries for these fields.
+Python is widely used in data science and artificial intelligence because its syntax is close to plain English and it has a large collection of libraries (ready-made code written by others) for these fields.
 
 ---
 
@@ -58,7 +64,11 @@ Python is widely used in data science and artificial intelligence because its sy
 
 `print()` is a **built-in function**: it comes with Python and is always available. It displays values on the screen.
 
-Create the file `my-code/hello.py`, type the following, and save it:
+![The call print("Hello, world.") has three parts: print is the function name, the parentheses make the call and hold the argument, and the argument is the string "Hello, world.". The screen shows Hello, world. without the quotes.](images/print-anatomy.svg)
+
+If you have not set up Python and VS Code yet, follow [SETUP.md](../../SETUP.md) first.
+
+In VS Code, create a new file named `hello.py` inside this lesson's `my-code` folder (right-click the folder, select **New File**). Type the following lines into the file and save it with `Ctrl + S` (`Cmd + S` on macOS):
 
 ```python
 print("Hello, world.")
@@ -66,11 +76,14 @@ print("I am learning Python.")
 print("This is my first script.")
 ```
 
-Run it from the `my-code` folder:
+Open the terminal in VS Code (**View > Terminal**), move into the `my-code` folder with `cd`, and run the file:
 
 ```powershell
+cd week-1-basics\day-01-hello-python\my-code
 python hello.py
 ```
+
+`cd` (change directory) moves the terminal into a folder. The terminal starts in the main `Learning-Python` folder, so the path above leads from there to `my-code`. You only need `cd` once per terminal session. On macOS and Linux, use forward slashes in the path and type `python3` instead of `python`.
 
 Output:
 
@@ -150,7 +163,7 @@ You can also place `#` in front of a line to disable it temporarily while testin
 
 A **variable** is a name that refers to a value stored in the computer's memory. You create one with an **assignment statement**:
 
-![Three variables. The names city, price and in_stock each point to a value: the text Pune, the whole number 250 and the boolean True.](images/variables.svg)
+![Three variables from the lesson. The names name, age and city each point to a value: the text Riya, the whole number 24 and the text Hyderabad.](images/variables.svg)
 
 ```python
 name = "Riya"
@@ -189,6 +202,8 @@ bio = "Learning Python. Based in Pune."
 
 A variable can be given a new value at any time. This is called **reassignment**. The old value is replaced.
 
+![followers starts as 1520. followers = 1521 replaces it, so the old 1520 is gone. followers = followers + 1 works out the right side first: it reads 1521, adds 1 to get 1522, then stores 1522 in followers, replacing 1521.](images/reassignment-steps.svg)
+
 ```python
 followers = 1520
 print(followers)
@@ -216,6 +231,8 @@ The statement `followers = followers + 1` is read from right to left:
 This "read the old value, compute, store the new value" pattern is used constantly in programming.
 
 ### Assigning one variable to another
+
+![Three snapshots. After a = 10, a holds 10. After b = a, b also holds 10. After a = 99, a holds 99 but b still holds 10, so print(b) shows 10.](images/copy-value.svg)
 
 ```python
 a = 10
@@ -265,7 +282,7 @@ Choose names that describe the value. `total_price` is easier to understand than
 
 An **f-string** (formatted string literal) is a string with the letter `f` before the opening quote. Inside it, any expression placed in curly braces `{ }` is evaluated and its result is inserted into the text.
 
-![An f-string template with the variables name and age. Python replaces each pair of braces with the value, giving the text Hi Asha, you are 24.](images/f-string.svg)
+![An f-string template with the variables name and followers. Python replaces each pair of braces with the value, giving the text Riya has 1520 followers.](images/f-string.svg)
 
 ```python
 name = "Riya"
@@ -296,7 +313,9 @@ Total: Rs. 750
 
 ### Comparison with concatenation
 
-Joining strings with `+` is called **concatenation**. It works only between strings, so numbers must first be converted with `str()`:
+Joining strings with `+` is called **concatenation**. It works only between strings, so numbers must first be converted to text with the built-in function `str()` (Day 2 covers this in detail):
+
+![Two ways to build the text Total: Rs. 750 from price 250 and quantity 3. Concatenation joins "Total: Rs. " with str(price * quantity), which turns 750 into the text "750". An f-string does the same in one step. Without str(), adding text and a number stops with a TypeError.](images/concat-vs-fstring.svg)
 
 ```python
 print("Total: Rs. " + str(price * quantity))
@@ -334,7 +353,7 @@ Rank   : Diamond
 ==============================
 ```
 
-`"=" * 30` uses the `*` operator on a string. When a string is multiplied by an integer, Python **repeats** the string that many times. This is called string **repetition**. It is a quick way to draw lines in text output.
+`"=" * 30` uses the `*` operator on a string. When a string is multiplied by a whole number (an **integer**, covered on Day 2), Python **repeats** the string that many times. This is called string **repetition**. It is a quick way to draw lines in text output.
 
 ---
 

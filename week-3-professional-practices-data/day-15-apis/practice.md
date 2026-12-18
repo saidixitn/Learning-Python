@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `Day 15 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 15 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
 - Activate your virtual environment first, and install `requests` if you have not already: `pip install requests==2.34.2`.
 - Exercises marked "values will differ" call a live API. Your numbers will not match the sample, but the shape of the output should.
@@ -275,7 +275,7 @@ Create `my-code/weather_report.py`: a command-line program that asks for a city,
 - [ ] `get_forecast(latitude, longitude)` requests the current temperature, humidity and wind speed, plus the daily high, low and maximum chance of rain for 3 days, with `"timezone": "auto"`
 - [ ] Every request has a timeout and calls `raise_for_status()`
 - [ ] Timeouts, connection errors and HTTP errors each produce a clear one-line message, never a traceback
-- [ ] The report is saved to `reports/<city>_<YYYY-MM-DD>.json` with `indent=2`, `ensure_ascii=False` and `encoding="utf-8"`
+- [ ] The report is saved to `reports/<city>_<YYYY-MM-DD>.json` (city name in lowercase), written with `indent=2`, `ensure_ascii=False` and `encoding="utf-8"`
 - [ ] The program runs from `if __name__ == "__main__":` (Day 12), so its functions can be imported and tested tomorrow
 - [ ] Add `reports/` to your `.gitignore`, because generated files do not belong in Git
 

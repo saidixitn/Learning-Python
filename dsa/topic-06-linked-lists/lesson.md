@@ -34,12 +34,14 @@ By the end of this topic you will be able to:
 | **Dummy node** | An extra node placed before the real head so that the head is never a special case | `dummy = Node(None, head)` |
 | **Fast and slow pointers** | Two references that move through the list at different speeds | finding the middle |
 | **Cycle** | A loop: following `next` from some node brings you back to it, so the list never ends | the last node points to the third |
+| **Stability** | When two items have equal values, they keep their original order | merging `a` before `b` on ties |
 | **Floyd's algorithm** | Cycle detection with a slow pointer (1 step) and a fast pointer (2 steps), also called tortoise and hare | `has_cycle(head)` |
 | **Sentinel** | Another name for a dummy node, often used at both ends of a doubly linked list | dummy head and tail |
+| **Cache** | A small, fast store of recent results kept close at hand so they need not be fetched or computed again | a browser keeping recent pages |
 | **LRU cache** | A fixed-size store that throws out the Least Recently Used item when it is full | a browser's page cache |
 | **`OrderedDict`** | A dictionary from `collections` that can move a key to the end in O(1) | `od.move_to_end(key)` |
 
-Terms used from earlier: class, `__init__`, `self` and `__repr__` (Day 13); aliasing, when two names refer to the same list (Day 5); `is` for identity (Day 28); Big O, O(1) and O(n) (Topic 1); `list.insert(0, x)` costs O(n) (Topic 1); two pointers (Topic 4); `deque` (Topic 5).
+Terms used from earlier: class, `__init__`, `self` and `__repr__` (Day 13); aliasing, when two names refer to the same list (Day 5); `is` for identity (Day 9); Big O, O(1) and O(n) (Topic 1); `list.insert(0, x)` costs O(n) (Topic 1); two pointers (Topic 4); `deque` (Topic 5).
 
 ## Recall
 
@@ -52,7 +54,7 @@ Terms used from earlier: class, `__init__`, `self` and `__repr__` (Day 13); alia
 
 1. O(n). Every item already in the list must shift one slot to the right to make room at the front (Topic 1).
 2. `[1, 2, 3]`. `a` and `b` are two names for the same list object; nothing was copied (Day 5).
-3. `==` asks "do they have equal values?" and `is` asks "are they the very same object in memory?" (Day 28).
+3. `==` asks "do they have equal values?" and `is` asks "are they the very same object in memory?" (Day 9).
 
 </details>
 
@@ -165,7 +167,7 @@ None
 
 Notice that `length` must walk the whole chain. A Python list stores its length, so `len()` is O(1). A bare linked list does not, unless you keep a counter yourself.
 
-The most common traversal bug is forgetting `cur = cur.next`. Then `cur` never changes and the loop runs forever. Always write the "move forward" line first, right after you write `while cur:`.
+The most common traversal bug is forgetting `cur = cur.next`. Then `cur` never changes and the loop runs forever. Make it a habit: as soon as you type `while cur:`, write `cur = cur.next` as the last line of the loop body, then fill in the work above it.
 
 ---
 
@@ -516,7 +518,7 @@ Output:
 
 Time O(n), space O(1). With an even number of nodes this returns the second of the two middle nodes. The obvious alternative, counting the length and then walking half way, is also O(n) but takes two passes; interviewers usually want the one-pass version.
 
-The loop condition matters. `fast and fast.next` checks both: `fast` is `None` at the end of an odd-length list, and `fast.next` is `None` at the end of an even-length list. Checking only `fast.next` crashes with `AttributeError` when `fast` is `None`.
+The loop condition matters. `fast and fast.next` checks both: `fast.next` is `None` at the end of an odd-length list (fast stops on the last node), and `fast` itself is `None` at the end of an even-length list (fast jumps past the last node). Checking only `fast.next` crashes with `AttributeError` when `fast` is `None`.
 
 ---
 
@@ -656,7 +658,7 @@ None
 
 Time O(a + b), where a and b are the two lengths: each node is attached once. Space O(1): no new nodes are created, only arrows change. The dummy node saves you from a special case for the first node of the result.
 
-Using `<=` instead of `<` keeps equal values in their original order, with the node from `a` first. This property is called stability, and it is the merge step of merge sort (Topic 8).
+Using `<=` instead of `<` keeps equal values in their original order, with the node from `a` first. This property is called **stability** (you met stable sorting on Day 9), and this function is the merge step of merge sort (Topic 8).
 
 ---
 
@@ -693,7 +695,7 @@ None
 
 Time O(n), one pass. Space O(1). The dummy node handles the case where the node to remove is the head (the second and third calls). Without it, `slow` would have no node before the head to stand on.
 
-The same gap idea answers "find the k-th node from the end" and "is this list a palindrome?" style questions. When you hear "from the end" with a singly linked list, think of two pointers with a gap.
+The same gap idea answers "find the k-th node from the end". When you hear "from the end" with a singly linked list, think of two pointers with a gap.
 
 ---
 
@@ -948,8 +950,8 @@ The lesson for interviews is the same as in Topic 1: choose the structure by the
 
 | Code | Error | Cause | Fix |
 |---|---|---|---|
-| `while cur:` with no `cur = cur.next` | the program hangs | `cur` never moves, so the loop never ends | write `cur = cur.next` first, then the work |
-| `while fast.next:` | `AttributeError: 'NoneType' object has no attribute 'next'` | on an odd-length list `fast` itself becomes `None` | `while fast and fast.next:` |
+| `while cur:` with no `cur = cur.next` | the program hangs | `cur` never moves, so the loop never ends | end the loop body with `cur = cur.next` |
+| `while fast.next:` | `AttributeError: 'NoneType' object has no attribute 'next'` | on an even-length list `fast` itself becomes `None` | `while fast and fast.next:` |
 | `cur.next = prev` before saving `cur.next` | the rest of the list is lost | the only reference to the rest was overwritten | save it first: `nxt = cur.next` |
 | `reverse(head)` then `print(show(head))` | prints only `1 -> None` | the old head is now the last node | use the returned value: `head = reverse(head)` |
 | `insert_head(songs, "Intro")` without `songs =` | the new node disappears | the new head was returned and thrown away | `songs = insert_head(songs, "Intro")` |
@@ -1021,7 +1023,7 @@ print(head.next.next.value)
 1. `2`. The list is now `0 -> 1 -> 2 -> 3`. From the head, two hops land on the node holding 2.
 2. A Python list. Reading by index is O(1) for a list and O(n) for a linked list. A linked list only wins when you insert and delete a lot at places you already hold.
 3. `cur.next = prev` overwrites the only reference to the rest of the list. Saving it in `nxt` first means you can still move forward afterwards.
-4. On an odd-length list without a cycle, `fast` jumps exactly onto `None`. Then `fast.next` raises `AttributeError`. Checking `fast` first stops the loop safely.
+4. On an even-length list without a cycle, `fast` jumps from the second-to-last node straight onto `None`. Then `fast.next` raises `AttributeError`. Checking `fast` first stops the loop safely.
 5. The dict finds a key's node in O(1). The doubly linked list keeps the order of use and lets you move or remove a node in O(1). When the least recently used node is removed from the back, its stored key tells you which dict entry to delete.
 
 </details>

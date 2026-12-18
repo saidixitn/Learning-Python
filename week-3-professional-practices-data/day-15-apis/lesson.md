@@ -91,7 +91,7 @@ The question is called a **request** and the answer is called a **response**. Bo
 
 **HTTPS** is HTTP over an encrypted connection. Anyone between the client and the server (for example, the owner of a public Wi-Fi network) sees only scrambled data. Use `https://` URLs whenever the service offers them, and always when sending keys or personal data.
 
-An API (Application Programming Interface, Day 6) built on HTTP is often called a web API or REST API. It is a server designed to be used by programs instead of people: it returns data, usually JSON, instead of a web page.
+An API (Application Programming Interface, Day 6) built on HTTP is often called a web API, or a REST API (REST is a common set of conventions for designing such APIs). It is a server designed to be used by programs instead of people: it returns data, usually JSON, instead of a web page.
 
 This lesson uses **Open-Meteo**, a free weather API that needs no account and no key. That makes it a good place to practise before you work with APIs that require keys.
 
@@ -196,6 +196,8 @@ The difference between `4xx` and `5xx` decides what your program should do. A `4
 ## 5. Headers
 
 A **header** is a `Name: value` line of extra information attached to a request or a response. Headers carry information about the message, not the main data itself.
+
+![A request and a response each have three parts. The start line: GET /v1/forecast?latitude=18.52... for the request and HTTP/1.1 200 OK for the response. The headers, Name: value lines about the message, such as Host: api.open-meteo.com, User-Agent: python-requests/2.34.2, Content-Type: application/json; charset=utf-8 and X-RateLimit-Remaining: 599.0. Then the body, the data itself: empty for a GET request, and the JSON text in the response.](images/request-anatomy.svg)
 
 A simplified request and response look like this:
 
@@ -354,6 +356,8 @@ The `X-RateLimit` headers tell you that this API allows 600 requests per period 
 
 Writing a query string by hand is error-prone: one missing `&` or an unencoded space breaks the URL. Pass the parameters as a dictionary to `params=` instead, and `requests` builds and encodes the query string for you.
 
+![requests.get(GEOCODING_URL, params=params) joins the base URL https://geocoding-api.open-meteo.com/v1/search and the dictionary {"name": "Pune", "count": 3, "language": "en"}. It adds a question mark, an equals sign inside each pair and an ampersand between pairs, giving response.url: https://geocoding-api.open-meteo.com/v1/search?name=Pune&count=3&language=en. The number 3 becomes the text 3.](images/params-to-url.svg)
+
 Real-world example: when you type a city into a travel or weather app, the app first converts the name into coordinates. This step is called geocoding. Open-Meteo provides a geocoding endpoint:
 
 ```python
@@ -420,7 +424,7 @@ Many APIs accept filters as extra parameters. Open-Meteo's geocoding endpoint ac
 
 ## 9. Reading a JSON Response
 
-Data APIs often return several lists of the same length, where position `i` in each list belongs to the same record. These are called parallel lists. The built-in `zip()` function walks through several lists together, producing one tuple per position.
+Data APIs often return several lists of the same length, where position `i` in each list belongs to the same record. These are called parallel lists. The built-in `zip()` function (Day 9) walks through several lists together, producing one tuple per position.
 
 ![response.json() turns the response text into a nested dict called data. data["daily"] is a dict, data["daily"]["temperature_2m_max"] is the list [31.0, 31.4, 31.9], and [0] picks the first item, 31.0.](images/json-response.svg)
 
@@ -486,6 +490,8 @@ When you meet a new API, print the response once with `print(data.keys())` or sa
 
 A **timeout** is the maximum number of seconds your program waits for a server. By default, `requests` has **no timeout**. If the server accepts the connection but never answers, your program waits forever: no error, no output, just a frozen script. In a web server or a scheduled job, one stuck request can block everything behind it.
 
+![A timeline in seconds. With no timeout, the script waits forever if the server never answers. With timeout=10, requests gives up after 10 seconds and raises requests.exceptions.Timeout, which your except block can handle. With timeout=(3, 30), it allows 3 seconds to connect and 30 seconds to receive the data.](images/timeout-wait.svg)
+
 Pass `timeout=` on every request:
 
 ```python
@@ -522,6 +528,8 @@ One millisecond is not enough time to connect to any server, so the exception is
 ## 11. Handling Errors
 
 Two different kinds of failure can happen with an API call:
+
+![The three steps in fetch_json and what can go wrong at each. requests.get() fails with Timeout or ConnectionError when no answer arrives. raise_for_status() raises HTTPError for a 4xx or 5xx status code. response.json() raises JSONDecodeError when the body is not JSON. If all three succeed, the function returns the data. Every error prints a message and the function returns None.](images/error-paths.svg)
 
 1. **The request never completes.** The internet is down, the host name is misspelled, or the server is too slow. `requests` raises an exception.
 2. **The request completes, but the server reports a problem.** The status code is `4xx` or `5xx`. By default, `requests` does **not** raise an exception for this. You must check.
@@ -670,6 +678,8 @@ How it works:
 
 Open-Meteo is open to everyone. Most other APIs, including every AI model API, require **authentication**: proof of who is calling, so the provider can apply limits and send the bill to the right account.
 
+![The API key travels from the .env file, which holds WEATHER_API_KEY=wx-test-5f2a9c81d7, through load_dotenv() and os.getenv("WEATHER_API_KEY") into the variable api_key, then into the header Authorization: Bearer followed by the key, which is sent to the server with each request. Because .env is listed in .gitignore, the key is never committed to git.](images/api-key-flow.svg)
+
 The usual mechanism is an **API key**: a long secret string created in your account on the provider's website. Anyone who has your key can use your account and spend your money, so treat it like a password.
 
 ### Loading a key from `.env`
@@ -748,6 +758,8 @@ The response is nested JSON, like the one you read on Day 6. Nothing in it is ne
 ## 14. Being a Good API Client
 
 Every request costs the provider computing time, and for paid APIs it costs you money. A **rate limit** caps how many requests one client may send in a period. Exceeding it produces `429 Too Many Requests`. Four habits keep your programs fast and within limits.
+
+![Left: one request per city means three separate round trips to the server, for Pune, Mumbai and Delhi. Right: one batch request sends latitude=18.52,19.08,28.61 and longitude=73.86,72.88,77.21 together and gets back a list of three results in the same order. With 100 cities, one request replaces 100.](images/batch-request.svg)
 
 ### Batch requests
 

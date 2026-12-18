@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `Day 13 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 13 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
 - For every class you write, check it against the class checklist at the end of Section 9 of the lesson.
 
@@ -14,7 +14,7 @@
 
 ### Exercise 1: Your first class
 
-Write a class `Book` whose `__init__` stores three instance attributes: `title`, `author` and `pages`. Create two books and print one line for each, reading the attributes with dot notation.
+Write a class `Book` whose `__init__` stores three instance attributes: `title`, `author` and `pages`. Create two books, named `book_1` and `book_2`, and print one line for each, reading the attributes with dot notation.
 
 Expected output:
 
@@ -154,7 +154,7 @@ A customer support system gives every ticket a unique ID. Write a class `Ticket`
 - `close()` sets the status to `"closed"`
 - `__str__()` returns `ID | customer | issue`
 
-Create three tickets, close the second, and print the IDs of the open tickets with a list comprehension.
+Create three tickets and print each one. Close the second ticket, print the number of tickets issued (from the class attribute), and print the IDs of the open tickets, collected with a list comprehension.
 
 Expected output:
 
@@ -182,7 +182,7 @@ The format specifier `:04d` pads an integer with zeros to four digits: `f"{7:04d
 
 ### Exercise 7: Fix the wallet
 
-This class contains **five** bugs. Some raise exceptions and some silently produce wrong results. Type it exactly as shown, run it, and fix one bug at a time. For each bug, add a comment in the format `# BUG: ... | FIX: ...`.
+This class contains **five** bugs. Some raise exceptions and some silently produce wrong results. Type it exactly as shown, run it, and fix one bug at a time. For each bug, add a comment in the format `# BUG: ... | FIX: ...`. When it is fixed, `__str__` must return text such as `Riya: Rs. 550`.
 
 ```python
 class Wallet:
@@ -257,7 +257,7 @@ Use composition to model the stock of a small electronics shop.
   - `total_value()`: the sum of price times quantity for all items
   - `low_stock(threshold=5)`: a list of the names of items whose quantity is below the threshold
 
-Stock: USB cable (Rs. 199, 40 units), Phone charger (Rs. 649, 12), Earphones (Rs. 899, 4), Power bank (Rs. 1499, 7). Then sell 9 phone chargers, try to sell 10 earphones, and try to sell 1 mouse.
+Stock: USB cable (Rs. 199, 40 units), Phone charger (Rs. 649, 12), Earphones (Rs. 899, 4), Power bank (Rs. 1499, 7). Print the stock value. Then sell 9 phone chargers, try to sell 10 earphones, and try to sell 1 `"Mouse"`, each inside `try`/`except`: print `Sold ...` when a sale succeeds and `Error: ...` when it is rejected. Finally, print the stock value again and the low-stock list.
 
 Expected output:
 
@@ -290,7 +290,7 @@ Build `my-code/bank.py`, a menu-driven banking program. A bank account is the cl
 
 **`Transaction` class**
 
-- [ ] Stores `kind` (for example `"DEPOSIT"`, `"WITHDRAWAL"`, `"TRANSFER IN"`, `"TRANSFER OUT"`), `amount` and `balance_after`
+- [ ] Stores `kind` (for example `"OPENING"`, `"DEPOSIT"`, `"WITHDRAWAL"`, `"TRANSFER IN"`, `"TRANSFER OUT"`), `amount` and `balance_after`
 - [ ] `__str__` returns one aligned line of a statement (see the sample run)
 
 **`BankAccount` class**
@@ -416,7 +416,7 @@ Use width specifiers in `Transaction.__str__`: `{self.kind:<13}` pads the kind t
 - [ ] All 8 exercises completed (or attempted for 20 minutes with hints)
 - [ ] Every class has a `__repr__`, and mutable attributes are created in `__init__`
 - [ ] Bank account project completed and tested with invalid input (letters, negative amounts, unknown account numbers, overdrawing)
-- [ ] Self-check score of 4/5 or higher
+- [ ] Self-Check score of 4 out of 5 or better
 - [ ] Code committed and pushed to GitHub
 
 Next: [Day 14: Object-Oriented Programming, Part 2, and Week 2 Review](../day-14-oop-part-2-review/lesson.md)

@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `Day 8 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 8 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
 - From today, every function you write has a one-line docstring. This is part of each exercise.
 
@@ -143,7 +143,7 @@ Define `password_strength(password)`, which returns `"Weak"`, `"Medium"` or `"St
 - 12 or more characters and at least one digit: `"Strong"`
 - anything else: `"Medium"`
 
-Test it with the four passwords shown.
+Test it with the four passwords shown in the expected output. Print each password left-aligned in a width of 14 characters, followed by its strength.
 
 Expected output:
 
@@ -162,7 +162,7 @@ Check the rules in order, with one `if` and one `return` per rule. The final `re
 
 <details><summary>Hint 2</summary>
 
-To find out whether the password contains a digit, loop over its characters and use the string method `isdigit()` on each one. Store the answer in a Boolean variable that starts as `False`.
+To find out whether the password contains a digit, loop over its characters and use the string method `isdigit()` on each one: `char.isdigit()` returns `True` when `char` is a digit from 0 to 9. Store the answer in a Boolean variable that starts as `False`.
 
 </details>
 
@@ -172,7 +172,7 @@ To find out whether the password contains a digit, loop over its characters and 
 
 ### Exercise 7: Fix the function
 
-A shop gives a 10% discount, plus an extra 5% during a festival offer. This code is meant to print the final price of a Rs. 1000 item, but it crashes. Fix it so that the function takes the discount percentages as parameters with default values (`10` and `5`), uses no global variables and **returns** the final price.
+A shop gives a 10% discount, plus an extra 5% during a festival offer. This code is meant to print the final price of a Rs. 1000 item, but it crashes. Fix it so that the function takes the two discount percentages as parameters with default values (`discount_percent=10` and `festival_percent=5`), uses no global variables and **returns** the final price. The call `apply_discount(1000)` must still work.
 
 ```python
 discount_percent = 10
@@ -298,6 +298,7 @@ Refactor your Week 1 contact book (`week-1-basics/day-06-dicts-sets/my-code/cont
 | `show_menu()` | print the menu | `None` |
 | `main()` | run the menu loop and handle input | `None` |
 
+- [ ] As in Week 1, names are stored in lowercase (use `normalize_name()`) and displayed in title case: `riya` is shown as `Riya`.
 - [ ] Only `main()` and `show_menu()` call `print()` or `input()`. Every other function returns its result.
 - [ ] An empty email is displayed as `-`.
 - [ ] The script ends with a single call: `main()`.

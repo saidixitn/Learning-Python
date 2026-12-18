@@ -344,7 +344,7 @@ def t_ml():
 # ------------------------------------------------------------------ write + link
 def lesson_path(day_glob: str) -> Path:
     """day_glob is a day folder ("day-28-*") or a DSA topic folder ("topic-03-*")."""
-    for pattern in (f"week-*/{day_glob}/lesson.md", f"dsa/{day_glob}/lesson.md"):
+    for pattern in (f"week-*/{day_glob}/lesson.md", f"dsa/{day_glob}/lesson.md", f"{day_glob}/lesson.md"):
         for path in ROOT.glob(pattern):
             return path
     raise SystemExit(f"lesson not found for {day_glob}")
@@ -369,13 +369,18 @@ def place(md: str, heading: str, link: str) -> str:
         insert_at = i
     else:
         insert_at = h + 1
+    # After any diagrams already placed there, so several diagrams keep their registry order.
+    while insert_at + 1 < len(lines) and not lines[insert_at].strip() and lines[insert_at + 1].startswith("![") and "](images/" in lines[insert_at + 1]:
+        insert_at += 2
     lines[insert_at:insert_at] = ["", link]
     return "\n".join(lines)
 
 
 # One file per group of lessons, plus one per DSA topic (diagrams_dsa_01.py ... diagrams_dsa_15.py).
+# diagrams_extra_*.py hold diagrams added later, one file per group of lessons.
 EXTRA_MODULES = ("diagrams_w1", "diagrams_w2", "diagrams_w3") + tuple(
-    sorted(p.stem for p in Path(__file__).parent.glob("diagrams_dsa_*.py")))
+    sorted(p.stem for p in Path(__file__).parent.glob("diagrams_dsa_*.py"))) + tuple(
+    sorted(p.stem for p in Path(__file__).parent.glob("diagrams_extra_*.py")))
 
 
 def all_diagrams() -> list:
@@ -388,9 +393,16 @@ def all_diagrams() -> list:
     return base.REGISTRY
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    """--only MODULE draws just that module's diagrams and edits only the lessons they belong to
+    (safe while other lessons are being edited). Without it, everything is redrawn."""
+    import sys
+    argv = sys.argv[1:] if argv is None else argv
+    only = argv[argv.index("--only") + 1] if "--only" in argv else None
     by_file: dict[Path, list] = {}
     for day_glob, heading, fn in all_diagrams():
+        if only and fn.__module__.rsplit(".", 1)[-1] != only:
+            continue
         d = fn()
         lesson = lesson_path(day_glob)
         img_dir = lesson.parent / "images"
@@ -400,13 +412,15 @@ def main() -> None:
         by_file.setdefault(lesson, []).append((heading, link, d.name))
     for lesson, items in by_file.items():
         md = lesson.read_text(encoding="utf-8")
+        # Take this run's links out first, then put them back in order: the result is the same every run.
         for heading, link, name in items:
-            md = re.sub(rf"\n\n!\[[^\]]*\]\(images/{re.escape(name)}\.svg\)", "", md)  # refresh alt text
+            md = re.sub(rf"\n\n!\[[^\n]*?\]\(images/{re.escape(name)}\.svg\)", "", md)  # alt text may contain ]
+        for heading, link, name in items:
             md = place(md, heading, link)
         lesson.write_text(md, encoding="utf-8")
     art_dir = Path(__file__).resolve().parent / "assets" / "art"
     art_dir.mkdir(exist_ok=True)
-    for fn in ART:
+    for fn in ([] if only else ART):
         d = fn()
         (art_dir / f"{d.name}.svg").write_text(d.svg(), encoding="utf-8")
     print(f"Drew {sum(len(v) for v in by_file.values())} diagrams in {len(by_file)} lessons and {len(ART)} site illustrations")

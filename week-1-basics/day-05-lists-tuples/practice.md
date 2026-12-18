@@ -106,7 +106,7 @@ If no price is below the budget, print `No items within your budget.`
 
 <details><summary>Hint</summary>
 
-Use the filter pattern: start with an empty list, iterate over the prices, and `append()` only the prices that meet the condition. Then test whether the new list is empty. Recall from Day 3 that an empty list is falsy, so `if not matches:` is `True` when the list is empty. Note that `min()` on an empty list raises a `ValueError`, so check for an empty list before calling it.
+Use the filter pattern: start with an empty list, iterate over the prices, and `append()` only the prices that meet the condition. Then test whether the new list is empty. Like the empty string (Day 3), an empty list `[]` is falsy, so `if not matches:` is `True` when the list is empty. Note that `min()` on an empty list raises a `ValueError`, so check for an empty list before calling it.
 
 </details>
 
@@ -169,6 +169,11 @@ Ask the user for a word or sentence. Report whether it reads the same forwards a
 ```
 Text: Never odd or even
 Palindrome
+```
+
+```
+Text: Python
+Not a palindrome
 ```
 
 Test your program with these inputs: `racecar` (palindrome), `Python` (not a palindrome), `Taco cat` (palindrome).
@@ -276,6 +281,6 @@ Goodbye. You have 1 item(s) to buy.
 - [ ] Self-Check score of 4 out of 5 or better
 - [ ] Code committed and pushed to GitHub
 
-For a code review, send Claude the message `Day 5 review` followed by your code.
+For a code review, send [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) the message `Day 5 review` followed by your code.
 
 Next: [Day 6: Dictionaries and Sets](../day-06-dicts-sets/lesson.md)

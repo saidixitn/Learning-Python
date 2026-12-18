@@ -27,7 +27,7 @@ By the end of this week you will be able to:
 | [28](day-28-interview-practice/lesson.md) | Interview practice and debugging | Timed Problem Set |
 | [29–30](day-29-30-capstone/lesson.md) | Capstone project | Used Car Price Estimator |
 
-**Setup:** activate the virtual environment you created on Day 12 before each session. The datasets used this week are in the [`datasets/`](../datasets/) folder.
+**Setup:** before each session, open the `Learning-Python` folder in VS Code and activate the virtual environment you created on Day 12: `.venv\Scripts\Activate.ps1` on Windows, `source .venv/bin/activate` on macOS. The terminal prompt then starts with `(.venv)`. The datasets used this week are in the [`datasets/`](../datasets/) folder.
 
 ## Course Completion Criteria
 
@@ -39,3 +39,5 @@ You have completed the course when you can, without assistance:
 - [ ] expose the model through a FastAPI endpoint with input validation
 - [ ] test your code with `pytest`
 - [ ] publish the capstone project on GitHub with a clear README
+
+Start with [Day 22: Data Visualisation with Matplotlib](day-22-matplotlib/lesson.md).

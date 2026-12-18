@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `DSA topic 2 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 2 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
 - Treat every exercise as an interview question. Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
 - Draw the input on paper first. Boxes for list items, arrows for the steps.
@@ -78,7 +78,7 @@ Write a helper `reverse_range(a, lo, hi)` that swaps from both ends inwards. Rot
 
 <details><summary>Hint 2</summary>
 
-Try it on paper with `[1, 2, 3, 4, 5]` and `k = 2`. Reverse the first `k`, then reverse the rest, then reverse the whole list. Reduce `k` with `k %= n` first, but only when `n` is not 0.
+Try it on paper with `[1, 2, 3, 4, 5]` and `k = 2`; the goal is `[3, 4, 5, 1, 2]`. The three reversals are of the first `k` items, of the rest, and of the whole list. Test which order gives the goal. Reduce `k` with `k %= n` first, but only when `n` is not 0.
 </details>
 
 ---
@@ -294,7 +294,7 @@ Build the back end of a small cinema booking screen. Create `my-code/cinema.py`.
 - [ ] `book_block(k)` books that block and returns the list of labels, or `[]`
 - [ ] `show()` prints the seat map with seat numbers on top, building each line with `join()`
 - [ ] `SalesLog(daily)` builds a prefix sum array once; `between(d1, d2)` returns the tickets sold from day `d1` to day `d2` in O(1)
-- [ ] `best_run(target)` uses Kadane's algorithm on `sales - target` for each day and returns `(gain, start_day, end_day)`: the run of days that beat the target by the most
+- [ ] `best_run(target)` subtracts `target` from each day's sales, runs Kadane's algorithm on those differences, and returns `(gain, start_day, end_day)`: the run of days that beat the target by the most in total
 - [ ] A comment above each method gives its time and space complexity
 
 Example run:

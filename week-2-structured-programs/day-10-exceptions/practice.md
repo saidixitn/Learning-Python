@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `Day 10 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 10 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
 - Today's rule: no bare `except:` and no `except Exception:` anywhere. Catch specific types only.
 
@@ -103,7 +103,7 @@ For `"x"`, the `except` clause executes `return "invalid"`. Does `finally` still
 
 ### Exercise 4: Price input that never crashes
 
-Define `read_price(prompt)`, which keeps asking until the user enters a valid price, and returns it as a `float`. A valid price is a number greater than or equal to zero. Use different messages for text that is not a number and for a negative number.
+Define `read_price(prompt)`, which keeps asking until the user enters a valid price, and returns it as a `float`. A valid price is a number greater than or equal to zero. Use different messages for text that is not a number and for a negative number. After the function returns, print the saved price with two decimal places.
 
 Sample run:
 
@@ -350,11 +350,11 @@ In the main loop, one `except CalculatorError as error:` clause handles every ex
 
 ### Testing checklist
 
-Type each of these inputs and confirm that none produces a traceback: an empty line, `abc`, `1 + `, `1 + 2 + 3`, `5 / 0`, `5 % 0`, `2 ** -1`, `-3 * -3`, `1e3 + 1`, and `10 ** 1000`. Then press `Ctrl + C`.
+Type each of these inputs and confirm that none produces a traceback: an empty line, `abc`, `1 + `, `1 + 2 + 3`, `5 / 0`, `5 % 0`, `2 ** -1`, `-3 * -3` and `1e3 + 1`. Then press `Ctrl + C`. The input `10 ** 1000` is handled in Extension 1.
 
 ### Extensions
 
-1. `10 ** 1000` with decimal numbers raises `OverflowError`. If your calculator does not already handle it, catch it in `calculate()` and raise a `CalculatorError` with the message `the result is too large`.
+1. `10 ** 1000` with decimal numbers raises `OverflowError`, because the result is too large for a `float`. Catch it in `calculate()` and raise a `CalculatorError` with the message `the result is too large`.
 2. Display whole-number results without `.0`, so that `12 * 4` shows `= 48`. Look up the float method `is_integer()`.
 3. Allow the word `ans` in place of a number, meaning the previous result. If there is no previous result, raise a `CalculatorError` with a clear message.
 

@@ -32,16 +32,19 @@ By the end of this topic you will be able to:
 | **Collision** | Two different keys landing in the same bucket | `"Dune"` and `"Ulysses"` both in bucket 0 |
 | **Chaining** | Handling collisions by keeping a small list in each bucket | bucket 0 holds two pairs |
 | **Open addressing** | Handling collisions by moving on to another free slot | try bucket 1, then 2 |
+| **Probe** | One try at a slot while looking for a free one or for a key | slot 7 is taken, so probe slot 0 |
 | **Load factor** | Items stored divided by the number of buckets | 6 items / 8 buckets = 0.75 |
 | **Resize (rehash)** | Making a bigger table and putting every key into its new bucket | 8 buckets become 16 |
 | **Hashable** | Has a hash value that never changes, so it can be a key | strings, numbers, tuples |
 | **`Counter`** | A dictionary that counts things, from `collections` | `Counter("aab")` |
 | **`defaultdict`** | A dictionary that creates a default value for a missing key | `defaultdict(list)` |
 | **Union, intersection, difference** | Items in either set, in both sets, in the first set only | `a \| b`, `a & b`, `a - b` |
+| **Symmetric difference** | Items in exactly one of the two sets | `a ^ b` |
+| **Space-for-time trade-off** | Using extra memory to make an algorithm faster | a `seen` dict turns O(n^2) into O(n) |
 | **Complement** | The value that pairs with the current one to reach a target | `target - x` |
 | **Memoisation** | Saving the results of function calls in a dictionary to reuse them | a cache of `fib(n)` |
 
-Terms used from earlier: dictionary, set, `get()` and the counting pattern (Day 6); tuple (Day 5); `Counter` (Day 12); recursion (Day 9); Big O, amortized time and average case (Topic 1); prefix sums (Topic 2).
+Terms used from earlier: dictionary, set, `get()` and the counting pattern (Day 6); tuple (Day 5); `Counter` (Day 12); recursion and memoization with `@functools.cache` (Day 17); brute-force solution (Day 28); Big O, amortized time and average case (Topic 1); prefix sums (Topic 2).
 
 ## Recall
 
@@ -396,7 +399,7 @@ A **set** is a hash map with keys only. It stores each item once, and `add()`, `
 
 ![Left: two clubs drawn as overlapping circles. Chess only has Asha and Ben, both clubs have Chen and Dev, drama only has Eva. Right: four small diagrams with the answer shaded. Union a or b is everyone. Intersection a and b is Chen and Dev. Difference a minus b is Asha and Ben. Symmetric difference is Asha, Ben and Eva.](images/venn.svg)
 
-Picture two school clubs. Who is in either club? Who is in both? Who is only in chess?
+Picture two school clubs. Who is in either club? Who is in both? Who is only in chess? Who is in exactly one club? That last group is the **symmetric difference**: items in one set or the other, but not both.
 
 ```python
 chess = {"Asha", "Ben", "Chen", "Dev"}
@@ -483,7 +486,7 @@ Output:
 {'a': ['apple', 'avocado'], 'b': ['banana', 'blueberry'], 'c': ['cherry']}
 ```
 
-Building a `Counter` of `n` items is O(n) time and O(k) space, where `k` is the number of different items. `most_common(m)` sorts the counts, so it is O(k log k).
+Building a `Counter` of `n` items is O(n) time and O(k) space, where `k` is the number of different items. `most_common()` ranks the counts, so it costs up to O(k log k).
 
 ---
 
@@ -521,7 +524,7 @@ Output:
 []
 ```
 
-**Complexity.** O(n) time, O(n) space for the dictionary. This is the classic **time for space** trade: extra memory buys a much faster answer.
+**Complexity.** O(n) time, O(n) space for the dictionary. This is the classic **space-for-time trade-off**: extra memory buys a much faster answer.
 
 Why check before adding? In the last call, `6` needs another `6`. Because `6` is not yet in `seen` when it is checked, it cannot pair with itself.
 
@@ -829,7 +832,7 @@ Answer each question before opening the answers.
 
 **1.** Why can a tuple be a dictionary key but a list cannot? How do you use a list of numbers as a key?
 
-**2.** A hash table has 8 buckets and holds 6 keys. What is its load factor? If the table resizes when the load factor goes over two-thirds, what happens on the next insert?
+**2.** A hash table has 8 buckets and holds 6 keys. What is its load factor? If the table resizes when the load factor goes over 0.75, as in the simulation in Section 4, what happens on the next insert?
 
 **3.** What are the time and space complexity of `two_sum` with a dictionary? What was the brute-force complexity?
 
@@ -841,7 +844,7 @@ Answer each question before opening the answers.
 <summary>Answers</summary>
 
 1. A dictionary finds a key by its hash. A tuple cannot change, so its hash never changes. A list can change, which would change its hash and lose the key, so Python refuses it. Convert it first: `d[tuple(nums)] = value`.
-2. 6 / 8 = 0.75, which is already over two-thirds, so the table grows (for example to 16 buckets) and every key is rehashed into its new bucket. That one insert costs O(n); spread over all inserts it is O(1) amortized.
+2. 6 / 8 = 0.75. The next insert makes it 7 / 8 = 0.875, which is over 0.75, so the table grows to 16 buckets and every key is rehashed into its new bucket. That one insert costs O(n); spread over all inserts it is O(1) amortized.
 3. O(n) time and O(n) space with a dictionary. The brute force over every pair is O(n^2) time and O(1) space.
 4. So each streak is counted once, from its first number. Without the check, counting would start from every number in the streak, which makes the whole function O(n^2) on one long streak.
 5. The empty prefix before the first item has total 0. With `{0: 1}`, a run that starts at index 0 and totals `k` is found when `total - k == 0`. With `{}`, those runs are missed.

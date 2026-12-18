@@ -154,6 +154,8 @@ Costs of common Python operations:
 
 Big O is not only theory. Measure it. This script compares a membership test on a list and on a set, using the last item, which is the worst case for the list:
 
+![Searching for the last item. target in numbers_list checks the items one by one, 0, 1, 2 and so on up to the end: O(n), 682.420 milliseconds for 100 checks at n = 1,000,000 in the sample run. target in numbers_set hashes the target and jumps straight to its slot: O(1), 0.010 milliseconds.](images/list-vs-set.svg)
+
 ```python
 import time
 
@@ -245,6 +247,8 @@ Most optimisations in interview problems come from replacing a slow operation wi
 | inserts or removes at the front of a list | `collections.deque` | O(n) becomes O(1) |
 | re-sums a range that moved by one position | a running total (sliding window) | O(n x k) becomes O(n) |
 
+One more data structure appears often in interviews: a **stack**, a collection in which the last item added is the first one removed (last in, first out), like a pile of plates. A Python list works as a stack: `append()` puts an item on top and `pop()` removes the top item, both in O(1) time. Stacks solve problems such as checking that brackets are matched, which you will do in today's practice project.
+
 The next four sections show the patterns behind these replacements.
 
 ---
@@ -308,6 +312,8 @@ How to explain it in an interview: "Instead of searching for the partner every t
 ## 7. Pattern 2: Counting
 
 Many problems ask "how often", "which is most common" or "which appears only once". The counting pattern from Day 6 solves them in one pass. The standard library provides a ready-made tool for it: **`Counter`**, a dictionary subclass in the `collections` module that counts hashable items.
+
+![first_unique_order_id in two passes. Pass 1: Counter counts the order IDs 101, 102, 101, 103, 102, 104, giving 101: 2, 102: 2, 103: 1 and 104: 1. Pass 2 walks the list again in order and checks each count: 101 has 2, 102 has 2, 101 has 2, then 103 has 1, so the function returns 103.](images/counter-two-pass.svg)
 
 ```python
 from collections import Counter
@@ -557,7 +563,7 @@ print(sys.getsizeof(squares_gen))
 print(sum(squares_gen) == sum(squares_list))
 ```
 
-Output:
+Output (the two sizes can differ slightly between Python versions):
 
 ```
 8448728
@@ -565,7 +571,7 @@ Output:
 True
 ```
 
-Answer: a list stores every value in memory at once; here, about 8 MB for the list structure alone. A generator produces one value at a time, when it is requested, so it uses a small, fixed amount of memory (200 bytes) regardless of how many values it will produce. Use a generator when you process a large stream of data once, such as the lines of a large file (Day 17). A generator can be iterated only once.
+Answer: a list stores every value in memory at once; here, about 8 MB for the list structure alone. A generator produces one value at a time, when it is requested, so it uses a small, fixed amount of memory (about 200 bytes) regardless of how many values it will produce. Use a generator when you process a large stream of data once, such as the lines of a large file (Day 17). A generator can be iterated only once.
 
 ### Other questions to prepare
 
@@ -596,7 +602,7 @@ For data and AI roles, expect questions on the libraries from Weeks 3 and 4. Sho
 | How do you handle missing values? | First find how many and where (`isna().sum()`). Then drop rows, fill with a statistic such as the median, or fill with a category such as `"Unknown"`, depending on how much is missing and why. |
 | What is the difference between `apply` and vectorised operations? | `apply` calls a Python function once per row or value, which is slow; vectorised operations, such as `df["a"] * 2`, run on the whole column at once. |
 | Why split data into training and test sets? | To measure performance on data the model has never seen, which estimates how it will perform on new, real data. |
-| What is overfitting, and how do you detect it? | The model memorises the training data. Detect it with a large gap between training and test scores; reduce it with a simpler model, more data or regularisation. |
+| What is overfitting, and how do you detect it? | The model memorises the training data. Detect it with a large gap between training and test scores; reduce it with a simpler model (for example a smaller `max_depth`), better features or more data. |
 | What is data leakage? | Information from the test set, or from the future, reaching the model during training. Example: fitting a scaler on the full dataset before splitting. It makes test scores look better than real performance. A `Pipeline` fitted only on training data prevents it. |
 | Classification versus regression? | Classification predicts a category (spam or not); regression predicts a number (a price). |
 | Precision versus recall? | Precision: of the items predicted positive, how many were correct. Recall: of the actual positives, how many were found. A fraud detector usually values recall; a spam filter usually values precision. |

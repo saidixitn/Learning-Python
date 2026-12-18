@@ -4,8 +4,8 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `Day 11 review`.
-- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 11 review`.
+- Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py` (`python3 ex1.py` on macOS and Linux).
 - Start every script with the path pattern from the lesson, so it works from any folder:
 
   ```python
@@ -15,7 +15,7 @@
   SAMPLES = HERE.parent / "sample-files"
   ```
 
-- Read the provided data from `SAMPLES`. Save every file your code creates in `HERE` (the `my-code/` folder).
+- Read the provided data from `SAMPLES`. Save every file your code creates in `HERE` (the `my-code/` folder). New files then appear next to your scripts in the VS Code Explorer, whichever folder the terminal is in.
 - Always pass `encoding="utf-8"`, and add `newline=""` for CSV files.
 
 ---
@@ -157,7 +157,7 @@ Sneha,83.7,B,pass
 Dev,54.0,C,fail
 ```
 
-Dev has a passing average but fails because his maths mark is 38.
+Dev has a passing average but fails, because the maths mark is 38.
 
 <details><summary>Hint 1</summary>
 
@@ -173,7 +173,7 @@ Write a small function `grade(average)` that returns a letter. Build a list of r
 
 ### Exercise 6: Contact book with JSON
 
-Copy `sample-files/contacts.json` into `my-code/`. Write a program that:
+Copy `sample-files/contacts.json` into `my-code/`: in the VS Code Explorer, right-click the file, choose **Copy**, then right-click the `my-code` folder and choose **Paste**. Write a program that:
 
 1. Loads `my-code/contacts.json` (a list of dictionaries). If the file does not exist, it starts with an empty list.
 2. Asks for a new contact's name, phone and city.
@@ -193,7 +193,7 @@ Open `contacts.json` after the run and check that the new contact is formatted l
 
 <details><summary>Hint</summary>
 
-Use the load-or-default pattern from Section 9 of the lesson: a function with `try`, `json.load()`, and `except FileNotFoundError: return []`.
+Use the load-or-default pattern from section 9 of the lesson: a function with `try`, `json.load()`, and `except FileNotFoundError: return []`.
 </details>
 
 ---
@@ -377,7 +377,7 @@ Write and test the functions in this order: `load_expenses()` and `save_expenses
 
 <details><summary>Hint 3</summary>
 
-For aligned columns, use format width specifiers: `{description:<16}` pads to 16 characters on the left, and `{amount:>8.2f}` right-aligns a number with two decimal places in 8 characters.
+For aligned columns, use format width specifiers: `{description:<16}` left-aligns the text in a space 16 characters wide (adding spaces on the right), and `{amount:>8.2f}` right-aligns a number with two decimal places in 8 characters.
 </details>
 
 **Extensions**
@@ -395,7 +395,7 @@ For aligned columns, use format width specifiers: `{description:<16}` pads to 16
 - [ ] Expense tracker project completed, and data survives closing and restarting the program
 - [ ] I can explain the difference between modes `"r"`, `"w"`, `"a"` and `"x"`
 - [ ] I can explain why every value from `csv.DictReader` is a string
-- [ ] Self-check score of 4/5 or higher
+- [ ] Self-Check score of 4 out of 5 or better
 - [ ] Code committed and pushed to GitHub (do not commit large generated files you do not need)
 
 Next: [Day 12: Modules, Packages, Virtual Environments and Git](../day-12-modules-venv-git/lesson.md)

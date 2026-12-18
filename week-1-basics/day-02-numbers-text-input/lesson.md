@@ -20,6 +20,7 @@ By the end of this lesson you will be able to:
 
 | Term | Meaning | Example |
 |---|---|---|
+| **Object** | A piece of data stored in memory, together with its type | `42`, `"Riya"` |
 | **Data type** | The kind of value an object is; it decides what you can do with the value | `int`, `str` |
 | **Integer** (`int`) | A whole number, positive, negative or zero | `42`, `-7` |
 | **Float** (`float`) | A number with a decimal point (a floating-point number) | `99.5`, `3.0` |
@@ -46,7 +47,9 @@ By the end of this lesson you will be able to:
 | **Method chaining** | Calling several methods one after another in one expression | `email.strip().lower()` |
 | **Membership operator** (`in`) | An operator that checks whether one value is contained in another | `"@" in email` |
 | **`input()`** | A built-in function that pauses the program, reads a line typed by the user and returns it as a string | `input("Name: ")` |
+| **Prompt** | The text that `input()` displays to tell the user what to type | `"What is your name? "` |
 | **Type conversion** (casting) | Creating a value of one type from a value of another type | `int("24")` gives `24` |
+| **Truncate** | Cut off the decimal part of a number without rounding | `int(9.99)` is `9` |
 | **Exception** | An error that occurs while the program is running and stops it | `ValueError` |
 | **`ValueError`** | The exception raised when a value has the right type but an invalid content | `int("hello")` |
 | **`TypeError`** | The exception raised when an operation is used with a type it does not support | `"Age: " + 24` |
@@ -74,9 +77,9 @@ Answer these questions from Day 1 before you continue.
 
 ## 1. Data Types
 
-Every value in Python is an **object**, and every object has a **data type**. The type decides what the value represents and which operations are allowed on it. A price, a name and a yes/no answer are different kinds of data, so Python stores them as different types.
+Every value in Python is an **object**: a piece of data stored in memory, together with its type. Every object has a **data type**. The type decides what the value represents and which operations are allowed on it. A price, a name and a yes/no answer are different kinds of data, so Python stores them as different types.
 
-![The four basic data types: int for whole numbers like 42, float for decimals like 3.14, str for text like chai, and bool for True or False.](images/data-types.svg)
+![The four basic data types: int for whole numbers like 42, float for decimals like 3.14, str for text like Riya, and bool for True or False.](images/data-types.svg)
 
 | Type | Full name | Examples | Typical use |
 |---|---|---|---|
@@ -218,6 +221,8 @@ If an expression is hard to read, add parentheses. They remove any doubt for bot
 
 On Day 1 you updated a variable with `followers = followers + 1`. Python has a shorter form called **augmented assignment**. It combines an arithmetic operator with assignment.
 
+![score starts at 10. score += 5 makes it 15, score -= 2 makes it 13, and score *= 2 makes it 26. Each line is short for score = score, then the operator and the number.](images/augmented-steps.svg)
+
 ```python
 score = 10
 score += 5
@@ -291,6 +296,8 @@ One detail: when a number is exactly halfway, `round()` rounds to the nearest **
 
 `round()` changes the value. Often you only want to change how the value is **displayed**. For that, use a **format specifier**: instructions written after a colon `:` inside the braces of an f-string.
 
+![The f-string f"Rs. {amount:,.2f}" with amount 1234567.891. Inside the braces, amount is the value, the colon starts the format, the comma adds thousands separators, .2 keeps 2 decimal places and f shows a fixed decimal number. The output is Rs. 1,234,567.89.](images/format-spec.svg)
+
 ```python
 price = 10 / 3
 print(f"{price:.2f}")
@@ -327,7 +334,7 @@ How to read the format specifier `:,.2f`:
 
 ![Concatenation: "Virat" plus a space plus "Kohli" gives "Virat Kohli". Repetition: "Go " times 3 gives "Go Go Go " with three copies side by side.](images/str-plus-times.svg)
 
-**Concatenation** joins strings end to end with `+`. Repetition, which you met on Day 1, repeats a string with `*`.
+**Concatenation** joins strings end to end with `+`. Repetition repeats a string with `*`. You met both briefly on Day 1.
 
 ```python
 first_name = "Virat"
@@ -395,7 +402,7 @@ Output:
 |---|---|
 | `.upper()` | a copy with all letters in uppercase |
 | `.lower()` | a copy with all letters in lowercase |
-| `.strip()` | a copy with whitespace removed from both ends |
+| `.strip()` | a copy with whitespace (spaces, tabs and line breaks) removed from both ends |
 | `.title()` | a copy with the first letter of each word in uppercase |
 | `.replace(old, new)` | a copy with every `old` replaced by `new` |
 | `.count(text)` | the number of times `text` appears |
@@ -407,6 +414,8 @@ Notice that `'Python'` is written with single quotes inside the f-string. The f-
 ### Strings are immutable
 
 Strings are **immutable**: once a string is created, it cannot be changed. A method such as `.upper()` does not modify the original string. It creates a new string and gives it back as its **return value**.
+
+![Left: name.upper() makes a new string "RIYA" but it is not saved, so name still holds "riya" and print(name) shows riya. Right: name = name.upper() stores the new string, so name now refers to "RIYA" and print(name) shows RIYA.](images/string-immutable.svg)
 
 ```python
 name = "riya"
@@ -433,6 +442,8 @@ Because each string method returns a new string, you can call another method on 
 ### Real-world example: cleaning user input
 
 Users often type extra spaces or mixed capital letters. Applications clean such input before saving it, so that the same email address is always stored in the same form.
+
+![email.strip().lower() runs from left to right. The typed text "   Riya.Sharma@Gmail.COM  " goes through strip(), which removes the spaces at both ends, then lower(), which makes every letter lowercase, giving "riya.sharma@gmail.com".](images/method-chain.svg)
 
 ```python
 email = "   Riya.Sharma@Gmail.COM  "
@@ -472,7 +483,7 @@ True
 False
 ```
 
-The second result is `False` because string comparison is **case-sensitive**: `"python"` and `"Python"` are different strings. To search without regard to case, convert the text first, for example `"python" in post.lower()`.
+The second result is `False` because string comparison is case-sensitive, just as variable names are (Day 1): `"python"` and `"Python"` are different strings. To search without regard to case, convert the text first, for example `"python" in post.lower()`.
 
 ---
 
@@ -497,6 +508,8 @@ The text inside the parentheses is the **prompt**. Add a space at the end of the
 ### `input()` always returns a string
 
 This is the most common source of errors for beginners. Whatever the user types, even digits, `input()` returns a `str`.
+
+![You type 24, but input() returns the text "24", a str. Adding 1 to that text fails with a TypeError. Converting it first with int("24") gives the number 24, and 24 + 1 gives 25.](images/input-text.svg)
 
 ```python
 age = input("Your age? ")   # the user types 24
@@ -531,7 +544,7 @@ Read `int(input(...))` from the inside out. First `input()` returns the text `"2
 
 ## 6. Type Conversion
 
-![input() always returns text. The text 42 must be converted with int() before you can do maths with it, giving the number 42 and then 84.](images/type-conversion.svg)
+![The four conversion functions from the lesson table: int("42") gives the integer 42, float("99.5") gives the float 99.5, str(42) gives the string "42", and bool(0) gives False.](images/type-conversion.svg)
 
 **Type conversion**, also called **casting**, means creating a value of one type from a value of another type. Python provides a built-in function for each basic type:
 
@@ -562,6 +575,8 @@ Output:
 
 If the text cannot be read as a number, the conversion fails with a **`ValueError`**. The type is correct (it is a string), but its content is not a valid number.
 
+![Three conversions. int("hello") fails with a ValueError because hello is not a number. int("12.5") also fails, because int() does not accept a decimal point. float("12.5") works and gives 12.5.](images/valueerror-cases.svg)
+
 ```python
 print(int("hello"))
 ```
@@ -574,7 +589,7 @@ ValueError: invalid literal for int() with base 10: 'hello'
 
 `int()` also rejects text that contains a decimal point, such as `int("12.5")`. Use `float()` for values that may contain decimals, such as prices.
 
-An error that occurs while a program is running is called an **exception**. `ValueError` and `TypeError` are both exceptions. In Week 2 you will learn how to handle exceptions so that the program does not stop.
+An error that occurs while a program is running is called an **exception**. `ValueError` and `TypeError` are both exceptions. On Day 10 you will learn how to handle exceptions so that the program does not stop.
 
 ---
 

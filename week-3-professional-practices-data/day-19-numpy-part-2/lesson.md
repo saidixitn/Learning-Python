@@ -240,7 +240,7 @@ Reshaping to `(4, 3)` puts each quarter in one row, and summing along axis 1 giv
 
 ### Column vectors
 
-Machine learning libraries expect the input features to be 2-D: one row per example, one column per feature. A single feature stored as a 1-D array must be reshaped into a column:
+Machine learning libraries expect the input features (the measured properties of each example, such as a house's area) to be 2-D: one row per example, one column per feature. A single feature stored as a 1-D array must be reshaped into a column:
 
 ```python
 areas = np.array([650, 900, 1200, 1500])
@@ -296,6 +296,8 @@ Output:
 On Day 18, arithmetic worked on an array and a scalar, or on two arrays of the same shape. **Broadcasting** is the set of rules that lets NumPy combine arrays of different shapes. NumPy stretches the smaller array across the larger one, without actually copying the data.
 
 ![Broadcasting. Adding a row of three numbers, 10, 20 and 30, to a 3 by 3 array. NumPy stretches the row down to match the array, without copying it, then adds element by element.](images/broadcasting.svg)
+
+![NumPy compares two shapes from the right, one dimension at a time; each pair must be equal or one of them must be 1. marks / max_marks: (4, 3) and (3,) work, because 3 equals 3 and the missing dimension counts as 1, giving (4, 3). marks / row_totals with shape (4,) fails, because 3 and 4 differ: ValueError. With keepdims=True, row_totals has shape (4, 1): 3 and 1 work, 4 and 4 are equal, giving (4, 3).](images/broadcast-rules.svg)
 
 ### A row applied to every row
 
@@ -524,6 +526,8 @@ Arrays have a fixed size, so every join creates a new array and copies the data.
 
 Machine learning uses random numbers constantly: to shuffle data, to split it into training and test sets, to set a model's starting weights, and to create simulated data for testing. NumPy produces them with a **random number generator** object.
 
+![Splitting 10 rows into training and test sets. The row numbers 0 to 9 are shuffled by rng.permutation(10) into the order 4, 6, 2, 7, 3, 5, 9, 0, 8, 1. The first eight become train_idx: 4, 6, 2, 7, 3, 5, 9, 0. The last two become test_idx: 8 and 1, rows the model never sees while training.](images/train-test-split.svg)
+
 ```python
 rng = np.random.default_rng(42)
 
@@ -630,6 +634,8 @@ Output:
 ## 7. Matrix Multiplication with `@`
 
 ![The dot product of quantities 2, 1 and 3 with prices 60.0, 150.0 and 56.0. Each pair is multiplied, giving 120, 150 and 168, and the products are added to give 438.0, which is quantities @ prices.](images/dot-product.svg)
+
+![The shape rule for matrix multiplication, shown with a neural network layer. X has shape (2, 3) and W has shape (3, 2). The inner sizes, 3 and 3, must be equal and disappear, so X @ W has shape (2, 2). Each result cell is the dot product of one row of X with one column of W: row 0 of X with column 0 of W gives the top-left cell.](images/matmul-shape.svg)
 
 ### The dot product
 
@@ -782,6 +788,8 @@ Output:
 
 NumPy provides the basic statistics used to describe any dataset.
 
+![Salaries in lakh on a number line: 4.5, 5.0, 5.2, 6.0, 6.5, 7.0 and one outlier, the founder's 85.0. The median, 6.0, sits in the middle of the cluster and describes a typical salary. The mean, 17.03, is pulled far to the right by the outlier and describes nobody.](images/mean-vs-median.svg)
+
 ### Mean versus median
 
 Real-world example: annual salaries (Rs. lakh) at a small company, including the founder.
@@ -890,6 +898,10 @@ The smallest value becomes 0, the largest becomes 1, and the others fall in betw
 ## 9. An Image as an Array
 
 A digital image is a grid of **pixels**. In a grayscale image, each pixel is one number for brightness. In a colour image, each pixel is three numbers: the intensities of red, green and blue (RGB). Each of these colour components is called a **channel**. The values are usually stored with the dtype **`uint8`**: unsigned 8-bit integers from 0 (none) to 255 (full intensity).
+
+![uint8 holds only 0 to 255 and wraps around like a clock. A sun pixel of 204 plus 100 should be 304, but it goes past 255 and starts again from 0, landing on 48, because 304 minus 256 is 48. The fix: convert to int16, add 100, then np.clip to the range 0 to 255, which gives 255.](images/uint8-overflow.svg)
+
+![Left: the 5 by 5 grayscale array plus, shape (5, 5), with one number per pixel: 255 is white and 0 is black, forming a white plus sign. Right: a colour image of shape (120, 160, 3) has three channels, red, green and blue, so each pixel is three numbers; the sun pixel at row 35, column 120 is 255, 210 and 40.](images/image-pixels.svg)
 
 | Image | Array shape | Pixel |
 |---|---|---|
@@ -1087,7 +1099,7 @@ Output:
 Saved image-as-array.png
 ```
 
-The file is saved in the folder from which you run the script. To load a real photo into an array later, the Pillow library is used: `np.asarray(Image.open("photo.jpg"))` returns an array of shape `(height, width, 3)`.
+The file is saved in the folder from which you run the script. To load a real photo into an array later, the Pillow library is used (`pip install pillow`, then `from PIL import Image`): `np.asarray(Image.open("photo.jpg"))` returns an array of shape `(height, width, 3)`.
 
 ---
 

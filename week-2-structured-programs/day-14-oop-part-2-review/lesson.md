@@ -40,7 +40,7 @@ By the end of this lesson you will be able to:
 | **Operator overloading** | Defining special methods so that operators such as `+` or `<` work with your own objects | `__add__`, `__lt__` |
 | **`NotImplemented`** | A special value that a comparison or arithmetic method returns to say "I do not support this other type" | `return NotImplemented` |
 | **Dataclass** | A class decorated with `@dataclass`, for which Python generates `__init__`, `__repr__` and `__eq__` automatically from the listed fields | `@dataclass class Order:` |
-| **Field** | One attribute declared in a dataclass, written as a name with a type hint | `amount: float` |
+| **Field** (dataclass) | One attribute declared in a dataclass, written as a name with a type hint | `amount: float` |
 | **Type hint** | A note after a name, written with a colon, that states the expected type; Python does not enforce it at runtime (Day 16 covers type hints in full) | `customer: str` |
 | **`default_factory`** | A function that a dataclass calls to create a fresh default value for each new instance | `field(default_factory=list)` |
 | **`__post_init__`** | A method that a dataclass calls automatically right after its generated `__init__`; used for validation | checking that an amount is positive |
@@ -48,7 +48,7 @@ By the end of this lesson you will be able to:
 | **`asdict()`** | A function from the `dataclasses` module that converts a dataclass instance into a dictionary | `asdict(order)` |
 | **"Has-a" relationship** | The relationship that composition (Day 13) models: one object contains another | a cart has products |
 
-Terms you already know: **class**, **instance**, **`self`**, **special method**, **`__str__`**, **`__repr__`**, **encapsulation**, **invariant** and **composition** (Day 13).
+Terms you already know: **class**, **instance**, **`self`**, **special method**, **`__str__`**, **`__repr__`**, **encapsulation**, **invariant** and **composition** (Day 13). You met **base classes**, **subclasses** and **`issubclass()`** on Day 10, where the built-in exception classes form a family; today you build families of your own classes.
 
 ## Recall
 
@@ -88,6 +88,8 @@ At the start of Week 2 you could write scripts that run from top to bottom. You 
 An online shop accepts several kinds of payment. Every payment has an amount, a fee and a total, and every payment prints a receipt. Most of the logic is identical; only the fee differs. Writing a separate, complete class for each kind would repeat the same code several times, and a bug fixed in one copy would remain in the others.
 
 ![Inheritance. SavingsAccount and CurrentAccount are both kinds of Account. They inherit deposit and withdraw from Account and add their own features: interest for savings, an overdraft limit for current.](images/inheritance.svg)
+
+![How cash.total() is found. cash is a CashOnDelivery object. Python looks for total in CashOnDelivery, does not find it, and goes up to Payment, where it finds total(), which runs self.amount + self.fee(). self is still cash, so the search for fee starts again at CashOnDelivery and finds its fee(), which returns 40. The total is 1200 + 40 = 1240. The search order is CashOnDelivery, then Payment, then object.](images/method-lookup.svg)
 
 **Inheritance** solves this. You write the shared logic once, in a **base class**, and then create **subclasses** that inherit everything and change only what is different.
 
@@ -135,7 +137,7 @@ True
 
 How it works:
 
-- `class CashOnDelivery(Payment):` declares that `CashOnDelivery` is a subclass of `Payment`. The base class is written in parentheses after the class name.
+- `class CashOnDelivery(Payment):` declares that `CashOnDelivery` is a subclass of `Payment`. The base class is written in parentheses after the class name. You have used this syntax before: a custom exception such as `class InsufficientFundsError(Exception):` (Day 10) is a subclass of `Exception`.
 - `CashOnDelivery` defines only `fee()`. It inherits `__init__`, `total()` and `receipt()` from `Payment`, so `CashOnDelivery(1200)` runs the validation in `Payment.__init__`.
 - Defining `fee()` again in the subclass is called **method overriding**: for cash-on-delivery objects, the subclass version replaces the base version.
 - `type(self).__name__` gives the name of the object's actual class as a string, which is why the receipt shows `CashOnDelivery`.
@@ -159,7 +161,7 @@ Output:
 (<class '__main__.CashOnDelivery'>, <class '__main__.Payment'>, <class 'object'>)
 ```
 
-The last entry is **`object`**, the class at the top of every hierarchy. Every class you write inherits from `object`, even when you do not say so. That is where the default `__repr__` (`<__main__.MetroCard object at 0x...>`) and the default `__eq__` (which compares identity) from Day 13 come from.
+The last entry is **`object`**, the class at the top of every hierarchy. Every class you write inherits from `object`, even when you do not say so. That is where the default `__repr__` you saw on Day 13 (`<__main__.MetroCard object at 0x...>`) comes from, and also the default `__eq__`, which compares identity, as Section 6 shows.
 
 ---
 
@@ -336,6 +338,8 @@ If someone writes a new subclass and forgets `send()`, the first call raises `No
 
 On Day 13, the metro card stored its balance in `_balance` and exposed it through a method, `current_balance()`. That works, but it is clumsy to call. A **property** is a method that is accessed like an attribute, without parentheses. It lets you write `card.balance` while the class keeps full control.
 
+![What the price property does for a Product called case. case.price = 349 runs the setter, which checks the value and stores self._price = 349. case.price = -10 runs the setter, which raises ValueError and stores nothing. Reading case.price runs the getter, which returns self._price, 349. Reading case.price_with_gst runs a getter that computes 411.82 each time.](images/property-gate.svg)
+
 The line `@property` above a method uses decorator syntax: a line beginning with `@` that modifies the function defined below it. Day 17 explains how decorators work. For now, read `@property` as "make this method behave like an attribute".
 
 ### A read-only attribute
@@ -440,6 +444,8 @@ Python style is to start with plain attributes and to turn one into a property o
 ## 6. Special Methods: Making Objects Work with Operators
 
 On Day 13 you wrote `__init__`, `__str__` and `__repr__`. Python has a special method for almost every operator and built-in function. Defining them is called **operator overloading**: you give an operator a meaning for your own type.
+
+![Python turns operators into special method calls. song_a + song_b becomes song_a.__add__(song_b), which returns Duration(8, 15), printed as 8:15. Duration(3, 30) == Duration(0, 210) becomes a call to __eq__, which returns True. len(focus) becomes focus.__len__(), which returns 3. "Deep Work" in focus becomes focus.__contains__("Deep Work"), which returns True.](images/operator-translate.svg)
 
 First, the problem. By default, `==` compares identity, not values:
 
@@ -573,13 +579,15 @@ Total: 13:15
 
 Real-world note: this table explains much of the syntax of the data libraries. In NumPy, `prices * 1.18` multiplies every element because arrays define `__mul__`. In pandas, `df["price"]` selects a column because a `DataFrame` defines `__getitem__`.
 
-One consequence to remember: when a class defines `__eq__`, Python makes its instances **unhashable**, so they can no longer be stored in a set or used as dictionary keys (Day 6). Trying gives `TypeError: unhashable type: 'Duration'`. The frozen dataclasses in the next section solve this.
+One consequence to remember: when a class defines `__eq__`, Python makes its instances **unhashable**, so they can no longer be stored in a set or used as dictionary keys (Day 6). Trying gives a `TypeError` that says `unhashable type: 'Duration'`. The frozen dataclasses in the next section solve this.
 
 ---
 
 ## 7. Dataclasses: Less Code for Classes That Hold Data
 
 Many classes exist mainly to hold data: an order, a transaction, a configuration, a row of a dataset. For such classes, `__init__`, `__repr__` and `__eq__` are repetitive. You list every attribute in the parameters, assign every one to `self`, and list every one again in `__repr__`. The **dataclass** feature of the standard library writes these methods for you.
+
+![The @dataclass Order lists five fields: order_id: int, customer: str, amount: float, items: list[str] = field(default_factory=list) and status: str = "placed". From them Python writes __init__, which takes the fields in order; __repr__, which shows Order(order_id=48213, ...); and __eq__, which says two orders are equal when all fields are equal. __post_init__ runs right after __init__ and holds the validation.](images/dataclass-writes.svg)
 
 ```python
 from dataclasses import dataclass, field, asdict
@@ -630,7 +638,7 @@ Rejected: Order amount must be positive, got 0
 How it works:
 
 - `@dataclass` above the class tells Python to generate `__init__`, `__repr__` and `__eq__` from the **fields**: the names listed in the class body with a **type hint**, such as `customer: str`.
-- A type hint states the expected type of a value. Python does not check it when the program runs, so `Order("abc", 5, "x")` would still be created; type hints document your intent and help editors and tools find mistakes. Day 16 covers them in depth. `list[str]` means "a list of strings".
+- A type hint states the expected type of a value. Python does not check it when the program runs, so `Order("abc", 5, 99.0)` would still be created, with a string as the ID and a number as the customer; type hints document your intent and help editors and tools find mistakes. Day 16 covers them in depth. `list[str]` means "a list of strings".
 - The generated `__init__` takes the fields as parameters, in the order they are listed. Fields with a default value must come after fields without one, as with function parameters.
 - `items: list[str] = []` is not allowed, for the same reason as the shared `Playlist` list on Day 13: one list would be shared by every order. **`field(default_factory=list)`** tells the dataclass to call `list()` and create a fresh, empty list for every new instance.
 - **`__post_init__`** runs automatically right after the generated `__init__`. It is the place for validation.
@@ -718,6 +726,8 @@ Pydantic, which you use with FastAPI on Day 27, looks very similar to a dataclas
 
 Both inheritance and composition (Day 13) let you reuse code. Choosing the wrong one is a common design mistake.
 
+![Two ways to reuse code. Is-a, inheritance: a CardPayment is a Payment, written class CardPayment(Payment):. Has-a, composition: a Car has an Engine, stored as self.engine = Engine(). Writing class Car(Engine) is wrong, because a car is not a kind of engine.](images/is-a-has-a.svg)
+
 | Question | If yes | Example |
 |---|---|---|
 | Is every B a kind of A? ("is-a") | inheritance: `class B(A)` | a card payment **is a** payment |
@@ -736,6 +746,8 @@ When unsure, prefer composition. It keeps classes small and independent, and you
 ## 9. Week 2 in One Program
 
 Read this program slowly. For each marked line, name the day it comes from before reading the comment. Save it as `my-code/reading_log.py` and run it.
+
+![The three layers of the reading log program. The script under if __name__ == "__main__": calls log.add(), log.read() and log.save(). ReadingLog, the logic layer, holds a list of Book objects, the data layer. save() writes the books to reading_log.json with asdict() and json.dump(), and _load() reads them back with json.load() and Book(**record). read() raises BookNotFoundError for an unknown title, and the script catches it.](images/reading-log-layers.svg)
 
 ```python
 """Reading log: all of Week 2 in one program."""
@@ -849,11 +861,11 @@ Nothing in this program is new. It is built entirely from Week 2's building bloc
 | `card.balance()` | `TypeError: 'int' object is not callable` | a property is accessed without parentheses; `card.balance` is already the value | `card.balance` |
 | `self.price = value` inside the `price` setter | `RecursionError: maximum recursion depth exceeded` | the setter assigns to itself, which calls the setter again without end | store the value in `self._price` |
 | `items: list[str] = []` in a dataclass | `ValueError: mutable default <class 'list'> for field items is not allowed: use default_factory` | a mutable default would be shared by all instances | `items: list[str] = field(default_factory=list)` |
-| a field without a default after `items = field(...)` | `TypeError: non-default argument 'status' follows default argument 'items'` | fields with defaults must come after fields without defaults | move the field, or give it a default |
+| a field without a default after `items = field(...)` | `TypeError: non-default argument 'status' follows default argument` (newer Python versions add the field name: `'items'`) | fields with defaults must come after fields without defaults | move the field, or give it a default |
 | `Order(1, "Kavya", 640.0)` when `@dataclass` is missing | `TypeError: Order() takes no arguments` | without the decorator, no `__init__` is generated | add `@dataclass` above the class |
 | assigning to a field of a frozen dataclass | `dataclasses.FrozenInstanceError: cannot assign to field 'major'` | frozen instances cannot be changed | create a new instance with the new values |
 | `sorted(products)` for a class without `__lt__` | `TypeError: '<' not supported between instances of 'Product' and 'Product'` | Python does not know how to order these objects | define `__lt__`, use `@dataclass(order=True)`, or pass `key=` |
-| `{Duration(3, 0)}` for a class that defines `__eq__` | `TypeError: unhashable type: 'Duration'` | defining `__eq__` removes the default hash | use `@dataclass(frozen=True)`, or do not store the objects in sets |
+| `{Duration(3, 0)}` for a class that defines `__eq__` | `TypeError: unhashable type: 'Duration'` (Python 3.14 words it as `cannot use 'Duration' as a set element (unhashable type: 'Duration')`) | defining `__eq__` removes the default hash | use `@dataclass(frozen=True)`, or do not store the objects in sets |
 
 ---
 

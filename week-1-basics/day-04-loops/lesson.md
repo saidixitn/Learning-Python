@@ -43,8 +43,11 @@ By the end of this lesson you will be able to:
 | **Sentinel value** | A special input that signals the loop to stop | typing `quit` |
 | **Nested loop** | A loop placed inside the body of another loop | rows and columns of a table |
 | **Format width specifier** | A number after `:` in an f-string that sets the minimum width of the output | `{x:3}`, `{x:>9,}` |
+| **Compound growth** | Growth in which each period's interest is added to the balance, so later interest is also earned on earlier interest | a monthly SIP |
 
 ## Recall
+
+Answer these questions from Day 3 before you continue.
 
 1. What is the difference between `=` and `==`?
 2. What does `print(10 > 5 and 3 > 7)` display?
@@ -88,6 +91,8 @@ Python has two kinds of loop:
 ## 2. The `for` Loop and `range()`
 
 A **for loop** runs its body once for each item produced by an iterable. The simplest source of items is the built-in function **`range()`**, which produces a sequence of integers.
+
+![for i in range(5) runs the body 5 times. On pass 1 i is 0 and it prints Hello 0. Then i is 1, 2, 3 and 4, printing Hello 1 to Hello 4. After 4, range(5) has no values left and the loop ends.](images/for-range-trace.svg)
 
 ```python
 for i in range(5):
@@ -136,7 +141,7 @@ On the first iteration `i` is `0`, on the second `i` is `1`, and so on. When `ra
 
 The exclusive stop is a rule you will see throughout Python, including in list slicing tomorrow. A useful way to remember it: `range(1, 6)` contains `6 - 1 = 5` values.
 
-`range()` returns a `range` object, not a list. It produces each number only when the loop asks for it, which saves memory. To see all the values at once, convert it with `list()`: `print(list(range(1, 6)))` displays `[1, 2, 3, 4, 5]`.
+`range()` returns a `range` object, not a list. It produces each number only when the loop asks for it, which saves memory. To see all the values at once, convert it to a list with `list()`: `print(list(range(1, 6)))` displays `[1, 2, 3, 4, 5]`. A list is an ordered collection of values written in square brackets; you will study lists tomorrow.
 
 ### Example: a countdown
 
@@ -182,6 +187,8 @@ N
 ```
 
 ### Example: counting vowels
+
+![The loop goes through programming one character at a time. The vowels o, a and i are in aeiou, so vowel_count goes up by 1 at each of them: 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3. The program prints 'programming' has 3 vowels.](images/vowel-count-trace.svg)
 
 ```python
 word = "programming"
@@ -303,6 +310,8 @@ On the fourth check, `count` is `4`, the condition is `False`, and the loop ends
 
 A `while` loop is the right choice when you cannot know in advance how many iterations are needed. Here the loop repeats until the user enters the correct PIN.
 
+![The PIN loop with correct_pin "4321" and the sample run. The user types 1111: 1111 != 4321 is True, so it asks again. 2222: True, so it asks again. 4321: the check is False, so the loop ends and Unlocked prints.](images/pin-while-trace.svg)
+
 ```python
 correct_pin = "4321"
 pin = input("Enter PIN: ")
@@ -331,6 +340,8 @@ The PIN is stored as a string because `input()` always returns a string.
 
 An **infinite loop** is a loop whose condition never becomes `False`. Do not run the following code; it is shown only to illustrate the mistake.
 
+![An infinite loop. count starts at 1. The check count <= 3 is True, so the body prints count. The body has no count += 1, so count stays 1 and the check is True every time. The way out of the loop is never reached. Press Ctrl + C to stop it.](images/infinite-loop.svg)
+
 ```python
 count = 1
 while count <= 3:
@@ -338,7 +349,7 @@ while count <= 3:
     # count is never updated, so count <= 3 is always True
 ```
 
-This prints `1` forever. If a program gets stuck like this, press **`Ctrl + C`** in the terminal. Python stops the program by raising a **KeyboardInterrupt** exception, and the traceback ends with the line `KeyboardInterrupt`. This is expected and harmless.
+This prints `1` forever. If a program gets stuck like this, press **`Ctrl + C`** in the terminal. Python stops the program by raising a **KeyboardInterrupt** exception. Python then prints a short error report (called a traceback, covered on Day 7) that ends with the line `KeyboardInterrupt`. This is expected and harmless.
 
 Rule: every `while` loop body must contain something that can eventually make the condition `False`, or a `break` statement (Section 6).
 
@@ -348,7 +359,7 @@ Rule: every `while` loop body must contain something that can eventually make th
 
 Two statements let you change the normal flow of a loop:
 
-![Two loops over items 1 to 5. With continue, item 3 is skipped and the loop goes on to 4 and 5. With break, items 1 to 3 run, the loop stops after 3, and items 4 and 5 never run.](images/break-continue.svg)
+![Top, continue: the loop over 1 to 10 skips 3, 6 and 9, so it prints 1 2 4 5 7 8 10. Bottom, break: the search checks 101, 102 and 103, finds that 104 divides by 13, prints Found: 104 and stops, so 105 to 199 are never checked.](images/break-continue.svg)
 
 | Statement | Effect | Real-world example |
 |---|---|---|
@@ -396,6 +407,8 @@ When `number` is `3`, `6` or `9`, `continue` sends Python straight back to the t
 ## 7. `while True` with `break`: The Menu Loop
 
 `while True:` creates a loop whose condition is always `True`. On its own it would be an infinite loop. Combined with `break`, it becomes one of the most common structures in Python: a loop that keeps running until a specific input tells it to stop.
+
+![The menu loop. while True: repeats forever. Each pass reads command with input().strip().lower(). If command == "quit" is True, it prints Goodbye and break leaves the loop. Otherwise it prints You typed: and the command, then goes back to the top. In the sample run, hello is echoed, and QUIT becomes quit, which ends the loop.](images/menu-loop.svg)
 
 That stopping input is called a **sentinel value**. In the example below, the sentinel is the word `quit`.
 
@@ -499,6 +512,8 @@ The outer loop runs 3 times and the inner loop runs 3 times for each of those, s
 
 `{row * col:3}` contains a **format width specifier**. The number after the colon sets the minimum width of the output in characters. Numbers are right-aligned by default, so `{7:3}` produces `  7` (two spaces, then `7`). This keeps columns aligned regardless of how many digits each number has.
 
+![Format widths drawn as character boxes, where an empty box is a space. f"{7:3}" fills 3 boxes: two spaces, then 7. f"{'ab':>5}" puts ab at the right of 5 boxes, and f"{'ab':<5}" puts it at the left. In the grid, {row * col:3} gives each number 3 boxes, so row 1 prints as two spaces and 1, two spaces and 2, two spaces and 3, and the columns line up.](images/format-width.svg)
+
 | Specifier | Meaning | Example | Result |
 |---|---|---|---|
 | `{x:3}` | minimum width 3 | `f"{7:3}"` | `  7` |
@@ -577,7 +592,7 @@ After three years, Rs. 180,000 invested has grown to about Rs. 217,538. The diff
 | `while count <= 3:` with no update | infinite loop | the condition never becomes `False` | update the variable in the body; press `Ctrl + C` to stop |
 | `print(total)` indented inside the loop | no error, but prints on every iteration | the statement is part of the loop body | remove the indentation so it runs once after the loop |
 | `for i in range(5)` (no colon) | `SyntaxError: expected ':'` | a loop header must end with a colon | `for i in range(5):` |
-| loop body not indented | `IndentationError: expected an indented block` | the body must be indented under the header | indent the body by 4 spaces |
+| loop body not indented | `IndentationError: expected an indented block after 'for' statement on line N` | the body must be indented under the header | indent the body by 4 spaces |
 | changing `i` inside `for i in range(5):` | no error, but no effect on the next iteration | the loop variable is reassigned from the iterable each time | use a `while` loop if you need manual control |
 
 ---

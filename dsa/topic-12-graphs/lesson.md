@@ -43,6 +43,10 @@ By the end of this topic you will be able to:
 | **Visited set** | The vertices already reached, so none is processed twice | `seen = {"Bay"}` |
 | **Topological order** | An order of a directed graph's vertices where every arrow points forward | socks before shoes |
 | **In-degree** | The number of arrows pointing into a vertex | shoes need 2 things first |
+| **Out-degree** | The number of arrows leaving a vertex | pants come before 2 things |
+| **Sparse graph** | A graph with few edges compared with the V x V possible pairs | a social network |
+| **Kahn's algorithm** | A topological sort that repeatedly takes a vertex with in-degree 0 from a queue | the getting-dressed order |
+| **DAG** | A directed acyclic graph: a directed graph with no cycles | course prerequisites |
 | **Dijkstra's algorithm** | Finds the cheapest path when edges have non-negative weights, using a heap | fastest route on a road map |
 
 Terms used from earlier topics: Big O (Topic 1); dictionary and set (Topic 3); stack, queue and `deque` (Topic 5); recursion and the call stack (Topic 7); trees (Topic 10); heaps and `heapq` (Topic 11).
@@ -789,7 +793,7 @@ settle Work 7:  Home=0  Park=1  Shop=3  Bank=4  Work=7
 skip   Work 9 (old entry)
 ```
 
-Each edge can push one entry, so the heap holds at most O(E) items and each push or pop is O(log E). Dijkstra's algorithm is **O((V + E) log V)** time and O(V + E) space. It does **not** work with negative weights: a settled time could later be beaten by a road that subtracts time. For those, interviews expect you to name the Bellman-Ford algorithm.
+Each edge can push one entry, so the heap holds at most O(E) items and each push or pop is O(log E). That is the same as O(log V), because E is at most V^2 and log(V^2) = 2 log V. Dijkstra's algorithm is **O((V + E) log V)** time and O(V + E) space. It does **not** work with negative weights: a settled time could later be beaten by a road that subtracts time. For those, interviews expect you to name the Bellman-Ford algorithm.
 
 ---
 
@@ -809,7 +813,7 @@ All three searches visit every vertex they can reach. They differ in the contain
 | Order tasks with dependencies | topological sort (Kahn's BFS or DFS) | arrows must all point forward |
 | Cheapest or fastest route, weights 0 or more | Dijkstra | the heap always settles the closest vertex |
 | Cheapest route with negative weights | Bellman-Ford | Dijkstra's settled times could be wrong |
-| Connect everything at the lowest cost | Kruskal or Prim (Topic 15) | a spanning tree, not a single path |
+| Connect everything at the lowest cost | Kruskal (Topic 15), or Prim's algorithm | a spanning tree, not a single path |
 
 A quick rule: "shortest" with no weights means BFS. "Shortest" with weights means Dijkstra. "All", "any", "count" or "detect" usually means DFS.
 
@@ -955,7 +959,7 @@ def bfs(graph, start):
 1. BFS finishes every vertex 1 edge away before any vertex 2 edges away, so the first time it reaches a vertex is by the fewest edges. DFS follows one route deep first and can reach a vertex by a long route before it tries the short one.
 2. An adjacency list. It stores about 10 million entries, O(V + E). A matrix needs 10^12 cells, O(V^2), almost all zeros.
 3. It has no visited set. In an undirected graph every edge leads back, so vertices are added again and again and the loop never ends. Add `visited`, and only add neighbours that are not in it.
-4. The graph has a cycle. The 2 missing tasks wait on each other, so their in-degree never reaches 0, and no valid order exists.
+4. The graph has a cycle. The 2 missing tasks are on a cycle, or wait on a task that is, so their in-degree never reaches 0, and no valid order exists.
 5. BFS counts edges, not minutes, so it can pick 2 slow roads over 4 fast ones. Dijkstra's algorithm with a heap finds the fastest route in O((V + E) log V) time, as long as no time is negative.
 
 </details>

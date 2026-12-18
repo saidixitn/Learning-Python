@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `Day 24 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 24 review`.
 - Today is one connected project: an EDA of `datasets/job_postings.csv`, a dataset of 606 data and AI job postings in Indian cities. Its columns are described in `datasets/README.md`. Read that section before you start.
 - Build one script, `my-code/eda_jobs.py`, step by step. Each exercise adds one step to it. Keep the output of earlier steps; the script should run from start to finish at the end.
 - Load the data with `Path(__file__).resolve().parents[3] / "datasets" / "job_postings.csv"`.
@@ -45,7 +45,7 @@ Question to answer: what does one row represent? Why is `experience_years` store
 
 <details><summary>Hint 1</summary>
 
-A DataFrame has a `.dtypes` attribute. For the first question, open the CSV file in a text editor and look for empty cells in the `experience_years` column. Day 21 explained what pandas does with an integer column that contains missing values.
+A DataFrame has a `.dtypes` attribute. For the `experience_years` question, open the CSV file in a text editor and look for empty cells in the `experience_years` column. Day 21 explained what pandas does with an integer column that contains missing values.
 </details>
 
 <details><summary>Hint 2</summary>

@@ -5,7 +5,7 @@
 - This practice file is the work plan for the capstone. Each exercise is one milestone from the lesson. Complete them in order; each one depends on the previous one.
 - Build the project in a **new folder outside the course repository**, named `used-car-price-estimator`, with its own virtual environment and its own Git repository (lesson Section 3). Keep short notes of your decisions in `my-code/capstone-notes.md` in the course repository.
 - Only hints and checkpoints are provided, never solution code. Checkpoints are values that your code should reproduce. If a checkpoint does not match, find the reason before moving on; a small difference early becomes a large one later.
-- Attempt each milestone for at least 20 minutes before opening a hint. For a code review, send your code to Claude with `Capstone review` and the milestone number.
+- Attempt each milestone for at least 20 minutes before opening a hint. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Capstone review` and the milestone number.
 - Commit after every milestone.
 - Day 29: Exercises 1 to 5. Day 30: Exercises 6 to 8 and the Project.
 
@@ -198,7 +198,7 @@ Extend `train.py`:
 2. Select the best model by test R2 automatically, not by writing its name in the code.
 3. Error analysis: for the best model, print the MAE separately for test cars priced below 3 lakh, from 3 to 10 lakh, and above 10 lakh, with the number of cars in each group.
 
-Checkpoints:
+Checkpoints (random forest values can differ by about 0.01 between computers):
 
 ```
 CV R2 scores: [0.906 0.888 0.934 0.929 0.912]   mean 0.914
@@ -234,7 +234,7 @@ At the end of `train.py`, save the bundle described in lesson Section 11 to `mod
 
 Then write `src/api.py` with `GET /health` and `POST /predict`, using the validation rules and response format from lesson Section 12. Start it with `uvicorn src.api:app --reload` and try it at `/docs`.
 
-Checkpoints, using the sample car from lesson Section 12:
+Checkpoints, using the sample car from lesson Section 12 (the range limits can differ by 0.01 between computers, for example 5.19 instead of 5.18):
 
 ```
 {'estimated_price_lakh': 4.5, 'low_lakh': 3.81, 'high_lakh': 5.18, 'model_name': 'random_forest'}

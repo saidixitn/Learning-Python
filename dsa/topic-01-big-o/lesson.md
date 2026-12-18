@@ -37,10 +37,11 @@ By the end of this topic you will be able to:
 | **Worst case** | The input that makes the algorithm take the most steps | the target is not in the list |
 | **Amortized time** | The average cost per operation over a long sequence of operations | `append()` is O(1) amortized |
 | **In place** | Changing the input directly, using only O(1) extra memory | `my_list.reverse()` |
+| **Frame** | The record of one function call that has not finished: its local variables and where to return to | one frame per `factorial()` call |
 | **Call stack** | The memory Python uses to remember each function call that has not finished | a recursive call 1,000 deep |
 | **Constraint** | A limit on the input given in a problem statement | `1 <= n <= 100_000` |
 
-Terms used from earlier days: list, dictionary and set (Days 5 and 6); function and return value (Day 8); recursion (Day 9); `time.perf_counter()` and Big O preview (Day 28).
+Terms used from earlier days: list, dictionary and set (Days 5 and 6); function and return value (Day 8); call stack (Day 10); recursion and `time.perf_counter()` (Day 17); Big O preview (Day 28).
 
 ## Recall
 
@@ -51,9 +52,9 @@ Terms used from earlier days: list, dictionary and set (Days 5 and 6); function 
 <details>
 <summary>Answers</summary>
 
-1. A set stores each item at a position computed from its hash, so Python jumps straight to it. A list is checked item by item from the start (Day 6).
+1. A set stores each item at a position computed from its hash, a number Python calculates from the value, so Python jumps straight to it. A list is checked item by item from the start (Day 6).
 2. The numbers 1, 3, 5, 7 and 9 (Day 4).
-3. It calls itself forever until Python stops it with `RecursionError: maximum recursion depth exceeded` (Day 9).
+3. It calls itself forever until Python stops it with `RecursionError: maximum recursion depth exceeded` (Days 17 and 28).
 
 </details>
 
@@ -234,7 +235,7 @@ Output:
 
 Real-world examples of O(n): checking every ticket at a cinema door, counting the money in a jar coin by coin, finding a song in a playlist that is not sorted.
 
-Built-in functions that loop for you are also O(n): `sum()`, `max()`, `min()`, `len()` is the exception (it is O(1), because the list stores its length), `list.count()`, `list.index()`, `x in my_list`, and `list(my_set)`.
+Built-in functions that loop for you are also O(n): `sum()`, `max()`, `min()`, `list.count()`, `list.index()`, `x in my_list`, and `list(my_set)`. `len()` is the exception: it is O(1), because the list stores its length.
 
 ---
 
@@ -490,7 +491,7 @@ An algorithm that changes its input using only O(1) extra memory is called **in 
 
 ### Recursion uses space too
 
-Every function call that has not finished yet keeps a **frame** on the **call stack**: its local variables and where to return to. A recursive function that goes `n` calls deep uses O(n) space, even if it never creates a list.
+Every function call that has not finished yet keeps a **frame** on the **call stack**. A frame is the record of one call: its local variables and the place to return to when it finishes. A recursive function that goes `n` calls deep uses O(n) space, even if it never creates a list.
 
 ![The call stack for factorial(5). factorial(5) waits for factorial(4), which waits for factorial(3), down to factorial(1) at the top. Five frames are on the stack at once. Then each returns: 1, 2, 6, 24 and finally 120. Depth n means O(n) stack space.](images/call-stack.svg)
 
@@ -524,7 +525,7 @@ Knowing the cost of built-in operations is what lets you spot hidden loops.
 | Read by index or key: `a[i]`, `d[k]` | O(1) | O(1) average | not supported |
 | Add at the end or insert: `append`, `d[k] = v`, `add` | O(1) amortized | O(1) average | O(1) average |
 | Membership: `x in ...` | **O(n)** | O(1) average | O(1) average |
-| Remove from the end: `pop()` | O(1) | not supported | O(1) |
+| Remove from the end: `pop()` | O(1) | not supported | O(1) (removes any one item) |
 | Remove from the front or middle: `pop(0)`, `insert(0, x)`, `remove(x)` | **O(n)** | `del d[k]` O(1) average | `discard(x)` O(1) average |
 | Length: `len()` | O(1) | O(1) | O(1) |
 | Copy: `copy()`, `a[:]` | O(n) | O(n) | O(n) |
@@ -550,7 +551,7 @@ Data Structures And Algorithms
 
 ## 14. Reading Constraints in an Interview
 
-Most coding problems state limits on the input, called **constraints**, such as `1 <= n <= 100_000`. These are a hint from the interviewer about which complexity they expect. With about 10 million simple Python steps per second, and a usual limit of one or two seconds, this table tells you what is fast enough:
+Most coding problems state limits on the input, called **constraints**, such as `1 <= n <= 100_000`. These are a hint from the interviewer about which complexity they expect. With about 10 million simple Python steps per second, and a usual limit of one or two seconds, this table tells you what is fast enough. `n!`, read "n factorial", is `1 x 2 x 3 x ... x n`, the number of ways to put `n` items in order; it grows even faster than `2^n`.
 
 ![How the largest input size points to the complexity you need. n up to 10 allows O(n factorial). Up to 20 allows O(2 to the n). Up to 500 allows O(n cubed). Up to 5,000 allows O(n squared). Up to a million needs O(n log n) or O(n). Larger needs O(log n) or O(1).](images/constraints.svg)
 
@@ -575,7 +576,7 @@ So if `n` can be 100,000 and your idea is two nested loops, stop: that is about 
 | "Did you mean?" in a search box | checks words that start with the same letters | O(length of the word) with a trie (Topic 15) |
 | Showing the top 10 songs this week | keeps a small heap while scanning all plays | O(n log 10), which is O(n) (Topic 11) |
 | Sorting a shop's products by price | built-in sort | O(n log n) |
-| Finding the fastest route on a map | Dijkstra's algorithm on a graph of roads | O((V + E) log V) (Topic 12) |
+| Finding the fastest route on a map | Dijkstra's algorithm on a graph of roads | O((V + E) log V) for V places and E roads (Topic 12) |
 | "People you may know" | looks at friends of friends | about O(d^2) where d is the number of friends |
 | Checking every pair of photos for duplicates | compares all pairs | O(n^2), so real apps hash the photos first |
 

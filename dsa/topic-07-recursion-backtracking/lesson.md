@@ -30,6 +30,8 @@ By the end of this topic you will be able to:
 | **Recursion depth** | How many frames are on the stack at the deepest point | `countdown(500)` reaches depth 501 |
 | **`RecursionError`** | The error Python raises when the depth passes its limit, about 1,000 | a missing base case |
 | **Recursion tree** | A drawing of every call as a node, with its own calls as children | the tree of `fib(5)` |
+| **Root and leaf** | The root is the first call at the top of a recursion tree; a leaf is a call that makes no further calls | `fib(5)` is the root, `fib(1)` a leaf |
+| **Palindrome** | A word that reads the same forwards and backwards | `"racecar"` |
 | **Memoisation** | Remembering the answer to each call so it is never computed twice | `@lru_cache` |
 | **Divide and conquer** | Splitting a problem into smaller parts, solving each recursively, and combining the answers | fast power, merge sort |
 | **Backtracking** | Building a solution one choice at a time and undoing a choice when it leads nowhere | solving a maze |
@@ -41,7 +43,7 @@ By the end of this topic you will be able to:
 | **Pruning** | Skipping a branch of the search as soon as it is clear it cannot lead to an answer | stop when the total is too big |
 | **Branching factor** | How many recursive calls each call makes | 2 for subsets |
 
-Terms used from earlier: nested functions, `nonlocal` and scope (Day 9); decorators (Day 17); copying a list with `[:]` (Day 5); the call stack and O(n) stack space (Topic 1, Section 12); a stack is last in, first out (Topic 5); reversing a linked list with recursion (Topic 6).
+Terms used from earlier: scope (Day 8); nested functions and the `global` and `nonlocal` statements (Day 9); decorators (Day 17); copying a list with `[:]` (Day 5); the call stack and O(n) stack space (Topic 1, Section 12); a stack is last in, first out (Topic 5); reversing a linked list with recursion (Topic 6).
 
 ## Recall
 
@@ -125,7 +127,7 @@ Every recursive function has two parts. The **base case** is the input so small 
 ```python
 def countdown(n):
     if n == 0:                       # base case
-        print("Liftoff!")
+        print("Liftoff")
         return
     print(n)
     countdown(n - 1)                 # recursive case: a smaller problem
@@ -139,7 +141,7 @@ Output:
 3
 2
 1
-Liftoff!
+Liftoff
 ```
 
 Where you put the work matters. Code **before** the recursive call runs on the way down, as the calls start. Code **after** the call runs on the way back up, as the calls finish, in reverse order:
@@ -280,7 +282,7 @@ Interviewers notice slices in recursive code. Passing indexes is the habit to bu
 
 ## 4. Recursion Trees and Repeated Work
 
-Some functions call themselves **more than once**. Then the calls form a tree, called the **recursion tree**. The Fibonacci numbers are the classic example: each number is the sum of the two before it, `0, 1, 1, 2, 3, 5, 8, 13, ...`. Rabbits breeding, plant spirals and many puzzle questions use this sequence.
+Some functions call themselves **more than once**. Then the calls form a tree, called the **recursion tree**. The first call is the **root** at the top of the tree, and a call that makes no further calls (a base case) is a **leaf**. The Fibonacci numbers are the classic example: each number is the sum of the two before it, `0, 1, 1, 2, 3, 5, 8, 13, ...`. Rabbits breeding, plant spirals and many puzzle questions use this sequence.
 
 ![The recursion tree of fib(5), written f. f(5) calls f(4) and f(3); every call below 2 is a leaf. f(3) is computed twice and f(2) three times, highlighted. The tree has 15 calls in all, and it roughly doubles with every extra level.](images/rec-fib-tree.svg)
 
@@ -573,7 +575,7 @@ You are ordering a pizza and can add any of three toppings: cheese, olives and b
 
 ![The decision tree for subsets of cheese, olives and basil, written C, O and B. At each level the left branch takes the item and the right branch skips it. The 8 leaves are the 8 subsets: COB, CO, CB, C, OB, O, B and the empty set.](images/rec-subsets.svg)
 
-The decision tree has one level per item. At level `i`, the left branch takes item `i` and the right branch skips it. Every leaf, after all decisions, is one subset.
+The **decision tree**, the tree of every choice the search can make, has one level per item. At level `i`, the left branch takes item `i` and the right branch skips it. Every leaf, after all decisions, is one subset.
 
 ```python
 def subsets(items):
@@ -943,7 +945,7 @@ The table explains the input sizes in interview problems. Exponential and factor
 | Sudoku and puzzle solvers | fill a cell, check the rules, step back on a clash | backtracking with pruning |
 | Timetables and exam scheduling | assign slots with no clashes | backtracking with pruning |
 | Regular expressions | try one way to match a pattern, back up and try another | backtracking |
-| Compilers | read nested expressions such as `(2 + (3 * 4))` | recursive descent |
+| Compilers and calculators | read nested expressions such as `(2 + (3 * 4))` | recursion on nested brackets (called recursive descent) |
 
 Recursion is the natural tool whenever data contains smaller copies of itself. Backtracking is the natural tool whenever you must **search** through choices and can tell early that a choice is wrong.
 
@@ -987,7 +989,7 @@ def backtrack(start, state):      # the backtracking template
         if not valid(items[i]):
             continue              # prune
         state.append(items[i])    # choose
-        backtrack(i + 1, state)   # explore: i + 1 combinations, i repeats allowed
+        backtrack(i + 1, state)   # explore: pass i + 1 for combinations, or i if repeats are allowed
         state.pop()               # un-choose
 
 # Subsets: take or skip each item, 2^n.  Permutations: used[] marks, n!.

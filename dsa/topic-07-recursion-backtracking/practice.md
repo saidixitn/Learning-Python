@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `DSA topic 7 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 7 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
 - Treat every exercise as an interview question. Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
 - For every recursive function, write the base case first, in a comment, before any other code.
@@ -276,7 +276,7 @@ A school must place each exam in a time slot so that no student has two exams at
 - [ ] `schedule(exams, students, slots)` places the exams in the order given, trying the slots in the order given, and returns `(plan, calls)`: `plan` is a dict of exam to slot, or `None` if no timetable exists, and `calls` counts how many times the recursive function ran
 - [ ] The clash check is a prune: an exam is never placed in a slot used by an exam it clashes with
 - [ ] The search stops at the first complete timetable
-- [ ] `show(plan, slots)` prints one line per slot with its exams, or `No timetable possible`
+- [ ] `show(plan, slots)` prints one line per slot, in the order of `slots`, listing its exams in the order of `exams`; if `plan` is `None` it prints `No timetable possible`
 - [ ] A comment states the worst-case time complexity for `e` exams and `s` slots, and explains why the real number of calls is much smaller
 
 Example script and output:

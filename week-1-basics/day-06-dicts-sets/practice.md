@@ -290,6 +290,8 @@ CONTACT BOOK
 
 ### Sample run
 
+Part of a sample run, after two more contacts have been added:
+
 ```
 Choose: 6
 3 contacts

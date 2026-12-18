@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `DSA topic 4 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 4 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
 - Treat every exercise as an interview question. Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
 - Draw the input on paper first. Boxes for list items, arrows for the steps.
@@ -277,10 +277,10 @@ Build a tool that studies the request times of a small website and protects it f
 
 **Requirements**
 
-- [ ] `busiest_window(times, w)` takes a sorted list of request times in whole seconds and returns `(start, count)`: the most requests that fall within any `w` seconds, and the time of the first request in that window. A window of 5 seconds ending at time `t` covers the times `t - 4` to `t`.
+- [ ] `busiest_window(times, w)` takes a sorted list of request times in whole seconds and returns `(start, count)`: `count` is the most requests that fall within any `w` seconds, and `start` is the time of the first request in that window. If two windows tie, keep the earlier one. A window of 5 seconds ending at time `t` covers the times `t - 4` to `t`.
 - [ ] `rate_limit(times, limit, w)` returns a list of `"allow"` or `"block"`, one per request. A request is allowed when fewer than `limit` **allowed** requests happened in the `w` seconds up to and including it. Blocked requests do not count.
-- [ ] `per_bucket(times, size, end)` returns how many requests fall in each block of `size` seconds from 0 up to `end`.
-- [ ] `moving_average(values, k)` returns the average of each `k` neighbouring values, rounded to 1 decimal place, using a running total.
+- [ ] `per_bucket(times, size, end)` returns how many requests fall in each block of `size` seconds from 0 up to, but not including, `end`. The report uses `size=10` and `end=60`, so the blocks are 0 to 9, 10 to 19, and so on up to 50 to 59.
+- [ ] `moving_average(values, k)` returns the average of each `k` neighbouring values, rounded to 1 decimal place, using a running total. The report applies it to the per-bucket counts with `k=3`.
 - [ ] Every function is O(n) or better. Write the complexity above each one.
 - [ ] A report prints the results for the times below.
 

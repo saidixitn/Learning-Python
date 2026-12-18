@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `Day 27 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 27 review`.
 - Activate your virtual environment first. FastAPI, Uvicorn, httpx, scikit-learn and pytest must be installed (lesson Section 2).
 - Give each exercise its own folder inside `my-code/` (`ex1/`, `ex2/`, and so on), with the app in `main.py` and the checks in `try_api.py`. Run the checks with `python try_api.py`. Start the server with `uvicorn main:app --reload` whenever you want to explore an exercise at `/docs`.
 - The expected outputs below come from `TestClient` scripts. The `httpx2` warning lines are not shown (lesson Section 6).

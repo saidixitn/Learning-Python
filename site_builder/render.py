@@ -89,6 +89,9 @@ def _code_html(lang: str, code: str) -> tuple[str, bool]:
         bar = f'<div class="code-bar"><span class="lang">{label}</span><button class="cb copy" type="button">Copy</button></div>' if label else ""
         return f'<div class="code {kind}">{bar}<pre><code>{body}</code></pre></div>', False
 
+    # One span per line (Pygments closes its spans at each line end), so the page can
+    # highlight a line: hovering output shows the line that printed it, and the reverse.
+    body = "\n".join(f'<span class="ln" data-l="{i}">{line}</span>' for i, line in enumerate(body.rstrip("\n").split("\n"), 1))
     reason = ""
     if LOCAL_ONLY.search(code):
         reason = "local"
@@ -177,6 +180,10 @@ def render_markdown(text: str, rewrite_url) -> Rendered:
             toc.extend((c["id"], html.unescape(c["name"])) for c in token["children"] if c["level"] == 2)
         elif token["level"] == 2:
             toc.append((token["id"], html.unescape(token["name"])))
+    if not title:
+        # The table of contents only covers h2-h3, so read the page title from the <h1> itself.
+        h1 = re.search(r"<h1[^>]*>(.*?)</h1>", out, re.S)
+        title = html.unescape(re.sub(r"<[^>]+>", "", h1.group(1))).strip() if h1 else ""
     # Drop the page's own <h1>; the template shows the title.
     out = re.sub(r"<h1[^>]*>.*?</h1>\s*", "", out, count=1, flags=re.S)
     return Rendered(out, toc, title, runnable)

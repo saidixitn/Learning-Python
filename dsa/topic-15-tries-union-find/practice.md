@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `DSA topic 15 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `DSA topic 15 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Each file defines the function and then prints the test calls shown in the exercise.
 - Treat every exercise as an interview question. Before coding, write in a comment: the problem in your own words, two examples including an edge case, and the brute-force idea. After coding, write the time and space complexity in a comment.
 - Draw the input on paper first. A tree of letters for a trie, and the parent list as a forest of arrows for union-find.
@@ -269,7 +269,7 @@ Any two houses could be wired, so build every pair as an edge `(cost, i, j)`: th
 
 <details><summary>Hint 2</summary>
 
-Stop as soon as you have used `n - 1` edges. The sort makes this O(n^2 log n). Prim's algorithm with a heap is another way; say which one you would choose and why.
+Stop as soon as you have used `n - 1` edges. The sort makes this O(n^2 log n). Prim's algorithm is another way: it grows one tree from any house and, using a heap (Topic 11), always adds the cheapest wire that reaches a new house. Say which one you would choose and why.
 </details>
 
 ---

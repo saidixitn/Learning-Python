@@ -214,6 +214,6 @@ Each pays   : Rs. 534.19
 - [ ] Self-Check in the lesson scored 4 out of 5 or better
 - [ ] Code committed and pushed to GitHub
 
-To get feedback, ask Claude for a "Day 2 review" and paste your code.
+To get feedback, ask [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) for a "Day 2 review" and paste your code.
 
 Next: [Day 3: Making Decisions](../day-03-decisions/lesson.md)

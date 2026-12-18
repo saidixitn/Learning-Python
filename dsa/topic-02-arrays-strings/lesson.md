@@ -42,8 +42,11 @@ By the end of this topic you will be able to:
 | **Transpose** | Turning rows into columns | `[[1, 2], [3, 4]]` becomes `[[1, 3], [2, 4]]` |
 | **Palindrome** | Text that reads the same forwards and backwards | `"level"` |
 | **Anagram** | A word made from exactly the same letters as another | `"listen"` and `"silent"` |
+| **`ord()` and `chr()`** | Built-in functions that turn a character into its code number, and a code number back into a character | `ord("a")` is `97` |
+| **Read and write pointers** | Two indexes into one list: one visits every item, the other marks where the next kept item goes | move zeroes |
+| **Maximum subarray** | The subarray with the largest total | `[4, -1, 2, 1]` |
 
-Terms used from earlier: string methods (Day 2); list, slicing, aliasing and nested lists (Day 5); `ord()` and `chr()` (Day 2); Big O, in place and amortized time (Topic 1).
+Terms used from earlier: string methods (Day 2); list, slicing, aliasing, nested lists and `split()` (Day 5); `zip()` (Day 9); `all()` (Day 17); `reversed()` and `str.isalnum()` (Day 28); Big O, in place and amortized time (Topic 1).
 
 ## Recall
 
@@ -374,7 +377,7 @@ wrad
 97 2 z
 ```
 
-`ord(ch) - ord("a")` turns a lowercase letter into a number from 0 to 25. Section 12 uses it to count letters in a list of 26 slots.
+Every character has a code number. The built-in function **`ord()`** returns the code number of a character, and **`chr()`** does the reverse: it turns a code number back into a character. The lowercase letters `a` to `z` have the codes 97 to 122, one after another, so `ord(ch) - ord("a")` turns a lowercase letter into a number from 0 to 25. Section 12 uses it to count letters in a list of 26 slots.
 
 Real-world example: a text editor does not store a document as one Python-style string. It uses structures that can change in the middle cheaply, because users type in the middle all day.
 
@@ -421,7 +424,7 @@ Output:
 1000 characters copied by join
 ```
 
-CPython can sometimes grow a string in place and hide this cost, but other Python versions cannot, and interviewers expect you to know the rule: **collect pieces in a list, join once.**
+CPython, the standard Python from python.org, can sometimes grow a string in place and hide this cost, but other Python implementations cannot, and interviewers expect you to know the rule: **collect pieces in a list, join once.**
 
 ---
 
@@ -630,7 +633,7 @@ Output:
 [[1, 4], [2, 5], [3, 6]]
 ```
 
-`zip(*grid)` passes each row to `zip()`, which pairs up the first items, then the second items, and so on. Both versions are O(rows x cols).
+The `*` in `zip(*grid)` unpacks the list, so the call is the same as `zip(grid[0], grid[1])`: each row becomes a separate argument. `zip()` then pairs up the first items of the rows, then the second items, and so on. Both versions are O(rows x cols).
 
 A classic interview question: rotate a square image 90 degrees clockwise, in place. The trick is two simple steps: transpose (swap across the diagonal), then reverse each row.
 
@@ -889,7 +892,7 @@ Output:
 | "in place", "O(1) extra space" | swap with two pointers, read and write pointers (Section 9) |
 | "largest sum of a contiguous subarray" | Kadane's algorithm (Section 10) |
 | "best pair where i comes before j" | keep the best value seen so far (Section 13) |
-| "without division", "everything except i" | prefix and suffix products (Section 14) |
+| "without division", "everything except i" | products from the left and from the right (Section 14) |
 | "rotate", "spiral", "transpose" a grid | boundaries or swap across the diagonal (Section 11) |
 | "anagram", "same letters" | count letters (Section 12, Topic 3) |
 | "palindrome" | two pointers from both ends (Section 12) |

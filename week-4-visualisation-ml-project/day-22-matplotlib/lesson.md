@@ -39,8 +39,11 @@ By the end of this lesson you will be able to:
 | **Legend** | The box that explains which colour or style belongs to which series | `ax.legend()` |
 | **Tick** | A small mark on an axis, with its **tick label** (the number or text beside it) | `ax.set_xticks(epochs)` |
 | **Annotation** | Text placed on a chart, often with an arrow, to point out a feature | `ax.annotate(...)` |
+| **Training loss** | A number, recorded after each pass over the training data, that measures how wrong a model's predictions are; lower is better | `0.92` after epoch 1 |
+| **Validation loss** | The same measure computed on data the model did not train on | rises when a model overfits |
 | **Alpha** | Transparency of a drawn element, from `0` (invisible) to `1` (solid) | `alpha=0.6` |
 | **Subplot** | One axes in a grid of axes inside a single figure | `plt.subplots(2, 2)` |
+| **Dashboard** | Several related charts arranged in one figure so that a reader can answer several questions at once | a 2 by 2 class overview |
 | **DPI** | Dots per inch; the resolution of a saved image | `dpi=150` |
 | **Backend** | The part of Matplotlib that renders the chart to a window or a file | the default window backend |
 | **`__file__`** | A variable Python sets to the path of the script that is running | `Path(__file__)` |
@@ -71,7 +74,7 @@ Summary numbers such as the mean are useful, but they hide detail. Two classes c
 | Stage | Typical question | Typical chart |
 |---|---|---|
 | Before modelling | What does the data look like? Are there errors or extreme values? | histogram, scatter plot |
-| During training | Is the model still improving, or has it started to overfit? | line chart of loss per epoch |
+| During training | Is the model still improving, or has it started to overfit (memorise its training data instead of learning general patterns)? | line chart of loss per epoch |
 | Reporting | Which group performs best? What changed this month? | bar chart, line chart |
 
 **Matplotlib** is the core plotting library for Python. It was first released in 2003 and almost every other plotting tool in the Python data ecosystem, including seaborn (Day 23) and the `.plot()` method of pandas, uses it underneath.
@@ -167,7 +170,7 @@ How it works:
 2. `ax.plot(x, y)` draws a line through the points `(1, 0.92)`, `(2, 0.61)` and so on. The first argument gives the x positions and the second gives the y positions. Both must have the same length.
 3. `plt.show()` opens a window and displays the figure. The script pauses at this line until you close the window. In a script, without `plt.show()`, nothing is displayed.
 
-The data is a **training loss**: a number that measures how wrong a machine learning model's predictions are, recorded after each pass over the training data (each pass is called an epoch). Lower is better. You will produce numbers like these yourself on Days 25 and 26.
+The data is a **training loss**: a number that measures how wrong a machine learning model's predictions are, recorded after each pass over the training data (each pass is called an epoch). Lower is better. A machine learning model is a program that learns a pattern from example data, such as "more study hours usually means a higher score", and then uses it to make predictions. You will train your own models on Days 25 and 26.
 
 ### Two interfaces: object-oriented and pyplot
 
@@ -307,7 +310,7 @@ How it works:
 
 The chart answers the business question at once: Saturday and Sunday orders are about 70 percent higher than the Monday to Thursday average, and Friday is already well above it. The kitchen needs more staff from Friday to Sunday.
 
-**A rule for bar charts:** the value axis must start at zero. A bar's length represents its value. If the axis starts at 150, a bar of 300 looks seven times longer than a bar of 170, which misleads the reader. Line charts do not need to start at zero, because the reader compares positions, not lengths.
+**A rule for bar charts:** the value axis must start at zero. A bar's length represents its value. If the axis starts at 150, a bar of 300 looks more than seven times longer than a bar of 170 (150 units drawn against 20), which misleads the reader. Line charts do not need to start at zero, because the reader compares positions, not lengths.
 
 ### Horizontal bar charts
 
@@ -546,6 +549,8 @@ How it works:
 
 With two rows and two columns, the array is two-dimensional, with shape `(2, 2)`. You select one axes with a row index and a column index, as you would in a NumPy array: `axes[0, 0]` is the top-left axes and `axes[1, 1]` is the bottom-right.
 
+![plt.subplots(2, 2) returns a figure and a 2 by 2 array of axes, axes.shape (2, 2). A row index and a column index pick one axes: axes[0, 0] top left holds the final score histogram, axes[0, 1] top right the study hours scatter plot, axes[1, 0] bottom left the attendance scatter plot, and axes[1, 1] bottom right the bar chart of average final score by internet access.](images/subplots-grid.svg)
+
 ```python
 mean_by_access = students.groupby("internet_access")["final_score"].mean()
 print(mean_by_access.round(1))
@@ -600,7 +605,7 @@ A figure like this is a small **dashboard**: several related charts arranged so 
 
 ## 8. Saving Figures
 
-Charts in a report, a README file or a presentation are image files. `fig.savefig()` writes the figure to a file. The file format is taken from the extension.
+Charts in a report, a README file or a presentation are image files. `fig.savefig()` writes the figure to a file. The file format is taken from the extension. To save the dashboard from Section 7, replace its final `plt.show()` line with the code below (the reason is explained under "Call `savefig()` before `show()`").
 
 ```python
 from pathlib import Path
@@ -611,6 +616,12 @@ IMAGES_DIR.mkdir(exist_ok=True)
 fig.savefig(IMAGES_DIR / "dashboard.png", dpi=150, bbox_inches="tight")
 plt.close(fig)
 print(f"Saved: {IMAGES_DIR / 'dashboard.png'}")
+```
+
+Output (the start of the path depends on where the repository is on your computer):
+
+```
+Saved: /home/user/Learning-Python/week-4-visualisation-ml-project/day-22-matplotlib/my-code/images/dashboard.png
 ```
 
 How it works:
@@ -680,6 +691,8 @@ Output:
 ## 10. Choosing the Right Chart
 
 Start from the question, not from the chart type.
+
+![Start from the question. Change over time or an ordered sequence: a line chart with ax.plot(). Compare separate categories: a bar chart with ax.bar(). How one numeric column is spread: a histogram with ax.hist(). Whether two numbers are related: a scatter plot with ax.scatter().](images/choose-chart.svg)
 
 | Question | Chart | Matplotlib method |
 |---|---|---|

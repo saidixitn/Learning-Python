@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `Day 1 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 1 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
 
 ---
@@ -87,7 +87,7 @@ Using the same variables, calculate and print the strike rate (runs divided by b
 Strike rate: 167.30769230769232
 ```
 
-The long decimal is expected. You will learn to round it in Day 2.
+The long decimal is expected. You will learn to round it on Day 2.
 
 <details><summary>Hint</summary>
 
@@ -153,7 +153,7 @@ Use a third, temporary variable.
 
 ### Exercise 8: Fix the errors
 
-The code below contains **four** errors. Fix them one at a time, running the script after each fix and reading the error message.
+The code below contains **four** errors. Fix them one at a time, running the script after each fix and reading the error message. One of the four produces no error message at all, only wrong output.
 
 ```python
 player name = "Zara"

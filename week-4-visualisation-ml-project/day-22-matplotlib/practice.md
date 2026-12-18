@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `Day 22 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 22 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py` from inside your activated virtual environment.
 - For exercises that use the dataset, load it with the path pattern from Section 5 of the lesson: `Path(__file__).resolve().parents[3] / "datasets" / "student_performance.csv"`.
 - A chart is the expected output for most exercises. Compare your chart with the description: chart type, title, axis labels, legend and the visible pattern.
@@ -173,7 +173,7 @@ Build a 2 by 2 figure, 10 by 7 inches:
 
 Give every axes a title and axis labels, and the figure an overall title. Save it to `my-code/images/student_dashboard.png` at 150 DPI with `bbox_inches="tight"`. Create the `images` folder from code if it does not exist. The script must not call `plt.show()`.
 
-Expected output:
+Print the folder name and file name only, not the full path. Expected output:
 
 ```
 Saved: images/student_dashboard.png

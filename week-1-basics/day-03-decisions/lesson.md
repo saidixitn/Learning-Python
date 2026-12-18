@@ -23,6 +23,7 @@ By the end of this lesson you will be able to:
 |---|---|---|
 | **Boolean** (`bool`) | A data type with exactly two values, `True` and `False` | `is_paid = True` |
 | **Comparison operator** | An operator that compares two values and returns a Boolean | `==`, `!=`, `>`, `<=` |
+| **Equality operator** (`==`) | The comparison operator that tests whether two values are equal | `age == 20` |
 | **Condition** | An expression that Python evaluates as true or false to make a decision | `age >= 18` |
 | **`if` statement** | A statement that runs a block only when its condition is true | `if age >= 18:` |
 | **Block** | A group of statements that belong together, marked by the same indentation | the lines under `if` |
@@ -37,6 +38,7 @@ By the end of this lesson you will be able to:
 | **Falsy** | A value that Python treats as false in a condition | `""`, `0`, `None` |
 | **`None`** | A special value that represents "no value" or "nothing yet" | `result = None` |
 | **`match` statement** | A statement that compares one value against a series of patterns | `match day:` |
+| **Subject** | The value written after `match` that is compared with each pattern | `day` in `match day:` |
 | **Pattern** | The value or shape written after `case` that the subject is compared with | `case "sat" \| "sun":` |
 | **Wildcard** (`case _`) | A pattern that matches any value; used as the final, default case | `case _:` |
 | **Conditional expression** | A one-line expression that selects one of two values based on a condition | `"Adult" if age >= 18 else "Minor"` |
@@ -77,7 +79,7 @@ Each of these rules is written in Python with an `if` statement. Every `if` stat
 
 ## 2. Booleans and Comparison Operators
 
-A **Boolean** is a value of type `bool`. There are exactly two Boolean values: `True` and `False`. They are keywords, so they always start with a capital letter.
+A **Boolean** is a value of type `bool`. There are exactly two Boolean values: `True` and `False`. They are keywords and are always written with a capital first letter: `true` (lowercase) is not a Boolean, and Python reports a `NameError` for it.
 
 A **comparison operator** compares two values and returns a Boolean.
 
@@ -109,16 +111,20 @@ String comparison is case-sensitive, so `"chai"` and `"Chai"` are not equal.
 
 ### `=` and `==` are different operators
 
+![Left: age = 20 is assignment. It stores 20 under the name age. Right: age == 20 is a comparison. Python looks up age, compares 20 == 20 and gives the Boolean True without changing anything.](images/assign-vs-equals.svg)
+
 - `=` is the **assignment operator**. It binds a name to a value: `age = 20`.
 - `==` is the **equality operator**. It compares two values and returns `True` or `False`: `age == 20`.
 
-Confusing these two is one of the most common mistakes in programming. If you write `=` where a comparison is expected, Python reports a `SyntaxError`.
+Confusing these two is one of the most common mistakes in programming. If you write `=` where a comparison is expected, such as `if age = 20:`, Python reports a `SyntaxError`.
 
 ---
 
 ## 3. The `if` Statement
 
 An **`if` statement** runs a group of statements only when a **condition** is true. A condition is any expression that Python can evaluate as true or false.
+
+![Two runs of the free delivery check. With order_total = 250, 250 >= 199 is True, so Free delivery applied prints, then Thank you for your order. With order_total = 150, 150 >= 199 is False, the indented block is skipped and only Thank you for your order prints.](images/if-two-runs.svg)
 
 ```python
 order_total = 250
@@ -141,6 +147,8 @@ If `order_total` were `150`, the condition would be `False`, and only the last l
 ### Blocks and indentation
 
 The anatomy of an `if` statement:
+
+![The if statement from the lesson. The header if order_total >= 199: ends with a colon. The two print lines below it are indented by 4 spaces, so they form the block that runs only when the condition is True. print("Done") is back at the left edge, so it is outside the if and always runs.](images/if-block.svg)
 
 ```python
 if order_total >= 199:          # the header ends with a colon
@@ -190,7 +198,7 @@ With `if` and `else`, exactly one of the two branches runs: never both, and neve
 
 ## 5. `elif`: More Than Two Branches
 
-![An if, elif, else chain checked from top to bottom with score equal to 72. 72 is not 90 or more, not 75 or more, but is 60 or more, so grade C runs and the rest are skipped.](images/elif-flow.svg)
+![The weather if, elif, else chain checked from top to bottom with temperature equal to 38. 38 is not 40 or more, but it is 30 or more, so the Hot day branch runs. The rest are skipped, even though 38 is also 20 or more.](images/elif-flow.svg)
 
 **`elif`** is short for "else if". It adds another condition to check when the earlier conditions were false. Python tests the conditions from top to bottom, runs the block of the **first** condition that is true, and skips all the remaining branches.
 
@@ -218,6 +226,8 @@ Hot day. Drink plenty of water.
 `38` is also greater than or equal to `20`, but "Pleasant weather." is not printed. Once a branch has run, Python skips the rest of the statement. This is why the order of the branches matters.
 
 ### Ordering branches correctly
+
+![marks = 95. Wrong order: marks >= 40 is tested first. It is True, so Pass prints and the Distinction branch is never reached. Right order: marks >= 90 is tested first, so Distinction prints. A number line shows why: every mark of 90 or more is also 40 or more.](images/branch-order.svg)
 
 ```python
 marks = 95
@@ -265,6 +275,8 @@ False
 ```
 
 ### Examples
+
+![Left: the login check. username == "riya" is True and password == "chai@123" is True, so True and True gives True and Welcome back, Riya. prints. Right: the discount check with is_student = False and age = 67. is_student is False and 67 >= 60 is True, so False or True gives True and 50% discount applied prints.](images/and-or-steps.svg)
 
 ```python
 username = "riya"
@@ -335,6 +347,8 @@ Working age
 ## 7. Nested `if` Statements
 
 A **nested `if`** is an `if` statement placed inside the block of another `if` statement. The inner condition is checked only when the outer condition is true.
+
+![The ATM example with pin_is_correct = True, balance = 3000 and withdrawal = 5000. The outer if checks pin_is_correct, which is True, so the inner if checks withdrawal <= balance. 5000 <= 3000 is False, so the inner else prints Insufficient balance. Incorrect PIN and Please collect your cash are not printed.](images/nested-if-atm.svg)
 
 ### Real-world example: an ATM withdrawal
 
@@ -461,6 +475,8 @@ Use `match` for one value compared with many exact options. Use `if`/`elif` for 
 ## 10. Conditional Expressions
 
 Sometimes a decision only chooses between two values. For this, Python has the **conditional expression**, which fits on one line:
+
+![The conditional expression status = "Adult" if age >= 18 else "Minor" with age = 16. Python checks the condition first: 16 >= 18 is False, so it takes the value after else, and status becomes "Minor". "Adult" is not used.](images/conditional-expression.svg)
 
 ```
 value_if_true if condition else value_if_false

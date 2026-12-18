@@ -1,6 +1,6 @@
 # Day 7: Review, Exceptions and Debugging
 
-This lesson introduces no new syntax. It has two goals. The first is to connect everything from Week 1 into a single picture, using one program that combines all six topics. The second is to learn how to read error messages and how to find and fix bugs methodically. Professional developers spend a large share of their working time debugging, so a calm, systematic method is one of the most valuable skills you can build early.
+This lesson introduces almost no new syntax (only the `!r` marker for f-strings in Section 6). It has two goals. The first is to connect everything from Week 1 into a single picture, using one program that combines all six topics. The second is to learn how to read error messages and how to find and fix bugs methodically. Professional developers spend a large share of their working time debugging, so a calm, systematic method is one of the most valuable skills you can build early.
 
 **Time:** about 3 hours
 
@@ -22,8 +22,9 @@ By the end of this lesson you will be able to:
 |---|---|---|
 | **Bug** | A mistake in a program that makes it crash or behave incorrectly | a missing `:` |
 | **Exception** | An object Python creates, or raises, when something goes wrong while code runs; if nothing handles it, the program stops | `KeyError` |
+| **Raise** | To signal an error by creating an exception; Python stops the current line when it does this | `10 / 0` raises `ZeroDivisionError` |
 | **Traceback** | The report Python prints when an exception stops a program; it shows where the error happened and why | `Traceback (most recent call last): ...` |
-| **Error type** | The name of the exception class, which tells you the category of the problem | `TypeError` |
+| **Error type** | The name of the exception, which tells you the category of the problem | `TypeError` |
 | **Error message** | The text after the error type that describes the specific problem | `list index out of range` |
 | **`SyntaxError`** | An error found while Python reads the code, before any line runs | a missing `)` |
 | **Runtime exception** | An exception raised while the program is running, when a specific line executes | `ZeroDivisionError` on `10 / 0` |
@@ -42,6 +43,8 @@ By the end of this lesson you will be able to:
 
 ## Recall
 
+Answer these questions from Days 4 to 6 before you continue.
+
 1. What does `range(2, 10, 3)` produce?
 2. What does `"chai" in {"chai": 20}` evaluate to, and what does `20 in {"chai": 20}` evaluate to?
 3. Why is `total = 0` placed before a loop rather than inside it?
@@ -59,6 +62,8 @@ By the end of this lesson you will be able to:
 
 ## 1. Week 1 on One Page
 
+![Week 1 as six building blocks. Day 1: print() and variables, a name holds a value. Day 2: types, maths and input(), which gives a str. Day 3: if, elif and else, the first true branch runs. Day 4: for and while loops repeat a block. Day 5: lists and tuples, ordered and indexed from 0. Day 6: dictionaries and sets, look up values by key. Real programs combine them all.](images/week1-map.svg)
+
 | Day | Topic | Core idea |
 |---|---|---|
 | 1 | `print()`, variables, f-strings | Assignment binds a name to a value. An f-string inserts values into text. |
@@ -73,6 +78,8 @@ By the end of this lesson you will be able to:
 ## 2. Everything in One Program
 
 Read this program slowly. Every line uses something from Week 1. For each line, name the day it comes from before reading the comment.
+
+![The food ordering app as a flowchart. Inside while True (Day 4) it prints the menu, reads choice with input().strip().lower() (Day 2) and checks choice == "done" (Day 3). If not done and choice is in menu (Day 6), it runs cart.append(choice) (Day 5) and loops again. When done, break leaves the loop: if cart (Day 3), it adds up total (Day 4), applies total *= 0.9 when total >= 300 (Day 2) and prints the total. In the sample run the user adds wrap twice, so total 300 becomes 270.0 and the app prints 2 items. Total: Rs. 270.00.](images/food-app-flow.svg)
 
 ```python
 # Mini food ordering app: all of Week 1 in one program
@@ -150,7 +157,9 @@ Real programs are not built from special tricks. They are built from these same 
 
 ## 3. Exceptions and Tracebacks
 
-When Python cannot carry out an instruction, it **raises an exception**. An **exception** is an object that describes what went wrong. If nothing in the program handles the exception, the program stops. This is called a **crash**, and Python prints a **traceback**: a report of where the error happened and why. (Handling exceptions so the program does not stop is the topic of Day 10.)
+When Python cannot carry out an instruction, it **raises** an exception: it signals the error and stops running the current line. An **exception** is an object that describes what went wrong. If nothing in the program handles the exception, the program stops. This is called a **crash**, and Python prints a **traceback**: a report of where the error happened and why. (Handling exceptions so the program does not stop is the topic of Day 10.)
+
+![shop.py runs from the top. Lines 1 to 6 run normally and line 2 prints Shop calculator. Line 7, total = price * qty, raises a TypeError, so the program stops there. Line 8, print(total), never runs.](images/crash-stops.svg)
 
 A traceback is not a failure on your part. It is a detailed bug report that Python writes for you. Here is a real one. The file `shop.py` contains:
 
@@ -198,6 +207,8 @@ Always read the **last line first**. It contains the error type and message, and
 
 Python processes a script in two stages:
 
+![Python works in two stages. A file with a syntax error, such as for i in range(3) without its colon, fails at the parsing stage with a SyntaxError, so nothing runs and there is no output. shop.py passes parsing, then runs: lines 1 to 6 run and print Shop calculator, and line 7 raises a TypeError.](images/parse-then-run.svg)
+
 1. **Parsing.** Python reads the whole file and checks that it follows the language's grammar. If it does not, Python reports a **`SyntaxError`** (or its subtype `IndentationError`) and runs **nothing**, not even the first line.
 2. **Execution.** Python runs the statements one by one. A **runtime exception**, such as `TypeError` or `KeyError`, is raised only when the faulty line actually executes. Every line before it has already run.
 
@@ -208,6 +219,8 @@ This explains why `Shop calculator` appeared in the output above, and why a prog
 ## 4. Common Exception Types
 
 These eight types account for most of the errors you will see in your first months.
+
+![Four runtime errors. IndexError: scores holds 90, 85 and 77 at indexes 0 to 2, so scores[3] points past the end. KeyError: user has the key "name", so user["Name"] with a capital N is not found. TypeError: "Age: " + 5 tries to add text and a number. ValueError: int("12.5") gets a string, but its content is not a whole number.](images/error-types.svg)
 
 | Error type | Meaning | Typical cause | Example | Error message |
 |---|---|---|---|---|
@@ -305,6 +318,8 @@ Start with the last line of the traceback: the error type and message. Then go t
 ### Step 3: Inspect the values
 
 The most common cause of a bug is a variable that holds a different value, or a different type, than you assume. **Print debugging** means adding temporary `print()` calls to see the actual values while the program runs:
+
+![The debug print inside the loop over prices [500, "250", 120]. Pass 1: price is 500, an int, and total goes from 0 to 500. Pass 2: price shows as '250' with quotes, a str, and total += price raises a TypeError. Pass 3 never runs. The !r flag makes the quotes visible.](images/debug-print-trace.svg)
 
 ```python
 prices = [500, "250", 120]

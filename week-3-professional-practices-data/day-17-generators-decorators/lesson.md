@@ -47,6 +47,7 @@ Iterables and iteration were covered on Day 4, list, dict and set comprehensions
 | **`functools.wraps`** | A decorator that copies the original function's name and docstring onto the wrapper | `@wraps(function)` |
 | **Decorator factory** | A function that takes arguments and returns a decorator | `@retry(attempts=3)` |
 | **`time.perf_counter()`** | Returns a high-precision clock reading in seconds, used to measure elapsed time | `end - start` |
+| **Recursion** | A function calling itself to solve a smaller version of the same problem | `fib(n - 1) + fib(n - 2)` |
 | **Memoization** | Caching a function's results so that a repeated call with the same arguments returns the saved result | `@functools.cache` |
 | **Streaming** | Receiving or processing data piece by piece as it arrives, instead of all at once | an AI reply arriving word by word |
 
@@ -117,6 +118,8 @@ How it works:
 
 A `for` loop is built on `iter()` and `next()`. This loop:
 
+![What for amount in payments does behind the scenes. Step 1: it calls iter(payments) once to get an iterator. Step 2: it calls next(iterator). If an item comes back, step 3 runs the loop body, which prints Rs. 250, and the loop goes back to step 2. When next() raises StopIteration, the loop ends quietly. The output is Rs. 250, Rs. 1200 and Rs. 75.](images/for-loop-steps.svg)
+
 ```python
 for amount in payments:
     print(f"Rs. {amount}")
@@ -148,7 +151,7 @@ The `for` loop calls `iter()` once, then calls `next()` repeatedly, and stops qu
 
 ### The iterator protocol
 
-An object is an iterator if it has two special methods (Day 14):
+An object is an iterator if it has two special methods (Day 13):
 
 | Method | Called by | Must |
 |---|---|---|
@@ -194,6 +197,8 @@ The object stores its position in `self.current`. This works, but it takes a cla
 ## 3. Iterators Are Used Up
 
 A list can be looped over any number of times. An iterator cannot. Once it has produced all its items, it is **exhausted**, and it produces nothing more. This causes a common silent bug, because no error is raised:
+
+![numbers = map(int, prices) is an iterator over 450, 120 and 980. The first sum(numbers) walks through all three and returns 1550, leaving the position at the end. The second sum(numbers) finds nothing left and returns 0, and list(numbers) returns an empty list. No error is raised, so the bug is silent.](images/iterator-used-up.svg)
 
 ```python
 prices = ["450", "120", "980"]
@@ -355,7 +360,7 @@ True
 How it works:
 
 - `sys.getsizeof()` returns the size of an object in bytes. The list needs about 8 MB just to hold references to one million numbers, before counting the number objects themselves.
-- The generator needs 200 bytes whether it will produce one thousand values or one billion, because it stores only its current state, not the values.
+- The generator needs about 200 bytes whether it will produce one thousand values or one billion, because it stores only its current state, not the values.
 - The second line uses a generator expression, explained in Section 6.
 - Underscores in `1_000_000` only make the number easier to read; Python ignores them.
 
@@ -405,6 +410,8 @@ Generators save memory. They do not necessarily save time, and Section 11 measur
 ## 6. Generator Expressions
 
 A **generator expression** looks like a list comprehension (Day 9), but uses parentheses instead of square brackets. It produces a generator instead of a list:
+
+![For the cart chai 20 times 3, samosa 15 times 4 and vada pav 25 times 2, a list comprehension in square brackets builds the whole list of subtotals 60, 60 and 50 first, then sum adds them: 170. A generator expression in round brackets hands sum one subtotal at a time, 60, then 60, then 50, and sum keeps a running total 60, 120, 170. No list of subtotals is built.](images/genexp-vs-list.svg)
 
 ```python
 cart = [("chai", 20, 3), ("samosa", 15, 4), ("vada pav", 25, 2)]
@@ -603,6 +610,8 @@ Output:
 
 The second half of the lesson rests on one fact: in Python, a function is an object, like a number or a list. A **first-class function** can be assigned to a variable, passed as an argument and returned from another function.
 
+![make_discounter(percent) returns a new discount function each time it is called. make_discounter(20) gives festival_sale, which remembers percent = 20, and make_discounter(5) gives member_price, which remembers percent = 5. festival_sale(1000) returns 800.0 and member_price(1000) returns 950.0. A function that remembers variables like this is a closure.](images/closure-memory.svg)
+
 ```python
 def with_gst(price: float) -> float:
     return round(price * 1.18, 2)
@@ -670,6 +679,8 @@ discount
 A **decorator** is a function that takes a function and returns a new function with added behaviour. The new function is called the **wrapper function**: it runs some code, calls the original function, and can run more code afterwards.
 
 ![A decorator wraps a function. @timer adds code before the call, starting a clock, and after it, printing the time taken. The original function inside is unchanged.](images/decorator.svg)
+
+![Before: the name send_otp points to the original function, which prints OTP sent to registered mobile number. After send_otp = announce(send_otp), the name send_otp points to the wrapper instead. The wrapper prints Calling send_otp, calls the original function it remembers as function, then prints Finished send_otp. The original function is not edited.](images/rebind-name.svg)
 
 ### Decorating by hand
 
@@ -877,6 +888,8 @@ Real-world use: in a production AI application, a timing decorator on the functi
 
 Some decorators need settings, such as how many times to retry. `@retry(attempts=3)` first **calls** `retry(attempts=3)`, and the result of that call must be a decorator. A function that takes arguments and returns a decorator is a **decorator factory**. It adds one more level of nesting:
 
+![A decorator factory has three levels, one inside the other. retry(attempts) receives the setting and returns decorator. decorator(function) receives the function being decorated and returns wrapper. wrapper(*args, **kwargs) receives the arguments of each call. With @retry(attempts=3), fetch_rate fails on attempt 1 and attempt 2 with server not reachable, then attempt 3 returns 83.25.](images/decorator-factory.svg)
+
 ```python
 from functools import wraps
 
@@ -933,7 +946,7 @@ How it works:
 - If every attempt fails, the loop ends and the wrapper raises a final `ConnectionError`, so the caller knows the call did not succeed. A retry decorator must never hide a failure.
 - `fetch_rate` simulates an unreliable server with a counter. The `global` statement lets the function change the module-level variable `calls`. It is used here only to keep the simulation short; avoid `global` in real code.
 
-If every attempt fails, the output ends like this:
+If every attempt fails, the wrapper raises its final error. For example, a function named `always_down`, decorated with `@retry(attempts=2)`, that never succeeds produces this output (last line of the error):
 
 ```
 Attempt 1 failed: server not reachable
@@ -941,11 +954,13 @@ Attempt 2 failed: server not reachable
 ConnectionError: always_down failed after 2 attempts
 ```
 
-On Day 15 you wrote retry logic inside a function. As a decorator, the same logic can be added to any function with one line, and removed just as easily.
+In the Day 15 practice (Exercise 8) you wrote retry logic inside a function. As a decorator, the same logic can be added to any function with one line, and removed just as easily.
 
 ---
 
 ## 13. Decorators You Will Use
+
+![How @cache works on fib_cached(n). Each call first checks whether the result for n is already saved. If yes, a hit, it returns the saved result at once. If no, a miss, it computes the result, saves it and returns it. For fib_cached(32), each value from 0 to 32 is computed once: 33 misses and 30 hits, compared with more than 7 million calls for the plain fib(32).](images/cache-lookup.svg)
 
 ### functools.cache
 
@@ -989,9 +1004,9 @@ CacheInfo(hits=30, misses=33, maxsize=None, currsize=33)
 
 How it works:
 
-- `fib` calls itself (recursion), and `fib(32)` makes more than 7 million calls, because it recomputes the same smaller values again and again.
+- `fib` calls itself. A function that calls itself is called recursive, and the technique is called **recursion**. `fib(32)` makes more than 7 million calls, because it recomputes the same smaller values again and again.
 - `fib_cached` computes each value from `0` to `32` once (33 misses) and reuses saved results 30 times, so it is about ten thousand times faster here.
-- Use `@cache` only for **pure functions** (Day 16): the result must depend only on the arguments. Caching a function that reads the current weather would return stale data forever. For results that should expire, cache to a file with a timestamp, as in the Day 15 project extension.
+- Use `@cache` only for **pure functions** (Day 8): the result must depend only on the arguments. Caching a function that reads the current weather would return stale data forever. For results that should expire, cache to a file with a timestamp, as in the Day 15 project extension.
 - `functools.lru_cache(maxsize=128)` is a variant that keeps only the most recently used results, which limits memory use.
 
 ### Stacking decorators

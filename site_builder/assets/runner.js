@@ -76,6 +76,86 @@
     "            _lp_emit(fig)",
     "    plt.close('all')",
     "    _lp_emitted.clear()",
+    "import json as _lp_json, re as _lp_re, types as _lp_types",
+"_LP_SIMPLE = (int, float, bool, type(None), complex)",
+"_LP_TIMING = _lp_re.compile(r'perf_counter|timeit|time\\.time|process_time|monotonic')",
+"_LP_HEAVY = ('pandas', 'numpy', 'matplotlib', 'sklearn', 'seaborn', 'requests', 'fastapi', 'pydantic', 'scipy')",
+"_lp_state['codes'] = frozenset()",
+"def _lp_val(v):",
+"    t = type(v)",
+"    if t in _LP_SIMPLE:",
+"        r = repr(v)",
+"        return r if len(r) <= 40 else r[:37] + '...'",
+"    if t is str:",
+"        return repr(v) if len(v) <= 40 else repr(v[:37]) + '...'",
+"    if t in (list, tuple, set, frozenset, dict):",
+"        n = len(v)",
+"        if n <= 8:",
+"            flat = [x for kv in v.items() for x in kv] if t is dict else list(v)",
+"            if all(type(x) in _LP_SIMPLE or (type(x) is str and len(x) <= 24) for x in flat):",
+"                r = repr(v)",
+"                if len(r) <= 70:",
+"                    return r",
+"        return f'{t.__name__} of {n} item' + ('' if n == 1 else 's')",
+"    if isinstance(v, (_lp_types.ModuleType, _lp_types.FunctionType, _lp_types.BuiltinFunctionType, _lp_types.MethodType, type)):",
+"        return None",
+"    shape = getattr(v, 'shape', None)",
+"    if shape == () and hasattr(v, 'item'):",
+"        return repr(v.item())",
+"    if isinstance(shape, tuple):",
+"        return f'{t.__name__} of shape {shape}'",
+"    if (t.__module__ or '').split('.')[0] in _LP_HEAVY:",
+"        return f'{t.__name__} object'",
+"    try:",
+"        r = repr(v)",
+"    except Exception:",
+"        return f'{t.__name__} object'",
+"    return r if len(r) <= 70 else r[:67] + '...'",
+"def _lp_take(ns, keys, scope, hist):",
+"    for k in keys:",
+"        if k.startswith('_') or k == 'self':",
+"            continue",
+"        try:",
+"            r = _lp_val(ns[k])",
+"        except Exception:",
+"            continue",
+"        if r is None:",
+"            continue",
+"        h = hist.setdefault(k, {}).setdefault(scope, [[], 0])",
+"        if not h[0] or h[0][-1] != r:",
+"            h[1] += 1",
+"            if len(h[0]) < 40:",
+"                h[0].append(r)",
+"            else:",
+"                h[0][-1] = r",
+"def _lp_snap(frame, names, hist):",
+"    c = frame.f_code",
+"    if c.co_name == '<module>':",
+"        g = frame.f_globals",
+"        _lp_take(g, [n for n in names if n in g], '', hist)",
+"    elif not c.co_name.startswith('<'):",
+"        loc = frame.f_locals",
+"        _lp_take(loc, list(loc.keys()), c.co_qualname, hist)",
+"class _LPOut(io.TextIOBase):",
+"    encoding = 'utf-8'",
+"    errors = 'strict'",
+"    def writable(self):",
+"        return True",
+"    def isatty(self):",
+"        return False",
+"    def write(self, s):",
+"        if not isinstance(s, str):",
+"            raise TypeError(f'write() argument must be str, not {type(s).__name__}')",
+"        line, f, codes = 0, sys._getframe(1), _lp_state['codes']",
+"        while f is not None:",
+"            if f.f_code in codes:",
+"                line = f.f_lineno or 0",
+"                break",
+"            f = f.f_back",
+"        _lp_js_out(s, line)",
+"        return len(s)",
+"_lp_out = _LPOut()",
+"_lp_last_vars = '{}'",
     "def _lp_run(code, key, folder, fresh, mpl):",
     "    os.makedirs(folder, exist_ok=True)",
     "    os.chdir(folder)",
@@ -90,9 +170,39 @@
     "    _lp_state['t0'] = time.monotonic()",
     "    _lp_state['n'] = 0",
     "    hint = ''",
-    "    try:",
-    "        tree = ast.fix_missing_locations(_LPTick().visit(ast.parse(code, 'script.py')))",
-    "        exec(compile(tree, 'script.py', 'exec'), g)",
+"    global _lp_last_vars",
+"    hist, tool, mon, names = {}, None, getattr(sys, 'monitoring', None), set()",
+"    real_out = sys.stdout",
+"    try:",
+"        tree = ast.fix_missing_locations(_LPTick().visit(ast.parse(code, 'script.py')))",
+"        compiled = compile(tree, 'script.py', 'exec')",
+"        codes, todo = [], [compiled]",
+"        while todo:",
+"            c = todo.pop()",
+"            codes.append(c)",
+"            todo.extend(k for k in c.co_consts if isinstance(k, _lp_types.CodeType))",
+"        _lp_state['codes'] = frozenset(codes)",
+"        names = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)}",
+"        if mon is not None and not _LP_TIMING.search(code):",
+"            tool = next((i for i in (3, 4, 5) if mon.get_tool(i) is None), None)",
+"        if tool is not None:",
+"            mon.use_tool_id(tool, 'lp-values')",
+"            budget = [4000]",
+"            def on_line(c, line):",
+"                budget[0] -= 1",
+"                if budget[0] < 0:",
+"                    return mon.DISABLE",
+"                _lp_snap(sys._getframe(1), names, hist)",
+"            def on_ret(c, off, val):",
+"                if budget[0] < 0:",
+"                    return mon.DISABLE",
+"                _lp_snap(sys._getframe(1), names, hist)",
+"            mon.register_callback(tool, mon.events.LINE, on_line)",
+"            mon.register_callback(tool, mon.events.PY_RETURN, on_ret)",
+"            for c in codes:",
+"                mon.set_local_events(tool, c, mon.events.LINE | mon.events.PY_RETURN)",
+"        sys.stdout = _lp_out",
+"        exec(compiled, g)",
     "    except SystemExit:",
     "        pass",
     "    except BaseException as e:",
@@ -110,9 +220,24 @@
     "            hint = 'A loop may never end. Check that its condition eventually becomes False, or that it reaches a break.'",
     "        elif isinstance(e, FileNotFoundError):",
     "            hint = 'Files you create here last until the page reloads. Course datasets load automatically when the code names them.'",
-    "    finally:",
-    "        sys.stdout.flush()",
-    "        sys.stderr.flush()",
+"    finally:",
+"        sys.stdout = real_out",
+"        if tool is not None:",
+"            try:",
+"                _lp_take(g, [n for n in names if n in g], '', hist)",
+"            except Exception:",
+"                pass",
+"            for c in _lp_state['codes']:",
+"                mon.set_local_events(tool, c, 0)",
+"            mon.register_callback(tool, mon.events.LINE, None)",
+"            mon.register_callback(tool, mon.events.PY_RETURN, None)",
+"            mon.free_tool_id(tool)",
+"        try:",
+"            _lp_last_vars = _lp_json.dumps(hist)",
+"        except Exception:",
+"            _lp_last_vars = '{}'",
+"        sys.stdout.flush()",
+"        sys.stderr.flush()",
     "        try:",
     "            _lp_figs()",
     "        except Exception as e:",
@@ -125,7 +250,7 @@
   var files = null, written = {};
   var MAX_OUT = 200000;
 
-  function write(text, cls) {
+  function write(text, cls, line) {
     if (!out || !text) return;
     lastLine = (lastLine + text).split("\n").pop();
     outSize += text.length;
@@ -133,10 +258,16 @@
       if (outSize - text.length <= MAX_OUT) append("\n[Output cut off after 200,000 characters]\n", "hint");
       return;
     }
-    append(text, cls);
+    append(text, cls, line);
   }
-  function append(text, cls) {
+  function append(text, cls, line) {
     var last = out.lastChild;
+    if (line) {
+      // Output tagged with the code line that printed it: hovering it highlights that line.
+      if (!cls && last && last.nodeType === 1 && last.dataset.l === String(line) && !last.className) { last.firstChild.data += text; return; }
+      var t = document.createElement("span"); t.dataset.l = line; if (cls) t.className = cls; t.textContent = text; out.appendChild(t);
+      return;
+    }
     if (!cls && last && last.nodeType === 3) { last.data += text; return; }
     if (cls) { var s = document.createElement("span"); s.className = cls; s.textContent = text; out.appendChild(s); }
     else out.appendChild(document.createTextNode(text));
@@ -166,6 +297,7 @@
         write(v + "\n", "inp");
         return v + "\n";
       } });
+      p.globals.set("_lp_js_out", function (text, line) { write(text, null, line); });
       p.globals.set("_lp_js_img", function (b64) {
         if (!out) return;
         var img = new Image(); img.alt = "Chart created by the code above"; img.src = "data:image/png;base64," + b64;
@@ -257,12 +389,15 @@
       write(decoder.decode());
       if (hint) write("\n" + hint + "\n", "hint");
       status("Output · " + Math.max(1, Math.round(performance.now() - t0)) + " ms");
+      try { box._vars = JSON.parse(py.globals.get("_lp_last_vars")); } catch (e) { box._vars = null; }
+      box._ranCode = code;
     }).catch(function (e) {
       write(String(e && e.message || e) + "\n", "err");
       status("Error");
     }).then(function () {
       busy = false; btn.disabled = false; btn.textContent = "Run";
-      out = null;
+      var ranOut = out; out = null;
+      box.dispatchEvent(new CustomEvent("lp:ran", { bubbles: true, detail: { out: ranOut } }));
     });
   }
 
@@ -293,9 +428,16 @@
     });
   }
   function startEdit(box) {
-    var t = $("textarea.src", box);
+    var t = $("textarea.src", box), e = $(".cb.edit", box);
+    if (box.classList.contains("is-editing")) {
+      // Second press: put the lesson's original example back.
+      if (box._orig != null) { t.value = box._orig; if (box._ed) box._ed.value = box._orig; }
+      if (e) { e.textContent = "Restored"; setTimeout(function () { e.textContent = "Restore"; }, 1200); }
+      return;
+    }
+    if (box._orig == null) box._orig = t.value;
     box.classList.add("is-editing");
-    var e = $(".cb.edit", box); if (e) e.textContent = "Editing";
+    if (e) { e.textContent = "Restore"; e.title = "Put the original example back"; }
     mountEditor(box, null).then(function (ed) { ed.focus(); }, function () { t.hidden = false; autosize(t); t.focus(); });
   }
   function bindEditor(t, saveKey) {
@@ -375,9 +517,21 @@
       pick.value = "";
     });
     var clear = $("[data-pg-clear]", box);
+    var undoText = null, undoTimer = null;
     clear.addEventListener("click", function () {
+      if (undoText !== null) {
+        // "Undo" was showing: bring the cleared code back.
+        t.value = undoText; save(keyName, undoText);
+        if (box._ed) box._ed.value = undoText;
+        undoText = null; clearTimeout(undoTimer); clear.textContent = "Clear";
+        return;
+      }
+      if (!t.value.trim()) return;
+      undoText = t.value;
       t.value = ""; try { localStorage.setItem(keyName, ""); } catch (e) {}
       if (box._ed) { box._ed.value = ""; box._ed.focus(); } else t.focus();
+      clear.textContent = "Undo";
+      undoTimer = setTimeout(function () { undoText = null; clear.textContent = "Clear"; }, 6000);
     });
   }
 

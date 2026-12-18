@@ -4,7 +4,7 @@
 
 - Type every line yourself. Do not copy and paste.
 - Attempt each exercise for at least 20 minutes before opening a hint.
-- Only hints are provided, never full solutions. For a code review, send your code to Claude with `Day 20 review`.
+- Only hints are provided, never full solutions. For a code review, send your code to [Claude](../../HOW-TO-STUDY.md#working-with-claude-as-your-tutor) with `Day 20 review`.
 - Save each exercise in `my-code/` as `ex1.py`, `ex2.py`, and so on. Run each one with `python ex1.py`.
 - **Setup:** activate the virtual environment from Day 12 before you start (`.venv\Scripts\Activate.ps1` on Windows, `source .venv/bin/activate` on macOS or Linux). pandas is listed in your `requirements.txt`; if `import pandas` fails, run `pip install -r requirements.txt`.
 - Exercises 2 to 8 use `datasets/food_orders.csv`. Load it with the reliable path from Section 5 of the lesson:
