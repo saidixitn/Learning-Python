@@ -17,6 +17,8 @@ By Day 30 you should be able to write Python programs on your own, analyse data,
 | [Week 3](week-3-professional-practices-data/) | Professional Practices and Data | APIs, testing, NumPy and pandas |
 | [Week 4](week-4-visualisation-ml-project/) | Visualisation, Machine Learning and Final Project | Matplotlib, Seaborn, scikit-learn, FastAPI, and a portfolio project |
 
+**After the course: [DSA for interviews](dsa/).** 15 topics on data structures and algorithms, from Big O to graphs and dynamic programming. Each has a lesson full of diagrams, runnable Python and real-world examples, plus hint-only interview practice. Start it after Week 2.
+
 ---
 
 ## Repository Structure
@@ -31,6 +33,8 @@ Learning-Python/
 ├── docs/
 │   └── STYLE-GUIDE.md   How the lessons are written
 ├── datasets/            CSV files used in Weeks 3 and 4
+├── dsa/                 DSA interview track: README.md plus topic-01-big-o/ ... topic-15-tries-union-find/,
+│                        each with lesson.md, practice.md, images/ and my-code/
 ├── site_builder/        Builds the website from these notes (see below)
 ├── week-1-basics/
 │   ├── README.md        Week overview
@@ -63,6 +67,7 @@ The website is built from the Markdown notes by a small Python script, `site_bui
 | `site_builder/render.py` | Markdown to HTML, colour-coded code, Run buttons |
 | `site_builder/templates.py` | The HTML for each page type |
 | `site_builder/diagrams.py` | Draws the lesson diagrams (SVG, hand-drawn ink style) into each day's `images/` folder and links them in the lesson. Run `python -m site_builder.diagrams` after changing one |
+| `site_builder/diagrams_dsa_NN.py` | The diagrams for DSA topic NN, one file per topic, drawn by the same command |
 | `site_builder/assets/` | Styles, scripts, and `runner.js`, which runs Python in the browser with Pyodide |
 | `site_builder/editor/` | Source for `assets/editor.js`, the code editor (CodeMirror 6). Rebuild it only to change the editor: `npm ci && npm run build` |
 

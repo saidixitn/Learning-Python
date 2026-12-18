@@ -24,6 +24,7 @@
   if (location.pathname.indexOf("/setup/") > -1) navKey = "setup";
   if (location.pathname.indexOf("/how-to-study/") > -1) navKey = "how-to-study";
   if (/lesson|practice|week/.test(page)) navKey = "course";
+  if (document.body.dataset.track === "dsa") navKey = "dsa";
   if (navKey) { var a = $('[data-nav="' + navKey + '"]'); if (a) a.setAttribute("aria-current", "page"); }
 
   /* mobile menu */
@@ -42,7 +43,8 @@
   /* progress */
   var ALL = []; for (var i = 1; i <= 29; i++) ALL.push("d" + (i < 10 ? "0" : "") + i);
   var done = store.get("lp-done", []);
-  function dayCount(list) { return list.reduce(function (n, id) { return n + (id === "d29" ? 2 : 1); }, 0); }
+  // Ids: d01-d29 are course days, a01-a15 are DSA topics. Only days count toward "of 30 days".
+  function dayCount(list) { return list.reduce(function (n, id) { return id[0] !== "d" ? n : n + (id === "d29" ? 2 : 1); }, 0); }
   function paintProgress() {
     $$("[data-day-row]").forEach(function (el) {
       var on = done.indexOf(el.dataset.dayRow) > -1;
@@ -63,7 +65,7 @@
     $$("[data-done]").forEach(function (b) {
       var on = done.indexOf(b.dataset.done) > -1;
       b.classList.toggle("is-done", on);
-      b.lastElementChild.textContent = on ? "Completed" : "Mark day complete";
+      b.lastElementChild.textContent = on ? "Completed" : "Mark " + (b.dataset.unit || "day") + " complete";
       b.setAttribute("aria-pressed", String(on));
     });
   }

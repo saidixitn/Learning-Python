@@ -4,6 +4,9 @@ Usage:
     python -m site_builder build            # output in _site/, for GitHub Pages
     python -m site_builder build --base /   # for a local preview server
     python -m site_builder check            # find broken internal links in _site/
+
+The site has two tracks: the 30-day Python course (week-*/day-*/) and the
+DSA interview track (dsa/topic-*/). Both use the same lesson and practice pages.
 """
 from __future__ import annotations
 
@@ -132,7 +135,7 @@ def _render_job(job):
     src = ROOT / rel
     r = render_markdown(src.read_text(encoding="utf-8"), make_rewriter(src, routes, base))
     r.html = _inline_diagrams(r.html, base)
-    day = re.search(r"/day-(\d+)", rel)
+    day = re.search(r"/(?:day|topic)-(\d+)", rel)
     if day:
         r.html = _openers(r.html, str(int(day.group(1))))
     return rel, r
@@ -144,6 +147,7 @@ class Site:
         self.cfg = {"base": self.base, "url": SITE_URL, "repo": REPO, "v": ""}
         self.weeks: list[dict] = []
         self.days: list[dict] = []
+        self.topics: list[dict] = []  # DSA track
         self.routes: dict[str, str] = {}  # repo-relative source path -> site path
         self.search: list[dict] = []
         self.pages_written = 0
@@ -162,7 +166,8 @@ class Site:
                 h1 = lesson.splitlines()[0].lstrip("# ").strip()
                 num = int(re.match(r"day-(\d+)", ddir.name).group(1))
                 day = {"num": num, "id": f"d{num:02d}", "dir": ddir, "week": week, "path": f"{wdir.name}/{ddir.name}/",
-                       "title": h1.split(":", 1)[1].strip() if ":" in h1 else h1}
+                       "title": h1.split(":", 1)[1].strip() if ":" in h1 else h1, "track": "course",
+                       "label": "Days 29-30" if num == 29 else f"Day {num}"}
                 day["project"], day["tags"] = PROJECTS[num]
                 week["days"].append(day)
                 self.days.append(day)
@@ -171,8 +176,28 @@ class Site:
                 self.routes[f"{rel}/practice.md"] = day["path"] + "practice/"
                 self.routes[rel] = day["path"]
             self.weeks.append(week)
+        self.discover_dsa()
         self.routes.update({"README.md": "", "SETUP.md": "setup/", "HOW-TO-STUDY.md": "how-to-study/",
                             "GLOSSARY.md": "glossary/", "datasets/README.md": "datasets/", "datasets": "datasets/"})
+
+    def discover_dsa(self) -> None:
+        """The DSA track: dsa/README.md is its index, dsa/topic-NN-*/ hold lesson.md and practice.md."""
+        root = ROOT / "dsa"
+        if not root.is_dir():
+            return
+        self.routes.update({"dsa/README.md": "dsa/", "dsa": "dsa/"})
+        for tdir in sorted(root.glob("topic-*")):
+            if not (tdir / "lesson.md").is_file():
+                continue
+            h1 = (tdir / "lesson.md").read_text(encoding="utf-8").splitlines()[0].lstrip("# ").strip()
+            num = int(re.match(r"topic-(\d+)", tdir.name).group(1))
+            topic = {"num": num, "id": f"a{num:02d}", "dir": tdir, "path": f"dsa/{tdir.name}/", "track": "dsa",
+                     "title": h1.split(":", 1)[1].strip() if ":" in h1 else h1, "label": f"Topic {num}"}
+            self.topics.append(topic)
+            rel = f"dsa/{tdir.name}"
+            self.routes[f"{rel}/lesson.md"] = topic["path"]
+            self.routes[f"{rel}/practice.md"] = topic["path"] + "practice/"
+            self.routes[rel] = topic["path"]
 
     # ---------- output ----------
     def write(self, path: str, title: str, description: str, body: str, **kw) -> None:
@@ -186,7 +211,8 @@ class Site:
 
     def render_all(self) -> None:
         """Render every Markdown file once, in parallel (highlighting is CPU-heavy)."""
-        rels = [f"{d['dir'].relative_to(ROOT).as_posix()}/{k}.md" for d in self.days for k in ("lesson", "practice")]
+        rels = [f"{d['dir'].relative_to(ROOT).as_posix()}/{k}.md" for d in self.days + self.topics for k in ("lesson", "practice")]
+        rels += ["dsa/README.md"] if self.topics else []
         rels += [f"{w['dir'].name}/README.md" for w in self.weeks]
         rels += ["SETUP.md", "HOW-TO-STUDY.md", "datasets/README.md", "GLOSSARY.md"]
         jobs = [(r, self.routes, self.base) for r in rels]
@@ -201,11 +227,17 @@ class Site:
 
     # ---------- page builders ----------
     def build_days(self) -> int:
+        return self.build_track(self.days, "Lesson", "of a free 30-day Python course for future AI engineers")
+
+    def build_topics(self) -> int:
+        return self.build_track(self.topics, "DSA", "of a free DSA interview track in Python")
+
+    def build_track(self, units: list[dict], search_kind: str, blurb: str) -> int:
+        """Lesson and practice pages for one track, chained by Previous and Next."""
         order = []
-        for d in self.days:
-            label = "Days 29-30" if d["num"] == 29 else f"Day {d['num']}"
-            order.append((f"{label}: {d['title']}", d["path"], d, "lesson"))
-            order.append((f"{label} practice", d["path"] + "practice/", d, "practice"))
+        for d in units:
+            order.append((f"{d['label']}: {d['title']}", d["path"], d, "lesson"))
+            order.append((f"{d['label']} practice", d["path"] + "practice/", d, "practice"))
         runnable = 0
         # The kind is stored, not guessed from the URL: Day 28's folder name itself ends in "practice".
         for i, (_, path, d, kind) in enumerate(order):
@@ -214,14 +246,24 @@ class Site:
             runnable += r.runnable
             prev = order[i - 1][:2] if i else None
             nxt = order[i + 1][:2] if i + 1 < len(order) else None
-            label = "Days 29-30" if d["num"] == 29 else f"Day {d['num']}"
+            label = d["label"]
             title = f"{label}: {d['title']}" if kind == "lesson" else f"{label} Practice: {d['title']}"
-            desc = self.description(rel, f"{label} of a free 30-day Python course for future AI engineers: {d['title']}.")
+            desc = self.description(rel, f"{label} {blurb}: {d['title']}.")
             body, extra = T.day_page(site=self.cfg, day=d, kind=kind, rendered=r, prev=prev, nxt=nxt)
-            attrs = f' data-day="{d["id"]}" data-kind="{kind}" data-cwd="{d["path"]}my-code"'
+            attrs = f' data-day="{d["id"]}" data-kind="{kind}" data-track="{d["track"]}" data-cwd="{d["path"]}my-code"'
             self.write(path, f"{title} | Learning Python", desc, body, page=kind, attrs=attrs, runner=True, extra=extra)
-            self.add_search(title, self.base + path, "Lesson" if kind == "lesson" else "Practice", r)
+            kind_name = ("Lesson" if kind == "lesson" else "Practice") if d["track"] == "course" else f"{search_kind} {kind}"
+            self.add_search(title, self.base + path, kind_name, r)
         return runnable
+
+    def build_dsa_index(self) -> None:
+        if not self.topics:
+            return
+        r = self.render("dsa/README.md")
+        body = T.dsa_page(site=self.cfg, topics=self.topics, rendered=r)
+        desc = self.description("dsa/README.md", "Data structures and algorithms for coding interviews, taught in Python with pictures.")
+        self.write("dsa/", "DSA for Coding Interviews, in Python | Learning Python", desc, body, page="dsa", attrs=' data-track="dsa"')
+        self.add_search("Data Structures and Algorithms", self.base + "dsa/", "DSA", r)
 
     def description(self, rel: str, fallback: str) -> str:
         """First real paragraph of the file, cut to about 155 characters."""
@@ -270,7 +312,7 @@ class Site:
         from pygments.formatters import HtmlFormatter
         from pygments.lexers import PythonLexer
         sample = (highlight(HERO_CODE, PythonLexer(), HtmlFormatter(nowrap=True)), HERO_CODE)
-        body = T.home(site=self.cfg, weeks=self.weeks, stats=stats, sample_code=sample)
+        body = T.home(site=self.cfg, weeks=self.weeks, stats=stats, sample_code=sample, topics=self.topics)
         self.write("", "Learn Python in 30 Days: Free Course for AI Engineers", f"A free 30-day Python course with written lessons, {stats['exercises']} hint-only exercises and Python that runs in your browser, from basics to pandas, scikit-learn and FastAPI.", body, page="home")
 
     def build_extra(self) -> None:
@@ -308,6 +350,8 @@ class Site:
         self.render_all()
         (OUT / "assets" / "data-files.json").write_text(json.dumps(data_files, separators=(",", ":")), encoding="utf-8")
         runnable = self.build_days()
+        runnable_dsa = self.build_topics()
+        self.build_dsa_index()
         self.build_weeks()
         self.build_simple()
         terms = self.build_glossary()
@@ -316,11 +360,13 @@ class Site:
         self.build_extra()
         (OUT / "assets" / "search.json").write_text(json.dumps(self.search, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
         urls = [""] + [w["path"] for w in self.weeks] + [p for d in self.days for p in (d["path"], d["path"] + "practice/")] + ["setup/", "how-to-study/", "glossary/", "datasets/", "playground/"]
+        if self.topics:
+            urls += ["dsa/"] + [p for t in self.topics for p in (t["path"], t["path"] + "practice/")]
         sitemap = "".join(f"<url><loc>{SITE_URL}/{u}</loc></url>" for u in urls)
         (OUT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sitemap}</urlset>', encoding="utf-8")
         (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n", encoding="utf-8")
         ms = (time.perf_counter() - t0) * 1000
-        print(f"Built {self.pages_written} pages, {runnable} runnable examples, {terms} terms, {len(self.search)} search entries in {ms:.0f} ms -> {OUT.name}/")
+        print(f"Built {self.pages_written} pages, {runnable} runnable examples (+{runnable_dsa} in {len(self.topics)} DSA topics), {terms} terms, {len(self.search)} search entries in {ms:.0f} ms -> {OUT.name}/")
 
 
 def check(base: str) -> int:

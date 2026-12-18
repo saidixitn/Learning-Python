@@ -1,5 +1,17 @@
 # Commit History
 
+## 2026-12-18 — DSA section for interviews (in progress)
+- What changed:
+  - New "DSA" link in the navbar and footer, and a DSA home page at `/dsa/` that lists the topics.
+  - DSA topics use the same Lesson and Practice pages as the Python days, with Previous/Next, search and a "Mark topic complete" button. Finished topics do not count toward the 30-day course progress.
+  - Topic 1, Big O and Complexity, is complete: 15 sections, 18 diagrams, 8 hint-only exercises and a project.
+  - Topics 2-15 are still being written. Each one gets a lesson, a practice page and at least 12 diagrams. Each topic's folder (`dsa/topic-02-...` to `dsa/topic-15-...`) and diagram file is being added as it is written. They are not checked or published yet.
+  - The site builder and the diagram script now find the `dsa/` folder. Each topic's diagrams live in their own file, `site_builder/diagrams_dsa_NN.py`.
+  - Nav links and the "Ctrl K" hint no longer wrap onto two lines.
+- Why: You asked for a DSA section with the main interview topics, many pictures and real-world examples, in the same style as the Python lessons.
+- Files: site_builder/build.py, site_builder/templates.py, site_builder/diagrams.py, site_builder/diagrams_dsa_01.py, site_builder/assets/app.js, site_builder/assets/style.css, dsa/README.md, dsa/topic-01-big-o/lesson.md, dsa/topic-01-big-o/practice.md, dsa/topic-01-big-o/images/*.svg, README.md
+- Checked: All Topic 1 code runs and prints the outputs shown. All 18 diagrams were checked for overlaps. The site builds with 0 broken links. The navbar was checked at desktop width, and the menu at 375px phone width with no sideways scroll.
+
 ## 2026-12-18 — New logo, favicon and share image
 - What changed:
   - New logo mark: a blue tile with a white `</>`, in the home page blue. It appears in the header next to "learningpython".

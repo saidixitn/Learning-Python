@@ -75,13 +75,14 @@ kbd{font:500 .75rem var(--mono);padding:1px 6px;border-radius:4px;background:var
 .brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-weight:650;font-size:1.02rem;letter-spacing:-.02em}
 .brand svg{width:26px;height:26px;flex:none;border-radius:6px}
 .nav{display:flex;gap:2px;margin-left:8px}
-.nav a{padding:6px 10px;border-radius:var(--r);text-decoration:none;font-size:.92rem;color:var(--ink-2)}
+.nav a{padding:6px 10px;border-radius:var(--r);text-decoration:none;font-size:.92rem;color:var(--ink-2);white-space:nowrap}
 .nav a:hover{background:var(--hover)}
 .nav a[aria-current="page"]{color:var(--ink);font-weight:600}
 .hd-act{margin-left:auto;display:flex;align-items:center;gap:6px}
 .sbtn{background:var(--pill);color:var(--muted);height:32px;padding:0 8px 0 10px;border-radius:999px;font-size:.875rem;gap:10px}
 .sbtn:hover{color:var(--ink);background:var(--pill)}
-.sbtn kbd{background:var(--bg);border-color:var(--line)}
+.sbtn kbd{background:var(--bg);border-color:var(--line);white-space:nowrap}
+@media (max-width:1240px){.sbtn kbd{display:none}}
 .hd-cta{height:34px;padding:0 16px;font-size:.9rem}
 .menu-btn{display:none}
 
@@ -344,6 +345,8 @@ kbd{font:500 .75rem var(--mono);padding:1px 6px;border-radius:4px;background:var
 
 /* week page */
 .wk-list{max-width:var(--read);margin:40px auto 0}
+.dsa-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 48px}
+@media (max-width:860px){.dsa-cols{grid-template-columns:1fr}}
 .wk-icon{width:48px;height:48px;color:var(--ink);margin:0 auto 18px;display:block}
 
 /* glossary */

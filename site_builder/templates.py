@@ -49,7 +49,11 @@ THEME_BOOT = "<script>(function(){var t=null;try{t=localStorage.getItem('lp-them
 
 
 def day_label(d) -> str:
-    return "Days 29-30" if d["num"] == 29 else f"Day {d['num']}"
+    """ "Day 3", "Days 29-30" or "Topic 3" for the DSA track."""
+    return d.get("label") or ("Days 29-30" if d["num"] == 29 else f"Day {d['num']}")
+
+
+ICON_DSA = '<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="9" r="5"/><circle cx="12" cy="27" r="5"/><circle cx="36" cy="27" r="5"/><circle cx="6" cy="42" r="3.5"/><circle cx="20" cy="42" r="3.5"/><path d="m20.5 12.5-5.5 10M27.5 12.5l5.5 10M10 31.5l-2.5 7M14 31.5l4 7.5"/></svg>'
 
 
 def layout(*, site, title: str, description: str, path: str, body: str, page: str = "page", attrs: str = "", runner: bool = False, extra: str = "") -> str:
@@ -79,6 +83,7 @@ def layout(*, site, title: str, description: str, path: str, body: str, page: st
 <a class="brand" href="{base}" aria-label="learningpython home">{ICON_LOGO}<span>learningpython</span></a>
 <nav class="nav" id="nav" aria-label="Main">
 <a href="{base}#parts" data-nav="course">Course</a>
+<a href="{base}dsa/" data-nav="dsa">DSA</a>
 <a href="{base}playground/" data-nav="playground">Playground</a>
 <a href="{base}glossary/" data-nav="glossary">Glossary</a>
 <a href="{base}setup/" data-nav="setup">Setup</a>
@@ -99,7 +104,7 @@ def layout(*, site, title: str, description: str, path: str, body: str, page: st
 <p>A 30-day Python course for future AI engineers. Written lessons, hint-only practice, and Python that runs in your browser.</p></div>
 <div class="ft-cols">
 <div><span class="lbl">Course</span><a href="{base}week-1-basics/">I. Python Fundamentals</a><a href="{base}week-2-structured-programs/">II. Structured Programs</a><a href="{base}week-3-professional-practices-data/">III. Practices and Data</a><a href="{base}week-4-visualisation-ml-project/">IV. ML and Project</a></div>
-<div><span class="lbl">Tools</span><a href="{base}playground/">Playground</a><a href="{base}glossary/">Glossary</a><a href="{base}datasets/">Datasets</a></div>
+<div><span class="lbl">Tools</span><a href="{base}dsa/">DSA for interviews</a><a href="{base}playground/">Playground</a><a href="{base}glossary/">Glossary</a><a href="{base}datasets/">Datasets</a></div>
 <div><span class="lbl">Guides</span><a href="{base}setup/">Setup</a><a href="{base}how-to-study/">How to study</a><a href="{site['repo']}">Source on GitHub</a></div>
 </div>
 </div></footer>
@@ -148,15 +153,21 @@ def chip_nav(base, toc, prev, nxt, here: str, links) -> str:
 def day_page(*, site, day, kind, rendered, prev, nxt):
     """Returns (body, extra) for a lesson or practice page."""
     base = site["base"]
-    week = day["week"]
     is_lesson = kind == "lesson"
     label = day_label(day)
+    dsa = day.get("track") == "dsa"
+    if dsa:
+        part, part_href, unit = "DSA", base + "dsa/", "topic"
+        meta = "Data Structures and Algorithms"
+    else:
+        week = day["week"]
+        part, part_href, unit = f"{ROMAN[week['num']]}. {week['theme']}", base + week["path"], "day"
+        meta = f'{ROMAN[week["num"]]}. {e(week["theme"])}'
     seg = (
         f'<div class="seg" role="tablist">'
         f'<a role="tab" href="{base}{day["path"]}" aria-selected="{str(is_lesson).lower()}">Lesson</a>'
         f'<a role="tab" href="{base}{day["path"]}practice/" aria-selected="{str(not is_lesson).lower()}">Practice</a></div>'
     )
-    meta = f'{ROMAN[week["num"]]}. {e(week["theme"])}'
     if rendered.runnable:
         meta += f" &middot; {rendered.runnable} runnable example{'' if rendered.runnable == 1 else 's'}"
     notice = ""
@@ -173,12 +184,12 @@ def day_page(*, site, day, kind, rendered, prev, nxt):
     pager += "</nav>"
     done = (
         f'<div class="done-box"><div><strong>Finished {label}?</strong><p>Mark it complete when the practice is done and you scored 4 out of 5 or more on the self-check.</p></div>'
-        f'<button class="btn btn-pri btn-done" type="button" data-done="{day["id"]}">{ICON_CHECK}<span>Mark day complete</span></button></div>'
+        f'<button class="btn btn-pri btn-done" type="button" data-done="{day["id"]}" data-unit="{unit}">{ICON_CHECK}<span>Mark {unit} complete</span></button></div>'
     )
     title = rendered.title or day["title"]
     body = f"""
 <header class="ch-head wrap">
-{crumbs([("Home", base), (f"{ROMAN[week['num']]}. {week['theme']}", base + week["path"]), (label, None)])}
+{crumbs([("Home", base), (part, part_href), (label, None)])}
 <span class="ch-num">{label}{"" if is_lesson else " &middot; Practice"}</span>
 <h1>{e(title)}</h1>
 {seg}
@@ -192,7 +203,8 @@ def day_page(*, site, day, kind, rendered, prev, nxt):
 {done}
 {pager}
 </div>"""
-    links = [("Lesson", base + day["path"]), ("Practice", base + day["path"] + "practice/"), ("All chapters", base + "#parts")]
+    links = [("Lesson", base + day["path"]), ("Practice", base + day["path"] + "practice/"),
+             ("All topics", base + "dsa/") if dsa else ("All chapters", base + "#parts")]
     extra = chip_nav(base, rendered.toc, prev, nxt, f"{label}: {day['title']}", links)
     return body, extra
 
@@ -237,6 +249,27 @@ def week_page(*, site, week, rendered) -> str:
 </div>"""
 
 
+def dsa_page(*, site, topics, rendered) -> str:
+    base = site["base"]
+    return f"""
+<header class="ch-head wrap">
+{crumbs([("Home", base), ("DSA", None)])}
+<span class="wk-icon">{ICON_DSA}</span>
+<span class="ch-num">Interview track &middot; {len(topics)} topics</span>
+<h1>Data Structures and Algorithms</h1>
+<p class="lead" style="margin:0 auto">The topics coding interviews test, taught in Python, one picture at a time.</p>
+</header>
+<div class="wrap">
+<div class="wk-list">
+<p class="divider">Topics</p>
+<ol class="ch-list">{chapter_rows(base, topics)}</ol>
+</div>
+</div>
+<div class="doc">
+<article class="prose">{rendered.html}</article>
+</div>"""
+
+
 TAG_COLOURS = {
     "core": "gray", "tooling": "orange", "data": "blue", "viz": "purple", "ml": "green", "api": "yellow", "test": "pink", "skill": "brown",
 }
@@ -259,7 +292,7 @@ ICON_GLOSS = '<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="cu
 ICON_GEAR = '<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="6"/><path d="M24 5v7M24 36v7M5 24h7M36 24h7M10.6 10.6l5 5M32.4 32.4l5 5M10.6 37.4l5-5M32.4 15.6l5-5"/></svg>'
 
 
-def home(*, site, weeks, stats, sample_code) -> str:
+def home(*, site, weeks, stats, sample_code, topics=()) -> str:
     base = site["base"]
     days = {d["num"]: d for w in weeks for d in w["days"]}
     quick = [
@@ -344,6 +377,7 @@ def home(*, site, weeks, stats, sample_code) -> str:
 </div>
 </section>
 
+{dsa_section(base, topics)}
 <section class="sec wrap last">
 <div class="sec-hd"><h2>Keep learning</h2></div>
 <div class="kgrid">
@@ -353,6 +387,18 @@ def home(*, site, weeks, stats, sample_code) -> str:
 </div>
 </section>
 """
+
+
+def dsa_section(base, topics) -> str:
+    if not topics:
+        return ""
+    half = (len(topics) + 1) // 2
+    cols = "".join(f'<ol class="ch-list">{chapter_rows(base, part)}</ol>' for part in (topics[:half], topics[half:]))
+    return f"""
+<section class="sec wrap" id="dsa">
+<div class="sec-hd row"><div><h2>After the course: DSA for interviews</h2><p>{len(topics)} topics that coding interviews test, from Big O to graphs and dynamic programming. Every idea has a picture, a real-world example and runnable Python.</p></div><a class="btn btn-pri btn-sm" href="{base}dsa/">Open DSA</a></div>
+<div class="dsa-cols">{cols}</div>
+</section>"""
 
 
 def playground(*, site) -> str:
